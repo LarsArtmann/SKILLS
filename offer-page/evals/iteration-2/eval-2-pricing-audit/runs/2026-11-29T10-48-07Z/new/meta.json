@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-11-29T10:54:03Z",
+  "arm": "new",
+  "pair_id": "eval-2-pricing-audit-2026-11-29T10-48-07Z",
+  "eval_dir": "/home/lars/projects/SKILLS/offer-page/evals/iteration-2/eval-2-pricing-audit",
+  "cwd": "/tmp/tmp.Y0cnn8Bvej",
+  "skill_dir": "/home/lars/projects/SKILLS/offer-page",
+  "skill_ref": "WORKTREE",
+  "model": "zai/glm-5.3-flash",
+  "prompt_sha256": "88d15c489d468a754be4a8aeafb243935dda1497835756222435506a65830d58",
+  "exit_code": 0,
+  "duration_seconds": 345,
+  "harness": "crush run --quiet (fresh non-interactive session)"
+}
