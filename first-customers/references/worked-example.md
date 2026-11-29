@@ -149,12 +149,12 @@ not failure.
   checklist (add site → pick template → publish), SSO via Google.
 - Trigger emails: day 0 "publish your first page (2 steps left)", +48h
   blocker email, activated → founder check-in (PQL-style, ~25% conversion
-  vs ~9% baseline, ProductLed 2022), day 7 dormant one-liner.
+  vs ~9% baseline, ProductLed benchmarks), day 7 dormant one-liner.
 
 ## Step 8 — Measure ([./metrics-and-payments.md](./metrics-and-payments.md))
 
 Weekly cohort ritual, 30 minutes: visitors → signups → activated → paid,
-vs medians (SaaS LP 3.8% Unbounce 2024; free→paid ~9% ProductLed 2022):
+vs benchmarks (SaaS LP 3.8% Unbounce 2024; free→paid ~9% average, ProductLed):
 
 | Week reality (illustrative)            | Diagnosis                     | Move                                       |
 | -------------------------------------- | ----------------------------- | ------------------------------------------ |

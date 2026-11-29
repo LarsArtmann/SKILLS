@@ -153,7 +153,7 @@ action (cohort divergence or watching 5 sessions), compress time-to-value, run
 the five onboarding practices (desire-driven copy, progress, human welcome,
 bumpers, helpful empty states) and the 4-email trigger sequence. Personal
 check-in with every activated trial user — at 0→1, you ARE the sales team
-(PQL ~25% conversion vs 9% baseline, ProductLed 2022).
+(PQL trials average ~25% vs ~9% baseline, ProductLed benchmarks).
 
 **Done when:** the aha action is named, a time-to-value budget is set, and the
 trigger emails are written.

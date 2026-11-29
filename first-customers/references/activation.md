@@ -1,10 +1,8 @@
 # Activation — Trials, Onboarding & the Path to First Value
 
 "Zero sales" is usually not a page problem alone: visitors sign up, never
-reach value, and churn silently. Between 40-60% of new users who sign up never
-come back after the first session, and without onboarding a SaaS can lose 75%
-of new users in week one (ProductLed/announcekit-cited stats). Activation is
-where those losses are recovered.
+reach value, and churn silently. 40-60% of users who sign up never return
+(Product-Led Playbook, ch. 5). Activation is where those losses are recovered.
 
 ## The core sequence (ProductLed / Wes Bush)
 
@@ -28,14 +26,13 @@ trial/freemium experience IS the product's most important feature at 0→1.
   (prompts/emails) far more than motivation — so remove friction first
   (ProductLed onboarding guide).
 
-## Onboarding — the five practices (ProductLed, distilled from 150+ teardowns)
+## Onboarding — the five practices (distilled from ProductLed's onboarding guide)
 
 1. **Speak to desires, not features** — every screen word answers "get paid
    3× faster" (Wave), not "invoice module".
 2. **Show progress** — checklists/progress bars exploit the Zeigarnik effect
    (unfinished tasks nag); Canva's 4-step tour is the model.
-3. **Welcome like a human** — a personal founder note/video; 85% say they're
-   more loyal to businesses that welcome/educate after signup.
+3. **Welcome like a human** — a personal founder note/video on the first screen.
 4. **Visual cues / product bumpers** — tooltips, hotspots, guided tours that
    push toward the OUTCOME, not UI labels ("this button changes font" is the
    anti-pattern). Don't add a tour to fix bad UX.
@@ -48,8 +45,8 @@ feeds personalization AND your ICP data), and trigger-based emails.
 
 ## Trial/freemium conversion mechanics
 
-- Median free→paid is ~9% overall; freemium visitor→signup converts 12% vs 5%
-  for trials, but free→paid is flat across models (ProductLed benchmarks — see
+- Free→paid averages about 9% overall; freemium visitor→signup converts 12% vs
+  5% for trials (ProductLed benchmarks — see
   [./metrics-and-payments.md](./metrics-and-payments.md)).
 - Trial length: long enough to reach the aha moment, short enough to create
   decision pressure. If users activate in 20 minutes, a 30-day trial is
@@ -90,3 +87,8 @@ the same person — keep the vocabulary identical across all three.
 - Free trial vs freemium (MOAT + Tettra): <https://productled.com/blog/free-trial-vs-freemium>
 - PLG benchmarks (free→paid, PQL): <https://productled.com/blog/product-led-growth-benchmarks>
 - PLG metrics definitions (TTV, activation, aha): <https://productled.com/blog/product-led-growth-definition>
+- 40-60% never-return figure: Product-Led Playbook, ch. 5,
+  <https://productled.com/book/playbook/chapter-5-frictionless-onboarding>
+  (the onboarding page was rewritten 2026-11-17; it no longer states a
+  teardown count, and an "85% are more loyal" figure once cited from it is
+  not on the page — both were dropped 2026-11-29)

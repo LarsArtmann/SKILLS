@@ -17,18 +17,19 @@ Pick trial vs freemium vs demo with four questions, not habit:
 | **T**ime-to-value: how fast can a NEW user hit the "aha" moment unaided?                                                                                               | Fast TTV → trial/freemium; slow or data-heavy → demo or paid pilot         |
 
 Model definitions: free trial = partial/full product for limited time;
-freemium = limited product forever. Benchmarks (ProductLed 2022 survey of 600+
-SaaS, [PLG benchmarks](https://productled.com/blog/product-led-growth-benchmarks)):
-median free→paid conversion ≈ **9%** overall; visitor→signup converts at 12%
-median for freemium vs 5% for free trials; PQL-driven free trials convert ~25%
-(3×). Jason Lemkin's counterpoint (SaaStr): freemium needs massive volume to
+freemium = limited product forever. Benchmarks (ProductLed, 600+ SaaS, page
+updated 2025; [PLG benchmarks](https://productled.com/blog/product-led-growth-benchmarks)):
+free→paid conversion averages about **9%** overall; visitor→signup converts at
+12% median for freemium vs 5% median for free trials; PQL-driven free trials
+average ~25% (about 3×). Jason Lemkin's counterpoint (SaaStr): freemium needs massive volume to
 work — with a TAM of a few hundred customers, a free tier gives away the
 product to exactly the people who would pay. Micro-SaaS default: **free trial
 or paid-only with a refund window**, not freemium, unless acquisition (not
 revenue) is the bottleneck.
 
-Case worth knowing: Tettra switched 15-day trial → freemium and signups rose
-~2.5×, upgrades tripled within 5 quarters, retention never dipped below 70%
+Case worth knowing: Tettra switched 15-day trial → freemium and quarterly
+signups rose from about 1,000 to about 2,500 (~2.5×, read off the case's
+chart), upgrades tripled by the 5th quarter, retention never dipped below 70%
 ([full case](https://productled.com/blog/free-trial-vs-freemium)) — the model
 matters less than whether users can reach the aha moment inside the free
 experience. Trial length rule: as long as it takes a realistic user to reach
