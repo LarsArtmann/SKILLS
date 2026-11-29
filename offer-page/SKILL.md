@@ -37,43 +37,69 @@ foggy one; if the offer is the problem, stop and fix it upstream
 
 ## Build procedure
 
+Every step ends with a completion criterion: the step is done when that
+condition holds, not when its verbs were performed. A criterion that cannot
+hold means an input is missing — go to the step (or the upstream skill) that
+produces it instead of writing around the gap.
+
 0. **Write the 5-second contract first**: three plain sentences — what is it,
    who is it for, what happens next. If you cannot write them, an input is
    missing; go upstream. Every section below exists to serve these three
    sentences.
+   Done when: someone who has never seen the product answers all three
+   (what, who, next) from the sentences alone.
 1. **Skeleton** — pick sections from the 9-section persuasion arc with its
    skip rules, and set length by traffic temperature (colder and pricier =
    longer; zero padding): [./references/page-anatomy.md](references/page-anatomy.md).
+   Done when: every kept section has a one-line thesis and every skip cites
+   the traffic fact that justifies it.
 2. **Hero** — headline matched to the reader's awareness stage (draft 25-50
    variants, keep the clearest, not the cleverest), subhead = the mechanism
    ("how"), the product itself as visual, CTA that names the get + a friction
    reducer ("No credit card · 2-minute setup"), one micro-proof line.
+   Done when: a fresh reader passes the 5-second test on the hero alone, and
+   the button names what they get.
 3. **Body** — problem in the reader's verbatim words, then mechanism, then
    features each translated into an outcome the reader wants.
+   Done when: no feature line survives without an outcome plus a number,
+   timeframe, or named proof.
 4. **Proof** — only what exists. Valuable = named, ICP-matching, recent,
    outcome-specific. Worthless = vague, anonymous, outcome-free. Zero
    customers → founder identity + live demo + guarantee on your name.
+   Done when: each proof element has a name, a role that matches the reader,
+   and a checkable outcome — anything else is deleted, not softened.
 5. **Offer block** — enumerate the value stack (core + named bonuses with
    values), anchor, dated unconditional guarantee adjacent to the price,
    ~3 tiers with the recommended one centered. Urgency only with a true
    reason-why.
+   Done when: the full price (taxes and fees included), the complete stack,
+   and the refund terms are all visible inside the block.
 6. **FAQ** — one entry per real objection, mined from reviews/support/communities,
    never invented; each answer points back to the CTA. Fill
    [./assets/objection-faq-worksheet.md](assets/objection-faq-worksheet.md)
    (Part 1 = mining, owned by the first-customers strategy layer; Part 2 = assembly).
+   Done when: every entry traces to a mined source row in the worksheet and
+   its answer ends pointing back at the CTA.
 7. **Final CTA + P.S.** — restate the promise and the risk reversal.
+   Done when: the closing block still makes the sale to a reader who scrolled
+   straight to it.
 8. **Voice gates** — run all ten mechanical pass/fail tests (grade ≤ 7,
    you ≥ 3× we, verbatim customer phrase, specificity, CTA shape, skim path,
    rhythm, honesty): [./references/voice-and-gates.md](references/voice-and-gates.md).
    A page that fails a gate is not done, whatever it looks like.
+   Done when: all ten gates are recorded pass/fail with their measured values
+   (grade, hard-word count, you:we counts) — an impression is not a result.
 9. **Cut-list pass** — delete everything on the three-tier cut list:
    attention leaks (nav, carousels, competing CTAs), buying friction (late
    costs, forced registration, form bloat), and trust destroyers (fake
    urgency, fabricated proof): [./references/cut-list.md](references/cut-list.md).
+   Done when: a top-to-bottom sweep finds none of the 20 cut-list items.
 10. **QA before launch** — fresh-reader 5-second test (test clarity only);
     load < 2s; check mobile first (83% of landing-page visits are mobile);
     click the FULL buy path with a real payment; confirm every claim on the
     page is checkable.
+    Done when: the measured load time, a mobile screenshot, and a completed
+    test payment exist as artifacts, not recollections.
 
 For line-by-line prose polish after the structure passes, fill
 [./assets/copy-brief.md](assets/copy-brief.md) and hand it to the copywriting
