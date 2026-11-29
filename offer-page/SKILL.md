@@ -108,18 +108,22 @@ line reads.
 
 ## Mode: audit (page already exists)
 
-Audit before proposing anything; do not rewrite during the audit. Order:
-(1) 5-second test; (2) headline vs the traffic's actual awareness stage;
-(3) section gaps vs the arc; (4) proof claimed vs proof legitimately
-available; (5) offer sharpness — stack, anchor, guarantee; (6) friction and
-leaks vs the cut list; (7) voice gates; (8) FAQ: researched or invented.
-Output: a numbered fix list ordered by expected impact — one fix per item,
-each citing the finding that motivated it. **Persist the fix list to disk**
+Audit before proposing anything; do not rewrite during the audit. Write the
+audit into a copy of
+[./assets/audit-fix-list-template.md](assets/audit-fix-list-template.md)
+(provenance header, findings table, ranked fix list) and persist it to disk
 (default `<target-repo>/docs/offer-page-audit.md`, or wherever the user
 prefers) — a chat-only audit evaporates; the file is the before/after
-evidence when fixes get picked. Rewrite only after the user picks fixes. If
-the page is fine but there is no traffic or no activation, that is a funnel
-problem — first-customers.
+evidence when fixes get picked. Order: (1) 5-second test; (2) headline vs
+the traffic's actual awareness stage; (3) section gaps vs the arc; (4) proof
+claimed vs proof legitimately available; (5) offer sharpness — stack, anchor,
+guarantee; (6) friction and leaks vs the cut list; (7) voice gates; (8) FAQ:
+researched or invented. Each finding states what is true and cites the
+evidence on the page; the fix list is numbered by expected impact, one fix
+per item, each citing its finding. Close with ONE question — which fixes to
+apply now — plus a recommendation (the top three and why). Rewrite only
+after the user picks fixes. If the page is fine but there is no traffic or
+no activation, that is a funnel problem — first-customers.
 
 ## Honesty rules (always)
 

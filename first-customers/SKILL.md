@@ -28,6 +28,12 @@ steps (StatusHawk, a status-page micro-SaaS):
 [./references/worked-example.md](./references/worked-example.md) — imitate its
 artifacts, not its invented numbers.
 
+Every step ends with a **Done when** criterion — the deliverable that makes
+the step true. Reading a reference is not doing the step: it is done when the
+artifact exists and the next step could consume it. All nine deliverables,
+shown filled for a fictional product: the Deliverables checklist at the end of
+[./references/worked-example.md](./references/worked-example.md).
+
 ## Step 0 — Diagnose the stage first
 
 Ask: what exists today (product? page? traffic? signups? payers?). Then jump
@@ -43,6 +49,9 @@ to the failing stage — never optimize a stage the funnel never reaches:
 | Activated, no upgrades                                                                                         | offer/wall       | Steps 3, 7                            |
 | Full diagnosis tree + benchmarks: [./references/metrics-and-payments.md](./references/metrics-and-payments.md) |                  |                                       |
 
+**Done when:** a one-line diagnosis names the bottleneck stage and lists which
+later steps are blocked until it moves.
+
 ## Step 1 — Mine the market's words (before any copy)
 
 Load [./references/market-research.md](./references/market-research.md). In
@@ -53,6 +62,10 @@ diagnose the audience's awareness + market sophistication stages — they decide
 the headline strategy. Deliverable: a phrase bank (pain words, outcome words,
 objections) reused verbatim on every asset.
 
+**Done when:** a phrase bank exists with verbatim pain, outcome, and objection
+phrases, and the audience's awareness and sophistication stages are stated
+with the evidence behind them.
+
 ## Step 2 — Position
 
 Load [./references/positioning.md](./references/positioning.md). Run Dunford's
@@ -61,6 +74,10 @@ attributes clustered into value themes → which segment cares most → market
 category → one-paragraph positioning statement. Narrow the ICP until the page
 can truthfully say "for \<specific segment\>". A page for everyone converts
 for no one.
+
+**Done when:** a filled positioning statement names the target, the trigger,
+the category, the key benefit, and the alternative it beats — narrow enough
+that a page can truthfully say "for <segment>".
 
 ## Step 3 — Design the free model + the offer
 
@@ -71,6 +88,9 @@ refund window, freemium only with huge TAM. Price with a value metric, 1-3
 tiers (one price is fine at the start), founding-member pricing for honest
 launch urgency. Pull the four Hormozi levers before cutting price: outcome,
 likelihood, time, effort. Refuse fake countdowns — real scarcity only.
+
+**Done when:** an offer card states the free model, the price and its value
+metric, the founding terms, and the guarantee.
 
 ## Step 4 — Build the sales page
 
@@ -86,6 +106,10 @@ is THIS layer's job (VoC research, Step 2/3); the objection→FAQ worksheet
 (Part 1 mining / Part 2 page assembly) lives in the offer-page skill's
 assets — hand the filled mining half over with the page work.
 
+**Done when:** the handoff package for the offer-page skill is complete —
+phrase bank, positioning statement, offer card, proof ladder, and the mined
+objections (worksheet Part 1). No page copy is drafted in this skill.
+
 ## Step 5 — Wire proof, trust, and payment
 
 Load [./references/proof-and-trust.md](./references/proof-and-trust.md) and
@@ -97,6 +121,9 @@ Add an unconditional money-back guarantee + readable refund policy. Payments:
 EU solo founder default is a Merchant of Record (Paddle, or Stripe via Lemon
 Squeezy/Managed Payments — Stripe acquired Lemon Squeezy in 2024) so VAT and
 global sales tax are handled; test the full buy path before launch day.
+
+**Done when:** the proof plan lists only rungs usable today, and a real payment
+has travelled the full buy path end to end.
 
 ## Step 6 — Launch and distribute
 
@@ -113,6 +140,9 @@ sequence that primes launch day:
 [./references/waitlist-emails.md](./references/waitlist-emails.md); execute
 the two weeks with [./assets/launch-checklist.md](./assets/launch-checklist.md).
 
+**Done when:** a dated launch calendar exists and each channel has a post
+drafted in that channel's own rules.
+
 ## Step 7 — Activate
 
 Load [./references/activation.md](./references/activation.md). Find the aha
@@ -121,6 +151,9 @@ the five onboarding practices (desire-driven copy, progress, human welcome,
 bumpers, helpful empty states) and the 4-email trigger sequence. Personal
 check-in with every activated trial user — at 0→1, you ARE the sales team
 (PQL ~25% conversion vs 9% baseline, ProductLed 2022).
+
+**Done when:** the aha action is named, a time-to-value budget is set, and the
+trigger emails are written.
 
 ## Step 8 — Measure and iterate
 
@@ -132,6 +165,9 @@ top-down. A/B testing needs ~10k visitors per variant to detect a 20% lift —
 before that, qualitative only (watch sessions, email the leak) — do not A/B
 test noise. Feed every observed blocker back into the page FAQ and headline
 vocabulary: page, onboarding, and email are one conversation.
+
+**Done when:** the five events fire in analytics and the weekly ritual has a
+recurring slot.
 
 ## Mode: page teardown (page already exists)
 
