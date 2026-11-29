@@ -216,12 +216,12 @@ three gaps, in full detail:
 - **first-customers**: page-conversion and PLG numbers are pinned to their
   sources inline. Full re-verification pass 2026-11-29 — 57 claim checks
   against raw page bytes (three independent reader passes plus spot greps);
-  ten correction classes landed in the references: the Indie Hackers channel
+  corrections landed in the references: the Indie Hackers channel
   ranking was mis-summarized (the article ranks SEO first, as a
   second channel), ProductLed's benchmark page is a 2025 update (not a 2022
   survey) and its 9% is an average, the 40-60% never-return figure lives in
-  the Product-Led Playbook (not the pinned definition page), two stats with
-  no traceable source were dropped ("150+ teardowns", "85% more loyal", plus
+  the Product-Led Playbook (not the pinned definition page), three stats with
+  no traceable source were dropped ("150+ teardowns", "85% more loyal",
   "75% lost in week one"), the "94% design-related" first-impression claim
   was replaced by the Lindgaard 50 ms DOI, and the deleted live-chat block
   was restored with honest provenance. The payments reference records the

@@ -36,10 +36,11 @@ The boundary arms matter more than the positive one: `first-customers` is
 the skill that would silently absorb page work if offer-page's description
 drifted, and it named the split correctly in both directions.
 
-## Not yet run
+## Full battery
 
 - The full query set in `trigger-eval.json` (20 prompts, fresh session each)
-  — owner-gated on eval spend (TODO T75).
+  ran 2026-11-29, 20/20:
+  [../trigger-eval-2026-11-29.md](../trigger-eval-2026-11-29.md).
 
 Probes are a snapshot: a later description edit must re-run at least the
 three routing prompts above.
