@@ -117,8 +117,8 @@ instance of them for StatusHawk, not a second rulebook.
   build-in-public receipts (rung 3), interactive live demo status page —
   the product proving itself (rung 4), 3 beta quotes (rung 2).
 - 30-day unconditional money-back, one paragraph, linked at pricing.
-- Payments: EU solo founder → Merchant of Record (Lemon Squeezy 5% + 50¢,
-  verified 2026-10) so EU VAT is handled; full buy-path tested in live mode
+- Payments: EU solo founder → Merchant of Record (Paddle, 5% + 50¢,
+  verified 2026-11-29) so EU VAT is handled; full buy-path tested in live mode
   with a real card BEFORE launch day.
 
 ## Step 6 — Launch ([./channels-and-launch.md](./channels-and-launch.md))

@@ -22,15 +22,19 @@ protocol's honest-grading rules).
    Blinding note: the grading agent knows which arm is which (it dispatched
    them); assertions-based scoring with quoted evidence is the honest
    substitute for true blinding — grade BOTH arms completely before
-   comparing, and credit the baseline wherever it earns it.
+   comparing, and credit the baseline wherever it earns it. When a fresh
+   grader is available, hand it assertions + outputs only (the shape
+   `docs/doctrine-eval-protocol.md` requires) instead of grading your own arms.
 4. **Record the delta, not just the scores**: which assertions moved, and
    what the skill ADDS over good general knowledge. A skill that only
    matches the baseline on a topic its references don't cover is a finding
    about the references.
-5. **Persist**: both full outputs under
-   `evals/blind-compare-YYYY-MM-DD/{with_skill,baseline}/output.md` + the
-   grading table in the run record. An eval that lives only in the session
-   does not exist.
+5. **Persist the RAW transcript at dispatch time**: write each arm's report to
+   `evals/blind-compare-YYYY-MM-DD/{with_skill,baseline}/output.md` the moment
+   it arrives, before anything else — plus the grading table in the run
+   record. A summary condensed later from memory is a weaker artifact (the
+   2026-11-23 run's outputs are summaries; only its grading quotes are
+   verbatim). An eval that lives only in the session does not exist.
 
 ## Run 2026-11-23 (T92) — godup 0→1 task
 

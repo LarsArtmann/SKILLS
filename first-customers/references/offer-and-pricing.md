@@ -126,6 +126,8 @@ specifically need cash/validation NOW and cap the count (real scarcity again).
 - MOAT framework + Tettra case: <https://productled.com/blog/free-trial-vs-freemium>
 - PLG conversion benchmarks: <https://productled.com/blog/product-led-growth-benchmarks>
 - SaaStr freemium caution: <https://www.saastr.com/you-need-50-million-users-for-freemium-to-actually-work/>
-- Pricing model overview: <https://www.lemonsqueezy.com/blog/saas-pricing-models>
+- Value-metric pricing: ProfitWell/Paddle research direction, named in the
+  body above (practitioner research; no page pinned — verify before quoting a
+  figure).
 - Hormozi: _$100M Offers_ (2021) — value equation + guarantee stack are book
   content; cite the book, not blog summaries.

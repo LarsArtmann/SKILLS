@@ -121,8 +121,9 @@ the payments half of
 At zero customers the proof ladder is: founder identity (name/face/about) +
 build-in-public receipts + live demo + beta quotes — never fabricated counts.
 Add an unconditional money-back guarantee + readable refund policy. Payments:
-EU solo founder default is a Merchant of Record (Paddle, or Stripe via Lemon
-Squeezy/Managed Payments — Stripe acquired Lemon Squeezy in 2024) so VAT and
+EU solo founder default is a Merchant of Record (Paddle today, or Stripe
+Managed Payments once its eligibility review passes — Lemon Squeezy closed to
+new sign-ups in November 2026 and stops processing 2027-03-31) so VAT and
 global sales tax are handled; test the full buy path before launch day.
 
 **Done when:** the proof plan lists only rungs usable today, and a real payment

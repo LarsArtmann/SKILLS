@@ -61,25 +61,36 @@ traffic first, then page, then activation, then offer.
 
 The structural choice for a solo founder:
 
-|                   | Bare processor (Stripe directly)                                                                                                | Merchant of Record (Paddle, Lemon Squeezy)                                                                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| You are           | the seller of record                                                                                                            | the supplier; the MoR sells to the customer                                                                                                                                                                    |
-| Sales tax/VAT     | **you** register, collect, remit per country (EU: destination-based VAT via OSS for digital services; US: economic nexus rules) | MoR handles global sales tax/VAT/compliance ("global sales tax & compliance handled for you" — Lemon Squeezy)                                                                                                  |
-| Fraud/chargebacks | yours                                                                                                                           | largely MoR's risk ops                                                                                                                                                                                         |
-| Fees              | ~2.9%+30¢ class                                                                                                                 | MoR example: Lemon Squeezy **5% + 50¢/transaction** (verified 2026-10, [pricing](https://www.lemonsqueezy.com/pricing)); Paddle posts its current fees at [paddle.com/pricing](https://www.paddle.com/pricing) |
-| Control/branding  | full checkout control                                                                                                           | hosted checkout, less control                                                                                                                                                                                  |
+|                   | Bare processor (Stripe directly)                                                                                                | Merchant of Record (Paddle, Stripe Managed Payments)                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| You are           | the seller of record                                                                                                            | the supplier; the MoR sells to the customer                                                                                                                                                                 |
+| Sales tax/VAT     | **you** register, collect, remit per country (EU: destination-based VAT via OSS for digital services; US: economic nexus rules) | MoR handles global sales tax/VAT/compliance ("Start selling globally with Paddle as your Merchant of Record.")                                                                                            |
+| Fraud/chargebacks | yours                                                                                                                           | largely MoR's risk ops                                                                                                                                                                                      |
+| Fees              | ~2.9%+30¢ class                                                                                                                 | MoR example: Paddle **5% + 50¢ per checkout transaction** (verified 2026-11-29, [pricing](https://www.paddle.com/pricing)); Stripe Managed Payments publishes no fee yet                                  |
+| Control/branding  | full checkout control                                                                                                           | hosted checkout, less control                                                                                                                                                                               |
 
-2026 state of the market (verified 2026-10): **Stripe acquired Lemon Squeezy**
-(2024) and is converging it into **Stripe Managed Payments** (Lemon Squeezy
-blog: "Stripe acquires Lemon Squeezy", "2026 Update: Lemon Squeezy + Stripe
-Managed Payments") — i.e., Stripe itself now sells an MoR-style option.
-Paddle remains the major independent MoR. Fees and product boundaries shift
-quarterly: verify on the vendor pricing page before committing.
+State of the market (re-verified 2026-11-29): **Lemon Squeezy is closed to
+new sign-ups and stops processing payments on 2027-03-31** ("Saying goodbye
+to Lemon Squeezy", 2026-11-16) — never recommend it to a new founder. Its
+existing merchants move to **Stripe Managed Payments** — "Managed Payments is
+the Stripe merchant of record solution for payments, tax, fraud, disputes,
+and customer support", handling sales tax, VAT, and GST in more than 80
+countries, with all 27 EU member states among its supported business
+locations — or to another provider. Managed Payments is eligibility-gated:
+"Stripe determines access to Managed Payments based on an eligibility review
+that considers factors such as business type and geography", and it
+publishes no fee yet — promise neither instant access nor a price. Paddle
+remains the major independent MoR with self-serve sign-up. Fees and product
+boundaries shift quarterly: verify on the vendor pages before committing.
 
 Decision rule for an EU-based solo founder (Lars's default): **MoR** — EU VAT
 on digital services is destination-based from the first sale, and an MoR
-erases the entire registration/remittance surface for ~2 points of fee. Use a
-bare processor only if checkout customization or unit economics dominate.
+erases the entire registration/remittance surface for ~2 points of fee. Pick
+Paddle for self-serve sign-up today, Stripe Managed Payments once the
+eligibility review passes, or Gumroad for a one-off digital product (10% +
+50¢ per direct sale, merchant of record — verified 2026-11-29,
+[pricing](https://gumroad.com/pricing)). Use a bare processor only if
+checkout customization or unit economics dominate.
 
 ## Checkout checklist (conversion + trust)
 
@@ -103,11 +114,17 @@ bare processor only if checkout customization or unit economics dominate.
   <https://productled.com/book/playbook/chapter-5-frictionless-onboarding>
 - A/B sample-size arithmetic: standard two-proportion power calculation; see
   Evan Miller's classic essay <https://www.evanmiller.org/ab-testing/>
-- MoR definition + Stripe/Lemon Squeezy consolidation:
+- Lemon Squeezy closure: "Saying goodbye to Lemon Squeezy" (2026-11-16),
+  <https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy>;
+  earlier consolidation posts:
   <https://www.lemonsqueezy.com/blog/stripe-acquires-lemon-squeezy>,
-  <https://www.lemonsqueezy.com/blog/2026-update>,
-  <https://www.lemonsqueezy.com/reporting/merchant-of-record>
+  <https://www.lemonsqueezy.com/blog/2026-update>
+- Stripe Managed Payments (eligibility review, supported business locations,
+  no fee published — all verified 2026-11-29):
+  <https://docs.stripe.com/payments/managed-payments>,
+  <https://docs.stripe.com/payments/managed-payments/eligibility>
 - EU VAT for SaaS background: <https://www.lemonsqueezy.com/blog/eu-saas-vat>
-  (tax rules drift — confirm current obligations for your own situation)
+  (tax rules drift — confirm current obligations for your own situation; the
+  host shuts down 2027-03-31, so expect this link to die)
 - Vendor pricing pages (fees drift; check before committing):
-  <https://www.lemonsqueezy.com/pricing>, <https://www.paddle.com/pricing>
+  <https://www.paddle.com/pricing>, <https://gumroad.com/pricing>
