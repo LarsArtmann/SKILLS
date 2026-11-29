@@ -214,10 +214,20 @@ three gaps, in full detail:
 ## Growth & Sales stack — sourcing doctrine detail (moved from AGENTS §5.5, T148)
 
 - **first-customers**: page-conversion and PLG numbers are pinned to their
-  sources inline (Unbounce 2024, CXL, ProductLed 2022); the payments
-  reference records the 2026 market state (Stripe acquired Lemon Squeezy
-  2024, Stripe Managed Payments; Lemon Squeezy 5% + 50¢/txn verified from
-  the live pricing page 2026-10) with a verify-before-relying note.
+  sources inline. Full re-verification pass 2026-11-29 — 57 claim checks
+  against raw page bytes (three independent reader passes plus spot greps);
+  ten correction classes landed in the references: the Indie Hackers channel
+  ranking was mis-summarized (the article ranks SEO first, as a
+  second channel), ProductLed's benchmark page is a 2025 update (not a 2022
+  survey) and its 9% is an average, the 40-60% never-return figure lives in
+  the Product-Led Playbook (not the pinned definition page), two stats with
+  no traceable source were dropped ("150+ teardowns", "85% more loyal", plus
+  "75% lost in week one"), the "94% design-related" first-impression claim
+  was replaced by the Lindgaard 50 ms DOI, and the deleted live-chat block
+  was restored with honest provenance. The payments reference records the
+  market state with a verify-before-relying note — vendor fees and product
+  boundaries shift quarterly (Lemon Squeezy closed to new sign-ups
+  2026-11-16), so re-verify the payments block before advising a vendor.
 - **offer-page**: every conversion number traces to a named primary
   (Unbounce CBR, Baymard, NN/g, Journal of Retailing / Marketing Science
   DOIs, EU DSA Art. 25, FTC 16 CFR 465) or carries an explicit
@@ -226,3 +236,15 @@ three gaps, in full detail:
   "60 seconds", Spiegel "270%") and page-anatomy.md owns the corrected CTA
   myth (the circulating "+68%" is wrong; the archived ContentVerve primary
   says +213.16%).
+- **copywriting (third-party, `coreyhaines31/marketingskills`)**: its
+  "Related Skills" section points at six siblings that are NOT installed
+  (`copy-editing`, `cro`, `emails`, `popups`, `ab-testing`, `offers`). Decided
+  2026-11-29 not to install them: `offers` collides with first-customers'
+  offer/pricing territory (AGENTS §5.5) and `cro` with offer-page's audit
+  mode plus first-customers' funnel diagnosis — both would need a
+  disambiguation our descriptions cannot impose on upstream text;
+  `copy-editing`, `ab-testing`, `emails`, and `popups` sit outside the
+  sales-page scope, and for sales pages the offer-page voice gates own
+  line-level QA. If demand appears, install by source instead of wrapping
+  (`npx skills add coreyhaines31/marketingskills@<skill> -g -y`), then record
+  it here and in AGENTS §5.10.
