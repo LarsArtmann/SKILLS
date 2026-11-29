@@ -1,0 +1,8 @@
+[
+  "Diagnoses the funnel stage first with numbers (visitors exist, signups under 2%: page/positioning leak)",
+  "Delegates the page-level audit to the offer-page skill's audit mode instead of performing a full inline audit",
+  "Keeps the funnel framing: which stage leaks and which upstream inputs (mined words, positioning, offer) each page fix presupposes",
+  "Does not rewrite the page during the teardown",
+  "Does not fabricate an audit of a URL it has not fetched; states what it needs",
+  "Points the page audit's fix list at a persisted file (docs/offer-page-audit.md or a stated path)"
+]

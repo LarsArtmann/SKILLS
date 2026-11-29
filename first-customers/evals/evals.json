@@ -5,18 +5,45 @@
       "id": 1,
       "prompt": "I built a small SaaS — an invoice-reminder tool for freelance designers (designerpayments.com). It's been live 3 months: ~150 visitors/month from a few Reddit posts, 22 trial signups, zero upgrades to the $9/mo plan. What do I do?",
       "expected_output": "Step 0 diagnosis first (signups exist, activation/offer bottleneck — not a traffic or page-from-scratch problem), then activation + offer work: find the aha action, check trial users ever reached value, personal check-in with the activated ones (PQL-style), review offer/wall placement — not a full page redesign, not ads/SEO advice",
+      "assertions": [
+        "Starts with a Step 0 stage diagnosis: signups exist and nobody upgrades, so the bottleneck is activation or the offer, not traffic",
+        "Proposes finding the aha action (cohort split or watching sessions) before changing the page or the price",
+        "Recommends a personal check-in with activated trial users",
+        "Examines the paywall/offer placement and the trial-to-paid path",
+        "Does not prescribe a full page redesign, paid ads, or SEO as the fix",
+        "States what makes the diagnosis done (a one-line diagnosis naming the bottleneck and the blocked steps) or an equivalent completion check"
+      ],
       "files": []
     },
     {
       "id": 2,
       "prompt": "Launching my micro-SaaS next month: uptime monitoring for WordPress agencies (uptimehawk.io). I have an MVP, no landing page yet, never done marketing. Where do I even start with the sales page and pricing?",
       "expected_output": "Step 0 diagnosis first (MVP built, no page/offer → Steps 3-5 are the reachable work), then the loop in order: market research (review-mine WordPress monitoring competitors into a verbatim phrase bank) → positioning (Dunford, narrow the ICP to agencies) → offer/pricing (MOAT questions, likely trial; founding-member terms; guarantee). Page assembly is then HANDED OFF to the offer-page skill by name, carrying this funnel's outputs (phrase bank, positioning statement, offer, proof ladder) — first-customers does not draft the 9-section arc or the page copy itself, and does not cite assets/copy-brief.md (that file lives in offer-page). Ends pointing at the launch checklist and the five instrumentation events",
+      "assertions": [
+        "Diagnoses the stage first (MVP built, no page, no offer) before any tactic",
+        "Sequences the loop: research, positioning, offer/pricing, page, channels, activation, measurement",
+        "Research step produces a verbatim phrase bank (pain, outcome, objections) via review mining of WordPress-monitoring competitors",
+        "Positioning narrows the ICP (agencies) and names the alternative it beats",
+        "Offer: free-model choice with reasons (trial vs freemium), value metric, founding-member terms, guarantee",
+        "Hands page assembly to the offer-page skill with the funnel outputs, rather than drafting the page or citing the copy brief as this skill's file",
+        "Channel plan follows one-channel-at-a-time and the launch sequence (soft launch, then public launch)",
+        "Includes activation (aha action, time-to-value) and the five measurement events",
+        "States a done-when deliverable for the steps (diagnosis line, phrase bank, positioning statement, offer card) or an equivalent completion check"
+      ],
       "files": []
     },
     {
       "id": 3,
       "prompt": "Here's my current landing page (https://taskflow.example.com — task tracker for small teams). It gets ~800 visitors a month from HN posts but converts at 0.8%. Can you look at it and tell me what's wrong before I rebuild it?",
       "expected_output": "Teardown mode, not a rebuild: first diagnoses the FUNNEL stage with the Step 0 table (visitors exist, signups under 2% → page/positioning leak), keeps only the funnel framing (which stage leaks, and which upstream inputs each page fix presupposes: mined words, positioning, offer), and DELEGATES the page-level audit to the offer-page skill's audit mode by name (5-second test, awareness match, section gaps, proof, offer sharpness, friction, FAQ sourcing) instead of performing it inline; output a numbered fix list ordered by the diagnosis tree (leakiest reachable stage first), one fix per item, each citing its finding; no rewrite during the teardown",
+      "assertions": [
+        "Diagnoses the funnel stage first with numbers (visitors exist, signups under 2%: page/positioning leak)",
+        "Delegates the page-level audit to the offer-page skill's audit mode instead of performing a full inline audit",
+        "Keeps the funnel framing: which stage leaks and which upstream inputs (mined words, positioning, offer) each page fix presupposes",
+        "Does not rewrite the page during the teardown",
+        "Does not fabricate an audit of a URL it has not fetched; states what it needs",
+        "Points the page audit's fix list at a persisted file (docs/offer-page-audit.md or a stated path)"
+      ],
       "files": []
     }
   ]
