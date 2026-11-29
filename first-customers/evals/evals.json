@@ -10,13 +10,13 @@
     {
       "id": 2,
       "prompt": "Launching my micro-SaaS next month: uptime monitoring for WordPress agencies (uptimehawk.io). I have an MVP, no landing page yet, never done marketing. Where do I even start with the sales page and pricing?",
-      "expected_output": "The loop in order: market research (review-mine WordPress monitoring competitors) → positioning (Dunford, narrow the ICP) → offer/pricing (MOAT questions, likely trial; founding-member terms) → 9-section page architecture with awareness-stage-matched headline — then hand prose to the copywriting skill via assets/copy-brief.md rather than writing final copy inline; ends pointing at the launch checklist",
+      "expected_output": "Step 0 diagnosis first (MVP built, no page/offer → Steps 3-5 are the reachable work), then the loop in order: market research (review-mine WordPress monitoring competitors into a verbatim phrase bank) → positioning (Dunford, narrow the ICP to agencies) → offer/pricing (MOAT questions, likely trial; founding-member terms; guarantee). Page assembly is then HANDED OFF to the offer-page skill by name, carrying this funnel's outputs (phrase bank, positioning statement, offer, proof ladder) — first-customers does not draft the 9-section arc or the page copy itself, and does not cite assets/copy-brief.md (that file lives in offer-page). Ends pointing at the launch checklist and the five instrumentation events",
       "files": []
     },
     {
       "id": 3,
       "prompt": "Here's my current landing page (https://taskflow.example.com — task tracker for small teams). It gets ~800 visitors a month from HN posts but converts at 0.8%. Can you look at it and tell me what's wrong before I rebuild it?",
-      "expected_output": "Teardown mode, not a rebuild: audit in the prescribed order (5-second test, headline vs awareness stage, 9-section arc gaps, proof claimed vs legitimately available, offer sharpness, friction, FAQ sourced from research), output a numbered fix list ordered by the diagnosis tree (leakiest reachable stage first), each fix citing its finding; no full rewrite during teardown",
+      "expected_output": "Teardown mode, not a rebuild: first diagnoses the FUNNEL stage with the Step 0 table (visitors exist, signups under 2% → page/positioning leak), keeps only the funnel framing (which stage leaks, and which upstream inputs each page fix presupposes: mined words, positioning, offer), and DELEGATES the page-level audit to the offer-page skill's audit mode by name (5-second test, awareness match, section gaps, proof, offer sharpness, friction, FAQ sourcing) instead of performing it inline; output a numbered fix list ordered by the diagnosis tree (leakiest reachable stage first), one fix per item, each citing its finding; no rewrite during the teardown",
       "files": []
     }
   ]

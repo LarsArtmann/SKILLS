@@ -25,8 +25,10 @@ sample need but not by 100×.
 No visitors (<100/mo)        → CHANNEL problem. Nothing on the page matters yet.
                                 → references/channels-and-launch.md
 Visitors, no signups (<2%)   → PAGE/positioning problem.
-                                → check: 5-second clarity, awareness-stage match,
+                                → quick check: 5-second clarity, awareness-stage match,
                                   reading level, one CTA, proof, speed
+                                → full audit: run the offer-page skill (audit mode);
+                                  it writes the fix list to disk
 Signups, no activation       → ONBOARDING problem (40-60% never return).
                                 → references/activation.md; watch 5 sessions
 Activated, no upgrade (<5%)  → OFFER/wall problem.
