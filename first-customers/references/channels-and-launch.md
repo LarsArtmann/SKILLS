@@ -1,16 +1,25 @@
 # Channels & Launch — Where the First Customers Come From
 
-The aggregate answer from 497 Indie Hackers founder interviews: the first 10
-paying customers come overwhelmingly from a **nameable, reachable group — warm
-network plus one niche community you already participate in — plus a launch
-spike**. Paid ads and SEO pay later, not at 0→1
-([channel analysis](https://www.indiehackers.com/post/11-marketing-channels-that-consistently-work-for-founders-rBltLPaWjLQ9xHZiSqOW)).
+What 497 Indie Hackers founder interviews actually show — channels ordered
+by how often founders mention them: SEO-after-another-channel first ("most
+founders talked about SEO"), then launch platforms (Product Hunt, BetaList),
+app marketplaces, subreddits, cold email, "powered by" marketing, Hacker
+News, SEO-from-day-one, proactive word of mouth, software directories, and
+freelancing marketplaces
+([channel analysis](https://www.indiehackers.com/post/11-marketing-channels-that-consistently-work-for-founders-rBltLPaWjLQ9xHZiSqOW);
+criteria: 5+ founders per channel; re-verified from the raw page 2026-11-29).
+Mention frequency is not a 0→1 recipe — most interviewees were already past
+their first customers. The sequence this skill teaches — **warm network, then
+one niche community you already participate in, then a launch spike** — is
+practitioner doctrine (30x500's "sell to people who already pay", Rob
+Walling's stair-step), not this dataset. Paid ads and SEO pay later, not at
+0→1.
 
 ## Channel decision (audience you already have?)
 
 | Situation                                           | First channel                                                     | Second                             |
 | --------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------- |
-| You have an audience/followers/list                 | Launch post to them (email ≈ 19.3% LP conversion — Unbounce 2024) | Product Hunt after the soft launch |
+| You have an audience/followers/list                 | Launch post to them (email is the highest-converting channel, 19.3% on average — Unbounce 2024) | Product Hunt after the soft launch |
 | No audience, niche community exists for the problem | Participate (weeks), then share as a member                       | Directories                        |
 | No audience, no community, B2B                      | Founder cold outreach (personalized, tiny volume)                 | Communities of your ICP            |
 | Developer tool                                      | Show HN + relevant subreddits                                     | Open source a piece                |

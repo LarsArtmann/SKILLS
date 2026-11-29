@@ -176,9 +176,11 @@ funnel never reaches. If the leak is the page itself, run the **offer-page**
 skill's audit mode (5-second test, awareness match, section gaps, proof
 claimed vs legitimately available, offer sharpness, friction, FAQ sourcing)
 and keep only the funnel framing here: which stage leaks, and which upstream
-inputs (mined words, positioning, offer) each page fix presupposes. Output: a
-numbered fix list ordered by the diagnosis tree — leakiest reachable stage
-first, one fix per item, each citing the finding that motivated it. Do not
+inputs (mined words, positioning, offer) each page fix presupposes. The page
+audit's fix-list file (written by the offer-page skill's audit mode, default
+`docs/offer-page-audit.md`) carries this stage diagnosis in its provenance
+header, so one artifact holds both the funnel framing and the page findings,
+ranked leakiest reachable stage first. Do not
 rewrite the page during a teardown; that is Step 4 (or the copywriting skill,
 for prose) after the user picks fixes.
 
