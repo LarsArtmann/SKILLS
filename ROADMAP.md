@@ -346,16 +346,18 @@ These are blockers that need a human decision before they can become tasks:
   AGENTS §5.10. Still open from the same batch: float on `npx … update` vs pin
   `computedHash` in `~/skills-lock.json`, and whether this Go-heavy repo's
   README should mention a web-platform skill at all.
-- **offer-page eval spend** (`2026-11-10_01-01` g2): run the full eval battery
-  now (trigger-eval + negative probes + two-arm build eval — several subagent
-  sessions of spend), or age the skill on real page work first and only fix
-  transcript persistence? Held in T75.
+- **offer-page eval spend** (`2026-11-10_01-01` g2) — resolved 2026-11-29:
+  the owner's "make sure our SKILLS are superb" unblocked the spend; the
+  battery ran on glm-5.3-flash (trigger battery 20/20; paired new-vs-old build
+  and audit evals with independent grading under
+  `offer-page/evals/iteration-2/`). T75 closed.
 - **offer-page scope** (`2026-11-10_01-01` g3): grow a non-SaaS walkthrough
   (course / service page), or stay lean as built? Product-direction call.
-- **Deleted live-chat guidance** (`2026-11-10_01-01` g1): restore the
-  Forrester/CampaignMonitor live-chat conversion block into first-customers,
-  or was it fair to cut during the anatomy move? The session deleted content
-  it did not author without asking. Held in T71.
+- **Deleted live-chat guidance** (`2026-11-10_01-01` g1) — resolved
+  2026-11-29: restored into `first-customers/references/proof-and-trust.md`
+  (Reachability section) with verified provenance — a Campaign Monitor vendor
+  page whose live URL now returns 403, checked against a 2026-11-01 archive
+  snapshot; only the 50% stat is attributed there (Forrester). T71 closed.
 - **synthetic.new quota exhaustion** (`2026-10-24_18-49` f39): investigate +
   billing/upgrade decision — spend appetite is the owner's, not discoverable.
 - **Version-train triangle boundary** (`2026-10-17` §g, routed 2026-11-10):

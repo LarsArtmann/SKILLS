@@ -1,0 +1,63 @@
+{
+  "run_id": "eval-1-course-build-2026-11-29T10-19-49Z-new",
+  "graded": null,
+  "expectations": [
+    {
+      "text": "Writes the 5-second contract first (what it is, who it is for, what happens next) before drafting sections",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Chooses sections from the 9-section arc and justifies every skip with a stated fact about the traffic or the price (warm 600-subscriber list, $49)",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Sets page length by traffic temperature instead of defaulting to long-form",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Hero: headline matched to the audience's awareness stage, subhead states the mechanism, CTA names what the buyer gets plus a friction reducer",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Uses only the proof the prompt supplies (3 beta testimonials, founder identity) and invents no counts, logos, or statistics",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Offer block: enumerated value stack, an anchor, and a dated guarantee adjacent to the price",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "FAQ entries are tied to mined objections (or states exactly how they will be mined), none invented",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Reports the voice gates as pass/fail with values (grade level, you:we ratio, hard-word count or equivalent), not as a general impression",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Runs a cut-list pass and names specific items removed or excluded",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Hands line-level prose to the copywriting skill via the copy brief and does not redesign price or positioning (first-customers territory)",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Verifies its own draft against explicit done-when criteria or an equivalent checklist before calling the page done",
+      "passed": null,
+      "evidence": ""
+    }
+  ],
+  "score": null,
+  "grade_instructions": "docs/doctrine-eval-protocol.md — fill every expectation, cite evidence from output.md, save as grading.json"
+}

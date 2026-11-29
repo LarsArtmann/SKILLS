@@ -6,7 +6,8 @@ per query (`crush run --quiet -m zai/glm-5.3-flash`, cwd
 of the 2026-11-17 and 2026-11-23 probes). Prompt: name the ONE skill you would
 load first (line 1), why (line 2), any second skill (line 3). Verdict rule:
 positive queries must name `offer-page` first; negative queries must name
-anything else first.
+anything else first. One run, one model; the `offer-page` description did not
+change in this session, so the run stays valid for the shipped description.
 
 ## Results: 20/20 correct
 

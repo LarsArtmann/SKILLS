@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-11-29T10:25:03Z",
+  "arm": "new",
+  "pair_id": "eval-1-course-build-2026-11-29T10-19-49Z",
+  "eval_dir": "/home/lars/projects/SKILLS/offer-page/evals/iteration-2/eval-1-course-build",
+  "cwd": "/tmp/tmp.TKzzM3ow9K",
+  "skill_dir": "/home/lars/projects/SKILLS/offer-page",
+  "skill_ref": "WORKTREE",
+  "model": "zai/glm-5.3-flash",
+  "prompt_sha256": "3004d47a9d99117c4f242700926a18b6732c803132ff0058a96c1992ee328360",
+  "exit_code": 0,
+  "duration_seconds": 278,
+  "harness": "crush run --quiet (fresh non-interactive session)"
+}
