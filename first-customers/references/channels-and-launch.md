@@ -24,8 +24,10 @@ Walling's stair-step), not this dataset. Paid ads and SEO pay later, not at
 | No audience, no community, B2B                      | Founder cold outreach (personalized, tiny volume)                 | Communities of your ICP            |
 | Developer tool                                      | Show HN + relevant subreddits                                     | Open source a piece                |
 
-One channel at a time (Rob Walling's stair-stepper rule) until it produces a
-repeatable number of customers, then add the second.
+One channel at a time — Rob Walling's stair-step rule: grow the first channel
+until it plateaus, then add the next ("focus on figuring out one way of
+generating customers, instead of trying to master all the different traffic
+channels at once").
 
 ## Soft launch → public launch sequence
 
@@ -44,9 +46,11 @@ repeatable number of customers, then add the second.
 
 ## Product Hunt
 
-- Numbers to expect: ~10k visits from a good launch, <10% of them even try the
-  product (levels.io experience) — PH is a spike + badge + backlink, not a
-  business.
+- Numbers to expect: a good launch is on the order of 10k visits, of which
+  few try the product (levels.io's reported experience in _MAKE_; the book's
+  online text is deliberately obfuscated, so the wording could not be
+  re-verified 2026-11-29 — treat it as a practitioner's ballpark): PH is a
+  spike + badge + backlink, not a business.
 - Mechanics: launch early in the day PT so the full day accumulates
   engagement; the maker posts a first comment telling the build story; answer
   every comment for 24h; badge on the site afterward.

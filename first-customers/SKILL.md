@@ -8,10 +8,13 @@ description: >-
   10 paying users", "nobody is signing up", "nobody buys", "not converting",
   "launch my SaaS", "validate demand", "pre-sell", "waitlist", "freemium vs
   free trial", "lifetime deal?", "Product Hunt launch", "build in public",
-  "0 to 1 sales". This skill owns the strategy, the offer, and the measurement
-  loop. For BUILDING or REWRITING the sales/offer/landing/pricing page itself
-  use the offer-page skill; for page prose polish use copywriting; for docs
-  site deployment use website-launch; for promo videos use product-launch-video.
+  "0 to 1 sales". Pre-traction only: churn or retention at hundreds of
+  customers, A/B testing at scale, and pitching services (agency client
+  outreach) are out of scope. This skill owns the strategy, the offer, and the
+  measurement loop. For BUILDING or REWRITING the sales/offer/landing/pricing
+  page itself use the offer-page skill; for page prose polish use copywriting;
+  for docs site deployment use website-launch; for promo videos use
+  product-launch-video.
 metadata:
   tags: sales, saas, conversion, pricing, launch, marketing, indie, growth
 allowed-tools: view bash edit write fetch grep

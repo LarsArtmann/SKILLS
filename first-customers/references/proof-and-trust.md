@@ -69,14 +69,30 @@ Also reverse non-money risk: free tier/trial ("no card required"), data export
 on every plan, one-click cancel. "Easy to leave" paradoxically makes staying
 cheap to choose.
 
+## Reachability — answer the pre-sale question where it is asked
+
+Visitors with an unanswered question leave instead of emailing: about half of
+adults abandon a purchase when they cannot get a quick answer (attributed to
+Forrester by the page below). A live chat you actually answer is the direct
+fix — a typical lift of about 20%, with chatters roughly 2.8× more likely to
+buy (same page; those two numbers carry no named study there, so treat them
+as directional; the live page returns 403 — verified from a 2026-11-01
+archive snapshot). For a solo founder the honest version of the same lever
+is any channel with a stated response time: a chat widget on during your
+hours, or a "reply from me within one business day" line next to the CTA.
+Never mount a widget nobody answers — it turns the trust asset into evidence
+of absence. Page-level placement belongs to the offer-page skill (its cut
+list bans the chatbot PRICE WALL, not chat).
+
 ## Trust signals that carry weight (and the ones that don't)
 
 Carry weight:
 
 - Real founder identity: name + face + about page with history. For solo
-  products this is the #1 trust asset — 89% say video/product quality affects
-  brand trust (Wyzowl 2026) and design quality dominates first impressions
-  (94% of first impressions are design-related, cited via CXL).
+  products this is the #1 trust asset — 89% of consumers say video quality
+  affects how much they trust a brand (Wyzowl 2026, re-verified 2026-11-29),
+  and visual credibility is judged in 50 milliseconds (Lindgaard et al. 2006,
+  [doi](https://doi.org/10.1080/01449290500330448)).
 - Policy pages that exist and are readable: privacy, terms, refund. Absence
   reads as amateur at checkout.
 - Security page for anything touching customer data: where data lives, who can
@@ -103,7 +119,14 @@ provider's known mark (Stripe/PayPal) at checkout is the one that matters.
 - Copyhackers VoC/testimonial extraction questions:
   <https://copyhackers.com/2022/06/copywriting-research/>
 - Wyzowl trust/video stats: <https://www.wyzowl.com/video-marketing-statistics/>
-- Design-first-impressions stat via CXL hero-image research:
-  <https://cxl.com/blog/hero-image/>
+- First-impression speed: Lindgaard et al. 2006, _Behaviour & Information
+  Technology_ 25(2), <https://doi.org/10.1080/01449290500330448> (title via
+  Crossref, 2026-11-29). The "94% of first impressions are design-related"
+  figure that used to sit here was not found on the CXL page it was pinned
+  to, live or archived, and was dropped 2026-11-29.
+- Live-chat numbers: Campaign Monitor knowledge base,
+  <https://www.campaignmonitor.com/resources/knowledge-base/how-much-does-live-chat-increase-conversions/>
+  (vendor page citing unnamed primary studies; only the 50% figure is
+  attributed there, to Forrester).
 - Basecamp guarantee history: 37signals/_Rework_ and basecamp.com pricing page
   (book-level citation; verify current terms on the live site before quoting).
