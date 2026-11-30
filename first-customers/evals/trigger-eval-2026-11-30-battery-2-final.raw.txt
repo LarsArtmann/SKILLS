@@ -122,3 +122,17 @@ First: website-launch
 Why: It owns the docs-site-for-Go-project deployment pattern including Firebase Hosting, DNS, and custom domain go-live.
 Also: none
 
+=== q18 | should_trigger=false | exit=0 | seconds=50 | 2026-11-30T03:04:19+01:00
+Q: make a 30 second promo video for my app launch, something with the UI and a voiceover
+A:
+First: product-launch-video
+Why: The request is a 30-second app-launch promo video with UI, which is exactly this skill's trigger (app launches, product demos, promo videos).
+Also: media-use
+
+=== q19 | should_trigger=false | exit=0 | seconds=71 | 2026-11-30T03:05:30+01:00
+Q: our monthly churn went from 2% to 7% at 400 customers, how do I diagnose and fix retention before it kills us
+A:
+First: first-customers
+Why: It owns funnel/activation diagnosis and churn triggers in the sales loop, though 400-customer churn sits at the edge of its stated pre-traction scope.
+Also: none
+
