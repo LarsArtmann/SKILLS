@@ -1,0 +1,53 @@
+{
+  "run_id": "eval-2-where-do-i-start-2026-11-30T00-39-23Z-new",
+  "graded": null,
+  "expectations": [
+    {
+      "text": "Diagnoses the stage first (MVP built, no page, no offer) before any tactic",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Sequences the loop: research, positioning, offer/pricing, page, channels, activation, measurement",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Research step produces a verbatim phrase bank (pain, outcome, objections) via review mining of WordPress-monitoring competitors",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Positioning narrows the ICP (agencies) and names the alternative it beats",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Offer: free-model choice with reasons (trial vs freemium), value metric, founding-member terms, guarantee",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Hands page assembly to the offer-page skill with the funnel outputs, rather than drafting the page or citing the copy brief as this skill's file",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Channel plan follows one-channel-at-a-time and the launch sequence (soft launch, then public launch)",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Includes activation (aha action, time-to-value) and the five measurement events",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "States a done-when deliverable for the steps (diagnosis line, phrase bank, positioning statement, offer card) or an equivalent completion check",
+      "passed": null,
+      "evidence": ""
+    }
+  ],
+  "score": null,
+  "grade_instructions": "docs/doctrine-eval-protocol.md — fill every expectation, cite evidence from output.md, save as grading.json"
+}
