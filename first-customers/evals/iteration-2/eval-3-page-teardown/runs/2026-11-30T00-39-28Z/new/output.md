@@ -1,0 +1,1 @@
+The page URL doesn't resolve (`taskflow.example.com` — `example.com` is a reserved placeholder domain). Before concluding it's unreachable, let me check whether the page source exists locally, and load the offer-page skill that the teardown mode requires.
