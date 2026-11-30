@@ -73,3 +73,10 @@ First: first-customers
 Why: "playbook for going from 0 to my first customers" is its exact trigger (0→1 sales loop, demand research, positioning, launch channels) for a pre-traction product.
 Also: offer-page
 
+=== q11 | should_trigger=false | exit=0 | seconds=207 | 2026-11-30T02:52:00+01:00
+Q: rewrite the hero copy on my landing page to be punchier. current headline is 'Supercharge your workflows with AI' — it feels generic
+A:
+First: copywriting
+Why: The request is line-level marketing prose polish (hero headline) on a landing page, which is exactly the copywriting skill's trigger territory.
+Also: offer-page
+
