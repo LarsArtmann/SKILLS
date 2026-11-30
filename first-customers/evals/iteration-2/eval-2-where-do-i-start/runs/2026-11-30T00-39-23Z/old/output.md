@@ -1,0 +1,1 @@
+Skill loaded. User's stage per Step 0: "Built, no page/offer" → Steps 3–5, with Steps 1–2 as prerequisites before any copy. Loading the directed references:
