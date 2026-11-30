@@ -37,6 +37,11 @@ artifact exists and the next step could consume it. All nine deliverables,
 shown filled for a fictional product: the Deliverables checklist at the end of
 [./references/worked-example.md](./references/worked-example.md).
 
+When you lay the loop out for a user (a plan, a calendar, a sequence table),
+include every step the diagnosis leaves reachable — activation and
+measurement included — each with its Done-when deliverable, and mark the
+steps that wait on an earlier one.
+
 ## Step 0 — Diagnose the stage first
 
 Ask: what exists today (product? page? traffic? signups? payers?). Then jump
