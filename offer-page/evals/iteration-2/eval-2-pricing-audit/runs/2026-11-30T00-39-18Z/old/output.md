@@ -1,1 +1,1 @@
-Skill loaded, references read. Now I'll fetch the actual page before auditing.
+Skill loaded, references read. Now I'll fetch the actual page before auditing.The live page doesn't match your description — that changes the audit. Fetching done; running the skill's audit sequence on what's actually deployed.
