@@ -1,0 +1,1 @@
+Skill and references loaded. Now reading the page and checking the folder for context.
