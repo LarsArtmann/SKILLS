@@ -8,4 +8,7 @@ Skill loaded, all four references read. Page audited against the 8-step audit pr
 4. **Verify-or-cut the proof** — "10,000+ developers" on a product shipping next week, plus a testimonial signed "A." saying "Pretty good." Fabricated counts carry FTC 16 CFR 465 exposure.
 5. **Add a guarantee** — zero risk reversal anywhere on the page.
 6. **Rewrite the hero** — "Choose a plan" makes no promise; the subhead hand-counts at ~grade 20 (required ≤7) and says "at scale" to an audience of small dev teams.
-7. **Cut the
+7. **Cut the 8-link nav** to logo + one CTA; **one goal** per page ("Start free" vs "Sign Up" are two journeys).
+8. Then: missing mechanism/demo section, invented FAQ (all 3 entries fail the sourcing gate), fixed 4-column grid breaks on mobile, no disqualifier.
+
+Also worth noting: the "How do I sign up?" FAQ answering "Click any Sign Up button" is your CTA confusion leaking into the FAQ. Say the word and I'll start applying the fixes you pick.

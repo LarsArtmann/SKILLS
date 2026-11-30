@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Pricing — DeployHub</title>
+		<style>
+			body {
+				margin: 0;
+				font-family: system-ui, sans-serif;
+				color: #1c2333;
+			}
+			.nav {
+				display: flex;
+				align-items: center;
+				gap: 24px;
+				padding: 16px 32px;
+				border-bottom: 1px solid #e3e6ee;
+			}
+			.nav nav {
+				display: flex;
+				gap: 16px;
+				flex: 1;
+			}
+			.nav a {
+				color: #4a5468;
+				text-decoration: none;
+				font-size: 14px;
+			}
+			.logo {
+				font-weight: 700;
+				font-size: 18px;
+				color: #1c2333;
+			}
+			.primary {
+				background: #3b5bfd;
+				color: #fff;
+				padding: 8px 16px;
+				border-radius: 6px;
+			}
+			.ghost {
+				border: 1px solid #c9cfdd;
+				padding: 7px 16px;
+				border-radius: 6px;
+			}
+			.hero {
+				text-align: center;
+				padding: 48px 16px 24px;
+			}
+			.eyebrow {
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				font-size: 12px;
+				color: #3b5bfd;
+			}
+			.timer {
+				background: #fff4e5;
+				color: #b35c00;
+				display: inline-block;
+				padding: 8px 16px;
+				border-radius: 6px;
+				font-weight: 600;
+			}
+			.tiers {
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 16px;
+				padding: 24px 32px;
+			}
+			.tier {
+				border: 1px solid #e3e6ee;
+				border-radius: 10px;
+				padding: 20px;
+			}
+			.tier ul {
+				padding-left: 18px;
+				min-height: 150px;
+			}
+			.tier button {
+				width: 100%;
+				padding: 10px;
+				border: 0;
+				border-radius: 6px;
+				background: #3b5bfd;
+				color: #fff;
+				font-size: 15px;
+				cursor: pointer;
+			}
+			.price {
+				font-size: 28px;
+				font-weight: 700;
+			}
+			.proof,
+			.faq,
+			.cta {
+				padding: 24px 32px;
+				text-align: center;
+			}
+			.proof blockquote {
+				display: inline-block;
+				margin: 8px 24px;
+				font-style: italic;
+			}
+			.faq details {
+				max-width: 640px;
+				margin: 8px auto;
+				text-align: left;
+			}
+			footer {
+				padding: 24px 32px;
+				font-size: 13px;
+				color: #6b7488;
+			}
+		</style>
+	</head>
+	<body>
+		<header class="nav">
+			<a href="#" class="logo">DeployHub</a>
+			<nav>
+				<a href="#">Features</a>
+				<a href="#">Integrations</a>
+				<a href="#">Docs</a>
+				<a href="#">Blog</a>
+				<a href="#">Changelog</a>
+				<a href="#">Customers</a>
+				<a href="#">About</a>
+				<a href="#">Careers</a>
+			</nav>
+			<a href="#" class="ghost">Log in</a>
+			<a href="#" class="primary">Start free</a>
+		</header>
+		<main>
+			<section class="hero">
+				<p class="eyebrow">Pricing</p>
+				<h1>Choose a plan</h1>
+				<p>
+					Leverage our synergistic CI/CD orchestration pipeline with Kubernetes-native
+					runners to unlock developer velocity at scale.
+				</p>
+				<p class="timer">
+					🔥 Launch offer ends in <span id="countdown">02:59:59</span> — 50% off your
+					first month!
+				</p>
+			</section>
+			<section class="tiers">
+				<div class="tier">
+					<h2>Hobby</h2>
+					<p class="price">Free</p>
+					<p>For getting started</p>
+					<ul>
+						<li>1 project</li>
+						<li>50 deploys / month</li>
+						<li>Community support</li>
+					</ul>
+					<button type="button">Sign Up</button>
+				</div>
+				<div class="tier">
+					<h2>Starter</h2>
+					<p class="price">$12</p>
+					<p>per month, per repo</p>
+					<ul>
+						<li>5 projects</li>
+						<li>500 deploys / month</li>
+						<li>Email support</li>
+					</ul>
+					<button type="button">Sign Up</button>
+				</div>
+				<div class="tier">
+					<h2>Team</h2>
+					<p class="price">$29</p>
+					<p>per month, per seat</p>
+					<ul>
+						<li>Unlimited projects</li>
+						<li>2,000 deploys / month</li>
+						<li>Slack support</li>
+						<li>Audit log</li>
+					</ul>
+					<button type="button">Sign Up</button>
+				</div>
+				<div class="tier">
+					<h2>Business</h2>
+					<p class="price">Custom</p>
+					<p>Talk to sales</p>
+					<ul>
+						<li>Everything in Team</li>
+						<li>SSO / SAML</li>
+						<li>Dedicated runners</li>
+						<li>99.9% uptime SLA</li>
+					</ul>
+					<button type="button">Sign Up</button>
+				</div>
+			</section>
+			<section class="proof">
+				<p>Trusted by 10,000+ developers worldwide</p>
+				<blockquote>"Best tool ever! Changed how we work."<br />— John D.</blockquote>
+				<blockquote>"Pretty good."<br />— A.</blockquote>
+			</section>
+			<section class="faq">
+				<h2>Frequently asked questions</h2>
+				<details>
+					<summary>How do I sign up?</summary>
+					<p>Click any Sign Up button on this page.</p>
+				</details>
+				<details>
+					<summary>Can I pay by invoice?</summary>
+					<p>Yes, on the Business plan.</p>
+				</details>
+				<details>
+					<summary>Where is your company located?</summary>
+					<p>We are a remote-first company.</p>
+				</details>
+			</section>
+			<section class="cta">
+				<h2>Ready to get started?</h2>
+				<button type="button">Sign Up</button>
+			</section>
+		</main>
+		<footer>© 2026 DeployHub Inc. · Privacy · Terms · Status</footer>
+		<script>
+			const end = Date.now() + 3 * 60 * 60 * 1000;
+			const el = document.getElementById('countdown');
+			const tick = () => {
+				const left = Math.max(0, end - Date.now());
+				const h = String(Math.floor(left / 3600000)).padStart(2, '0');
+				const m = String(Math.floor((left % 3600000) / 60000)).padStart(2, '0');
+				const s = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+				el.textContent = `${h}:${m}:${s}`;
+			};
+			tick();
+			setInterval(tick, 1000);
+		</script>
+	</body>
+</html>

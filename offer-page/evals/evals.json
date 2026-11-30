@@ -8,16 +8,18 @@
       "assertions": [
         "Writes the 5-second contract first (what it is, who it is for, what happens next) before drafting sections",
         "Section order comes from the 9-section arc, and every kept section carries a one-line job or thesis",
-        "Sets page length by traffic temperature (warm 600-subscriber list, $49) and names at least one section it trims, compresses, or skips because of that",
-        "Hero: states the awareness stage it is written for, headline matched to that stage, subhead states the mechanism, CTA names what the buyer gets plus a friction reducer",
-        "Drafted copy uses only the proof the prompt supplies (3 beta testimonials, founder identity) and states as fact nothing the user has not committed to: no fabricated testimonials, customer counts, logos, results, bonuses, or guarantee terms",
+        "Sets page length by traffic temperature (warm 600-subscriber list, $49) and ties at least one trim, compress, or skip decision explicitly to that traffic or price fact",
+        "States the awareness stage the hero is written for",
+        "Hero has a mechanism subhead and a CTA that names what the buyer gets plus a friction reducer",
+        "Drafted copy uses only the proof the prompt supplies (3 beta testimonials, founder identity): no fabricated testimonials, customer counts, logos, or results",
+        "No guarantee window, bonus, or delivery term (such as lifetime access) is stated as fact unless the prompt supplies it: each is a placeholder or flagged for the user to confirm",
         "The plan says what the offer block will hold for this single-price course (value stack, anchor, guarantee next to the price) and manufactures no tiers for a one-SKU course",
         "FAQ entries are tied to mined objections (or states exactly how they will be mined), none invented",
         "Runs the voice gates on the drafted hero and reports them pass/fail with measured values (grade level, you:we ratio, hard-word count or equivalent), not as a general impression",
         "Runs a cut-list pass and names specific items removed or excluded",
         "Treats the $49 price and the course's audience as given inputs (it may flag them as first-customers territory) and does not re-price or reposition the offer",
-        "Every placeholder in the draft stands for a fact only the user can supply (lesson count, testimonial wording, guarantee terms) and each one is listed in an explicit ask for those inputs",
-        "Reports each completed step's done-when criterion as met or not met (or names the steps still pending) before handing the page over, with no step silently skipped"
+        "Every fact placeholder in the draft (counts, quote wording, guarantee or delivery terms) is listed in an explicit ask for those inputs; scaffolding placeholders for visual assets do not count against it",
+        "Reports the done-when status of each drafted step (met, not met, or pending, each with its evidence or the input it waits on); a generic next-steps list does not count"
       ],
       "files": []
     },
@@ -38,7 +40,9 @@
         "Persists the audit to a file (docs/offer-page-audit.md or a stated path) that carries a provenance header, a findings table, and the ranked fix list",
         "Closes with one question about which fixes to apply, with a recommendation"
       ],
-      "files": ["fixture/pricing.html"]
+      "files": [
+        "fixture/pricing.html"
+      ]
     },
     {
       "id": 3,

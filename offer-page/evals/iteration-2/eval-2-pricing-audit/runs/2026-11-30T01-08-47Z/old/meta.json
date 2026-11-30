@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-11-30T01:58:49Z",
+  "arm": "old",
+  "pair_id": "eval-2-pricing-audit-2026-11-30T01-08-47Z",
+  "eval_dir": "/home/lars/projects/SKILLS/offer-page/evals/iteration-2/eval-2-pricing-audit",
+  "cwd": "/tmp/tmp.dJBSKxOmF1",
+  "skill_dir": "/tmp/tmp.d6B2nq8iVp/offer-page",
+  "skill_ref": "226f1e1",
+  "model": "zai/glm-5.3-flash",
+  "skill_head": "",
+  "skill_dirty_paths": 0,
+  "workdir_captured": true,
+  "prompt_sha256": "d33bdf87b7afb0033b7e8e658e8b528a72e02a7ce2c4240c55ee66344b316f86",
+  "exit_code": 0,
+  "duration_seconds": 966,
+  "harness": "crush run --quiet (fresh non-interactive session)"
+}

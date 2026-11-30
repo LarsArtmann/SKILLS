@@ -61,12 +61,13 @@ the user must supply — never a plausible invention.
    longer; zero padding): [./references/page-anatomy.md](references/page-anatomy.md).
    Done when: every kept section has a one-line thesis and every skip cites
    the traffic fact that justifies it.
-2. **Hero** — headline matched to the reader's awareness stage (draft 25-50
+2. **Hero** — name the reader's awareness stage in one line (problem-aware,
+   solution-aware, product-aware), then a headline matched to it (draft 25-50
    variants, keep the clearest, not the cleverest), subhead = the mechanism
    ("how"), the product itself as visual, CTA that names the get + a friction
    reducer ("No credit card · 2-minute setup"), one micro-proof line.
-   Done when: a fresh reader passes the 5-second test on the hero alone, and
-   the button names what they get.
+   Done when: the stage is stated, a fresh reader passes the 5-second test on
+   the hero alone, and the button names what they get.
 3. **Body** — problem in the reader's verbatim words, then mechanism, then
    features each translated into an outcome the reader wants.
    Done when: no feature line survives without an outcome plus a number,
@@ -129,8 +130,10 @@ guarantee; (6) friction and leaks vs the cut list; (7) voice gates; (8) FAQ:
 researched or invented. Each finding states what is true and cites the
 evidence on the page; the fix list is numbered by expected impact, one fix
 per item, each citing its finding. Close with ONE question — which fixes to
-apply now — plus a recommendation (the top three and why). Rewrite only
-after the user picks fixes. If the page is fine but there is no traffic or
+apply now — plus a recommendation (the top three and why); ask it as the last
+line of your message in plain text, not through the question tool, which
+never returns in a non-interactive session. Rewrite only after the user picks
+fixes. If the page is fine but there is no traffic or
 no activation, that is a funnel problem — first-customers.
 
 ## Honesty rules (always)
@@ -139,6 +142,10 @@ no activation, that is a funnel problem — first-customers.
   honest page from a checkable person is the compounding asset.
 - Every deadline, cap, and founding price is real and honored exactly.
 - Name the limitations and who the offer is NOT for — disqualification sells.
+- Drafted copy — the friction reducer and micro-proof line included — states
+  only what the user supplied, in the user's own numbers ("600 subscribers",
+  not "600+"); a guarantee window, bonus, or delivery term nobody chose is a
+  placeholder, never a default.
 
 ## Related skills
 
