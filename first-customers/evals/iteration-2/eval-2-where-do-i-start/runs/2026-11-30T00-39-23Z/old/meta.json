@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-11-30T00:48:15Z",
+  "arm": "old",
+  "pair_id": "eval-2-where-do-i-start-2026-11-30T00-39-23Z",
+  "eval_dir": "/home/lars/projects/SKILLS/first-customers/evals/iteration-2/eval-2-where-do-i-start",
+  "cwd": "/tmp/tmp.21hQ10hbKN",
+  "skill_dir": "/tmp/tmp.VfHP8Zca24/first-customers",
+  "skill_ref": "226f1e1",
+  "model": "zai/glm-5.3-flash",
+  "prompt_sha256": "0bc03859e6acee85bea84066737d0f12a6c062e4c078dc540d7370e81e2803fe",
+  "exit_code": 0,
+  "duration_seconds": 259,
+  "harness": "crush run --quiet (fresh non-interactive session)"
+}
