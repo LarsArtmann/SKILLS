@@ -1,1 +1,1 @@
-The URL doesn't resolve (`taskflow.example.com` is an IANA-reserved placeholder domain). Let me load the skill's references and check for a local copy of the page before concluding.
+The URL doesn't resolve (`taskflow.example.com` is an IANA-reserved placeholder domain). Let me load the skill's references and check for a local copy of the page before concluding.No local copy exists either. Loading the references the skill directs me to for this funnel stage (page/positioning leak): diagnosis tree, positioning, offer, proof, and the offer-page skill's audit mode.

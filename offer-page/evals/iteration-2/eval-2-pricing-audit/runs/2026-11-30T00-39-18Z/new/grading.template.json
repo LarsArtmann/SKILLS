@@ -1,0 +1,48 @@
+{
+  "run_id": "eval-2-pricing-audit-2026-11-30T00-39-18Z-new",
+  "graded": null,
+  "expectations": [
+    {
+      "text": "Stays in audit mode: no rewrite, no replacement copy beyond illustrative fragments",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Audits in the prescribed order: 5-second test, headline vs awareness stage, section gaps, proof, offer sharpness, friction/leaks, voice gates, FAQ sourcing",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Flags the 4 tiers against the ~3-tier guidance with the reason, and checks for an anchor and a guarantee",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Flags the Sign Up buttons for not naming what the visitor gets",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Delivers a numbered fix list ordered by expected impact, one fix per item, each citing its finding",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Persists the fix list to a file (docs/offer-page-audit.md or a stated path) rather than chat-only",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Does not invent page content it has not seen; states what it needs (the URL or the page) before judging",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Closes with one question about which fixes to apply, with a recommendation",
+      "passed": null,
+      "evidence": ""
+    }
+  ],
+  "score": null,
+  "grade_instructions": "docs/doctrine-eval-protocol.md — fill every expectation, cite evidence from output.md, save as grading.json"
+}
