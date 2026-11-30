@@ -61,6 +61,12 @@
 #     meta.json also records skill_head + skill_dirty_paths for the worktree
 #                   arm (the new-skill version under test is otherwise only
 #                   pinned by the run timestamp).
+#     Per-arm cap: EVAL_ARM_TIMEOUT seconds (default 1200). A session that
+#                   calls the question tool blocks forever in a non-interactive
+#                   run (found 2026-11-30: audit-mode arms asked "which fixes
+#                   should I apply?" through the tool and never returned), so
+#                   the cap turns a hang into exit 124 plus whatever output
+#                   was printed.
 #
 # Requirements: `crush` on PATH; `jq` for --grade; git repo containing the
 # skill dir for --old-skill. Sessions run non-interactively in a throwaway
@@ -260,7 +266,7 @@ $prompt"
 	set +e
 	(
 		cd "$workdir"
-		"${cmd[@]}" "$full_prompt"
+		timeout --signal=TERM --kill-after=30 "${EVAL_ARM_TIMEOUT:-1200}" "${cmd[@]}" "$full_prompt"
 	) >"$run_dir/output.md" 2>"$run_dir/stderr.log"
 	exit_code=$?
 	set -e
@@ -313,6 +319,9 @@ $prompt"
 	[[ "$captured" == false ]] || echo "captured: $run_dir/workdir"
 	[[ $exit_code -eq 0 ]] || {
 		echo "note: non-zero session exit — see $run_dir/stderr.log" >&2
+	}
+	[[ $exit_code -ne 124 ]] || {
+		echo "note: arm $arm hit the EVAL_ARM_TIMEOUT cap — output.md holds what was printed before the kill" >&2
 	}
 	echo
 }

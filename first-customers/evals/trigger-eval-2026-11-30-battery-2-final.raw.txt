@@ -52,3 +52,10 @@ First: offer-page
 Why: The user is diagnosing a page that doesn't convert ("why doesn't my page convert" is its core trigger), so it owns the page audit/teardown before anything else.
 Also: first-customers
 
+=== q08 | should_trigger=true | exit=0 | seconds=79 | 2026-11-30T02:44:53+01:00
+Q: thinking of doing a Show HN for my open source log viewer. what are the actual rules and how do I not get buried
+A:
+First: first-customers
+Why: Show HN launch rules and surviving launch-day visibility are launch-channel/0-to-1 funnel questions owned by this skill.
+Also: none
+
