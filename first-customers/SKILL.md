@@ -12,9 +12,9 @@ description: >-
   loop. For BUILDING or REWRITING the sales/offer/landing/pricing page itself
   use the offer-page skill; for page prose polish use copywriting; for docs
   site deployment use website-launch; for promo videos use
-  product-launch-video. Pre-traction products only, not services: churn or
-  retention at hundreds of customers, A/B testing at scale, and an agency's or
-  freelancer's cold email or pitch to win a client are out of scope.
+  product-launch-video. Out of scope, do not use it for: churn or retention
+  once a product has hundreds of customers, A/B testing at scale, or an
+  agency's or freelancer's cold email or pitch to win a client.
 metadata:
   tags: sales, saas, conversion, pricing, launch, marketing, indie, growth
 allowed-tools: view bash edit write fetch grep
