@@ -1,0 +1,5 @@
+# raw transcript — first-customers trigger battery 3, 2026-11-30T03:57:18+01:00
+# harness: crush run --quiet -m zai/glm-5.3-flash, cwd /home/lars/projects/SKILLS, one fresh session per query
+# description under test: boundary clause final wording 2026-11-30 (Out of scope, do not use it for: churn or retention once a product has hundreds of customers, A/B testing at scale, or an agency or freelancer cold email or pitch to win a client)
+# repo HEAD 77c8a86; uncommitted paths under first-customers/SKILL.md: 0
+
