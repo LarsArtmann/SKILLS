@@ -59,3 +59,17 @@ First: first-customers
 Why: Show HN launch rules and surviving launch-day visibility are launch-channel/0-to-1 funnel questions owned by this skill.
 Also: none
 
+=== q09 | should_trigger=true | exit=0 | seconds=107 | 2026-11-30T02:46:40+01:00
+Q: I have 300 people on my waitlist and the product ships in 3 weeks — what emails should I send so they actually show up on launch day?
+A:
+First: first-customers
+Why: The request is a 0→1 launch question — waitlist activation and launch-day show-up strategy are explicitly owned by this skill, which also carries the waitlist-email sequence references.
+Also: copywriting
+
+=== q10 | should_trigger=true | exit=0 | seconds=113 | 2026-11-30T02:48:33+01:00
+Q: just finished building a status page tool for web agencies. whats the playbook for going from 0 to my first customers? I suck at marketing
+A:
+First: first-customers
+Why: "playbook for going from 0 to my first customers" is its exact trigger (0→1 sales loop, demand research, positioning, launch channels) for a pre-traction product.
+Also: offer-page
+
