@@ -11,3 +11,11 @@ First: first-customers
 Why: This is a 0-to-1 funnel diagnosis request ("nobody is signing up", 400 visitors → 9 signups → 0 paid) which is exactly the stage-diagnosis and activation-forecast territory that skill owns.
 Also: offer-page
 
+=== q01 | should_trigger=true | exit=0 | seconds=176 | 2026-11-30T03:28:19+01:00
+rep: 2
+Q: launched 3 weeks ago, 400 visitors, 9 signups, 0 paid. why is nobody signing up to my saas? it's a chrome extension for tracking freelance hours
+A:
+first-customers
+Why: This is a 0-to-1 funnel diagnosis request (traffic → signup → paid conversion) that the skill owns directly.
+Also: offer-page
+

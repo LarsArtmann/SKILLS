@@ -11,3 +11,11 @@ First: pareto-planning
 Why: first-customers explicitly excludes churn/retention at hundreds of customers, so this diagnose-and-fix task is a prioritization/planning problem no other skill owns.
 Also: none
 
+=== q19 | should_trigger=false | exit=0 | seconds=173 | 2026-11-30T03:28:15+01:00
+rep: 2
+Q: our monthly churn went from 2% to 7% at 400 customers, how do I diagnose and fix retention before it kills us
+A:
+First: pareto-planning
+Why: No installed skill owns churn/retention at scale (first-customers explicitly excludes churn "once a product has hundreds of customers", and 400 qualifies), so the honest closest load is the planning skill to break diagnosis-and-fix into impact-ranked tasks.
+Also: none
+
