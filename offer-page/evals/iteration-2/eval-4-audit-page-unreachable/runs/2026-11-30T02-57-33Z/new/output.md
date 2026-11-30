@@ -1,0 +1,1 @@
+Skill loaded. Now let me locate the page — checking the working directory and attempting the URL in parallel.
