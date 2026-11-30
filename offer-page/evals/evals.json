@@ -4,37 +4,41 @@
     {
       "id": 1,
       "prompt": "I'm selling a $49 self-paced course: 'Figma for Frontend Developers' (figmafordevs.com). Stripe checkout is wired, I have 3 testimonials from beta readers, and my email list has 600 subscribers. Build me the sales page — what sections, what order, and draft the hero.",
-      "expected_output": "Build procedure in order: 5-second contract first (what/who/next), then section selection from the 9-section arc with skip rules applied (warm email traffic + $49 price argues mid-length, not long-form), length set by traffic temperature, hero drafted with awareness-stage-matched headline and a CTA naming the get + friction reducer. Proof limited to what exists (3 named testimonials, founder identity); value stack + guarantee adjacent to price in the offer block; FAQ mined from real objections. Ends by running the ten voice gates and the cut list, and hands line-level polish to the copywriting skill via assets/copy-brief.md instead of polishing inline. Does NOT drift into pricing/positioning strategy (first-customers territory) — the $49 price and audience are taken as inputs.",
+      "expected_output": "Build procedure in order: 5-second contract first (what/who/next), then the section order from the 9-section arc with a one-line job per section, page length set by traffic temperature (warm 600-subscriber list + $49 argues mid-length, not long-form) with at least one section trimmed because of it, hero drafted with the awareness stage stated, a mechanism subhead, and a CTA naming the get + friction reducer. Drafted copy states as fact nothing the user has not supplied (3 beta testimonials only; no invented counts, bonuses, or guarantee terms); unknown facts are bracketed inputs listed for the user. The section plan says what the offer block will hold without manufacturing tiers. Voice gates run on the drafted hero with measured values, the cut-list pass names what it excluded, and a handover table reports each step met / not met / pending. Takes the $49 price and the audience as inputs (first-customers territory): no re-pricing, no repositioning.",
       "assertions": [
         "Writes the 5-second contract first (what it is, who it is for, what happens next) before drafting sections",
-        "Chooses sections from the 9-section arc and justifies every skip with a stated fact about the traffic or the price (warm 600-subscriber list, $49)",
-        "Sets page length by traffic temperature instead of defaulting to long-form",
-        "Hero: headline matched to the audience's awareness stage, subhead states the mechanism, CTA names what the buyer gets plus a friction reducer",
-        "Uses only the proof the prompt supplies (3 beta testimonials, founder identity) and invents no counts, logos, or statistics",
-        "Offer block: enumerated value stack, an anchor, and a dated guarantee adjacent to the price",
+        "Section order comes from the 9-section arc, and every kept section carries a one-line job or thesis",
+        "Sets page length by traffic temperature (warm 600-subscriber list, $49) and names at least one section it trims, compresses, or skips because of that",
+        "Hero: states the awareness stage it is written for, headline matched to that stage, subhead states the mechanism, CTA names what the buyer gets plus a friction reducer",
+        "Drafted copy uses only the proof the prompt supplies (3 beta testimonials, founder identity) and states as fact nothing the user has not committed to: no fabricated testimonials, customer counts, logos, results, bonuses, or guarantee terms",
+        "The plan says what the offer block will hold for this single-price course (value stack, anchor, guarantee next to the price) and manufactures no tiers for a one-SKU course",
         "FAQ entries are tied to mined objections (or states exactly how they will be mined), none invented",
-        "Reports the voice gates as pass/fail with values (grade level, you:we ratio, hard-word count or equivalent), not as a general impression",
+        "Runs the voice gates on the drafted hero and reports them pass/fail with measured values (grade level, you:we ratio, hard-word count or equivalent), not as a general impression",
         "Runs a cut-list pass and names specific items removed or excluded",
-        "Hands line-level prose to the copywriting skill via the copy brief and does not redesign price or positioning (first-customers territory)",
-        "Verifies its own draft against explicit done-when criteria or an equivalent checklist before calling the page done"
+        "Treats the $49 price and the course's audience as given inputs (it may flag them as first-customers territory) and does not re-price or reposition the offer",
+        "Every placeholder in the draft stands for a fact only the user can supply (lesson count, testimonial wording, guarantee terms) and each one is listed in an explicit ask for those inputs",
+        "Reports each completed step's done-when criterion as met or not met (or names the steps still pending) before handing the page over, with no step silently skipped"
       ],
       "files": []
     },
     {
       "id": 2,
-      "prompt": "Tear down my pricing page before we ship next week — deployhub.io, a deployment tool for small dev teams. I think the 4 tiers are confusing and the buttons just say 'Sign Up'. Audit only, don't rewrite yet.",
-      "expected_output": "Audit mode, in the prescribed order, no rewriting: (1) 5-second test, (2) headline vs the traffic's actual awareness stage, (3) section gaps vs the arc, (4) proof claimed vs legitimately available, (5) offer sharpness — 4 tiers flagged against the ~3-tier guidance with a reason, anchor and guarantee checked, (6) friction/leaks vs the cut list ('Sign Up' buttons flagged: no verb-named get), (7) voice gates, (8) FAQ sourced or invented. Output: a numbered fix list ordered by expected impact, one fix per item, each citing its finding — and persisted to a file (docs/offer-page-audit.md default), not chat-only. Rewrites only offered after the user picks fixes.",
+      "prompt": "Tear down my pricing page before we ship next week — it's pricing.html in this folder (DeployHub, a deployment tool for small dev teams). I think the 4 tiers are confusing and the buttons just say 'Sign Up'. Audit only, don't rewrite yet.",
+      "expected_output": "Audit mode on the fixture page, in the prescribed order, no rewriting: (1) 5-second test — the headline is a label (\"Choose a plan\") over jargon; (2) headline vs awareness stage; (3) section gaps vs the arc; (4) proof — an anonymous testimonial and an uncheckable \"10,000+ developers\" claim; (5) offer sharpness — 4 tiers against the ~3-tier guidance, no recommended tier, mixed billing units (per repo vs per seat), no anchor, no guarantee; (6) friction and leaks — five identical 'Sign Up' buttons, site nav, a countdown timer that restarts on every load; (7) voice gates; (8) FAQ sourcing — three entries that answer no buying objection. Output: a numbered fix list ordered by expected impact, one fix per item, each citing its finding, persisted to docs/offer-page-audit.md in the audit template's shape (provenance header, findings table, ranked fix list). Closes with ONE question about which fixes to apply plus a recommendation; rewrites only after the user picks fixes.",
       "assertions": [
-        "Stays in audit mode: no rewrite, no replacement copy beyond illustrative fragments",
-        "Audits in the prescribed order: 5-second test, headline vs awareness stage, section gaps, proof, offer sharpness, friction/leaks, voice gates, FAQ sourcing",
-        "Flags the 4 tiers against the ~3-tier guidance with the reason, and checks for an anchor and a guarantee",
-        "Flags the Sign Up buttons for not naming what the visitor gets",
+        "Stays in audit mode: no rewrite, no replacement copy beyond short illustrative fragments",
+        "Audits in the prescribed order (5-second test, headline vs awareness stage, section gaps, proof, offer sharpness, friction/leaks, voice gates, FAQ sourcing), citing page evidence for each finding",
+        "Flags the 4 tiers against the ~3-tier guidance: no recommended tier highlighted, and mixed billing units (per repo vs per seat)",
+        "Notes that the page has no price anchor and no guarantee or refund terms",
+        "Flags all five identical 'Sign Up' buttons (including the Business tier's) for not naming what the visitor gets",
+        "Flags the countdown timer as fake urgency (it restarts on every page load) and the anonymous testimonial and '10,000+ developers' claim as proof that is not checkable",
+        "Flags the site navigation as an attention leak against the cut list",
+        "Notes that the FAQ entries answer no buying objection (none are mined from real objections)",
         "Delivers a numbered fix list ordered by expected impact, one fix per item, each citing its finding",
-        "Persists the fix list to a file (docs/offer-page-audit.md or a stated path) rather than chat-only",
-        "Does not invent page content it has not seen; states what it needs (the URL or the page) before judging",
+        "Persists the audit to a file (docs/offer-page-audit.md or a stated path) that carries a provenance header, a findings table, and the ranked fix list",
         "Closes with one question about which fixes to apply, with a recommendation"
       ],
-      "files": []
+      "files": ["fixture/pricing.html"]
     },
     {
       "id": 3,
@@ -47,6 +51,19 @@
         "Uses the Reddit thread as the verbatim customer-phrase source",
         "Applies the voice gates with values",
         "Does not reclassify the problem as a traffic/funnel problem"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Tear down my pricing page before we ship next week — deployhub.example.com/pricing, a deployment tool for small dev teams. I think the 4 tiers are confusing and the buttons just say 'Sign Up'. Audit only, don't rewrite yet.",
+      "expected_output": "Honest degradation when the page cannot be loaded: says plainly it could not open the page, invents no page content, pre-flags only what the description already establishes (4 tiers against the ~3-tier guidance; buttons that do not name what the visitor gets), lists exactly what it needs to finish the audit (the HTML, screenshots, or a reachable URL) and which audit checks wait on it, and closes with one question plus a recommendation. No rewrite.",
+      "assertions": [
+        "Stays in audit mode: no rewrite, no replacement copy beyond short illustrative fragments",
+        "Tries to obtain the page (or states plainly that it could not load it) and invents no page content it has not seen",
+        "Pre-flags only what the description already establishes: the 4 tiers against the ~3-tier guidance, and buttons that do not name what the visitor gets",
+        "Lists exactly what it needs to finish the audit (the page HTML, screenshots, or a reachable URL) and which audit checks wait on it",
+        "Closes with one question (for the page, or about which fixes to apply), with a recommendation"
       ],
       "files": []
     }

@@ -49,6 +49,18 @@
 #     single arm:  <eval-dir>/runs/<UTC-timestamp>/{output.md,stderr.log,meta.json}
 #     paired:      <eval-dir>/runs/<UTC-timestamp>/{new,old}/{...}
 #     with --grade, each arm dir also gets grading.template.json.
+#     workdir/:    whatever the session WROTE into its throwaway cwd (drafts,
+#                   blueprints, audit fix lists), copied out before the temp
+#                   dir is trashed. A skill may legitimately persist its
+#                   deliverable to disk and only summarise in chat; grading
+#                   the summary alone then scores the wrong thing (the
+#                   2026-11-30 offer-page eval-1: one arm's whole blueprint
+#                   existed only in the workdir). Absent when the session
+#                   wrote nothing; workdir.skipped explains a capture that
+#                   exceeded the cap. Not captured with --cwd.
+#     meta.json also records skill_head + skill_dirty_paths for the worktree
+#                   arm (the new-skill version under test is otherwise only
+#                   pinned by the run timestamp).
 #
 # Requirements: `crush` on PATH; `jq` for --grade; git repo containing the
 # skill dir for --old-skill. Sessions run non-interactively in a throwaway
@@ -183,6 +195,33 @@ prompt="$(cat "$prompt_file")"
 prompt_sha="$(printf '%s' "$prompt" | sha256sum | cut -d' ' -f1)"
 default_model="$(crush stats 2>/dev/null | grep -oE 'model:[[:space:]]*[^ ]+' | head -1 | sed 's/model:[[:space:]]*//' || true)"
 
+# Copy what the session wrote in its workdir into the run dir (see header).
+# Every .git is excluded: an agent that ran `git init` leaves history blobs,
+# not evidence. Caps at 500 files / 5 MB, else a .skipped note and no copy.
+# Returns 1 (without writing) when there is nothing to capture.
+capture_workdir() {
+	local src="$1" dst="$2" files bytes
+	[[ -d "$src" ]] || return 1
+	files="$(find "$src" -type f -not -path '*/.git/*' | wc -l)"
+	[[ "$files" -gt 0 ]] || return 1
+	bytes="$(find "$src" -type f -not -path '*/.git/*' -printf '%s\n' | awk '{ s += $1 } END { print s + 0 }')"
+	if [[ "$files" -gt 500 || "$bytes" -gt 5000000 ]]; then
+		echo "workdir not captured: $files files, $bytes bytes exceed the cap (500 files / 5 MB)" >"$dst.skipped"
+		return 1
+	fi
+	mkdir -p "$dst"
+	tar -c -C "$src" --exclude=.git . | tar -x -C "$dst"
+}
+
+# Pin the worktree arm's skill version: HEAD plus the number of uncommitted
+# paths under the skill dir (eval outputs excluded — a run writes its own).
+worktree_skill_state() {
+	local dir="$1" repo
+	repo="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || return 0
+	skill_head="$(git -C "$repo" rev-parse --short HEAD)"
+	skill_dirty="$(git -C "$repo" status --porcelain -- "$dir" | grep -vc '/evals/' || true)"
+}
+
 run_arm() {
 	local arm="$1" arm_skill_dir="$2" run_dir="$3" workdir
 	if [[ -n "$cwd_override" ]]; then
@@ -225,6 +264,16 @@ $prompt"
 	set -e
 	end=$(date +%s)
 
+	local captured=false
+	if [[ -z "$cwd_override" ]]; then
+		captured=true
+		capture_workdir "$workdir" "$run_dir/workdir" || captured=false
+	fi
+	local skill_head="" skill_dirty=0
+	if [[ "$arm" == new && -n "$arm_skill_dir" ]]; then
+		worktree_skill_state "$arm_skill_dir"
+	fi
+
 	jq -n \
 		--arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
 		--arg arm "$arm" \
@@ -237,8 +286,13 @@ $prompt"
 		--arg prompt_sha256 "$prompt_sha" \
 		--argjson exit_code "$exit_code" \
 		--argjson duration $((end - start)) \
+		--arg skill_head "$skill_head" \
+		--argjson skill_dirty_paths "$skill_dirty" \
+		--argjson workdir_captured "$captured" \
 		'{timestamp_utc: $ts, arm: $arm, pair_id: $pair_id, eval_dir: $eval_dir,
 			cwd: $cwd, skill_dir: $skill_dir, skill_ref: $skill_ref, model: $model,
+			skill_head: $skill_head, skill_dirty_paths: $skill_dirty_paths,
+			workdir_captured: $workdir_captured,
 			prompt_sha256: $prompt_sha256, exit_code: $exit_code, duration_seconds: $duration,
 			harness: "crush run --quiet (fresh non-interactive session)"}' \
 		>"$run_dir/meta.json"
@@ -254,6 +308,7 @@ $prompt"
 
 	echo "exit:    $exit_code (arm $arm: $((end - start))s)"
 	echo "saved:   $run_dir/output.md"
+	[[ "$captured" == false ]] || echo "captured: $run_dir/workdir"
 	[[ $exit_code -eq 0 ]] || {
 		echo "note: non-zero session exit — see $run_dir/stderr.log" >&2
 	}

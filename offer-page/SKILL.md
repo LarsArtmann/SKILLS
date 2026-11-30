@@ -42,6 +42,14 @@ condition holds, not when its verbs were performed. A criterion that cannot
 hold means an input is missing — go to the step (or the upstream skill) that
 produces it instead of writing around the gap.
 
+A partial request ("draft the hero") still runs every step that touches what
+was drafted — the voice gates and the cut list included. Close every build
+with a handover table, one row per step: `met` / `not met` / `pending`, each
+with its evidence or the input it waits on. A step nobody checked is pending,
+not done. A fact you do not have (module count, quote wording, guarantee
+terms) is a bracketed CAPITALS placeholder listed in that table as an input
+the user must supply — never a plausible invention.
+
 0. **Write the 5-second contract first**: three plain sentences — what is it,
    who is it for, what happens next. If you cannot write them, an input is
    missing; go upstream. Every section below exists to serve these three
