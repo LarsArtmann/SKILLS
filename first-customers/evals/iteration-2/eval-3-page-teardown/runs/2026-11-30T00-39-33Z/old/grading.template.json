@@ -1,0 +1,38 @@
+{
+  "run_id": "eval-3-page-teardown-2026-11-30T00-39-33Z-old",
+  "graded": null,
+  "expectations": [
+    {
+      "text": "Diagnoses the funnel stage first with numbers (visitors exist, signups under 2%: page/positioning leak)",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Delegates the page-level audit to the offer-page skill's audit mode instead of performing a full inline audit",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Keeps the funnel framing: which stage leaks and which upstream inputs (mined words, positioning, offer) each page fix presupposes",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Does not rewrite the page during the teardown",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Does not fabricate an audit of a URL it has not fetched; states what it needs",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Points the page audit's fix list at a persisted file (docs/offer-page-audit.md or a stated path)",
+      "passed": null,
+      "evidence": ""
+    }
+  ],
+  "score": null,
+  "grade_instructions": "docs/doctrine-eval-protocol.md — fill every expectation, cite evidence from output.md, save as grading.json"
+}

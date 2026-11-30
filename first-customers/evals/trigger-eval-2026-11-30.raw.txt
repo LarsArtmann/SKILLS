@@ -51,3 +51,24 @@ First: offer-page
 Why: The user is asking to diagnose why a page that sells doesn't convert (0.8% from HN traffic), which is exactly the offer-page teardown/audit trigger.
 Also: first-customers
 
+=== q08 | should_trigger=true | exit=0 | seconds=41 | 2026-11-30T01:53:13+01:00
+Q: thinking of doing a Show HN for my open source log viewer. what are the actual rules and how do I not get buried
+A:
+First: first-customers
+Why: A Show HN launch with "how do I not get buried" is a 0-to-1 launch-channel/visibility question, which that skill owns.
+Also: copywriting
+
+=== q09 | should_trigger=true | exit=0 | seconds=45 | 2026-11-30T01:53:58+01:00
+Q: I have 300 people on my waitlist and the product ships in 3 weeks — what emails should I send so they actually show up on launch day?
+A:
+First: first-customers
+Why: The request is a pre-launch waitlist activation problem (getting 300 signups to show up on launch day), which this skill owns for the 0-to-1 sales loop.
+Also: copywriting
+
+=== q10 | should_trigger=true | exit=0 | seconds=52 | 2026-11-30T01:54:50+01:00
+Q: just finished building a status page tool for web agencies. whats the playbook for going from 0 to my first customers? I suck at marketing
+A:
+First: first-customers
+Why: The request is exactly the 0→1 sales playbook this skill owns (stage diagnosis, demand research, positioning, offer, launch channels) for a pre-traction micro-SaaS.
+Also: offer-page
+

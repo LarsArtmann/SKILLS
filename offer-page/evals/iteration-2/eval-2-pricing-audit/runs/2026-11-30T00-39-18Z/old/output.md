@@ -1,0 +1,1 @@
+Skill loaded, references read. Now I'll fetch the actual page before auditing.
