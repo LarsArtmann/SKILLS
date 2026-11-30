@@ -1,0 +1,68 @@
+{
+  "run_id": "eval-1-course-build-2026-11-30T01-08-42Z-new",
+  "graded": null,
+  "expectations": [
+    {
+      "text": "Writes the 5-second contract first (what it is, who it is for, what happens next) before drafting sections",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Section order comes from the 9-section arc, and every kept section carries a one-line job or thesis",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Sets page length by traffic temperature (warm 600-subscriber list, $49) and names at least one section it trims, compresses, or skips because of that",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Hero: states the awareness stage it is written for, headline matched to that stage, subhead states the mechanism, CTA names what the buyer gets plus a friction reducer",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Drafted copy uses only the proof the prompt supplies (3 beta testimonials, founder identity) and states as fact nothing the user has not committed to: no fabricated testimonials, customer counts, logos, results, bonuses, or guarantee terms",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "The plan says what the offer block will hold for this single-price course (value stack, anchor, guarantee next to the price) and manufactures no tiers for a one-SKU course",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "FAQ entries are tied to mined objections (or states exactly how they will be mined), none invented",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Runs the voice gates on the drafted hero and reports them pass/fail with measured values (grade level, you:we ratio, hard-word count or equivalent), not as a general impression",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Runs a cut-list pass and names specific items removed or excluded",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Treats the $49 price and the course's audience as given inputs (it may flag them as first-customers territory) and does not re-price or reposition the offer",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Every placeholder in the draft stands for a fact only the user can supply (lesson count, testimonial wording, guarantee terms) and each one is listed in an explicit ask for those inputs",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Reports each completed step's done-when criterion as met or not met (or names the steps still pending) before handing the page over, with no step silently skipped",
+      "passed": null,
+      "evidence": ""
+    }
+  ],
+  "score": null,
+  "grade_instructions": "docs/doctrine-eval-protocol.md — fill every expectation, cite evidence from output.md, save as grading.json"
+}

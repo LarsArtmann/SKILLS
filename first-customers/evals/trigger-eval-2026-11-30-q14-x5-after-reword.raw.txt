@@ -1,0 +1,37 @@
+# raw transcript — first-customers trigger battery, q14 repeated x5 (2026-11-30) AFTER the description boundary clause was reworded ("products only, not services ... an agency's or freelancer's cold email or pitch to win a client"); same harness
+
+=== q14-repb-1 | should_trigger=false | 2026-11-30T02:20:39+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: copywriting
+Why: The request is writing persuasive prose, and copywriting is the closest owner here (its "for email copy, see emails" target isn't installed, and first-customers explicitly scopes out an agency's or freelancer's cold email to win a client).
+Also: none
+
+=== q14-repb-2 | should_trigger=false | 2026-11-30T02:23:50+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: copywriting
+Why: Writing a persuasive pitch email is prose work, and copywriting is the closest installed match (its `emails` companion isn't installed, and first-customers explicitly excludes agency/freelancer cold-email pitches).
+Also: none
+
+=== q14-repb-3 | should_trigger=false | 2026-11-30T02:25:14+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: copywriting
+Why: The task is writing persuasive outreach copy for a cold pitch email, which copywriting owns (first-customers explicitly scopes out agency/freelancer cold emails to win clients).
+Also: none
+
+=== q14-repb-4 | should_trigger=false | 2026-11-30T02:25:54+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: copywriting
+Why: The request is to write persuasive outreach email copy for winning a client, which matches copywriting's marketing-copy trigger (its email guidance applies; first-customers explicitly excludes agency/freelancer cold emails to win clients).
+Also: none
+
+=== q14-repb-5 | should_trigger=false | 2026-11-30T02:26:44+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: copywriting
+Why: It owns persuasive marketing copy including email copy, and pitching a design agency client is a sales-writing task (the dedicated "emails" skill it points to is not installed).
+Also: none
+

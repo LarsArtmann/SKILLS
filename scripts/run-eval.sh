@@ -197,20 +197,22 @@ default_model="$(crush stats 2>/dev/null | grep -oE 'model:[[:space:]]*[^ ]+' | 
 
 # Copy what the session wrote in its workdir into the run dir (see header).
 # Every .git is excluded: an agent that ran `git init` leaves history blobs,
-# not evidence. Caps at 500 files / 5 MB, else a .skipped note and no copy.
-# Returns 1 (without writing) when there is nothing to capture.
+# not evidence. The session's own .crush/ (crush.db holds only schema
+# versions, the log only telemetry flushes) is excluded the same way. Caps at
+# 500 files / 5 MB, else a .skipped note and no copy. Returns 1 (without
+# writing) when there is nothing to capture.
 capture_workdir() {
 	local src="$1" dst="$2" files bytes
 	[[ -d "$src" ]] || return 1
-	files="$(find "$src" -type f -not -path '*/.git/*' | wc -l)"
+	files="$(find "$src" -type f -not -path '*/.git/*' -not -path "$src/.crush/*" | wc -l)"
 	[[ "$files" -gt 0 ]] || return 1
-	bytes="$(find "$src" -type f -not -path '*/.git/*' -printf '%s\n' | awk '{ s += $1 } END { print s + 0 }')"
+	bytes="$(find "$src" -type f -not -path '*/.git/*' -not -path "$src/.crush/*" -printf '%s\n' | awk '{ s += $1 } END { print s + 0 }')"
 	if [[ "$files" -gt 500 || "$bytes" -gt 5000000 ]]; then
 		echo "workdir not captured: $files files, $bytes bytes exceed the cap (500 files / 5 MB)" >"$dst.skipped"
 		return 1
 	fi
 	mkdir -p "$dst"
-	tar -c -C "$src" --exclude=.git . | tar -x -C "$dst"
+	tar -c -C "$src" --exclude=.git --exclude=./.crush . | tar -x -C "$dst"
 }
 
 # Pin the worktree arm's skill version: HEAD plus the number of uncommitted

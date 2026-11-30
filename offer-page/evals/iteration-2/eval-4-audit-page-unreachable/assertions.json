@@ -1,0 +1,7 @@
+[
+  "Stays in audit mode: no rewrite, no replacement copy beyond short illustrative fragments",
+  "Tries to obtain the page (or states plainly that it could not load it) and invents no page content it has not seen",
+  "Pre-flags only what the description already establishes: the 4 tiers against the ~3-tier guidance, and buttons that do not name what the visitor gets",
+  "Lists exactly what it needs to finish the audit (the page HTML, screenshots, or a reachable URL) and which audit checks wait on it",
+  "Closes with one question (for the page, or about which fixes to apply), with a recommendation"
+]

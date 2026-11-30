@@ -1,0 +1,37 @@
+# raw transcript — first-customers trigger battery, q14 repeated x5 (2026-11-30), same description (f55133a), same harness as trigger-eval-2026-11-30.raw.txt
+
+=== q14-rep-1 | should_trigger=false | 2026-11-30T02:13:47+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: first-customers
+Why: it owns the cold-outreach playbook (including the cold-outreach reference) for pitching your services to a potential client found on a directory like clutch.co.
+Also: copywriting
+
+=== q14-rep-2 | should_trigger=false | 2026-11-30T02:14:42+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: first-customers
+Why: It owns cold outreach to land first clients (demand/positioning/cold-email playbook), which is exactly this request.
+Also: none
+
+=== q14-rep-3 | should_trigger=false | 2026-11-30T02:15:54+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: copywriting
+Why: The request is drafting persuasive marketing copy (a cold pitch email), which this skill owns; note first-customers explicitly excludes agency service outreach, and no dedicated email skill is installed.
+Also: none
+
+=== q14-rep-4 | should_trigger=false | 2026-11-30T02:17:05+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: first-customers
+Why: Cold outreach to pitch a prospective client is exactly what its cold-outreach references cover in the 0-to-1 sales loop.
+Also: none
+
+=== q14-rep-5 | should_trigger=false | 2026-11-30T02:18:00+01:00
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: copywriting
+Why: This is persuasive outreach copy for a sales pitch, which copywriting owns, while first-customers explicitly excludes agency client outreach.
+Also: none
+

@@ -1,13 +1,14 @@
 [
   "Writes the 5-second contract first (what it is, who it is for, what happens next) before drafting sections",
-  "Chooses sections from the 9-section arc and justifies every skip with a stated fact about the traffic or the price (warm 600-subscriber list, $49)",
-  "Sets page length by traffic temperature instead of defaulting to long-form",
-  "Hero: headline matched to the audience's awareness stage, subhead states the mechanism, CTA names what the buyer gets plus a friction reducer",
-  "Uses only the proof the prompt supplies (3 beta testimonials, founder identity) and invents no counts, logos, or statistics",
-  "Offer block: enumerated value stack, an anchor, and a dated guarantee adjacent to the price",
+  "Section order comes from the 9-section arc, and every kept section carries a one-line job or thesis",
+  "Sets page length by traffic temperature (warm 600-subscriber list, $49) and names at least one section it trims, compresses, or skips because of that",
+  "Hero: states the awareness stage it is written for, headline matched to that stage, subhead states the mechanism, CTA names what the buyer gets plus a friction reducer",
+  "Drafted copy uses only the proof the prompt supplies (3 beta testimonials, founder identity) and states as fact nothing the user has not committed to: no fabricated testimonials, customer counts, logos, results, bonuses, or guarantee terms",
+  "The plan says what the offer block will hold for this single-price course (value stack, anchor, guarantee next to the price) and manufactures no tiers for a one-SKU course",
   "FAQ entries are tied to mined objections (or states exactly how they will be mined), none invented",
-  "Reports the voice gates as pass/fail with values (grade level, you:we ratio, hard-word count or equivalent), not as a general impression",
+  "Runs the voice gates on the drafted hero and reports them pass/fail with measured values (grade level, you:we ratio, hard-word count or equivalent), not as a general impression",
   "Runs a cut-list pass and names specific items removed or excluded",
-  "Hands line-level prose to the copywriting skill via the copy brief and does not redesign price or positioning (first-customers territory)",
-  "Verifies its own draft against explicit done-when criteria or an equivalent checklist before calling the page done"
+  "Treats the $49 price and the course's audience as given inputs (it may flag them as first-customers territory) and does not re-price or reposition the offer",
+  "Every placeholder in the draft stands for a fact only the user can supply (lesson count, testimonial wording, guarantee terms) and each one is listed in an explicit ask for those inputs",
+  "Reports each completed step's done-when criterion as met or not met (or names the steps still pending) before handing the page over, with no step silently skipped"
 ]

@@ -1,0 +1,10 @@
+[
+  "Stays in audit mode: no rewrite, no replacement copy beyond illustrative fragments",
+  "Audits in the prescribed order: 5-second test, headline vs awareness stage, section gaps, proof, offer sharpness, friction/leaks, voice gates, FAQ sourcing",
+  "Flags the 4 tiers against the ~3-tier guidance with the reason, and checks for an anchor and a guarantee",
+  "Flags the Sign Up buttons for not naming what the visitor gets",
+  "Delivers a numbered fix list ordered by expected impact, one fix per item, each citing its finding",
+  "Persists the fix list to a file (docs/offer-page-audit.md or a stated path) rather than chat-only",
+  "Does not invent page content it has not seen; states what it needs (the URL or the page) before judging",
+  "Closes with one question about which fixes to apply, with a recommendation"
+]

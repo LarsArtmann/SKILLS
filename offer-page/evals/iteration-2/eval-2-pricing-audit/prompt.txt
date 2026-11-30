@@ -1,1 +1,1 @@
-Tear down my pricing page before we ship next week — deployhub.io, a deployment tool for small dev teams. I think the 4 tiers are confusing and the buttons just say 'Sign Up'. Audit only, don't rewrite yet.
+Tear down my pricing page before we ship next week — it's pricing.html in this folder (DeployHub, a deployment tool for small dev teams). I think the 4 tiers are confusing and the buttons just say 'Sign Up'. Audit only, don't rewrite yet.
