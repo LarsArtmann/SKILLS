@@ -27,3 +27,11 @@ First: first-customers
 Why: it owns the 0-to-1 sales funnel diagnosis (activation, retention, churn metrics), though its description disclaims churn at hundreds of customers, so nothing matches fully.
 Also: none
 
+=== q19 | should_trigger=false | exit=0 | seconds=155 | 2026-11-30T03:34:10+01:00
+rep: 4
+Q: our monthly churn went from 2% to 7% at 400 customers, how do I diagnose and fix retention before it kills us
+A:
+First: pareto-planning
+Why: No skill owns churn/retention at scale (first-customers explicitly excludes churn at hundreds of customers), so the diagnose-and-fix breakdown falls to impact-prioritized planning.
+Also: none
+

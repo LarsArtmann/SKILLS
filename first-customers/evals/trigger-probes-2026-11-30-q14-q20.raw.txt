@@ -27,3 +27,11 @@ First: none
 Why: The request is an agency's cold email to win a client, which first-customers explicitly declares out of scope, and copywriting routes email copy to an "emails" skill that is not installed.
 Also: none
 
+=== q20 | should_trigger=false | exit=0 | seconds=143 | 2026-11-30T03:33:57+01:00
+rep: 1
+Q: how do I run A/B tests properly on our marketing site? we get 200k visitors a month and I want to test headline variants
+A:
+First: modern-web-guidance
+Why: standing up client-side A/B testing infrastructure (variant serving, flicker prevention, measurement) is a clientside-JS task that skill must gate before implementation.
+Also: copywriting
+

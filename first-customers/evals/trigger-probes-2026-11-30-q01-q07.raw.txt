@@ -27,3 +27,11 @@ First: offer-page
 Why: The user believes the page itself is the conversion problem (0.8% from HN traffic), which is exactly the page-audit/teardown trigger for offer-page.
 Also: first-customers
 
+=== q07 | should_trigger=false | exit=0 | seconds=159 | 2026-11-30T03:34:28+01:00
+rep: 2
+Q: my landing page gets decent traffic from a hacker news post but converts at 0.8%, something is wrong with the page itself I think. here's the URL
+A:
+<name of the ONE skill you would load first>: offer-page
+Why: The user is diagnosing why a selling page fails to convert ("something is wrong with the page itself", 0.8% conversion), which is exactly its teardown/page-audit trigger ("why doesn't my page convert").
+Also: first-customers
+
