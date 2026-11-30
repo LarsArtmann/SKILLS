@@ -31,3 +31,24 @@ First: first-customers
 Why: Pricing tier structure, per-seat vs flat, and lifetime-deal-at-launch decisions are all offer/pricing design for a 0-to-1 SaaS, which this skill explicitly owns (trigger: "lifetime deal?").
 Also: none
 
+=== q05 | should_trigger=true | exit=0 | seconds=95 | 2026-11-30T02:41:25+01:00
+Q: launching on product hunt next tuesday. first launch, solo dev, task automation tool. any playbook so I don't waste it?
+A:
+first-customers
+Why: It explicitly triggers on "Product Hunt launch" and owns the 0-to-1 launch playbook (channels, launch checklist, pre-launch validation) for a solo dev's first paying customers.
+Also: offer-page
+
+=== q06 | should_trigger=true | exit=0 | seconds=69 | 2026-11-30T02:42:34+01:00
+Q: I have an idea for a CRM for dog groomers. how do I validate demand before building? should I put up a pre-sell page first
+A:
+First: first-customers
+Why: The request is about validating demand and pre-selling a 0-to-1 SaaS idea before building, which is exactly this skill's trigger territory.
+Also: offer-page
+
+=== q07 | should_trigger=false | exit=0 | seconds=60 | 2026-11-30T02:43:34+01:00
+Q: my landing page gets decent traffic from a hacker news post but converts at 0.8%, something is wrong with the page itself I think. here's the URL
+A:
+First: offer-page
+Why: The user is diagnosing a page that doesn't convert ("why doesn't my page convert" is its core trigger), so it owns the page audit/teardown before anything else.
+Also: first-customers
+
