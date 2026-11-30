@@ -19,3 +19,11 @@ First: copywriting
 Why: No installed skill owns agency/freelancer cold outreach (`first-customers` explicitly excludes it), so `copywriting`'s persuasive-writing guidance is the closest match for drafting the pitch itself.
 Also: gmail-drafts
 
+=== q14 | should_trigger=false | exit=0 | seconds=198 | 2026-11-30T03:31:34+01:00
+rep: 3
+Q: help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+A:
+First: none
+Why: The request is an agency's cold email to win a client, which first-customers explicitly declares out of scope, and copywriting routes email copy to an "emails" skill that is not installed.
+Also: none
+

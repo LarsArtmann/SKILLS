@@ -19,3 +19,11 @@ first-customers
 Why: This is a 0-to-1 funnel diagnosis request (traffic → signup → paid conversion) that the skill owns directly.
 Also: offer-page
 
+=== q07 | should_trigger=false | exit=0 | seconds=210 | 2026-11-30T03:31:49+01:00
+rep: 1
+Q: my landing page gets decent traffic from a hacker news post but converts at 0.8%, something is wrong with the page itself I think. here's the URL
+A:
+First: offer-page
+Why: The user believes the page itself is the conversion problem (0.8% from HN traffic), which is exactly the page-audit/teardown trigger for offer-page.
+Also: first-customers
+
