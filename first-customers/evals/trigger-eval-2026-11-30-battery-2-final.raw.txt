@@ -17,3 +17,17 @@ first-customers
 Why: The request is exactly this skill's 0-to-1 sales loop trigger (first paying users, waitlist, pre-traction micro-SaaS), covering stage diagnosis, positioning, and activation of the 40 emails.
 Also: offer-page
 
+=== q03 | should_trigger=true | exit=0 | seconds=106 | 2026-11-30T02:38:48+01:00
+Q: should I do freemium or a 14-day free trial for my b2b tool? scheduling app for barbershops, no idea which converts better
+A:
+<name>first-customers
+Why: The freemium-vs-free-trial conversion question for a pre-traction B2B micro-SaaS is explicitly its trigger (offer/pricing design and funnel diagnosis), so it owns the strategy answer.
+Also: none
+
+=== q04 | should_trigger=true | exit=0 | seconds=62 | 2026-11-30T02:39:50+01:00
+Q: figuring out pricing for uptimeguru.io — 3 tiers or one? per seat or flat rate? also is a lifetime deal a good idea for launch or does it cheapen the product
+A:
+First: first-customers
+Why: Pricing tier structure, per-seat vs flat, and lifetime-deal-at-launch decisions are all offer/pricing design for a 0-to-1 SaaS, which this skill explicitly owns (trigger: "lifetime deal?").
+Also: none
+
