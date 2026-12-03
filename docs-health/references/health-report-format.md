@@ -1,7 +1,7 @@
 # Health Report Format (AUDIT output)
 
 The output format for the docs-health AUDIT step. Loaded from
-[../SKILL.md](../SKILL.md) → AUDIT → step 6. Print the report inline to the
+[../SKILL.md](../SKILL.md) → AUDIT → step 4. Print the report inline to the
 conversation — do **not** write it to a file (a docs-health audit is a living
 diagnosis, not a point-in-time snapshot; snapshot status reports belong in
 `docs/status/` via the separate `status-report` skill).

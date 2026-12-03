@@ -79,7 +79,8 @@ an override).
 ## Process
 
 1. Run: `date` (cli) to get the current date-time
-2. Write a full status report at `docs/status/<YYYY-MM-DD_HH-MM_WELL-NAMED>.html`
+2. Write a full status report at `docs/status/<YYYY-MM-DD_HH-MM_WELL-NAMED>.md`
+   (`.html` only for dashboard-shaped content, per **Output** above)
 3. Run `git status`, then commit the report with a very detailed message —
    UNLESS the harness forbids commits without an explicit user request
    (Crush: "NEVER COMMIT unless the user says commit"). In that case skip
