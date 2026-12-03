@@ -57,6 +57,14 @@ Rules:
   are unverified claims; a later HARVEST must re-check them rather than
   trust the row. This prevents the documented drift where a harvested row
   outlives the condition that motivated it.
+- **In repos that run docs-gates, pre-flight the bytes that will land.**
+  `docs-gates freshness . --pre-flight` judges candidate lines against the
+  pre-edit tree and `--land-parity` then compares the landed bytes with the
+  stamped batch. A formatter in between breaks parity without changing a
+  word: `dprint fmt TODO_LIST.md` re-pads every table cell, so nine rows
+  harvested on 2026-12-03 reported DRIFT and the stamp had to be cleared
+  (`--clear-stamp`). Either land the rows unformatted and format them with a
+  later batch, or format a scratch copy first and pre-flight that text.
 
 ## Anti-patterns (not already stated in the body)
 

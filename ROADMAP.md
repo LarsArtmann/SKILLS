@@ -283,6 +283,9 @@ These are blockers that need a human decision before they can become tasks:
   recommendation: keep two skills and make the blend an explicit handoff. The
   2026-12-03 check was clean either way (21/21), so a merge buys one canonical
   retrospective document, not better skill selection.
+  - Census caveat (self-review, 2026-12-03): 36 of the 92 blended artifacts
+    come from one repo (SystemNix); without it 56 of 90. By repo breadth the
+    split is even: 30 repos have a blended artifact, 27 a standalone review.
 - **~~Should `website-launch` stay at 848 lines or be refactored?~~**
   **CLOSED 2026-11-23 (T59 landed):** refactored onto the Go SSG template
   flow — SKILL.md 862 lines (DoD human gates folded inline from the retired
