@@ -39,6 +39,8 @@ second session … census-digest interlink pass".
   marker (project name `.`).
 - **Cost:** `AGENTS.md` grew by 404 bytes net and is now 643 bytes over its
   52,000 budget (it was 239 over before this session).
+- **Harvested in-session:** nine rows `T174`–`T182` in `TODO_LIST.md`
+  (docs-gates pre-flight SAFE on the second wording; daemon bundle `5705c7c`).
 
 ## Scope line — verified vs. not
 
@@ -122,6 +124,9 @@ second session … census-digest interlink pass".
 7. **Evidence persisted** — `census-digest/evals/remeasure-2026-12-03.txt`
    (raw pass output, 22:55 CET), `census-digest/evals/trigger-eval-2026-12-03.md`
    + `trigger-eval-2026-12-03/` (12 raw answers, meta, queries).
+8. **HARVEST ran on this report** — rows `T174`–`T182` in `TODO_LIST.md`
+   (ledger below); `docs-health/references/harvest-guide.md` gained the
+   pre-flight-ordering rule this harvest paid for.
 
 ## b) PARTIALLY DONE
 
@@ -164,6 +169,14 @@ Everything in (f) except what (a) lists. Nothing started and abandoned.
    sorted order" warnings; regenerated with the C locale and a header note.
 6. **A blocked cleanup.** `rm -f` on two scratch files in `/tmp` was denied
    by the host hook; I re-ran the command without it. The scratch files stay.
+7. **The harvest's first wording was UNSAFE, and its parity check DRIFTed.**
+   Pre-flight rejected draft one (two historical items would have flipped:
+   culprit tokens `fold`, `file`, `mention`, `covers`, `already`); the second
+   wording was SAFE. I then ran `dprint fmt TODO_LIST.md` before
+   `--land-parity`, the table re-padded, and parity reported DRIFT for nine
+   rows whose words had not changed; the stamp is cleared (`--clear-stamp`).
+   The ordering rule is now in the harvest guide. A `sed` address with an
+   unescaped `\|` (GNU alternation) also fed 286 lines to one re-run.
 
 ## e) WHAT WE SHOULD IMPROVE
 
@@ -253,13 +266,39 @@ skill, not re-derived.
 
 ## Harvest ledger
 
-Filled in below after `docs-health` HARVEST ran on this file (same session).
+`docs-health` HARVEST, run on this file in the same session. Every premise
+was re-checked against this session's command output (scope table above), so
+each row carries `premise re-checked 2026-12-03`.
+
+| Source (report §item) | Disposition                       | Destination / reason                                                                                                                         |
+| --------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| §f1 scaffold copies   | new row                           | `T174` (repo: projects); premise re-checked 2026-12-03                                                                                       |
+| §f2 five pairs        | new row                           | `T175` (repo: projects); premise re-checked 2026-12-03                                                                                       |
+| §f3 anti-language     | new row                           | `T176` (repo: projects); premise re-checked 2026-12-03                                                                                       |
+| §f4 AGENTS budget     | new row                           | `T177`; premise re-checked 2026-12-03 (52,643 bytes at `ded4de0`)                                                                           |
+| §f5 README gate       | new row                           | `T178`; premise re-checked 2026-12-03 (`check-skills.sh` compares README parity only when a row exists)                                     |
+| §f6 exercise handoff  | new row                           | `T179`; premise re-checked 2026-12-03 (no `naming-review/evals/` run cites a `terms` row)                                                   |
+| §f7 island advisory   | new row                           | `T180`; premise re-checked 2026-12-03 (word-match scan in §e2)                                                                              |
+| §f8 dupdocs tile      | new row                           | `T181` (repo: projects-management-automation); premise re-checked 2026-12-03                                                                |
+| §f9 `--since` mode    | new row                           | `T182`; premise re-checked 2026-12-03                                                                                                         |
+| §f10 cadence cost     | existing row                      | the decision row "Monthly domain-language census cadence" already sits in `~/projects/docs/TODO_LIST.md`; the cost note was not written into that repo |
+| §g1–§g5               | question, not a task              | put to the owner in the session's final message; not rowed                                                                                  |
+| §e1–§e4               | merged                            | e1 → `T178`, e2 → `T180`, e3 → `T181`; e4 is closed by e1 + e2                                                                              |
+
+Pre-flight record: `docs-gates freshness . --pre-flight` → UNSAFE on the
+first wording (`WOULD-DRIFT` on the 2026-11-17 architecture-deepening item
+26 and the 2026-09-13 sync-layer item 21), SAFE on the second; one
+coincidental bind noted (the 2026-11-12 gmail-drafts README re-confirm item
+reads as landed via `T178`). `--land-parity` after `dprint fmt` → DRIFT
+(padding only), stamp cleared — §d7.
 
 ## Handoff
 
 - **No manual commit.** The harness forbids committing without an explicit
   request; the auto-commit daemon picked up every edit (bundles listed under
-  the pinned commit).
+  the pinned commit; the TODO rows in `5705c7c`).
+- **HARVEST is done** for this report (ledger above); nothing in (f) waits on
+  a later harvest.
 - Files touched: `census-digest/` (SKILL.md, `scripts/census.sh`,
   `assets/html-report-kit/`, `evals/`), `naming-review/SKILL.md`,
   `architecture-review/SKILL.md` +
@@ -268,7 +307,9 @@ Filled in below after `docs-health` HARVEST ran on this file (same session).
   `docs-health/SKILL.md`, `collector-extraction/SKILL.md`,
   `scripts/check-skills.sh`, `html-report-kit/references/html-output-guide.md`
   (+ the 12 other consumers' vendored copies, regenerated by the sync script),
-  `AGENTS.md`, `docs/skill-forks.md`, `FEATURES.md`, `README.md`, this file.
+  `AGENTS.md`, `docs/skill-forks.md`, `FEATURES.md`, `README.md`,
+  `TODO_LIST.md` (rows `T174`–`T182`),
+  `docs-health/references/harvest-guide.md` (one rule), this file.
 - **Not touched:** `originals/`, the parallel session's report and its
-  `TODO_LIST.md` rows T166–T173, anything under `~/.agents/skills/` or
-  `~/.config/crush/skills/`.
+  `TODO_LIST.md` rows `T166`–`T173`, anything under `~/.agents/skills/` or
+  `~/.config/crush/skills/`, the `projects` repo.

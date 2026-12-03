@@ -13,6 +13,45 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
+### Added (2026-12-03 — skill consolidation assessment: no directory merge, seven content-level contradictions rowed)
+
+- **The question "Should we consolidate some skills?" is answered with
+  evidence**: 32 skill pairs re-assessed across 7 clusters, none passes; 21
+  collision-zone requests, one fresh `crush run` session each, all routed to
+  the intended owner first (one model, self-graded); descriptions average 759
+  chars of the 1,024 cap, so most pairs cannot share one. Records:
+  `docs/status/2026-12-03_22-21_skill-consolidation-assessment.md` (with a
+  corrections table) and
+  `docs/status/2026-12-03_23-25_session-self-review-and-status.md`.
+- **Harvest**: rows T166–T173 (gin required and banned in `how-to-golang`;
+  "amend, re-tag" in `go-release`; `erraudit fix --type-aware` in a
+  go-error-modernization reference; nix GOPRIVATE casing and opposite
+  vendorHash remedies; two scoring models in library-deep-dive; PR body
+  defined twice with no jj → github-voice pointer; one-way description fences;
+  three stale references), rows T183–T188 (second probe arm, lead
+  verification, harvest-guide mechanics, two checklist additions, a hygiene
+  bundle), two ROADMAP Open Questions additions (the merge question for
+  `brutal-self-review` + `status-report`; probe evidence with a census
+  caveat).
+- **Process lessons** in `how-to-write-skills/references/process-lessons.md`:
+  pad candidate rows before the docs-gates pre-flight; the pre-flight judges
+  token frequency; `crush run` reads stdin.
+
+### Fixed (2026-12-03 — three stale doc lines)
+
+- **`status-report/SKILL.md` Process step 2** wrote the report to
+  `docs/status/*.html` while the Output section and decision D.g4
+  (2026-10-27) make `.md` the default; all 27 unarchived reports are `.md`.
+- **`docs-health/references/health-report-format.md`** pointed at "AUDIT →
+  step 6"; AUDIT has four steps and step 4 is the report.
+- **AGENTS.md §5.3** credited "Use 1 Sub Agent per file. ONLY 1 at a time." to
+  `brutal-self-review`. That skill never carried the line: `git log --all
+  -S'Sub Agent'` finds it only in the initial raw-prompt file `15.md`,
+  `todo-list-builder/SKILL.md`, AGENTS.md and the 2026-05-03 audit (its
+  item 9 misattributed it). The rule's home is `docs-health` BUILD
+  (`references/build-guide.md`). The section now says so in fewer bytes than
+  the wrong version did.
+
 ### Fixed (2026-11-22 — round-5 corruption root-caused: tailwind-build, not dprint)
 
 - **The frozen-evidence corruptor was never dprint-only.** A full buildflow
