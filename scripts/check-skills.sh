@@ -751,6 +751,18 @@ handoffs=(
 	"pareto-planning/SKILL.md|HARVEST"
 	"verify-external-claims/SKILL.md|verify-before-filing"
 	"verify-before-filing/SKILL.md|verify-external-claims"
+	# census-digest integration (2026-12-03), pinned both ways: the fleet
+	# census's forward items reach TODO_LIST only through HARVEST, and the
+	# single-repo skills reach fleet evidence only through the census probe.
+	'census-digest/SKILL.md|`docs-health` HARVEST'
+	"docs-health/SKILL.md|census-digest"
+	"census-digest/SKILL.md|pareto-planning"
+	"census-digest/SKILL.md|stack-selection"
+	"stack-selection/SKILL.md|census-digest"
+	"naming-review/SKILL.md|census-digest"
+	"architecture-review/SKILL.md|census-digest"
+	"data-model-review/SKILL.md|census-digest"
+	"architecture-deepening/SKILL.md|census-digest"
 )
 for h in "${handoffs[@]}"; do
 	file="${h%%|*}"

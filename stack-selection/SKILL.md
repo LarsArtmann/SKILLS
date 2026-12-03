@@ -90,6 +90,13 @@ Filter the full inventory down to candidates:
   is a bet. `meta list --tags <name>` is a sparse secondary signal — most
   projects do NOT tag their deps (only `cmdguard`→timesheets does today), so
   an empty result there means nothing.
+- **Vocabulary adoption is the third signal.** A library whose terms the
+  fleet's glossaries already inherit is one the fleet speaks: the
+  `census-digest` skill's latest report keeps a "vocabulary supply chain"
+  section naming each kernel library and its glossary consumers
+  (2026-11-21: go-cqrs-lite in ~30 more glossaries, go-finding across the
+  linter fleet). Cite it beside the go.mod count; a candidate absent from
+  every glossary has no vocabulary adoption to cite — do not invent one.
 
 ## Phase 2 — Capability match
 

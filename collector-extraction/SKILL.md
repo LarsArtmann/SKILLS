@@ -127,9 +127,13 @@ warnings + test), `docs/` (status/, DOMAIN_LANGUAGE.md), `examples/`
    Delete nothing in monitor365 yet. **Register the new repo in `meta` — it
    MUST carry the `collector` tag** (`meta tags --project <name> --add
    collector`, writes `.config/metadata.yaml`). Every family sibling is
-   tagged `collector` (verified across all seven, 2026-11-22), and fleet
-   queries (`meta list`, stack-selection, census tooling) only see tagged
-   repos — an untagged collector is invisible to inventory-driven discovery.
+   tagged `collector` (verified across all seven, 2026-11-22);
+   inventory-driven discovery (`meta list`, stack-selection) reads tags, so
+   an untagged collector is invisible to it. The `census-digest` skill finds
+   glossaries by path instead — the sibling's `docs/DOMAIN_LANGUAGE.md` joins
+   the fleet census as soon as the repo exists, so write the sibling's own
+   vocabulary, never a copy of monitor365's file (a byte-identical copy lands
+   in the census's md5 duplicate groups).
 4. **Verify the sibling standalone**: `cargo test`, `cargo clippy --all-targets
    -- -D warnings`, `cargo fmt --check`, `cargo doc` (missing_docs is deny).
 5. **Write the thin adapter** in monitor365 (keep it under ~150 lines; the
