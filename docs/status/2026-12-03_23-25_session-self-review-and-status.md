@@ -109,7 +109,7 @@ one) is still committing to this repo (its own report,
      size budget and is not a changelog (trimmed this pass).
 4. **What could you still improve?**
    - Second arm on the working model with a pre-registered expected-owner
-     table and an independent grader (T174).
+     table and an independent grader (T183).
    - Ship every count with its top contributor.
    - Write the NOT-verified list before the verified list.
    - Time-box exploration and ask before writing to living docs (g1).
@@ -119,7 +119,7 @@ one) is still committing to this repo (its own report,
    questions, pad-first harvesting (now in the process lessons), numbers with
    their concentration, NOT-verified first.
 7. **Ghost systems?** None created. Noticed, verified: `ARCH_REVIEW_OUT` is
-   honoured by architecture-deepening and defined nowhere (T179).
+   honoured by architecture-deepening and defined nowhere (T188).
 8. **Scope creep trap?** Yes. The owner's standing permissions (trivial
    staleness, status report, HARVEST) each cover one write; stacked, they
    turned an exploratory answer into fourteen unrequested edits to living docs
@@ -134,7 +134,7 @@ one) is still committing to this repo (its own report,
 11. **Tests?** The gates that exist were run: `check-skills.sh` exit 0 and
     selftest 3/3 twice each; freshness FRESH; `dprint check` clean on the
     touched files. Not run in turn 1: the full battery (see NOT verified).
-    No eval exists for routing claims; T174 is the fix.
+    No eval exists for routing claims; T183 is the fix.
 12. **Did I re-verify inherited claims?** The nine §d findings yes, line by
     line. The appendix B labels and appendix C leads no (flagged both times).
     My own generalization about transcripts was not re-verified before it
@@ -162,25 +162,25 @@ one) is still committing to this repo (its own report,
    reads stdin.
 7. **ROADMAP census caveat** added under the merge question (pre-flighted with
    this report's rows).
-8. **Harvest of this report**: rows T174–T179, padded before the pre-flight,
+8. **Harvest of this report**: rows T183–T188, padded before the pre-flight,
    `--land-parity` green without clearing the stamp.
 9. **CHANGELOG entry** for the session under `[Unreleased]`.
 
 ## b) PARTIALLY DONE
 
-1. **Routing evidence**: 21/21 on one model, self-graded (T174).
+1. **Routing evidence**: 21/21 on one model, self-graded (T183).
 2. **Consolidation assessment**: 32 pairs assessed by subagents; §d re-read,
-   appendix B labels and appendix C leads not (T175). Skills outside the seven
+   appendix B labels and appendix C leads not (T184). Skills outside the seven
    clusters were not assessed.
 3. **The seven contradictions and two weak spots**: rowed (T166–T173), none
    fixed. T166 and T168 need your rule first (g2).
 4. **Memory**: process lessons landed; the docs-health harvest guide does not
-   yet carry the pre-flight mechanics (T176).
+   yet carry the pre-flight mechanics (T185).
 
 ## c) NOT STARTED
 
 1. Fixes T166–T173.
-2. T174 to T179.
+2. T183 to T188.
 3. The merge decision (g3).
 4. Placement of the project-specific skills (not recommended as part of this
    question; report 1 §c2).
@@ -193,7 +193,7 @@ one) is still committing to this repo (its own report,
 1. **Proportionality and consent.** Fourteen unrequested edits to living docs
    for a five-word question, and the chat answer did not flag the second
    session or the bundle `7139be7`. Reversible: rows T166–T173, the two
-   ROADMAP additions and now T174–T179 can be removed on one word.
+   ROADMAP additions and now T183–T188 can be removed on one word.
 2. **A skipped gate went unreported.** `docs-gates run .` was not run and
    report 1 did not list it under NOT verified. The process lessons already
    had the rule ("Checklist compliance is reported, not just performed").
@@ -234,14 +234,14 @@ one-way description fences; three stale references.
    Effort: none, a habit.
 3. **Write the NOT-verified list first.** The gap list is the part a reader
    cannot reconstruct. Impact: d) A2 cannot recur. Effort: none.
-4. **Pad before pre-flight.** Landed in the process lessons; T176 carries it
+4. **Pad before pre-flight.** Landed in the process lessons; T185 carries it
    into the docs-health harvest guide.
 5. **A repeatable contradiction sweep** per cluster (shared commands, config
    values, band tables), run after any dated SKILL.md correction. Impact:
    removes the "SKILL.md fixed, reference not" class. Effort: M. Long-term;
    not rowed.
-6. **The new-skill checklist asks the pairing question** (T178).
-7. **After a dated SKILL.md correction, grep the references** (T177).
+6. **The new-skill checklist asks the pairing question** (T187).
+7. **After a dated SKILL.md correction, grep the references** (T186).
 8. **Time-box exploration.** Verdict within about 45 minutes; anything that
    writes comes after the verdict. Impact: d) A7. Effort: none.
 
@@ -267,17 +267,17 @@ one-way description fences; three stale references.
    description (T172).
 9. Second arm for the routing evidence: the working model plus a flash repeat,
    expected owner per query written down before the run, an independent
-   grader, then correct the ROADMAP Open Questions evidence line (T174).
+   grader, then correct the ROADMAP Open Questions evidence line (T183).
 10. Verify the unchecked leads: re-read the 12 appendix-C line references and
-    the 32 appendix-B verdict labels, row the ones that hold (T175).
+    the 32 appendix-B verdict labels, row the ones that hold (T184).
 11. Document the pre-flight mechanics in docs-health
-    `references/harvest-guide.md` (T176).
+    `references/harvest-guide.md` (T185).
 12. Add the dated-claim rule to the `how-to-write-skills` edit checklist:
-    `rg` the skill's references for the superseded wording (T177).
+    `rg` the skill's references for the superseded wording (T186).
 13. SESSION-START step 6: add the pairing question for a new skill next to an
-    existing one, tested with two fresh-session probes (T178).
+    existing one, tested with two fresh-session probes (T187).
 14. Hygiene bundle: `allowed-tools` semantics, the fate of `ARCH_REVIEW_OUT`,
-    hand T98 to the T156 purge list (T179).
+    hand T98 to the T156 purge list (T188).
 
 Fourteen, not fifty: everything else this session could think of is either
 already a row, a question (g), or an idea in (e).
@@ -305,15 +305,15 @@ already a row, a question (g), or an idea in (e).
 | Source (report §item) | Disposition | Destination / reason |
 | --------------------- | ----------- | -------------------- |
 | §f1 to §f8 | existing rows | T166, T168, T167, T169, T170, T171, T173, T172 (minted from report 1, `7139be7`); premise re-checked 2026-12-03 |
-| §f9 | new row | T174, premise re-checked 2026-12-03 |
-| §f10 | new row | T175, premise re-checked 2026-12-03 |
-| §f11 | new row | T176, premise re-checked 2026-12-03 |
-| §f12 | new row | T177, premise re-checked 2026-12-03 |
-| §f13 | new row | T178, premise re-checked 2026-12-03 |
-| §f14 | new row | T179, premise re-checked 2026-12-03 |
+| §f9 | new row | T183, premise re-checked 2026-12-03 |
+| §f10 | new row | T184, premise re-checked 2026-12-03 |
+| §f11 | new row | T185, premise re-checked 2026-12-03 |
+| §f12 | new row | T186, premise re-checked 2026-12-03 |
+| §f13 | new row | T187, premise re-checked 2026-12-03 |
+| §f14 | new row | T188, premise re-checked 2026-12-03 |
 | (e)2, (e)3, (e)8 | declined as rows | habits, not tasks |
 | (e)1 | not a task | question g1 |
 | (e)5 | declined | long-term idea; re-derive from report 1 §e2 |
 | Census caveat | done in code | ROADMAP sub-bullet under the merge question |
 | Report 1 corrections | done in code | corrections table appended to report 1 |
-| T98 | handed over | to the T156 purge list via T179 |
+| T98 | handed over | to the T156 purge list via T188 |
