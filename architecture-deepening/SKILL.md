@@ -16,6 +16,7 @@ Read [./references/deepening-vocabulary.md](./references/deepening-vocabulary.md
 ## 0. Read the project model first
 
 - `GLOSSARY.md`, or `docs/DOMAIN_LANGUAGE.md` in this repo's convention; read `GLOSSARY-MAP.md` when it exists (multi-context repos).
+- Glossary missing, an unfilled scaffold, or silent on a contested term → load the `census-digest` skill: `scripts/census.sh duplicates` shows whether the file is a byte-identical copy, and `scripts/census.sh terms --list '<a>' '<b>'` shows which name the fleet's other glossaries use — name the seam the way the fleet already does.
 - ADRs in `docs/adr/` for the area you will touch. An ADR records a decision this review must not re-litigate unless the friction is material; when it is, say so in the card instead of silently proposing the opposite.
 
 A term the glossary already names is usually a real seam. A concept with no name is usually the friction.
@@ -75,19 +76,20 @@ Make no edits and no TODO_LIST rows until the user confirms a shared understandi
 
 ## 6. Record what crystallised
 
-- A deepened module named after a concept missing from the glossary → add the term now, lazily creating the file if needed.
+- A deepened module named after a concept missing from the glossary → add the term now, lazily creating the file if needed, in the fleet's wording when `census-digest` shows one exists.
 - A rejected candidate with a load-bearing reason → offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off. Skip ephemeral ("not now") reasons.
 - The chosen refactor → run [`docs-health`](../docs-health/SKILL.md) → **HARVEST** so it lands in `TODO_LIST.md` or `ROADMAP.md`. The canonical "when to run HARVEST" rule lives there; do not restate it.
 
 ## 7. Hand off
 
-| Next question                         | Skill                                                                  |
-| ------------------------------------- | ---------------------------------------------------------------------- |
-| How healthy is the architecture now?  | [`architecture-review`](../architecture-review/SKILL.md)               |
-| Draw current vs target structure      | [`architecture-visualization`](../architecture-visualization/SKILL.md) |
-| Sequence the refactor into small wins | [`pareto-planning`](../pareto-planning/SKILL.md)                       |
-| Reshape the module's types/invariants | [`data-model-review`](../data-model-review/SKILL.md)                   |
-| Audit every file, not just structure  | [`full-code-review`](../full-code-review/SKILL.md)                     |
+| Next question                             | Skill                                                                  |
+| ----------------------------------------- | ---------------------------------------------------------------------- |
+| How healthy is the architecture now?      | [`architecture-review`](../architecture-review/SKILL.md)               |
+| Draw current vs target structure          | [`architecture-visualization`](../architecture-visualization/SKILL.md) |
+| Sequence the refactor into small wins     | [`pareto-planning`](../pareto-planning/SKILL.md)                       |
+| Reshape the module's types/invariants     | [`data-model-review`](../data-model-review/SKILL.md)                   |
+| Audit every file, not just structure      | [`full-code-review`](../full-code-review/SKILL.md)                     |
+| Which name do the fleet's glossaries use? | `census-digest` — `scripts/census.sh terms --list '<a>' '<b>'`         |
 
 ## Anti-patterns
 

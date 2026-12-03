@@ -79,3 +79,6 @@ Map the review to visual components:
   shortlist of refactors (deepen shallow modules, relocate seams, restore
   locality), use it. It writes a candidate brief into the same directory, then
   grills the chosen candidate; this skill grades the whole structure.
+- **census-digest** — when a domain-alignment finding hinges on which of two
+  terms the fleet actually uses (this review sees one repo), its
+  `scripts/census.sh terms` counts the glossaries per name across every repo.
