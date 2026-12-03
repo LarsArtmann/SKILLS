@@ -272,6 +272,8 @@ skill, not re-derived.
 `docs-health` HARVEST, run on this file in the same session. Every premise
 was re-checked against this session's command output (scope table above), so
 each row carries `premise re-checked 2026-12-03`.
+<!-- check-rows:ledger -->
+
 
 | Source (report §item) | Disposition          | Destination / reason                                                                                                                                   |
 | --------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
