@@ -43,14 +43,14 @@ Each file has ONE job. Each fact lives in exactly ONE place. When the same fact 
 
 ## Which mode?
 
-| Situation                                                     | Mode     | Does                                   |
-| ------------------------------------------------------------- | -------- | -------------------------------------- |
-| Doc doesn't exist                                             | BUILD    | Generate from code, cite evidence      |
-| Just wrote a status report / TODO_LIST looks thin             | HARVEST  | Pull forward items from recent reports |
-| "Are docs current?" / "check freshness"                       | VERIFY   | Check claims against code              |
-| "Update old reports" / "mark these done" / "is this current?" | ANNOTATE | Resolve numbered items inline          |
-| "Full audit" / "fix my docs" / "docs health"                  | AUDIT    | BUILD + HARVEST + VERIFY               |
-| "Do other repos use this term?" / fleet-wide glossary view     | not a mode | Load `census-digest`: it compares every repo's `docs/DOMAIN_LANGUAGE.md`; this skill maintains ONE repo's |
+| Situation                                                     | Mode       | Does                                                                                                      |
+| ------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| Doc doesn't exist                                             | BUILD      | Generate from code, cite evidence                                                                         |
+| Just wrote a status report / TODO_LIST looks thin             | HARVEST    | Pull forward items from recent reports                                                                    |
+| "Are docs current?" / "check freshness"                       | VERIFY     | Check claims against code                                                                                 |
+| "Update old reports" / "mark these done" / "is this current?" | ANNOTATE   | Resolve numbered items inline                                                                             |
+| "Full audit" / "fix my docs" / "docs health"                  | AUDIT      | BUILD + HARVEST + VERIFY                                                                                  |
+| "Do other repos use this term?" / fleet-wide glossary view    | not a mode | Load `census-digest`: it compares every repo's `docs/DOMAIN_LANGUAGE.md`; this skill maintains ONE repo's |
 
 If ambiguous, default to AUDIT.
 
