@@ -446,3 +446,16 @@ finding.
   variable `architecture-review` never mentions (`rg`, verified).
 - `code-quality-scan` `SKILL.md:29` versus `buildflow` `references/failure-triage.md:33-38`
   on whether a tool upgrade can survive the result cache.
+
+---
+
+## Corrections (appended 2026-12-03 by the session's self-review; the text above is untouched)
+
+| # | Where above | Correction |
+| - | ----------- | ---------- |
+| 1 | Scope line, NOT verified | A skipped gate was not named: the full docs-gates battery (`docs-gates run .`) was not run; only the freshness sub-gate (`docs-gates freshness .`, exit 0). |
+| 2 | Scope line, NOT verified, "Raw probe output" | "Crush stores no transcripts locally" is an overclaim. Verified only: `~/.local/share/crush` holds no `*.jsonl` and no `sessions/` directory. Other data locations were not checked. |
+| 3 | Title and TL;DR, "nine verified content-level split brains" | Overcounts. §d1 to §d6 and §d9 are contradictions or double definitions (seven); §d7 is a mirror that is correct today and §d8 is one-way description fencing (two weak spots). |
+| 4 | Scope line and (g), "92 ... vs 34" | The count is right but concentrated: 36 of the 92 blended artifacts come from one repo (SystemNix); without it 56 of 90 (62%). By repo breadth the split is even: 30 repos have a blended artifact, 27 have a standalone review. The conclusion (the blend is the majority path) stands; the raw ratio overstated how uniform it is. |
+| 5 | Appendix A, "21/21" | The probe was self-graded: this session wrote the queries, the expected owner per query and the pass verdict. One model, not the working model; no independent grader. |
+| 6 | Scope line, "Parity stamp" | The root cause was order of operations, not the gate: `dprint fmt` ran after landing. Formatting the candidate rows before the pre-flight keeps `--land-parity` green without `--clear-stamp`. |

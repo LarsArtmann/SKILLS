@@ -152,7 +152,7 @@ The literal phrase `git commit <--` is banned in every `SKILL.md`: `<--` is not 
 
 ### 5.3 Parallelism (resolved)
 
-The sequential sub-agent rule ("Use 1 Sub Agent per file. ONLY 1 at a time.") originates in `originals/todo-list-builder.md` and lives in `docs-health` BUILD (`references/build-guide.md`: one sub-agent per file, sequentially, never parallel). It previously contradicted the removed `execution-mode` skill, which said "Use MULTIPLE Tasks to get multiple Todos done at the same time." With `execution-mode` deleted, the contradiction no longer exists. Do not reintroduce conflicting parallelism guidance when editing `docs-health`. Attribution corrected 2026-12-03: `brutal-self-review` never carried the line in this repo's history (`git log --all -S'Sub Agent'` hits only the initial raw-prompt file `15.md`, `todo-list-builder/SKILL.md`, this file and the 2026-05-03 audit); the audit's item 9 and this section had misattributed it.
+The sequential sub-agent rule ("Use 1 Sub Agent per file. ONLY 1 at a time.") originates in `originals/todo-list-builder.md` and lives in `docs-health` BUILD (`references/build-guide.md`: one sub-agent per file, sequentially, never parallel). It previously contradicted the removed `execution-mode` skill, which said "Use MULTIPLE Tasks to get multiple Todos done at the same time." With `execution-mode` deleted, the contradiction no longer exists. Do not reintroduce conflicting parallelism guidance when editing `docs-health`. `brutal-self-review` never carried the line; the 2026-05-03 audit's item 9 misattributes it there (correction history: `CHANGELOG.md`, 2026-12-03).
 
 ### 5.4 Thin Skills
 

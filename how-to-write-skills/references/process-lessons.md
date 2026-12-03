@@ -168,6 +168,27 @@
 - **Check the listener (`ss -tlnp`) before serving a port.** A 404 was
   answered by a foreign service already holding port 8765
   (2026-11-23 06-59 report, d8).
+- **Pad candidate rows before `docs-gates freshness . --pre-flight`.** The
+  gate records the SAFE batch verbatim; `dprint fmt` on `TODO_LIST.md`
+  afterwards pads the new rows and `--land-parity` reports every one as
+  DRIFT. On 2026-12-03 the padding was whitespace-only (8/8 rows confirmed by
+  a normalized compare) and the stamp had to be cleared with
+  `--clear-stamp`. Insert the rows into a scratch copy, `dprint fmt` that
+  copy with the repo `dprint.json`, pre-flight the padded lines, land them
+  verbatim (2026-12-03 22-21 report, self-review d2).
+- **The pre-flight judges token frequency, not meaning.** A candidate line
+  that lifts a token from 7 to 8 living lines makes it generic and can flip an
+  old report's item to DRIFT (2026-12-03: `push`, `pairs`); an item whose
+  tokens are all generic can never read as harvested, and tokens must share
+  one physical line (a wrapped ROADMAP bullet does not bind). Reword the
+  candidate, give every §f item one token unique to it (a row ID), keep
+  questions in section g. `--replace` rejected both a row ID and a line
+  substring in two tests: add a new line instead of rewriting a landed one
+  (2026-12-03 22-21 report, self-review d3).
+- **`crush run` reads stdin.** A `while read` loop over a query file that
+  calls `crush run` without `< /dev/null` runs once: the first session
+  swallows the rest of the file (2026-12-03: 21 queries queued, 1 answered
+  on the first attempt).
 
 ## Repo and host environment
 
