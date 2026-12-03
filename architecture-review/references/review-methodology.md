@@ -80,6 +80,7 @@ Architecture should follow domain boundaries, not technical convenience.
    - Do module names use domain terms or technical jargon?
    - Would a domain expert understand the package structure?
    - Are there generic names (`service`, `manager`, `handler`) that could be more specific?
+   - Two terms competing for one concept and this repo's glossary silent? Load the `census-digest` skill and run its `scripts/census.sh terms --list '<a>' '<b>'` for fleet usage — this review sees one repo; the count is evidence for the finding, cited with its date.
 
 ---
 

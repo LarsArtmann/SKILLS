@@ -121,6 +121,8 @@ For each identifier, check ALL categories below. Read `references/common-naming-
 - [ ] **No split-brain terminology** — two names for the same domain concept (e.g., `Order` vs `Purchase` vs `Transaction` for the same thing)
 - [ ] **No technical jargon for domain concepts** — `AggregateRoot`, `DTO`, `Entity` in the name when the domain term is `Invoice`, `Payment`, `Shipment`
 
+When two candidate names compete for one concept and this repo's `docs/DOMAIN_LANGUAGE.md` does not settle it, fleet usage is evidence rather than a coin flip: load the `census-digest` skill and run its `scripts/census.sh terms --list '<name-a>' '<name-b>'`. Each row reports how many fleet glossaries use that name (2026-12-03: `Finding` in 54 files, `Tombstone` in 15); cite the row and date in the report.
+
 #### Implementation Leakage — Does the name expose how instead of what?
 
 - [ ] **No "Impl/Concrete/Default" suffixes** — these leak architecture; use domain names (`InMemoryPaymentGateway` is OK, `PaymentGatewayImpl` is not)
@@ -262,3 +264,4 @@ Read these files when you need specific examples or deeper guidance on a particu
 - **architecture-review** — Architecture issues often manifest as naming problems (Manager classes, Impl suffixes)
 - **data-model-review** — When bad names are a symptom of a wrong MODEL (fields that shouldn't exist, wrong types), redesign the model with data-model-review first, then name the result here
 - **docs-health** ANNOTATE — When a rename touches many files or old reports, use ANNOTATE mode for restraint discipline: read every target first, apply per-file judgment, and annotate old docs non-destructively instead of blanket-editing
+- **census-digest** — Fleet evidence for a contested name: its `scripts/census.sh terms` counts how many repos' glossaries use each candidate. naming-review judges one repo; the census shows what the rest of the fleet already agreed on

@@ -79,6 +79,8 @@ STOP. Do not start designing yet.
 
 Design a new model from first principles. Every design decision must have a rationale.
 
+First principles, not a vacuum: when the design touches identity, money, time, deletion, or errors, load the `census-digest` skill and read the latest fleet report's matching sections (typed identity, errors, nothing is deleted, sync, domain depth). They record what the fleet's glossaries already agreed — branded IDs, minor-unit money, deletion as an event — so a deviation from that house language is a Decision Log entry, not an accident.
+
 For the complete pattern catalog with code examples, load [./references/go-patterns.md](references/go-patterns.md).
 
 For decision trees on when to use which pattern, load [./references/decision-trees.md](references/decision-trees.md).
