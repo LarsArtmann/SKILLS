@@ -84,6 +84,16 @@ The `Artifact` decision rule (see `how-to-write-skills/SKILL.md`):
 4. Look at [./references/example-editorial-report.html](./references/example-editorial-report.html) for a fully rendered example.
 5. Output to the skill's designated path (typically `docs/<category>/<date>_<slug>.html`).
 
+Before calling a report done, check its citations: if it cites source locations as
+`path:line`, run [./scripts/check-report-citations.sh](./scripts/check-report-citations.sh)
+on it from the directory the citations are relative to — it prints every cited line
+verbatim (or `MISSING FILE` / `LINE OUT OF RANGE`) so line-number drift is caught before
+the report ships:
+
+```bash
+./scripts/check-report-citations.sh docs/status/<date>_<slug>.html
+```
+
 ## Design Principles
 
 - **Web-platform behaviour is owned by the installed `modern-web-guidance`
