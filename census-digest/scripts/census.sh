@@ -184,8 +184,8 @@ run_selftest() {
 	check "corpus: --max-depth 0 reaches nested module glossaries" \
 		"$(printf '%s\n' alpha/docs/$g beta/docs/$g eps/docs/$g gamma/sub/docs/$g zeta/packages/backend/docs/$g)" \
 		"$("$self" corpus --root "$fx" --max-depth 0)"
-	check "stats: counts only corpus files" \
-		"files=4 projects=4 bytes=84" \
+	check "stats: counts only corpus files (19 + 29 + 19 + 15 bytes)" \
+		"files=4 projects=4 bytes=82" \
 		"$("$self" stats --root "$fx")"
 	check "duplicates: one md5 group, member paths sorted" \
 		"2 copies: alpha/docs/$g eps/docs/$g" \
@@ -256,7 +256,9 @@ terms)
 	}
 	printf 'term\tfiles\tprojects\n'
 	for term in "${terms[@]}"; do
-		matches="$(rg -i -l --no-ignore --no-config -e "$term" -- "${files[@]}" || true)"
+		# Sorted, because ripgrep prints matches in worker-completion order and
+		# an evidence list has to be reproducible run to run.
+		matches="$(rg -i -l --no-ignore --no-config -e "$term" -- "${files[@]}" | LC_ALL=C sort || true)"
 		file_count="$(printf '%s\n' "$matches" | grep -c . || true)"
 		project_count="$(printf '%s\n' "$matches" | grep . | cut -d/ -f1 | LC_ALL=C sort -u | grep -c . || true)"
 		printf '%s\tfiles=%d\tprojects=%d\n' "$term" "$file_count" "$project_count"
