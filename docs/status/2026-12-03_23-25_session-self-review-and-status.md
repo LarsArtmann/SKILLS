@@ -33,16 +33,16 @@ one) is still committing to this repo (its own report,
 
 **Verified this session (command → result):**
 
-| Claim | Evidence |
-| ----- | -------- |
-| Structural gate green at both session starts and at the end of turn 1 | `bash scripts/check-skills.sh` → exit 0 (20:36 and 22:5x); `--selftest` → exit 0 (3/3, both times) |
-| Session duration, turn 1 | file mtimes: first gate log 20:36, first probe answer 20:56, last probe answer 22:03, report 1 written 22:21, daemon bundle `7139be7` 22:58 |
-| Spend, turn 1 | 7 subagents (`zai/glm-5.3-flash`); 24 `crush run` sessions (21 queries, 3 retries after 150 s timeouts) |
-| Report 1's verdicts and harvest | `docs-gates freshness .` → FRESH (exit 0) after landing T166–T173 and two ROADMAP additions; `7139be7` |
-| Census concentration behind "92 of 126" | `find` over `~/projects` (depth ≤ 6, excluding `archived/`, `.corpus-pins`, `.bf-*`), per repo: blended `docs/status/` artifacts dated 2026-10/11 → 92 in 30 repos, SystemNix alone 36; standalone `docs/reviews/` → 34 in 27 repos |
-| T98's premise no longer holds | `brutal-self-review/SKILL.md` Related Skills names `architecture-review` (read in full this pass) |
-| `allowed-tools` declared by 24 skills, inconsistently | `rg -n '^allowed-tools:'` over every `SKILL.md`: linter-building `bash view grep`; architecture-visualization, pareto-planning, go-modularize `d2` only |
-| `--replace` takes neither a row ID nor a line substring | `docs-gates freshness . --pre-flight --replace=T107` and `--replace='Practice already blends this coupling'` → exit 2, "target(s) not found" |
+| Claim                                                                 | Evidence                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Structural gate green at both session starts and at the end of turn 1 | `bash scripts/check-skills.sh` → exit 0 (20:36 and 22:5x); `--selftest` → exit 0 (3/3, both times)                                                                                                                                  |
+| Session duration, turn 1                                              | file mtimes: first gate log 20:36, first probe answer 20:56, last probe answer 22:03, report 1 written 22:21, daemon bundle `7139be7` 22:58                                                                                         |
+| Spend, turn 1                                                         | 7 subagents (`zai/glm-5.3-flash`); 24 `crush run` sessions (21 queries, 3 retries after 150 s timeouts)                                                                                                                             |
+| Report 1's verdicts and harvest                                       | `docs-gates freshness .` → FRESH (exit 0) after landing T166–T173 and two ROADMAP additions; `7139be7`                                                                                                                              |
+| Census concentration behind "92 of 126"                               | `find` over `~/projects` (depth ≤ 6, excluding `archived/`, `.corpus-pins`, `.bf-*`), per repo: blended `docs/status/` artifacts dated 2026-10/11 → 92 in 30 repos, SystemNix alone 36; standalone `docs/reviews/` → 34 in 27 repos |
+| T98's premise no longer holds                                         | `brutal-self-review/SKILL.md` Related Skills names `architecture-review` (read in full this pass)                                                                                                                                   |
+| `allowed-tools` declared by 24 skills, inconsistently                 | `rg -n '^allowed-tools:'` over every `SKILL.md`: linter-building `bash view grep`; architecture-visualization, pareto-planning, go-modularize `d2` only                                                                             |
+| `--replace` takes neither a row ID nor a line substring               | `docs-gates freshness . --pre-flight --replace=T107` and `--replace='Practice already blends this coupling'` → exit 2, "target(s) not found"                                                                                        |
 
 **NOT verified, and why:**
 
@@ -303,18 +303,18 @@ already a row, a question (g), or an idea in (e).
 
 ## Harvest ledger
 
-| Source (report §item) | Disposition | Destination / reason |
-| --------------------- | ----------- | -------------------- |
-| §f1 to §f8 | existing rows | T166, T168, T167, T169, T170, T171, T173, T172 (minted from report 1, `7139be7`); premise re-checked 2026-12-03 |
-| §f9 | new row | T183, premise re-checked 2026-12-03 |
-| §f10 | new row | T184, premise re-checked 2026-12-03 |
-| §f11 | new row | T185, premise re-checked 2026-12-03 |
-| §f12 | new row | T186, premise re-checked 2026-12-03 |
-| §f13 | new row | T187, premise re-checked 2026-12-03 |
-| §f14 | new row | T188, premise re-checked 2026-12-03 |
-| (e)2, (e)3, (e)8 | declined as rows | habits, not tasks |
-| (e)1 | not a task | question g1 |
-| (e)5 | declined | long-term idea; re-derive from report 1 §e2 |
-| Census caveat | done in code | ROADMAP sub-bullet under the merge question |
-| Report 1 corrections | done in code | corrections table appended to report 1 |
-| T98 | handed over | to the T156 purge list via T188 |
+| Source (report §item) | Disposition      | Destination / reason                                                                                            |
+| --------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| §f1 to §f8            | existing rows    | T166, T168, T167, T169, T170, T171, T173, T172 (minted from report 1, `7139be7`); premise re-checked 2026-12-03 |
+| §f9                   | new row          | T183, premise re-checked 2026-12-03                                                                             |
+| §f10                  | new row          | T184, premise re-checked 2026-12-03                                                                             |
+| §f11                  | new row          | T185, premise re-checked 2026-12-03                                                                             |
+| §f12                  | new row          | T186, premise re-checked 2026-12-03                                                                             |
+| §f13                  | new row          | T187, premise re-checked 2026-12-03                                                                             |
+| §f14                  | new row          | T188, premise re-checked 2026-12-03                                                                             |
+| (e)2, (e)3, (e)8      | declined as rows | habits, not tasks                                                                                               |
+| (e)1                  | not a task       | question g1                                                                                                     |
+| (e)5                  | declined         | long-term idea; re-derive from report 1 §e2                                                                     |
+| Census caveat         | done in code     | ROADMAP sub-bullet under the merge question                                                                     |
+| Report 1 corrections  | done in code     | corrections table appended to report 1                                                                          |
+| T98                   | handed over      | to the T156 purge list via T188                                                                                 |

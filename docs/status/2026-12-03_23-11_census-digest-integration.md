@@ -46,29 +46,29 @@ second session … census-digest interlink pass".
 
 **Verified this session (command → result):**
 
-| Claim                                                                      | Evidence                                                                                                                                                                                                                                               |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Old term probe fails                                                       | `rg -li 'Finding' --include='DOMAIN_LANGUAGE.md' ~/projects` → exit 2, `rg: unrecognized flag --include`                                                                                                                                              |
-| Corpus was spelled three ways                                              | Phase 1 `find -maxdepth 4` + five path excludes → 250 files; Phase 3 `rg -g` (no excludes, any depth) → different set; 9 glossaries sit deeper than depth 4                                                                                           |
-| Script works on the fleet                                                  | `census.sh stats` → `files=251 projects=236`; `duplicates` → 6 groups; `terms` rows in `census-digest/evals/remeasure-2026-12-03.txt`                                                                                                                 |
-| Script self-test                                                           | `census.sh selftest` → `PASS 12, FAIL 0`                                                                                                                                                                                                              |
-| Script lint                                                                | `shfmt -l -d` → no diff; `scripts/check-shell.sh` → exit 0 (full severity)                                                                                                                                                                            |
-| Handoff guard pin fires                                                    | removed the census → HARVEST sentence from a copy of the file → `check-skills.sh` exit 1 with the guard's FAIL line; restored, `cmp` identical                                                                                                       |
-| Structural gate before and after                                           | `scripts/check-skills.sh` → exit 0 (start, and after every step); `--selftest` → exit 0 (3/3)                                                                                                                                                          |
-| Kit consumer wired                                                         | `scripts/sync-html-kit.sh --list` → 13 consumers incl. census-digest; `--check` → exit 0; vendored `splice-report.sh --self-test` → OK                                                                                                                 |
-| Report series variant                                                      | 2026-11-21 report `<style>` header: "BAUHAUS LIGHT — Editorial template" → `editorial` row                                                                                                                                                            |
-| Routing of requests to the census                                          | 12 queries, one fresh `crush run --quiet -m zai/glm-5.3-flash` session each → 12/12; record in `census-digest/evals/trigger-eval-2026-12-03.md`                                                                                                     |
-| `docs-health` description is at the cap                                    | folded description = 1,023 chars; its side of the disambiguation lives in the body                                                                                                                                                                   |
-| `collector-extraction` claim was wrong                                     | census finds glossaries by path (`find -name`), reads no `meta` tag; the "census tooling only sees tagged repos" clause is removed                                                                                                                   |
-| Formatting                                                                 | `dprint check` → exit 0 on every edited file except `AGENTS.md`                                                                                                                                                                                       |
+| Claim                                   | Evidence                                                                                                                                                    |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Old term probe fails                    | `rg -li 'Finding' --include='DOMAIN_LANGUAGE.md' ~/projects` → exit 2, `rg: unrecognized flag --include`                                                    |
+| Corpus was spelled three ways           | Phase 1 `find -maxdepth 4` + five path excludes → 250 files; Phase 3 `rg -g` (no excludes, any depth) → different set; 9 glossaries sit deeper than depth 4 |
+| Script works on the fleet               | `census.sh stats` → `files=251 projects=236`; `duplicates` → 6 groups; `terms` rows in `census-digest/evals/remeasure-2026-12-03.txt`                       |
+| Script self-test                        | `census.sh selftest` → `PASS 12, FAIL 0`                                                                                                                    |
+| Script lint                             | `shfmt -l -d` → no diff; `scripts/check-shell.sh` → exit 0 (full severity)                                                                                  |
+| Handoff guard pin fires                 | removed the census → HARVEST sentence from a copy of the file → `check-skills.sh` exit 1 with the guard's FAIL line; restored, `cmp` identical              |
+| Structural gate before and after        | `scripts/check-skills.sh` → exit 0 (start, and after every step); `--selftest` → exit 0 (3/3)                                                               |
+| Kit consumer wired                      | `scripts/sync-html-kit.sh --list` → 13 consumers incl. census-digest; `--check` → exit 0; vendored `splice-report.sh --self-test` → OK                      |
+| Report series variant                   | 2026-11-21 report `<style>` header: "BAUHAUS LIGHT — Editorial template" → `editorial` row                                                                  |
+| Routing of requests to the census       | 12 queries, one fresh `crush run --quiet -m zai/glm-5.3-flash` session each → 12/12; record in `census-digest/evals/trigger-eval-2026-12-03.md`             |
+| `docs-health` description is at the cap | folded description = 1,023 chars; its side of the disambiguation lives in the body                                                                          |
+| `collector-extraction` claim was wrong  | census finds glossaries by path (`find -name`), reads no `meta` tag; the "census tooling only sees tagged repos" clause is removed                          |
+| Formatting                              | `dprint check` → exit 0 on every edited file except `AGENTS.md`                                                                                             |
 
 **NOT verified, and why:**
 
 - **No downstream skill has followed its new pointer yet.** Nothing here ran
   a real `naming-review`, `architecture-review`, `data-model-review`,
   `architecture-deepening`, or `stack-selection` session that ended in a
-  cited `census.sh terms` row. The battery shows requests *route* to the
-  census; it does not show a review *stops there*. Row 6 in (f).
+  cited `census.sh terms` row. The battery shows requests _route_ to the
+  census; it does not show a review _stops there_. Row 6 in (f).
 - **Trigger battery limits.** One model, one run per query, no skill loaded
   (no tools), and the queries were written by the session that wrote the
   description; P2, P5, P6 echo its phrases.
@@ -123,7 +123,7 @@ second session … census-digest interlink pass".
    row extended; `README.md` inventory row added (it never had one).
 7. **Evidence persisted** — `census-digest/evals/remeasure-2026-12-03.txt`
    (raw pass output, 22:55 CET), `census-digest/evals/trigger-eval-2026-12-03.md`
-   + `trigger-eval-2026-12-03/` (12 raw answers, meta, queries).
+   - `trigger-eval-2026-12-03/` (12 raw answers, meta, queries).
 8. **HARVEST ran on this report** — rows `T174`–`T182` in `TODO_LIST.md`
    (ledger below); `docs-health/references/harvest-guide.md` gained the
    pre-flight-ordering rule this harvest paid for.
@@ -201,18 +201,18 @@ Everything in (f) except what (a) lists. Nothing started and abandoned.
 Impact: Critical / High / Medium / Low. Effort: S (<30 min) / M (30 min–2 h) /
 L (>2 h).
 
-| #  | Task                                                                                                                                                                                                                                                                                  | Impact | Effort | Category      |
-| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
-| 1  | (repo: projects) Fold the unfilled DDD scaffold copies: `census.sh terms --list 'Unified Language\*\* for \x60\.\x60'` lists 16 files in 14 projects (project name still a lone dot); each gets one sentence of domain plus five real terms, or an explicit "no domain vocabulary" line — then the row count is 0                                      | High   | M      | Fleet docs    |
-| 2  | (repo: projects) Fold the five identical glossary pairs (`GoReleaser-Wizard` + `-plan`, `cqrs-htmx` + `-w3`, `crm-stage-reasons` + `2`, `go-cqrs-lite` + `-issues`, `project-discovery-sdk` + `-rel`): `git log` each pair first to name the canonical copy, `git mv` where a directory fold is right; verify with `census.sh duplicates` showing no `2 copies` line for them                                          | Medium | M      | Fleet docs    |
-| 3  | (repo: projects) Explain the anti-language header delta before the next census: 5 header-explicit repos on 2026-11-21 versus 33 files for `^#{2,3}.*anti[- ]?(language\|patterns\|glossary)` today — diff the 2026-11-21 digests (`~/projects/docs/status/evidence/2026-11-21_domain-language-census-digests.md`) against the current file list and record which explanation holds                        | Medium | S      | Census        |
-| 4  | Bring `AGENTS.md` under its 52,000-byte budget (52,643 at `ded4de0`): extract about 700 bytes to `docs/skill-forks.md` — candidate is the 2026-09-14 merge-assessment sentence in §5.5 (its three gaps are already recorded in full there); keep the pair relations, move the narrative                                                                                                              | Medium | S      | Documentation |
-| 5  | Extend `scripts/check-skills.sh` check 14 to require a `**<skill>**` row in `README.md` for every skill directory (status parity is only checked when a row exists today); add pass and fail fixtures under `scripts/fixtures/check-skills/` so `--selftest` covers it                                                                                                                 | Medium | S      | Tooling       |
-| 6  | Exercise one handoff end to end: run `naming-review` on a repo with a contested term, confirm the report cites a `census.sh terms` row with its date, and record the run under `naming-review/evals/` — the first evidence that a review stops at the census, not only that requests route to it                                                                                             | High   | M      | Test          |
-| 7  | Add the island advisory to `check-skills.sh` (`--islands` or a block in `--triggers`): skills with zero inbound mentions and zero outbound mentions fail soft; run it over the 38 skills and record the list in the report that ships it                                                                                                                   | Low    | S      | Tooling       |
-| 8  | (repo: projects-management-automation) Run `census.sh duplicates` next to the `meta dupdocs --ci` tile on the overview glossaries page; alert on any group larger than 2                                                                                                                                                                                 | Medium | M      | Fleet tooling |
-| 9  | Add a `--since <evidence-file>` mode to `census.sh duplicates` that prints only groups absent from a prior evidence file, so a re-census explains deltas mechanically instead of by eye                                                                                                                                                                      | Low    | S      | Tooling       |
-| 10 | Update the 2026-11-21 `~/projects/docs/TODO_LIST.md` decision row "Monthly domain-language census cadence" with the script's cost: mechanical passes now take seconds, the reader pass (about 10 subagents for 251 files) is the only cost — so the owner decides on the right number                                                                                                   | Medium | S      | Census        |
+| #  | Task                                                                                                                                                                                                                                                                                                                                                                               | Impact | Effort | Category      |
+| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
+| 1  | (repo: projects) Fold the unfilled DDD scaffold copies: `census.sh terms --list 'Unified Language\*\* for \x60\.\x60'` lists 16 files in 14 projects (project name still a lone dot); each gets one sentence of domain plus five real terms, or an explicit "no domain vocabulary" line — then the row count is 0                                                                  | High   | M      | Fleet docs    |
+| 2  | (repo: projects) Fold the five identical glossary pairs (`GoReleaser-Wizard` + `-plan`, `cqrs-htmx` + `-w3`, `crm-stage-reasons` + `2`, `go-cqrs-lite` + `-issues`, `project-discovery-sdk` + `-rel`): `git log` each pair first to name the canonical copy, `git mv` where a directory fold is right; verify with `census.sh duplicates` showing no `2 copies` line for them      | Medium | M      | Fleet docs    |
+| 3  | (repo: projects) Explain the anti-language header delta before the next census: 5 header-explicit repos on 2026-11-21 versus 33 files for `^#{2,3}.*anti[- ]?(language\|patterns\|glossary)` today — diff the 2026-11-21 digests (`~/projects/docs/status/evidence/2026-11-21_domain-language-census-digests.md`) against the current file list and record which explanation holds | Medium | S      | Census        |
+| 4  | Bring `AGENTS.md` under its 52,000-byte budget (52,643 at `ded4de0`): extract about 700 bytes to `docs/skill-forks.md` — candidate is the 2026-09-14 merge-assessment sentence in §5.5 (its three gaps are already recorded in full there); keep the pair relations, move the narrative                                                                                            | Medium | S      | Documentation |
+| 5  | Extend `scripts/check-skills.sh` check 14 to require a `**<skill>**` row in `README.md` for every skill directory (status parity is only checked when a row exists today); add pass and fail fixtures under `scripts/fixtures/check-skills/` so `--selftest` covers it                                                                                                             | Medium | S      | Tooling       |
+| 6  | Exercise one handoff end to end: run `naming-review` on a repo with a contested term, confirm the report cites a `census.sh terms` row with its date, and record the run under `naming-review/evals/` — the first evidence that a review stops at the census, not only that requests route to it                                                                                   | High   | M      | Test          |
+| 7  | Add the island advisory to `check-skills.sh` (`--islands` or a block in `--triggers`): skills with zero inbound mentions and zero outbound mentions fail soft; run it over the 38 skills and record the list in the report that ships it                                                                                                                                           | Low    | S      | Tooling       |
+| 8  | (repo: projects-management-automation) Run `census.sh duplicates` next to the `meta dupdocs --ci` tile on the overview glossaries page; alert on any group larger than 2                                                                                                                                                                                                           | Medium | M      | Fleet tooling |
+| 9  | Add a `--since <evidence-file>` mode to `census.sh duplicates` that prints only groups absent from a prior evidence file, so a re-census explains deltas mechanically instead of by eye                                                                                                                                                                                            | Low    | S      | Tooling       |
+| 10 | Update the 2026-11-21 `~/projects/docs/TODO_LIST.md` decision row "Monthly domain-language census cadence" with the script's cost: mechanical passes now take seconds, the reader pass (about 10 subagents for 251 files) is the only cost — so the owner decides on the right number                                                                                              | Medium | S      | Census        |
 
 ## g) Questions I cannot answer myself
 
@@ -220,8 +220,8 @@ L (>2 h).
    `projects` TODO list. With the script, the mechanical passes are free; the
    reader pass is the cost.
 2. **Should fleet usage become a gate or stay evidence?** Today a
-   `naming-review` or `data-model-review` session is *told where the fleet
-   evidence is*; a name that contradicts 54 glossaries is still not a failing
+   `naming-review` or `data-model-review` session is _told where the fleet
+   evidence is_; a name that contradicts 54 glossaries is still not a failing
    finding. Promoting it is a doctrine change and needs the
    `docs/doctrine-eval-protocol.md` bar (≥3 runs per arm, old arm from git,
    cross-model arm, independent grader). I did not promote it.
@@ -270,20 +270,20 @@ skill, not re-derived.
 was re-checked against this session's command output (scope table above), so
 each row carries `premise re-checked 2026-12-03`.
 
-| Source (report §item) | Disposition                       | Destination / reason                                                                                                                         |
-| --------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| §f1 scaffold copies   | new row                           | `T174` (repo: projects); premise re-checked 2026-12-03                                                                                       |
-| §f2 five pairs        | new row                           | `T175` (repo: projects); premise re-checked 2026-12-03                                                                                       |
-| §f3 anti-language     | new row                           | `T176` (repo: projects); premise re-checked 2026-12-03                                                                                       |
-| §f4 AGENTS budget     | new row                           | `T177`; premise re-checked 2026-12-03 (52,643 bytes at `ded4de0`)                                                                           |
-| §f5 README gate       | new row                           | `T178`; premise re-checked 2026-12-03 (`check-skills.sh` compares README parity only when a row exists)                                     |
-| §f6 exercise handoff  | new row                           | `T179`; premise re-checked 2026-12-03 (no `naming-review/evals/` run cites a `terms` row)                                                   |
-| §f7 island advisory   | new row                           | `T180`; premise re-checked 2026-12-03 (word-match scan in §e2)                                                                              |
-| §f8 dupdocs tile      | new row                           | `T181` (repo: projects-management-automation); premise re-checked 2026-12-03                                                                |
-| §f9 `--since` mode    | new row                           | `T182`; premise re-checked 2026-12-03                                                                                                         |
-| §f10 cadence cost     | existing row                      | the decision row "Monthly domain-language census cadence" already sits in `~/projects/docs/TODO_LIST.md`; the cost note was not written into that repo |
-| §g1–§g5               | question, not a task              | put to the owner in the session's final message; not rowed                                                                                  |
-| §e1–§e4               | merged                            | e1 → `T178`, e2 → `T180`, e3 → `T181`; e4 is closed by e1 + e2                                                                              |
+| Source (report §item) | Disposition          | Destination / reason                                                                                                                                   |
+| --------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| §f1 scaffold copies   | new row              | `T174` (repo: projects); premise re-checked 2026-12-03                                                                                                 |
+| §f2 five pairs        | new row              | `T175` (repo: projects); premise re-checked 2026-12-03                                                                                                 |
+| §f3 anti-language     | new row              | `T176` (repo: projects); premise re-checked 2026-12-03                                                                                                 |
+| §f4 AGENTS budget     | new row              | `T177`; premise re-checked 2026-12-03 (52,643 bytes at `ded4de0`)                                                                                      |
+| §f5 README gate       | new row              | `T178`; premise re-checked 2026-12-03 (`check-skills.sh` compares README parity only when a row exists)                                                |
+| §f6 exercise handoff  | new row              | `T179`; premise re-checked 2026-12-03 (no `naming-review/evals/` run cites a `terms` row)                                                              |
+| §f7 island advisory   | new row              | `T180`; premise re-checked 2026-12-03 (word-match scan in §e2)                                                                                         |
+| §f8 dupdocs tile      | new row              | `T181` (repo: projects-management-automation); premise re-checked 2026-12-03                                                                           |
+| §f9 `--since` mode    | new row              | `T182`; premise re-checked 2026-12-03                                                                                                                  |
+| §f10 cadence cost     | existing row         | the decision row "Monthly domain-language census cadence" already sits in `~/projects/docs/TODO_LIST.md`; the cost note was not written into that repo |
+| §g1–§g5               | question, not a task | put to the owner in the session's final message; not rowed                                                                                             |
+| §e1–§e4               | merged               | e1 → `T178`, e2 → `T180`, e3 → `T181`; e4 is closed by e1 + e2                                                                                         |
 
 Pre-flight record: `docs-gates freshness . --pre-flight` → UNSAFE on the
 first wording (`WOULD-DRIFT` on the 2026-11-17 architecture-deepening item
