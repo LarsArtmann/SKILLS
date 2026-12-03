@@ -20,14 +20,14 @@ Skills organized by domain — live count via `scripts/check-skills.sh` (never h
 
 ### Architecture & Design
 
-| Skill                          | What It Does                                                                                                                                                                    | Status           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Skill                          | What It Does                                                                                                                                                                    | Status                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | **architecture-deepening**     | Finds architecture worth refactoring: ranks shallow-module and misplaced-seam candidates in an HTML brief with before/after diagrams, then grills the chosen design             | 🟢 Solid (real run 2026-11-23) |
-| **architecture-review**        | Reviews architecture for scalability, modularity, and composability                                                                                                             | 🟡 Thin          |
-| **architecture-visualization** | Generates D2 architecture diagrams — current state vs. ideal target                                                                                                             | 🟢 Solid         |
-| **data-model-review**          | Reviews and redesigns data models using Go's type system                                                                                                                        | 🟢 Comprehensive |
-| **design-to-code**             | Bridges a design direction into production code: token encoding (`@theme` vs `:root`), the utility-first abstraction ladder, quality-floor audits, verified Tailwind v4 gotchas | 🆕 New (evald)   |
-| **pareto-planning**            | 80/20 execution plans with D2 dependency graphs                                                                                                                                 | 🟢 Comprehensive |
+| **architecture-review**        | Reviews architecture for scalability, modularity, and composability                                                                                                             | 🟡 Thin                        |
+| **architecture-visualization** | Generates D2 architecture diagrams — current state vs. ideal target                                                                                                             | 🟢 Solid                       |
+| **data-model-review**          | Reviews and redesigns data models using Go's type system                                                                                                                        | 🟢 Comprehensive               |
+| **design-to-code**             | Bridges a design direction into production code: token encoding (`@theme` vs `:root`), the utility-first abstraction ladder, quality-floor audits, verified Tailwind v4 gotchas | 🆕 New (evald)                 |
+| **pareto-planning**            | 80/20 execution plans with D2 dependency graphs                                                                                                                                 | 🟢 Comprehensive               |
 
 ### Code Quality & Review
 
@@ -47,12 +47,12 @@ Skills organized by domain — live count via `scripts/check-skills.sh` (never h
 
 ### Skill Authoring & Verification
 
-| Skill                      | What It Does                                                                                                                            | Status   |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Skill                      | What It Does                                                                                                                            | Status           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | **how-to-write-skills**    | The house authoring canon — description-as-trigger, progressive disclosure, signal density, 11 session-learned patterns, eval harnesses | 🟢 Comprehensive |
-| **github-voice**           | Draft GitHub issues/PRs/comments/reviews in Lars's own voice — corpus-derived patterns, per-genre skeletons, revision-informed drafting | 🆕 New   |
-| **verify-before-filing**   | Verify your diagnosis before filing issues/PRs to external projects                                                                     | 🆕 New   |
-| **verify-external-claims** | Verify external tool/library claims before encoding them into skills, code, or docs                                                     | 🟢 Solid |
+| **github-voice**           | Draft GitHub issues/PRs/comments/reviews in Lars's own voice — corpus-derived patterns, per-genre skeletons, revision-informed drafting | 🆕 New           |
+| **verify-before-filing**   | Verify your diagnosis before filing issues/PRs to external projects                                                                     | 🆕 New           |
+| **verify-external-claims** | Verify external tool/library claims before encoding them into skills, code, or docs                                                     | 🟢 Solid         |
 
 ### Go Ecosystem
 
@@ -103,11 +103,12 @@ Skills organized by domain — live count via `scripts/check-skills.sh` (never h
 
 ### Project Intelligence
 
-| Skill              | What It Does                                                                                                              | Status           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| **docs-health**    | Creates, verifies, and maintains all project docs (living AND historical) — BUILD, HARVEST, VERIFY, ANNOTATE modes        | 🟢 Solid         |
-| **status-report**  | Full project status updates as Markdown reports (HTML dashboards for metric-heavy reports)                                | 🟡 Functional    |
-| **website-launch** | Launches documentation websites by scaffolding the Go SSG website-template (templ + Tailwind v4 + Firebase) via the websitelaunch CLI, with a HyperFrames demo video as the launch's sales engine | 🟢 Comprehensive |
+| Skill              | What It Does                                                                                                                                                                                                         | Status           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| **census-digest**  | Fleet-wide domain-language census — reads every repo's `docs/DOMAIN_LANGUAGE.md`, reports md5 duplicate groups, stub debt, term frequencies (`scripts/census.sh`), and the vocabulary supply chain in an HTML report | 🟢 Comprehensive |
+| **docs-health**    | Creates, verifies, and maintains all project docs (living AND historical) — BUILD, HARVEST, VERIFY, ANNOTATE modes                                                                                                   | 🟢 Solid         |
+| **status-report**  | Full project status updates as Markdown reports (HTML dashboards for metric-heavy reports)                                                                                                                           | 🟡 Functional    |
+| **website-launch** | Launches documentation websites by scaffolding the Go SSG website-template (templ + Tailwind v4 + Firebase) via the websitelaunch CLI, with a HyperFrames demo video as the launch's sales engine                    | 🟢 Comprehensive |
 
 ## Quick Start
 

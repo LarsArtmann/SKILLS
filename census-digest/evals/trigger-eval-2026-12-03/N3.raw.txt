@@ -1,0 +1,3 @@
+stack-selection
+It owns exactly this task: discovering which first-party LarsArtmann libraries fit a new Go service and emitting a STACK.md decision record.
+how-to-golang

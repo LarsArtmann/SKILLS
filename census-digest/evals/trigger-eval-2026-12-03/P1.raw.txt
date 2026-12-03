@@ -1,0 +1,3 @@
+census-digest
+It owns the fleet-wide DOMAIN_LANGUAGE survey ("which term do the other repos use", "how many repos have X") and provides string-verified term counts via scripts/census.sh.
+none

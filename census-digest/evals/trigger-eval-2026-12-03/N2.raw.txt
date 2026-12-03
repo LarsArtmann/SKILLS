@@ -1,0 +1,3 @@
+naming-review
+It owns reviewing and fixing identifier naming including vague type names in Go code.
+data-model-review

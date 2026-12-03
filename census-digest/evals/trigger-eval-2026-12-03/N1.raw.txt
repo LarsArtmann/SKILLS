@@ -1,0 +1,3 @@
+docs-health
+It owns creating/rebuilding any project doc, and DOMAIN_LANGUAGE.md is a single-repo glossary that docs-health explicitly maintains (census-digest is only the fleet-wide comparator).
+census-digest

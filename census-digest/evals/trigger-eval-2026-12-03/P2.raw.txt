@@ -1,0 +1,3 @@
+census-digest
+Its trigger covers exactly this — fleet evidence for one name ("is Finding the house noun or should this be Issue") via scripts/census.sh term counts.
+none

@@ -271,6 +271,18 @@ These are blockers that need a human decision before they can become tasks:
 - **How does Crush's skill-selection mechanism actually disambiguate?** When
   two skills match the same prompt, which wins? This determines whether
   trigger collision analysis is a real problem or self-resolving.
+  - Evidence 2026-12-03 for this ROADMAP Open Questions entry: the 21-query routing probe (`docs/status/2026-12-03_22-21_*`, appendix A) routed 21/21 collision-zone requests to the intended owner first on `zai/glm-5.3-flash`, and the blended session wrap-up also pulled `brutal-self-review` second; one model, one run each, so the disambiguation question is self-resolving there while the mechanism (multi-load versus one pick) stays unproven.
+- **Owner decision: should `brutal-self-review` merge into `status-report`?** (ROADMAP Open Questions, section g of `docs/status/2026-12-03_22-21_*`)
+  The only live merge question after 32 skill pairings were re-assessed; no
+  other one passes (descriptions average 759 chars of the 1,024 cap, so most
+  cannot share one). Practice already blends this coupling: of 126 fleet
+  self-review artifacts dated 2026-10/11, 92 are status reports with
+  "self-review" in the name and 34 the standalone `docs/reviews/*.html`. A merge
+  fits (197 SKILL.md lines) but reverses the 2026-09-14 verdict, needs the
+  doctrine-eval bar, and 3 repo `AGENTS.md` files name the skill. Session
+  recommendation: keep two skills and make the blend an explicit handoff. The
+  2026-12-03 check was clean either way (21/21), so a merge buys one canonical
+  retrospective document, not better skill selection.
 - **~~Should `website-launch` stay at 848 lines or be refactored?~~**
   **CLOSED 2026-11-23 (T59 landed):** refactored onto the Go SSG template
   flow — SKILL.md 862 lines (DoD human gates folded inline from the retired

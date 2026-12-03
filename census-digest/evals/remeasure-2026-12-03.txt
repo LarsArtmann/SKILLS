@@ -1,0 +1,40 @@
+# census.sh re-measure, 2026-12-03 22:55 CET, depth-4 corpus (default), run from the SKILLS repo
+# Not a census: the three mechanical passes only, no reader pass. Reproduce: bash census-digest/scripts/census.sh <stats|duplicates|terms>
+# corpus output is C-sorted: pipe it into LC_ALL=C comm/join, or comm warns
+
+$ census.sh stats
+files=251 projects=236 bytes=3278412
+
+$ census.sh duplicates
+12 copies: CV/primitives/docs/DOMAIN_LANGUAGE.md CreditReformBilanzampel/core/docs/DOMAIN_LANGUAGE.md auto-deduplicate/test-go-project/docs/DOMAIN_LANGUAGE.md cqrs-htmx-w3/usermgmt/docs/DOMAIN_LANGUAGE.md cqrs-htmx/usermgmt/docs/DOMAIN_LANGUAGE.md games/KeyCountdown/docs/DOMAIN_LANGUAGE.md go-composable-business-types/examples/docs/DOMAIN_LANGUAGE.md go-output/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/renderer/docs/DOMAIN_LANGUAGE.md templates/github-issue-graph/docs/DOMAIN_LANGUAGE.md templates/repo-validation/docs/DOMAIN_LANGUAGE.md
+2 copies: GoReleaser-Wizard-plan/docs/DOMAIN_LANGUAGE.md GoReleaser-Wizard/docs/DOMAIN_LANGUAGE.md
+2 copies: cqrs-htmx-w3/docs/DOMAIN_LANGUAGE.md cqrs-htmx/docs/DOMAIN_LANGUAGE.md
+2 copies: crm-stage-reasons/docs/DOMAIN_LANGUAGE.md crm-stage-reasons2/docs/DOMAIN_LANGUAGE.md
+2 copies: go-cqrs-lite-issues/docs/DOMAIN_LANGUAGE.md go-cqrs-lite/docs/DOMAIN_LANGUAGE.md
+2 copies: project-discovery-sdk-rel/docs/DOMAIN_LANGUAGE.md project-discovery-sdk/docs/DOMAIN_LANGUAGE.md
+
+$ census.sh terms Finding Tombstone branded idempoten 'CQRS|event.sourcing|event-sourced' '^#{2,3}.*anti[- ]?(language|patterns|glossary)'
+term	files	projects
+Finding	files=54	projects=54
+Tombstone	files=15	projects=15
+branded	files=68	projects=67
+idempoten	files=36	projects=36
+CQRS|event.sourcing|event-sourced	files=66	projects=66
+^#{2,3}.*anti[- ]?(language|patterns|glossary)	files=33	projects=33
+
+$ census.sh stats --max-depth 0   (the blind spot: nested module glossaries)
+files=260 projects=236 bytes=3300981
+
+$ files only the --max-depth 0 corpus has (LC_ALL=C comm -13)
+Kernovia/examples/plugins/business-automation/secrets-manager/docs/DOMAIN_LANGUAGE.md
+Kernovia/examples/plugins/wasm/hello_wasm/docs/DOMAIN_LANGUAGE.md
+games/SEC/docs/archive/2026-05/DOMAIN_LANGUAGE.md
+games/SEC/modules/docs/DOMAIN_LANGUAGE.md
+games/SwettySwipperWeb/docs/archive/stale-sessions/DOMAIN_LANGUAGE.md
+go-structure-linter/internal/rules/docs/DOMAIN_LANGUAGE.md
+go-structure-linter/modules/checks/docs/DOMAIN_LANGUAGE.md
+nobletary/packages/backend/docs/DOMAIN_LANGUAGE.md
+projects-management-automation/pkg/domain/docs/DOMAIN_LANGUAGE.md
+
+$ census.sh selftest
+census.sh selftest: PASS 12, FAIL 0

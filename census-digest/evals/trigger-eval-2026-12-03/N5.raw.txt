@@ -1,0 +1,3 @@
+data-model-review
+It owns exactly this request — data model redesign with branded types via Go's type system.
+none

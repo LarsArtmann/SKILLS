@@ -1,0 +1,12 @@
+P1	Which term do the other repos in my fleet use for a soft-deleted record — how many DOMAIN_LANGUAGE docs say Tombstone?
+P2	Is Finding the house noun, or should this new type be called Issue? Check what the fleet already agreed on.
+P3	Do any two of my repos ship identical DOMAIN_LANGUAGE.md files?
+P4	Which libraries supply the vocabulary that most of my repos' glossaries inherit? I need the fleet adoption map.
+P5	Re-run the domain language census.
+P6	How many repos have a DOMAIN_LANGUAGE.md, and how many of those are unfilled stubs?
+P7	Audit my fleet's vocabulary: which terms are shared across repos, and where do glossaries contradict each other?
+N1	Write a docs/DOMAIN_LANGUAGE.md for this repo.
+N2	Review the naming in this Go package; the type names are vague.
+N3	I'm starting a new Go HTTP service. Which of my own libraries should I build it on?
+N4	Harvest the latest status reports into TODO_LIST.
+N5	Redesign the data model of this package with branded types.

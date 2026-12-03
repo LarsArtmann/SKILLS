@@ -1,0 +1,3 @@
+census-digest
+It directly triggers on "re-run the census" and owns the fleet-wide DOMAIN_LANGUAGE.md survey procedure.
+none

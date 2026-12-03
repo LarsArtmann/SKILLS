@@ -248,3 +248,85 @@ three gaps, in full detail:
   line-level QA. If demand appears, install by source instead of wrapping
   (`npx skills add coreyhaines31/marketingskills@<skill> -g -y`), then record
   it here and in AGENTS §5.10.
+
+## census-digest integration — graph, seams, and the corpus script (2026-12-03; detail kept here per the AGENTS.md size budget)
+
+`census-digest` (added 2026-11-21) is the only skill in this repo whose unit
+of work is the fleet, not one repo: it reads every `docs/DOMAIN_LANGUAGE.md`
+under `~/projects`. Until 2026-12-03 it was linked to nothing — no skill
+named it, it named no skill by name ("HARVEST", "the fleet's styled-report
+convention"), it had no `README.md` row, and its term probe could not run.
+Every edge below is tier 1 (hand off BY SKILL NAME; per-skill installs make
+`../census-digest/...` dangle) and is pinned in the cross-skill handoff
+guard (`scripts/check-skills.sh`, the `handoffs` array; the census ↔
+docs-health, census ↔ stack-selection, and review-skill edges both ways).
+
+| Edge                              | What flows                                                                                                                                            | Where it is written                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `docs-health` → census            | one repo's glossary vs the fleet: "do other repos use this term?" routes away from docs-health                                                        | docs-health "Which mode?" table, last row                                        |
+| census → `docs-health` HARVEST    | the report's forward items; HARVEST's default scan is `docs/status/` and the report is HTML under `docs/research/`, so the census names it explicitly | census-digest Phase 4; docs-health HARVEST step 1                                |
+| `stack-selection` → census        | Phase 1's third adoption signal: a library whose terms the fleet's glossaries inherit                                                                 | stack-selection Phase 1, last bullet                                             |
+| census → `stack-selection`        | the report's "vocabulary supply chain" section, kept in every report as the stable target for that citation                                           | census-digest Phase 4                                                            |
+| `naming-review` → census          | a contested name (`Finding` vs `Issue`): `scripts/census.sh terms --list` counts the glossaries per candidate                                         | naming-review Domain Alignment + Related Skills                                  |
+| `architecture-review` → census    | the same probe behind a domain-alignment finding                                                                                                      | review-methodology.md → Domain alignment check, step 3; SKILL.md Related Skills  |
+| `data-model-review` → census      | before redesigning identity, money, time, deletion, or error types, read the fleet report's matching sections; a deviation is a Decision Log entry    | data-model-review Step 4                                                         |
+| `architecture-deepening` → census | glossary missing, scaffold, or silent: `duplicates` says whether the file is a byte-identical copy, `terms` says which name the fleet uses            | architecture-deepening §0, §6, and the §7 hand-off table                         |
+| census → `pareto-planning`        | more than a handful of recommendations → a follow-up plan (2026-11-21 precedent: M01–M26, executed the same day)                                      | census-digest Phase 4                                                            |
+| census → `html-report-kit`        | the report shell; editorial variant, because the 2026-11-21 report is Bauhaus Light and a series keeps its variant                                    | kit guide `variant-assignments` row; vendored copy under `census-digest/assets/` |
+| `collector-extraction` → census   | a new sibling repo's `docs/DOMAIN_LANGUAGE.md` joins the census by path, not by `meta` tag; a copied file lands in the md5 duplicate groups           | collector-extraction extraction procedure, step 3                                |
+
+### What the integration fixed, with the evidence
+
+- **The term probe did not run.** Phase 3 of the first version said
+  `rg -li '<term>' --include='DOMAIN_LANGUAGE.md' ~/projects`; ripgrep has no
+  `--include` flag (verified 2026-12-03: exit 2, "unrecognized flag
+  --include"). The corpus was also spelled three times (a `find` in Phase 1
+  with five path excludes and `-maxdepth 4`, an `rg` with none in Phase 3, a
+  parenthetical list), so two phases could count different file sets.
+- **One corpus definition.** `census-digest/scripts/census.sh` (shfmt and
+  shellcheck clean at full severity, `selftest` 12 checks) now owns it:
+  `corpus` (file list), `stats` (files, top-level projects, bytes),
+  `duplicates` (md5 groups in the evidence file's `N copies: ...` shape),
+  `terms [--list] TERM...` (case-insensitive ripgrep regex; files and
+  distinct top-level projects per term; zero is an answer). `--max-depth`
+  defaults to 4 to stay comparable with the 2026-11-21 baseline; 9 glossaries
+  sit deeper (2026-12-03), `--max-depth 0` includes them.
+- **The report named no kit.** "HTML per the fleet's styled-report
+  convention" is now a vendored template link: `census-digest` is the 13th
+  consumer in `scripts/sync-html-kit.sh --list` and has its
+  `variant-assignments` row (`editorial`).
+- **A false claim in `collector-extraction`.** It listed "census tooling"
+  among the tag-reading queries (`meta list`, stack-selection). The census
+  finds glossaries by path; the claim is removed and the real consequence
+  stated.
+- **No README row.** `census-digest` had a `FEATURES.md` row but no
+  `README.md` inventory row (check 14 gates FEATURES only).
+
+### 2026-12-03 script re-measure (depth-4 corpus)
+
+`files=250 projects=235 bytes=3265085` (`projects` = distinct top-level
+directories; the 2026-11-21 "169 unique projects" counted unique docs after
+folding duplicates — different units, do not subtract). Duplicates: 6 groups /
+22 paths — a 12-copy group of the unfilled DDD scaffold (project name still
+`.`; `CV/primitives`, `CreditReformBilanzampel/core`,
+`auto-deduplicate/test-go-project`, `cqrs-htmx/usermgmt`,
+`cqrs-htmx-w3/usermgmt`, `games/KeyCountdown`,
+`go-composable-business-types/examples`, `go-output/graph`,
+`project-dependency-graph/graph`, `project-dependency-graph/renderer`,
+`templates/github-issue-graph`, `templates/repo-validation`) plus five pairs
+(`GoReleaser-Wizard` + `-plan`, `cqrs-htmx` + `-w3`, `crm-stage-reasons` +
+`2`, `go-cqrs-lite` + `-issues`, `project-discovery-sdk` + `-rel`). Probes:
+`Finding` 54 files, `branded` 68, `idempoten` 36,
+`CQRS|event.sourcing|event-sourced` 66, the anti-language header regex 33
+files. Not a re-census: single-pattern rows with no reader pass; the standing
+numbers in `census-digest/SKILL.md` are what a real re-census must explain.
+
+### Deliberately not linked
+
+`go-modularize`, `full-code-review`, `brutal-self-review`, `how-to-golang`,
+`library-deep-dive`, and `status-report` have no glossary touchpoint; a
+handoff there would be noise. They reach the census through its description
+(trigger phrases "shared vocabulary", "adoption map"), which is the
+integration surface for every skill without a seam. `docs-health`'s
+description sits at about 1,023 characters, so its side of the
+disambiguation lives in the body ("Which mode?" table), not the description.
