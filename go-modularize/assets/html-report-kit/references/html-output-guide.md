@@ -62,7 +62,7 @@ spec and the rationale behind the unified vocabulary.
 ### Consumer variant assignments
 
 Each consumer gets one variant, decided once here instead of being re-guessed
-per report. `scripts/check-skills.sh` (check 16) reads this table: a skill that
+per report. `scripts/check-skills.sh` (check 17) reads this table: a skill that
 links a template contradicting its row fails the build, and so does a row whose
 named template file does not exist or is not vendored into that skill. Adding a
 consumer means adding a row — a skill that only points at the kit to route work
@@ -70,20 +70,21 @@ elsewhere is `n/a` and is skipped.
 
 <!-- variant-assignments:start -->
 
-| Skill                  | Variant   | Why                                                    |
-| ---------------------- | --------- | ------------------------------------------------------ |
-| architecture-deepening | editorial | candidate brief: long-form judgement, read on paper    |
-| architecture-review    | editorial | judged architecture assessment, not a metric dump      |
-| brutal-self-review     | editorial | audit brief, long-form findings                        |
-| code-quality-scan      | dark      | scan results and high-density metric dashboard         |
-| data-model-review      | editorial | audit brief                                            |
-| design-to-code         | n/a       | routes to the kit, never renders a report itself       |
-| full-code-review       | editorial | audit brief, long-form findings                        |
-| go-modularize          | dark      | phase plan dominated by metric and before/after tables |
-| library-deep-dive      | editorial | utilization audit                                      |
-| naming-review          | editorial | audit brief                                            |
-| pareto-planning        | dark      | impact matrix dashboard                                |
-| status-report          | dark      | status dashboard                                       |
+| Skill                  | Variant   | Why                                                       |
+| ---------------------- | --------- | --------------------------------------------------------- |
+| architecture-deepening | editorial | candidate brief: long-form judgement, read on paper       |
+| architecture-review    | editorial | judged architecture assessment, not a metric dump         |
+| brutal-self-review     | editorial | audit brief, long-form findings                           |
+| census-digest          | editorial | fleet research report; 2026-11-21 series is Bauhaus Light |
+| code-quality-scan      | dark      | scan results and high-density metric dashboard            |
+| data-model-review      | editorial | audit brief                                               |
+| design-to-code         | n/a       | routes to the kit, never renders a report itself          |
+| full-code-review       | editorial | audit brief, long-form findings                           |
+| go-modularize          | dark      | phase plan dominated by metric and before/after tables    |
+| library-deep-dive      | editorial | utilization audit                                         |
+| naming-review          | editorial | audit brief                                               |
+| pareto-planning        | dark      | impact matrix dashboard                                   |
+| status-report          | dark      | status dashboard                                          |
 
 <!-- variant-assignments:end -->
 
