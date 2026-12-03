@@ -28,6 +28,10 @@ one) is still committing to this repo (its own report,
   escape hatch: rows were formatted after the pre-flight, `--land-parity`
   went red, and the stamp was cleared. Fixed at the root this pass: the new
   rows were padded first, and parity stayed green.
+- The canonical documentation gate is red on three legs (audit-all, routing,
+  cadence), all red before this session. SESSION-START step 5 does not name
+  the battery, so turn 1 skipped it and did not say so; it is run in this
+  pass (scope line) and rowed as T189.
 
 ## Scope line — verified vs. not
 
@@ -46,10 +50,14 @@ one) is still committing to this repo (its own report,
 
 **NOT verified, and why:**
 
-- **The full docs-gates battery** (`docs-gates run .`) was not run in turn 1;
-  report 1 did not say so. It is run at the end of this pass and the exit
-  code is quoted in the chat answer, not here (the report is written first so
-  that the freshness leg judges it).
+- **The full docs-gates battery was not run in turn 1**, and report 1 did not
+  say so. Run in this pass (23:48; log in `/tmp`, not persisted): exit 1.
+  PASS: freshness, annotate (365 findings, pin 372), stub, citations, stamps,
+  vocabulary, agents. FAIL: audit-all (85 unharvested open items, all in
+  reports dated 2026-11-03 to 2026-11-29, none from this session), routing
+  (2 unrouted rows, both in 2026-11-24 reports), cadence (30 unarchived
+  reports, threshold 15; this session added two). All three red legs predate
+  this session.
 - **The routing evidence** is one model, one run per query, self-graded: this
   session wrote the queries, the expected owner and the pass verdict. The
   working model (`zai/glm-5.4`) was not probed.
@@ -133,7 +141,8 @@ one) is still committing to this repo (its own report,
     a reader must open both for the whole truth.
 11. **Tests?** The gates that exist were run: `check-skills.sh` exit 0 and
     selftest 3/3 twice each; freshness FRESH; `dprint check` clean on the
-    touched files. Not run in turn 1: the full battery (see NOT verified).
+    touched files. Not run in turn 1: the full battery; run in this pass →
+    exit 1, three legs red that predate this session (scope line).
     No eval exists for routing claims; T183 is the fix.
 12. **Did I re-verify inherited claims?** The nine §d findings yes, line by
     line. The appendix B labels and appendix C leads no (flagged both times).
@@ -165,6 +174,8 @@ one) is still committing to this repo (its own report,
 8. **Harvest of this report**: rows T183–T188, padded before the pre-flight,
    `--land-parity` green without clearing the stamp.
 9. **CHANGELOG entry** for the session under `[Unreleased]`.
+10. **Full docs-gates battery run** for the first time this session: exit 1,
+    three legs red that predate it (scope line).
 
 ## b) PARTIALLY DONE
 
@@ -221,7 +232,12 @@ one-way description fences; three stale references.
 2. The daemon bundles two sessions' work (`7139be7`); the owner reviews scope
    at push time, so the bundle needs a look before the next push.
 3. "Top N" lists force N living-doc lines; a 50-item list would mean 50 rows
-   or a red freshness gate. This report lists 14.
+   or a red freshness gate. This report lists 15.
+4. **The canonical gate is not in the session checklist.** `docs-gates run .`
+   is red on audit-all, routing and cadence, and SESSION-START step 5 names
+   only `check-skills.sh`. The 2026-11-12 22-47 report (item 3) asked to add
+   the battery to step 5; the audit leg still lists that item as unharvested
+   (T189).
 
 ## e) WHAT WE SHOULD IMPROVE
 
@@ -279,8 +295,11 @@ one-way description fences; three stale references.
     existing one, tested with two fresh-session probes (T187).
 14. Hygiene bundle: `allowed-tools` semantics, the fate of `ARCH_REVIEW_OUT`,
     hand T98 to the T156 purge list (T188).
+15. SESSION-START step 5: add the full docs-gates battery next to
+    `check-skills.sh`, quoting the exit code, so a red leg is named in the
+    first report (T189).
 
-Fourteen, not fifty: everything else this session could think of is either
+Fifteen, not fifty: everything else this session could think of is either
 already a row, a question (g), or an idea in (e).
 
 ## g) Questions I cannot figure out myself
@@ -288,8 +307,8 @@ already a row, a question (g), or an idea in (e).
 1. **For an exploratory question ("Should we ...?"), do you want verdict plus
    report only, with rows and ROADMAP edits only when you say so?** Today's
    standing rules (status report, HARVEST after it, fix trivial staleness on
-   sight) each authorized one kind of write; together they produced fourteen.
-   Only you can set the default.
+   sight) each authorized one kind of write; together they produced fourteen
+   edits to living docs in turn 1. Only you can set the default.
 2. **What is the HTTP-stack rule: is gin allowed directly (via humagin), or is
    `net/http.ServeMux` + huma the rule for new code with gin only legacy?**
    `how-to-golang/SKILL.md:114` and `required-libraries.md:9` say the first,
