@@ -258,7 +258,7 @@ func strikeRow(line, row, marker string) (string, error) {
 	if m == nil || m[2] != row {
 		return "", fail("row %s: line does not match table-row shape: %.80q", row, line)
 	}
-	cells := strings.Split(m[4], "|")
+	cells := splitCellsRaw(m[4])
 	for i, c := range cells {
 		cells[i] = " ~~" + strings.TrimSpace(c) + "~~ "
 	}
@@ -271,7 +271,7 @@ func routeRow(line, row, marker string) (string, error) {
 	if m == nil || m[2] != row {
 		return "", fail("row %s: line does not match table-row shape: %.80q", row, line)
 	}
-	cells := strings.Split(m[4], "|")
+	cells := splitCellsRaw(m[4])
 	cells[0] = strings.TrimRight(cells[0], " ") + " " + marker + " "
 	return m[1] + m[2] + m[3] + strings.Join(cells, "|") + m[5], nil
 }
@@ -901,14 +901,31 @@ const ledgerMarker = "<!-- check-rows:ledger -->"
 // a cell (escaped-pipe code spans showing table syntax — the 2026-10-13
 // 20-17 report carried one) must not become a cell boundary. The sentinel
 // is restored after the split so cell text stays byte-faithful.
-func splitCells(line string) []string {
-	const sentinel = "\x00"
+// escapedPipeSentinel stands in for `\|` while a row is being split, so an
+// escaped pipe inside a cell never reads as a cell boundary.
+const escapedPipeSentinel = "\x00"
 
-	masked := strings.ReplaceAll(strings.TrimSpace(line), "\\|", sentinel)
-	parts := strings.Split(strings.Trim(masked, "|"), "|")
+// splitCellsRaw splits a table row's cell region on UNESCAPED pipes and
+// keeps every cell byte-faithful, padding included, so a writer can re-join
+// with "|" and change only the cell it touches. `\|` inside a cell is not a
+// boundary: strikeRow and routeRow used strings.Split and cut a task cell at
+// its first escaped pipe (2026-12-03).
+func splitCellsRaw(region string) []string {
+	parts := strings.Split(strings.ReplaceAll(region, "\\|", escapedPipeSentinel), "|")
 
 	for i, p := range parts {
-		parts[i] = strings.TrimSpace(strings.ReplaceAll(p, sentinel, "\\|"))
+		parts[i] = strings.ReplaceAll(p, escapedPipeSentinel, "\\|")
+	}
+
+	return parts
+}
+
+func splitCells(line string) []string {
+	masked := strings.ReplaceAll(strings.TrimSpace(line), "\\|", escapedPipeSentinel)
+	parts := splitCellsRaw(strings.Trim(masked, "|"))
+
+	for i, p := range parts {
+		parts[i] = strings.TrimSpace(p)
 	}
 
 	return parts
@@ -2371,6 +2388,20 @@ func selfTest() error {
 	got, err = strikeRow("| 3 | tail | S |", "3", "done at `a1b2c3`")
 	check("strike_row err", err, nil)
 	check("strike_row still strikes", got, "| ~~3~~ | ~~tail~~ done at `a1b2c3` | ~~S~~ |")
+
+	// An escaped pipe inside a code span is not a cell boundary for the row
+	// writers either. Found 2026-12-03 on the census-digest report: a §f row
+	// carrying the regex `(language\|patterns\|glossary)` was cut at its
+	// first `\|` and the routed verdict landed mid-span.
+	pipeRow := "| 3 | probe `a\\|b` today | Medium | S |"
+	got, err = routeRow(pipeRow, "3", "**→ T176**")
+	check("route_row err (escaped pipe)", err, nil)
+	check("route_row keeps an escaped pipe inside the task cell", got,
+		"| 3 | probe `a\\|b` today **→ T176** | Medium | S |")
+	got, err = strikeRow(pipeRow, "3", "done at `a1b2c3`")
+	check("strike_row err (escaped pipe)", err, nil)
+	check("strike_row keeps an escaped pipe inside the task cell", got,
+		"| ~~3~~ | ~~probe `a\\|b` today~~ done at `a1b2c3` | ~~Medium~~ | ~~S~~ |")
 
 	// prose annotation: end-to-end on a scratch file
 	dir, err := os.MkdirTemp("", "annotate-selftest")
