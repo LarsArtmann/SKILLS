@@ -754,7 +754,8 @@ handoffs=(
 	# census-digest integration (2026-12-03), pinned both ways: the fleet
 	# census's forward items reach TODO_LIST only through HARVEST, and the
 	# single-repo skills reach fleet evidence only through the census probe.
-	'census-digest/SKILL.md|`docs-health` HARVEST'
+	"census-digest/SKILL.md|docs-health"
+	"census-digest/SKILL.md|HARVEST"
 	"docs-health/SKILL.md|census-digest"
 	"census-digest/SKILL.md|pareto-planning"
 	"census-digest/SKILL.md|stack-selection"
