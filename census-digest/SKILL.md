@@ -139,8 +139,10 @@ anti-language 5 header-explicit, citations 53 repos/147 dangling, CQRS/ES
 union 68, sync 32, branded IDs 57, idempotency 28, error-family 25.
 
 **2026-12-03 script re-measure** (`census.sh`, depth-4 corpus; `projects`
-counts top-level directories, a different unit from the 169 above): 250 files,
-235 projects, 3.27 MB; duplicates back up to 6 groups/22 paths (a 12-copy
-group of the unfilled DDD scaffold, project name still `.`, plus five pairs);
-the Phase 3.3 header probe hits 33 files. A re-census should explain every
-delta.
+counts top-level directories, a different unit from the 169 above): 251 files,
+236 projects, 3.28 MB at 22:55 CET (the fleet gained a glossary during the
+session — 250 at 22:10, so stamp every count with its time; evidence:
+[./evals/remeasure-2026-12-03.txt](./evals/remeasure-2026-12-03.txt));
+duplicates back up to 6 groups/22 paths (a 12-copy group of the unfilled DDD
+scaffold, project name still `.`, plus five pairs); the Phase 3.3 header
+probe hits 33 files. A re-census should explain every delta.

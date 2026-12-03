@@ -304,9 +304,13 @@ docs-health, census ↔ stack-selection, and review-skill edges both ways).
 
 ### 2026-12-03 script re-measure (depth-4 corpus)
 
-`files=250 projects=235 bytes=3265085` (`projects` = distinct top-level
-directories; the 2026-11-21 "169 unique projects" counted unique docs after
-folding duplicates — different units, do not subtract). Duplicates: 6 groups /
+`files=251 projects=236 bytes=3278412` at 22:55 CET (250 / 235 at 22:10 the
+same evening — the fleet gains glossaries while a session runs, so stamp
+every count with its time; raw output:
+`census-digest/evals/remeasure-2026-12-03.txt`) (`projects` = distinct
+top-level directories; the 2026-11-21 "169 unique projects" counted unique
+docs after folding duplicates — different units, do not subtract). Duplicates:
+6 groups /
 22 paths — a 12-copy group of the unfilled DDD scaffold (project name still
 `.`; `CV/primitives`, `CreditReformBilanzampel/core`,
 `auto-deduplicate/test-go-project`, `cqrs-htmx/usermgmt`,
