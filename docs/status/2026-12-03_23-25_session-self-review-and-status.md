@@ -337,3 +337,5 @@ already a row, a question (g), or an idea in (e).
 | Census caveat         | done in code     | ROADMAP sub-bullet under the merge question                                                                     |
 | Report 1 corrections  | done in code     | corrections table appended to report 1                                                                          |
 | T98                   | handed over      | to the T156 purge list via T188                                                                                 |
+
+Added after the first harvest pass: §f15 → new row T189 (pre-flighted SAFE on its own after one rewording); premise re-checked 2026-12-03.

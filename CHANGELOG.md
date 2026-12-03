@@ -29,8 +29,9 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
   vendorHash remedies; two scoring models in library-deep-dive; PR body
   defined twice with no jj → github-voice pointer; one-way description fences;
   three stale references), rows T183–T188 (second probe arm, lead
-  verification, harvest-guide mechanics, two checklist additions, a hygiene
-  bundle), two ROADMAP Open Questions additions (the merge question for
+  verification, harvest-guide mechanics, two checklist additions, the
+  docs-gates battery in SESSION-START step 5, a hygiene bundle), two ROADMAP
+  Open Questions additions (the merge question for
   `brutal-self-review` + `status-report`; probe evidence with a census
   caveat).
 - **Process lessons** in `how-to-write-skills/references/process-lessons.md`:
