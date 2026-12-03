@@ -265,15 +265,16 @@ one-way description fences; three stale references.
 8. Add the missing description fences: the BuildFlow carve-out in
    code-quality-scan, architecture-deepening in the architecture-review
    description (T172).
-9. Second arm for the routing evidence: the working model plus a flash repeat,
-   expected owner per query written down before the run, an independent
-   grader, then correct the ROADMAP Open Questions evidence line (T183).
+9. Second arm for the routing evidence: the 21 collision-zone queries again
+   on the working model plus flash, expected owner per query fixed before the
+   run, an independent grader, then correct the ROADMAP Open Questions evidence
+   line (T183).
 10. Verify the unchecked leads: re-read the 12 appendix-C line references and
     the 32 appendix-B verdict labels, row the ones that hold (T184).
 11. Document the pre-flight mechanics in docs-health
     `references/harvest-guide.md` (T185).
 12. Add the dated-claim rule to the `how-to-write-skills` edit checklist:
-    `rg` the skill's references for the superseded wording (T186).
+    `rg` the skill references for the superseded wording (T186).
 13. SESSION-START step 6: add the pairing question for a new skill next to an
     existing one, tested with two fresh-session probes (T187).
 14. Hygiene bundle: `allowed-tools` semantics, the fate of `ARCH_REVIEW_OUT`,
