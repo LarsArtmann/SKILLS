@@ -20,8 +20,10 @@ second session … census-digest interlink pass".
   name ("HARVEST", "the fleet's styled-report convention"), it had no
   `README.md` row, and its term probe could not run: `rg --include` is not a
   ripgrep flag (exit 2, verified).
-- **It now has eleven edges to nine skills**, all by skill name (tier 1), ten
-  of them pinned in the `check-skills.sh` handoff guard: two-way with
+- **It now has eleven edges to nine skills**, all by skill name (tier 1);
+  nine are pinned in the `check-skills.sh` handoff guard (ten entries), the
+  kit edge by the variant gate (check 17), the `collector-extraction` edge by
+  nothing: two-way with
   `docs-health`, `stack-selection`, `naming-review`, `architecture-review`,
   `data-model-review`, `architecture-deepening`, `html-report-kit`; one-way
   out to `pareto-planning`; one-way in from `collector-extraction`.
@@ -61,6 +63,7 @@ second session … census-digest interlink pass".
 | `docs-health` description is at the cap | folded description = 1,023 chars; its side of the disambiguation lives in the body                                                                          |
 | `collector-extraction` claim was wrong  | census finds glossaries by path (`find -name`), reads no `meta` tag; the "census tooling only sees tagged repos" clause is removed                          |
 | Formatting                              | `dprint check` → exit 0 on every edited file except `AGENTS.md`                                                                                             |
+| docs-gates battery | `nix run github:Artmann-Technologies/docs-gates -- run .` → 7 PASS (freshness, annotate, stub, citations, stamps, vocabulary, agents) and 3 FAIL for reasons older than this session (`audit-all`: 85 unharvested items in older reports; `routing`: 2 unrouted rows in 2026-11-24 reports; `cadence`: 30 unarchived reports, oldest 30 days); no finding names this report |
 
 **NOT verified, and why:**
 
@@ -134,8 +137,8 @@ second session … census-digest interlink pass".
    no downstream session has followed one end to end. _Open: row 6 in (f).
    Effort M._
 2. **`AGENTS.md` budget.** Detail went to `docs/skill-forks.md` and three
-   duplicate sentences became pointers (−286 B), but the graph entry added
-   690 B: 52,239 → 52,643 bytes against a 52,000 budget. _Open: row 4 in (f).
+   duplicate sentences became pointers (−242 B), but the graph entry added
+   645 B: 52,239 → 52,643 bytes against a 52,000 budget. _Open: row 4 in (f).
    Effort S._
 3. **README coverage.** The row exists; the gate does not check README (check
    14 gates `FEATURES.md` only), which is how the row went missing for twelve
