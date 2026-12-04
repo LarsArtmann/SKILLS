@@ -372,8 +372,13 @@ was re-checked against this session's command output.
 | §g1–§g3 | question, not a task | put to the owner in the session's final message; not rowed |
 | §e1–§e7 | merged | e1 → `T197`, e2 → `T195`, e3 → `T196`, e4 → `T181`, e5 → `T194`, e6 → `T198`, e7 is `SESSION-START.md` E3–E4 |
 
-Pre-flight and landing: see the session's final message for the
-`docs-gates freshness --pre-flight` and `--land-parity` results.
+Pre-flight and landing: `docs-gates freshness . --pre-flight` on the eight
+candidate lines (three rewritten rows, five new) → UNSAFE on the first
+wording (`class`, `file`, and `fold` inside the word "scaffold" would have
+flipped one 2026-09-13 item to DRIFT), SAFE on the second; landed verbatim;
+`--land-parity` → OK (8 lines). The nine §f rows above carry their row ids
+(`annotate.go check-rows` → complete; `docs-gates freshness .` → this file:
+0 unharvested open §f items).
 
 ## Handoff
 
