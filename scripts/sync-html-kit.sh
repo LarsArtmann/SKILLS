@@ -27,18 +27,53 @@
 #   only the canonical html-report-kit/SKILL.md is ever detected as a skill.
 #
 # USAGE
-#   scripts/sync-html-kit.sh            # sync all consumers (default)
-#   scripts/sync-html-kit.sh --check    # exit 1 if any vendored copy drifted (CI)
-#   scripts/sync-html-kit.sh --list     # list detected consumers, make no changes
+#   scripts/sync-html-kit.sh [--root DIR]      # sync all consumers (default)
+#   scripts/sync-html-kit.sh --check [--root DIR] # exit 1 if any vendored copy drifted
+#   scripts/sync-html-kit.sh --list              # list detected consumers, make no changes
+#
+#   --root DIR runs against another tree. scripts/check-skills.sh passes the
+#   repo root explicitly (its --selftest kit-drift leg runs this script on a
+#   fixture mini-tree), so the gate and the hand-run check share one
+#   implementation of "in sync".
 #
 # CONSUMER DISCOVERY
 #   Any SKILL.md (other than the kit's own) that mentions "html-report-kit".
 #   This catches both the legacy ../html-report-kit/ form and the vendored
 #   ./assets/html-report-kit/ form, so discovery works during and after migration.
+#   Only top-level skill directories count (SKILLS/<skill>/SKILL.md, AGENTS.md
+#   §2): the check-skills.sh fixture trees under scripts/fixtures/ carry
+#   SKILL.md files that name the kit on purpose and are not consumers.
 
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+usage() {
+	echo "Usage: $0 [--root DIR] [--check|--list]" >&2
+	exit 2
+}
+
+repo_root=""
+action="sync"
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+	--root)
+		[[ $# -ge 2 ]] || usage
+		repo_root="$2"
+		shift
+		;;
+	--check | --list | sync) action="${1#--}" ;;
+	*) usage ;;
+	esac
+	shift
+done
+if [[ -z "$repo_root" ]]; then
+	repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+else
+	requested_root="$repo_root"
+	repo_root="$(cd "$requested_root" 2>/dev/null && pwd)" || {
+		echo "ERROR: --root directory not found: $requested_root" >&2
+		exit 2
+	}
+fi
 kit_name="html-report-kit"
 kit_src="$repo_root/$kit_name"
 vendored_dirname="assets/$kit_name" # relative to each consumer skill dir
@@ -48,17 +83,6 @@ if [[ ! -d "$kit_src" ]]; then
 	exit 1
 fi
 
-mode="${1:-sync}"
-case "$mode" in
---check) action="check" ;;
---list) action="list" ;;
-sync | "") action="sync" ;;
-*)
-	echo "Usage: $0 [--check|--list]" >&2
-	exit 2
-	;;
-esac
-
 # --- Discover consumers -------------------------------------------------------
 # SKILL.md files (not the kit's own) that mention the kit name. MENTIONING the
 # kit instructionally is not consuming it: how-to-write-skills teaches the
@@ -67,7 +91,8 @@ esac
 # would be dead weight re-vendored on every kit edit.
 kit_non_consumers=("how-to-write-skills")
 mapfile -t consumer_files < <(
-	grep -rl --include='SKILL.md' -F "$kit_name" "$repo_root" 2>/dev/null |
+	find "$repo_root" -mindepth 2 -maxdepth 2 -name SKILL.md -print0 2>/dev/null |
+		xargs -0 -r grep -l -F "$kit_name" 2>/dev/null |
 		grep -v -F "$kit_src/SKILL.md" |
 		grep -v -F "/${kit_non_consumers[0]}/SKILL.md" |
 		sort -u ||

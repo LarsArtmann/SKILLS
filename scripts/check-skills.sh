@@ -64,6 +64,9 @@
 #        references), have balanced block tags, and resolve its in-page
 #        anchors. Report artifacts are read offline and sometimes years later.
 #        Scoped to skill dirs; the frozen reports under docs/ are historical.
+#    19. Kit-vendor drift: runs scripts/sync-html-kit.sh --check, so a
+#        canonical html-report-kit edit without the re-vendor fails the plain
+#        gate (drifted twice on 2026-12-04, caught only by hand-run checks).
 #
 # DELIBERATE NON-FIX (recorded 2026-11-22, was TODO T93): this script does
 # NOT structurally validate `.go` script assets (gofmt/vet presence,
@@ -90,7 +93,10 @@
 #                                      # must match pinned counts; the islands
 #                                      # tree must print the pinned advisory
 #                                      # lines; the readme-drift tree must
-#                                      # yield exactly the two README FAILs)
+#                                      # yield exactly the two README FAILs;
+#                                      # the kit-drift tree must yield exactly
+#                                      # the kit-drift FAIL naming the stale
+#                                      # file, and turn green after a sync)
 #   scripts/check-skills.sh --root DIR # run against DIR instead of the repo
 #                                      # (selftest plumbing; combinable with
 #                                      #  any mode)
@@ -149,7 +155,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$pass_out" >&2
 		exit 1
 	fi
-	echo "selftest 1/5 green: pass tree exits 0 with the OK line"
+	echo "selftest 1/7 green: pass tree exits 0 with the OK line"
 	st=0
 	fail_out="$(bash "$self_path" --root "$fix/fail" check 2>&1)" || st=1
 	n_fail="$(grep '^FAIL' <<<"$fail_out" | grep -vc '^FAIL: one or more' || true)"
@@ -158,14 +164,14 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$fail_out" >&2
 		exit 1
 	fi
-	echo "selftest 2/5 green: fail tree yields exactly one check-15 FAIL + remediation"
+	echo "selftest 2/7 green: fail tree yields exactly one check-15 FAIL + remediation"
 	sig_out="$(bash "$self_path" --root "$fix/pass" --signal 2>&1)"
 	if ! grep -Eq '^  signal-fixture +preamble=6 +prose=1 +filler=0 +jargon=1 *$' <<<"$sig_out"; then
 		echo "SELFTEST FAIL: --signal counters drifted from the signal-fixture pins (expected preamble=6 prose=1 filler=0 jargon=1)" >&2
 		printf '%s\n' "$sig_out" >&2
 		exit 1
 	fi
-	echo "selftest 3/5 green: --signal fixture counts exact"
+	echo "selftest 3/7 green: --signal fixture counts exact"
 	st=0
 	island_out="$(bash "$self_path" --root "$fix/islands" --triggers 2>&1)" || st=1
 	if [[ "$st" -ne 0 ]] || ! grep -q '^  ISLAND        lone-isle$' <<<"$island_out" || ! grep -q '^  UNREACHABLE   caller$' <<<"$island_out" || grep -qE '^  (ISLAND|UNREACHABLE) +(sink|deep-sink)$' <<<"$island_out"; then
@@ -173,7 +179,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$island_out" >&2
 		exit 1
 	fi
-	echo "selftest 4/5 green: islands tree prints the pinned island advisory lines"
+	echo "selftest 4/7 green: islands tree prints the pinned island advisory lines"
 	st=0
 	drift_out="$(bash "$self_path" --root "$fix/readme-drift" check 2>&1)" || st=1
 	drift_fails="$(grep '^FAIL' <<<"$drift_out" | grep -v '^FAIL: one or more' || true)"
@@ -182,8 +188,33 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$drift_out" >&2
 		exit 1
 	fi
-	echo "selftest 5/5 green: readme-drift tree yields exactly the missing-row and residue-row FAILs"
-	echo "OK: check-skills.sh selftest passed (5/5)."
+	echo "selftest 5/7 green: readme-drift tree yields exactly the missing-row and residue-row FAILs"
+	st=0
+	kit_out="$(bash "$self_path" --root "$fix/kit-drift" check 2>&1)" || st=1
+	kit_fails="$(grep '^FAIL' <<<"$kit_out" | grep -v '^FAIL: one or more' || true)"
+	if [[ "$st" -eq 0 ]] || [[ "$(grep -c . <<<"$kit_fails")" -ne 1 ]] || ! grep -q '^FAIL: a vendored html-report-kit copy drifted' <<<"$kit_fails" || ! grep -q '^  DRIFT  kit-user/assets/html-report-kit/references/guide.md$' <<<"$kit_out"; then
+		echo "SELFTEST FAIL: kit-drift tree must yield exactly one FAIL (kit drift) naming the stale file (got: $(grep -c . <<<"$kit_fails"))" >&2
+		printf '%s\n' "$kit_out" >&2
+		exit 1
+	fi
+	echo "selftest 6/7 green: kit-drift tree yields exactly the kit-drift FAIL naming the stale file"
+	# The remediation must work too (validate the validator): on a scratch copy
+	# of the same tree, a real sync has to make the gate pass again. The
+	# committed fixture is never written to.
+	kit_tmp="$(mktemp -d)"
+	cp -r "$fix/kit-drift/." "$kit_tmp/"
+	st=0
+	bash "$script_dir/sync-html-kit.sh" --root "$kit_tmp" >/dev/null 2>&1 || st=1
+	fixed_out="$(bash "$self_path" --root "$kit_tmp" check 2>&1)" || st=1
+	if [[ "$st" -ne 0 ]] || ! grep -q '^OK: all 2 skills pass structural checks\.$' <<<"$fixed_out"; then
+		rm -rf "$kit_tmp"
+		echo "SELFTEST FAIL: after scripts/sync-html-kit.sh runs on the kit-drift tree, the gate must pass (got exit $st)" >&2
+		printf '%s\n' "$fixed_out" >&2
+		exit 1
+	fi
+	rm -rf "$kit_tmp"
+	echo "selftest 7/7 green: sync-html-kit.sh repairs the drifted copy and the gate turns green"
+	echo "OK: check-skills.sh selftest passed (7/7)."
 	exit 0
 fi
 
@@ -815,6 +846,25 @@ for d in "${skill_dirs[@]}"; do
 		done
 	done < <(find "$d" -type f -name '*.html' -print0 2>/dev/null)
 done
+
+# --- Kit-vendor drift (2026-12-04) ------------------------------------------------
+# <consumer>/assets/html-report-kit/ is a build artifact of
+# scripts/sync-html-kit.sh. A canonical kit edit without the re-vendor leaves
+# every consumer teaching last week's kit, and on 2026-12-04 that state lived
+# twice (00:47 and 06:14), both times caught only by a hand-run --check. The
+# gate now runs that same check through the one implementation of "in sync"
+# (--root is passed so this also works on --selftest fixture trees). Skipped
+# where no canonical kit exists: fixture trees that do not model the kit, and
+# per-skill installs.
+if [[ -d html-report-kit ]]; then
+	kit_st=0
+	kit_out="$(bash "$script_dir/sync-html-kit.sh" --root "$repo_root" --check 2>&1)" || kit_st=1
+	if [[ "$kit_st" -ne 0 ]]; then
+		echo "FAIL: a vendored html-report-kit copy drifted from html-report-kit/ — run scripts/sync-html-kit.sh (AGENTS.md §5.9)" >&2
+		printf '%s\n' "$kit_out" | grep -E '^  (MISSING|DRIFT|EXTRA|SKIP) ' >&2 || true
+		failed=1
+	fi
+fi
 
 # --- Feedback-loop staleness ----------------------------------------------------
 # docs/feedback/new/ holds unprocessed feedback (AGENTS.md §11). It should move
