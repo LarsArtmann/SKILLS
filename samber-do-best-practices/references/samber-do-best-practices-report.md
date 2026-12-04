@@ -441,7 +441,7 @@ for _, id := range ids {
 
 ### 4.6 DO-6: Shutdown accesses other services
 
-`samber/do` issue #219: shutdown ordering is **non-deterministic**. A `Shutdown()` method that invokes another service may run after that service is already dead.
+`samber/do` issue #219: shutdown ordering was **non-deterministic** in earlier versions (v2.1.0 orders dependents before dependencies; verified 2026-12-04 — see DO-6 in anti-pattern-examples.md for the rule that still holds).
 
 **Bad:**
 

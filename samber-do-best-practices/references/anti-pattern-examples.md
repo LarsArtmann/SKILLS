@@ -128,7 +128,7 @@ for _, id := range ids {
 
 ## DO-6: Shutdown accesses other services
 
-Shutdown ordering is **non-deterministic** (samber/do issue #219). A `Shutdown()` method that invokes another service may run after that service is already shut down.
+Shutdown ordering was **non-deterministic** in earlier samber/do versions (issue #219, still open upstream); v2.1.0 shuts a dependent down before its dependencies (verified 2026-12-04 with a two-service probe in both registration orders). The rule stands anyway: a `Shutdown()` that reaches into the injector couples teardown to live resolution — a service that is mid-shutdown, or was never invoked, makes the call fail or block — and hides the dependency from the shutdown graph's error report.
 
 **Bad:**
 
