@@ -17,6 +17,8 @@
 #
 # Usage:
 #   scripts/run-eval.sh <eval-dir> [options]
+#     Exit 2 = usage error, or the provider probe failed and no arm was
+#     started (see "Provider probe" under Output).
 #     <eval-dir>/prompt.txt        required: the user prompt
 #     <eval-dir>/fixture/          optional: copied to a fresh temp dir per
 #                                  arm as the session's cwd (a fictional repo)
@@ -270,8 +272,8 @@ provider_probe() {
 	local probe_prompt="Reply with the single word OK."
 	local cmd=(crush run --quiet)
 	[[ -n "$model" ]] && cmd+=(-m "$model")
-	label="$model"
-	[[ -n "$label" ]] || label="the default model${default_model:+ ($default_model)}"
+	label="the default model${default_model:+ ($default_model)}"
+	[[ -n "$model" ]] && label="model $model"
 	probe_root="$(mktemp -d)"
 	cleanup_dirs+=("$probe_root")
 	mkdir "$probe_root/cwd"
@@ -295,13 +297,13 @@ provider_probe() {
 	} >"$probe_root/meta.txt"
 	if [[ $exit_code -eq 0 ]] && grep -q '[^[:space:]]' "$probe_root/raw.txt"; then
 		printf 'passed: true\n' >>"$probe_root/meta.txt"
-		echo "probe:   provider answered in $((end - start))s ($label)"
+		echo "probe:   $label answered in $((end - start))s"
 		return 0
 	fi
 	printf 'passed: false\n' >>"$probe_root/meta.txt"
 	local fail_dir="$eval_dir/probe-failures/$ts"
 	save_probe_evidence "$fail_dir"
-	echo "error: provider probe failed: $label did not answer within ${probe_timeout}s (exit code $exit_code): the provider is out of quota or at its concurrency limit, so no arm was started. Evidence: $fail_dir. Retry once the provider answers." >&2
+	echo "error: provider probe failed: $label did not answer within ${probe_timeout}s (exit code $exit_code): provider quota or concurrency limit, so no arm was started. Evidence: $fail_dir. Retry once the provider answers." >&2
 	exit 2
 }
 
