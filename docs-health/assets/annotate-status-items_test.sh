@@ -2,7 +2,8 @@
 # check-annotator.sh — fixture tests for annotate.go status-items (port of the annotate-status-items.py harness).
 # Exercises: numbered/table/checkbox/any:/@-disambiguation strikes, duplicate-key
 # refusal, banned-verdict refusal, atomicity (one miss = no write), --verify
-# (prints, writes nothing), and --emit-keys. Exit 0 = all fixtures pass.
+# (prints, writes nothing), --emit-keys, and the `rows` writer on a task cell
+# that carries an escaped pipe inside a code span. Exit 0 = all fixtures pass.
 #
 # Fixture doc line map (1-based):
 #   3: "1. First item alpha"          8: "1. First item gamma" (restart list)
@@ -231,5 +232,48 @@ rc=0
 go run "$GO" bare-rows "$WORK/strucktable.md" >"$WORK/barestruck.out" 2>&1 || rc=$?
 expect "bare-rows passes struck table" "0" "$rc"
 pass=$((pass + 1))
+
+# --- rows writer vs an escaped pipe inside a code span (bug fixed
+# 2026-12-04): `rows` resolved a row by its id, then cut the task cell at
+# `\|`, so the verdict landed mid-span. The reader path (splitCells) had a
+# fixture; the writer path had none — a dry-run on a live report caught it.
+# The Go self-test covers strikeRow/routeRow directly; this goes through the
+# subcommand: resolve by row id, dry-run, route on one copy, strike on another.
+cat >"$WORK/pipe.md" <<'EOF'
+## f) Up to 50 things
+
+| # | Task | Impact | Effort |
+| -- | ---- | ------ | ----- |
+| 1 | probe `^#{2,3}.*anti[- ]?(language\|patterns\|glossary)` over the fleet | Medium | S |
+| 2 | plain row | High | M |
+EOF
+cp "$WORK/pipe.md" "$WORK/pipe.pristine"
+go run "$GO" rows --dry-run "$WORK/pipe.md" '1:r:T176' >"$WORK/pipe.dry" 2>&1
+expect "rows dry-run exits 0 on an escaped-pipe row" "0" "$?"
+cmp -s "$WORK/pipe.pristine" "$WORK/pipe.md"
+expect "rows dry-run writes nothing" "0" "$?"
+go run "$GO" rows "$WORK/pipe.md" '1:r:T176' >"$WORK/pipe.route" 2>&1
+expect "rows route exits 0" "0" "$?"
+# The expected text is literal markdown with backticks; it must not expand.
+# shellcheck disable=SC2016
+expect "routed verdict lands after the task cell; the escaped pipe stays inside the span" \
+	'| 1 | probe `^#{2,3}.*anti[- ]?(language\|patterns\|glossary)` over the fleet **→ T176** | Medium | S |' \
+	"$(sed -n 5p "$WORK/pipe.md")"
+expect "routing leaves the other cells alone" '| 2 | plain row | High | M |' "$(sed -n 6p "$WORK/pipe.md")"
+cp "$WORK/pipe.pristine" "$WORK/pipe.md"
+go run "$GO" rows "$WORK/pipe.md" '1:h:abc1234' >"$WORK/pipe.strike" 2>&1
+expect "rows strike exits 0" "0" "$?"
+# shellcheck disable=SC2016
+expect "struck row: every cell struck, verdict after the task cell, span intact" \
+	'| ~~1~~ | ~~probe `^#{2,3}.*anti[- ]?(language\|patterns\|glossary)` over the fleet~~ done at `abc1234` | ~~Medium~~ | ~~S~~ |' \
+	"$(sed -n 5p "$WORK/pipe.md")"
+rc=0
+go run "$GO" check-rows "$WORK/pipe.md" >"$WORK/pipe.check" 2>&1 || rc=$?
+expect "check-rows flags the row still open" "1" "$rc"
+go run "$GO" rows "$WORK/pipe.md" '2:r:T177' >"$WORK/pipe.route2" 2>&1
+expect "rows route works beside an already struck row" "0" "$?"
+rc=0
+go run "$GO" check-rows "$WORK/pipe.md" >"$WORK/pipe.check2" 2>&1 || rc=$?
+expect "check-rows passes once every row carries a verdict" "0" "$rc"
 
 echo "annotator fixtures OK ($pass assertions)"

@@ -121,7 +121,7 @@ For each identifier, check ALL categories below. Read `references/common-naming-
 - [ ] **No split-brain terminology** — two names for the same domain concept (e.g., `Order` vs `Purchase` vs `Transaction` for the same thing)
 - [ ] **No technical jargon for domain concepts** — `AggregateRoot`, `DTO`, `Entity` in the name when the domain term is `Invoice`, `Payment`, `Shipment`
 
-When two candidate names compete for one concept and this repo's `docs/DOMAIN_LANGUAGE.md` does not settle it, fleet usage is evidence rather than a coin flip: load the `census-digest` skill and run its `scripts/census.sh terms --list '<name-a>' '<name-b>'`. Each row reports how many fleet glossaries use that name (2026-12-03: `Finding` in 54 files, `Tombstone` in 15); cite the row and date in the report.
+When two candidate names compete for one concept and this repo's `docs/DOMAIN_LANGUAGE.md` does not settle it, fleet usage is evidence rather than a coin flip: load the `census-digest` skill and run its `scripts/census.sh terms --list '<name-a>' '<name-b>'`. Each row gives `files=` and `repos=` — repositories, so the git worktrees of one repository count once (2026-12-04: `Finding` in 54 files across 51 repositories, `Tombstone` in 16 across 14); quote both counts and the run date in the report.
 
 #### Implementation Leakage — Does the name expose how instead of what?
 

@@ -32,11 +32,14 @@
 #        signals (blockquotes, wrong-shape headings, compound claims) without
 #        the canonical `## Verification status` table (verify-external-claims
 #        §5; the T28 wave eliminated the three-shapes drift).
-#    14. FEATURES.md coverage guard: every skill directory must have a first-
-#        column table row in FEATURES.md (row-level, not any-mention), and no
-#        row may name a skill directory that no longer exists — bidirectional,
-#        both directions gate (2026-09-16: five skills shipped 09-08..09-14
-#        with no row, stale counts too).
+#    14. Inventory coverage guard: every skill directory must have a first-
+#        column table row in FEATURES.md AND a `**<skill>**` row in README.md
+#        (row-level, not any-mention), and no row in either file may name a
+#        skill directory that no longer exists — bidirectional, both
+#        directions gate (2026-09-16: five skills shipped 09-08..09-14 with
+#        no FEATURES row; 2026-12-03: census-digest sat twelve days with a
+#        FEATURES row and no README row, and only the status-parity check —
+#        which runs only when the row exists — could have noticed).
 #        Line counts are deliberately NOT gated: they are derivable from this
 #        script's output — gate what is load-bearing, derive what is
 #        incidental (the wise-go doc-verify lesson, transplanted).
@@ -72,9 +75,10 @@
 # USAGE
 #   scripts/check-skills.sh            # run all checks, exit 1 on any failure
 #   scripts/check-skills.sh --thin     # list thin skills only (always exit 0)
-#   scripts/check-skills.sh --triggers # trigger-density report, informational
-#                                      # (near-misses do NOT gate; always exit 0;
-#                                      #  prints WHICH phrases matched per skill)
+#   scripts/check-skills.sh --triggers # trigger-density report + island
+#                                      # advisory, informational (near-misses
+#                                      # do NOT gate; always exit 0; prints
+#                                      # WHICH phrases matched per skill)
 #   scripts/check-skills.sh --signal   # signal-density report, informational
 #                                      # (always exit 0; prints line numbers so
 #                                      #  an editor can judge each candidate)
@@ -83,7 +87,10 @@
 #                                      # tree must exit 0 AND print the OK line;
 #                                      # fail tree must yield one check-15 FAIL
 #                                      # with remediation; --signal counters
-#                                      # must match pinned counts)
+#                                      # must match pinned counts; the islands
+#                                      # tree must print the pinned advisory
+#                                      # lines; the readme-drift tree must
+#                                      # yield exactly the two README FAILs)
 #   scripts/check-skills.sh --root DIR # run against DIR instead of the repo
 #                                      # (selftest plumbing; combinable with
 #                                      #  any mode)
@@ -142,7 +149,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$pass_out" >&2
 		exit 1
 	fi
-	echo "selftest 1/3 green: pass tree exits 0 with the OK line"
+	echo "selftest 1/5 green: pass tree exits 0 with the OK line"
 	st=0
 	fail_out="$(bash "$self_path" --root "$fix/fail" check 2>&1)" || st=1
 	n_fail="$(grep '^FAIL' <<<"$fail_out" | grep -vc '^FAIL: one or more' || true)"
@@ -151,15 +158,32 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$fail_out" >&2
 		exit 1
 	fi
-	echo "selftest 2/3 green: fail tree yields exactly one check-15 FAIL + remediation"
+	echo "selftest 2/5 green: fail tree yields exactly one check-15 FAIL + remediation"
 	sig_out="$(bash "$self_path" --root "$fix/pass" --signal 2>&1)"
 	if ! grep -Eq '^  signal-fixture +preamble=6 +prose=1 +filler=0 +jargon=1 *$' <<<"$sig_out"; then
 		echo "SELFTEST FAIL: --signal counters drifted from the signal-fixture pins (expected preamble=6 prose=1 filler=0 jargon=1)" >&2
 		printf '%s\n' "$sig_out" >&2
 		exit 1
 	fi
-	echo "selftest 3/3 green: --signal fixture counts exact"
-	echo "OK: check-skills.sh selftest passed (3/3)."
+	echo "selftest 3/5 green: --signal fixture counts exact"
+	st=0
+	island_out="$(bash "$self_path" --root "$fix/islands" --triggers 2>&1)" || st=1
+	if [[ "$st" -ne 0 ]] || ! grep -q '^  ISLAND        lone-isle$' <<<"$island_out" || ! grep -q '^  UNREACHABLE   caller$' <<<"$island_out" || grep -qE '^  (ISLAND|UNREACHABLE) +sink$' <<<"$island_out"; then
+		echo "SELFTEST FAIL: islands tree must print ISLAND lone-isle and UNREACHABLE caller, and nothing for sink or deep-sink (named from a reference file)" >&2
+		printf '%s\n' "$island_out" >&2
+		exit 1
+	fi
+	echo "selftest 4/5 green: islands tree prints the pinned island advisory lines"
+	st=0
+	drift_out="$(bash "$self_path" --root "$fix/readme-drift" check 2>&1)" || st=1
+	drift_fails="$(grep '^FAIL' <<<"$drift_out" | grep -v '^FAIL: one or more' || true)"
+	if [[ "$st" -eq 0 ]] || [[ "$(grep -c . <<<"$drift_fails")" -ne 2 ]] || ! grep -q "^FAIL: README.md has no '\*\*rowless\*\*' row" <<<"$drift_fails" || ! grep -q "^FAIL: README.md has row 'ghost-skill' but no such skill directory exists" <<<"$drift_fails"; then
+		echo "SELFTEST FAIL: readme-drift tree must yield exactly two FAILs — the missing row and the residue row (got: $(grep -c . <<<"$drift_fails"))" >&2
+		printf '%s\n' "$drift_out" >&2
+		exit 1
+	fi
+	echo "selftest 5/5 green: readme-drift tree yields exactly the missing-row and residue-row FAILs"
+	echo "OK: check-skills.sh selftest passed (5/5)."
 	exit 0
 fi
 
@@ -280,6 +304,45 @@ if [[ "$triggers_only" -eq 1 ]]; then
 		[[ -z "$skill" ]] && continue
 		printf "  %-28s markers=%-3s %-9s desc=%-5s %s\n" "$skill" "$markers" "$verdict" "$dlen" "${matched:0:72}"
 	done < <(sort -t'|' -k1,1n <<<"$results")
+	# Island advisory (2026-12-04): a skill that no other skill's files name
+	# is reachable only through its own description; one that also names no
+	# skill is an island — neither is found by following a handoff. Word-match
+	# over every .md an agent can load from a skill (SKILL.md plus references/
+	# and rules/; vendored kits under assets/ and evals/ are excluded), so a
+	# tool named like a skill counts as naming it.
+	echo
+	echo "Island advisory (informational — nothing gates; a skill no other skill's files name is reachable only through its description):"
+	mapfile -t skill_md_files < <(find "${skill_dirs[@]}" -name '*.md' -type f -not -path '*/assets/*' -not -path '*/evals/*' | LC_ALL=C sort)
+	island_lines=""
+	island_count=0
+	unreachable_count=0
+	for i in "${!skill_dirs[@]}"; do
+		skill="${skill_dirs[$i]#./}"
+		named_by="$(grep -rlwF -- "$skill" "${skill_md_files[@]}" | cut -d/ -f2 | LC_ALL=C sort -u | grep -vxF -- "$skill" | grep -c . || true)"
+		name_opts=()
+		own_files=()
+		for j in "${!skill_dirs[@]}"; do
+			[[ "$j" -eq "$i" ]] && continue
+			name_opts+=(-e "${skill_dirs[$j]#./}")
+		done
+		for f in "${skill_md_files[@]}"; do
+			[[ "$f" == "./$skill/"* ]] && own_files+=("$f")
+		done
+		names="$(grep -rohwF "${name_opts[@]}" "${own_files[@]}" | cut -d: -f2- | LC_ALL=C sort -u | grep -c . || true)"
+		if [[ "$named_by" -eq 0 && "$names" -eq 0 ]]; then
+			island_lines+="$(printf '  ISLAND        %s' "$skill")"$'\n'
+			island_count=$((island_count + 1))
+		elif [[ "$named_by" -eq 0 ]]; then
+			island_lines+="$(printf '  UNREACHABLE   %s' "$skill")"$'\n'
+			unreachable_count=$((unreachable_count + 1))
+		fi
+	done
+	if [[ -n "$island_lines" ]]; then
+		printf '%s' "$island_lines" | LC_ALL=C sort
+	else
+		echo "  none: every skill is named by at least one other skill's files"
+	fi
+	echo "ISLAND = names no skill and is named by none ($island_count); UNREACHABLE = is named by none ($unreachable_count) — add the handoff from the skill that owns the adjacent step, by skill name (AGENTS.md §5.5)."
 	echo "WEAK/NEAR-MISS descriptions under-trigger — strengthen 'Use when...' phrasing (AGENTS.md §3.1)."
 	exit 0
 fi
@@ -493,7 +556,7 @@ marker_class() {
 	fi
 }
 
-# --- FEATURES.md coverage guard --------------------------------------------------
+# --- Inventory coverage guard (FEATURES.md, then README.md) ----------------------
 # FEATURES.md is the honest skill inventory; skills that ship without their row
 # rot there silently. Coverage is a load-bearing claim ("every skill is
 # inventoried"), so it gates; per-skill line counts are incidental and
@@ -503,6 +566,10 @@ marker_class() {
 # column — a prose mention used to satisfy the check with no row behind it;
 # (b) the reverse — a row naming a skill directory that no longer exists is
 # deleted-skill residue and fails, the mirror image of the forward drift.
+# README.md gets the same two directions on its `**<skill>**` rows (2026-12-04):
+# the README table is where a reader first looks, and census-digest sat twelve
+# days with a FEATURES row and no README row — the parity check below runs only
+# when the row exists, so nothing could notice.
 feat="FEATURES.md"
 if [[ -f "$feat" ]]; then
 	# First-column cells of every markdown table row (trimmed; separators and
@@ -557,6 +624,35 @@ if [[ -f "$feat" ]]; then
 	done
 else
 	echo "FAIL: FEATURES.md missing from repo root — the honest inventory is required"
+	failed=1
+fi
+
+readme="README.md"
+if [[ -f "$readme" ]]; then
+	for d in "${skill_dirs[@]}"; do
+		skill="${d#./}"
+		if ! grep -qE "^[[:space:]]*\\|[[:space:]]*\\*\\*${skill}\\*\\*[[:space:]]*\\|" "$readme"; then
+			echo "FAIL: $readme has no '**${skill}**' row — README.md and FEATURES.md are the two inventories; add the row (AGENTS.md §4 step 4)"
+			failed=1
+		fi
+	done
+	# Reverse: a bolded kebab-case first cell naming no skill directory is
+	# residue from a removed or renamed skill.
+	while IFS= read -r c; do
+		known=0
+		for d in "${skill_dirs[@]}"; do
+			[[ "${d#./}" == "$c" ]] && {
+				known=1
+				break
+			}
+		done
+		if [[ "$known" -eq 0 ]]; then
+			echo "FAIL: $readme has row '$c' but no such skill directory exists — deleted-skill residue; remove or update the row"
+			failed=1
+		fi
+	done < <(grep -oE '^[[:space:]]*\|[[:space:]]*\*\*[a-z0-9]+(-[a-z0-9]+)*\*\*' "$readme" | sed -E 's/.*\*\*([a-z0-9-]+)\*\*/\1/' | sort -u)
+else
+	echo "FAIL: README.md missing from repo root — the skill table is required"
 	failed=1
 fi
 

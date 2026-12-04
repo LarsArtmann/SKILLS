@@ -16,7 +16,7 @@ Read [./references/deepening-vocabulary.md](./references/deepening-vocabulary.md
 ## 0. Read the project model first
 
 - `GLOSSARY.md`, or `docs/DOMAIN_LANGUAGE.md` in this repo's convention; read `GLOSSARY-MAP.md` when it exists (multi-context repos).
-- Glossary missing, an unfilled scaffold, or silent on a contested term → load the `census-digest` skill: `scripts/census.sh duplicates` shows whether the file is a byte-identical copy, and `scripts/census.sh terms --list '<a>' '<b>'` shows which name the fleet's other glossaries use — name the seam the way the fleet already does.
+- Glossary missing, an unfilled scaffold, or silent on a contested term → load the `census-digest` skill: `scripts/census.sh duplicates --cross-repo` shows whether the file is a byte-identical copy tracked in another repository (the plain `duplicates` also lists worktree copies of this one repository, labelled as such), and `scripts/census.sh terms --list '<a>' '<b>'` shows which name the fleet's other glossaries use — name the seam the way the fleet already does.
 - ADRs in `docs/adr/` for the area you will touch. An ADR records a decision this review must not re-litigate unless the friction is material; when it is, say so in the card instead of silently proposing the opposite.
 
 A term the glossary already names is usually a real seam. A concept with no name is usually the friction.

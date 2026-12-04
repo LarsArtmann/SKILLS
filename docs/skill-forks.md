@@ -284,13 +284,16 @@ docs-health, census ↔ stack-selection, and review-skill edges both ways).
   with five path excludes and `-maxdepth 4`, an `rg` with none in Phase 3, a
   parenthetical list), so two phases could count different file sets.
 - **One corpus definition.** `census-digest/scripts/census.sh` (shfmt and
-  shellcheck clean at full severity, `selftest` 12 checks) now owns it:
-  `corpus` (file list), `stats` (files, top-level projects, bytes),
-  `duplicates` (md5 groups in the evidence file's `N copies: ...` shape),
-  `terms [--list] TERM...` (case-insensitive ripgrep regex; files and
-  distinct top-level projects per term; zero is an answer). `--max-depth`
-  defaults to 4 to stay comparable with the 2026-11-21 baseline; 9 glossaries
-  sit deeper (2026-12-03), `--max-depth 0` includes them.
+  shellcheck clean at full severity; `selftest` 26 checks since 2026-12-04,
+  12 at the 2026-12-03 integration) owns it: `corpus` (file list), `stats`
+  (files, top-level projects, repositories, bytes), `duplicates`
+  (`N copies (<units>): ...` md5 groups, `--cross-repo`, `--since FILE`),
+  `terms [--list] TERM...` (case-insensitive ripgrep regex; files, distinct
+  top-level projects, and distinct repositories per term; zero is an answer),
+  `history TERM` (when the term first appeared, per repository), `evidence`
+  (every pass in one dated transcript). `--max-depth` defaults to 4 to stay
+  comparable with the 2026-11-21 baseline; 9 glossaries sit deeper,
+  `--max-depth 0` includes them.
 - **The report named no kit.** "HTML per the fleet's styled-report
   convention" is now a vendored template link: `census-digest` is the 13th
   consumer in `scripts/sync-html-kit.sh --list` and has its
@@ -302,7 +305,7 @@ docs-health, census ↔ stack-selection, and review-skill edges both ways).
 - **No README row.** `census-digest` had a `FEATURES.md` row but no
   `README.md` inventory row (check 14 gates FEATURES only).
 
-### 2026-12-03 script re-measure (depth-4 corpus)
+### 2026-12-03 script re-measure (depth-4 corpus) — corrected 2026-12-04, see the next section
 
 `files=251 projects=236 bytes=3278412` at 22:55 CET (250 / 235 at 22:10 the
 same evening — the fleet gains glossaries while a session runs, so stamp
@@ -324,6 +327,40 @@ docs after folding duplicates — different units, do not subtract). Duplicates:
 `CQRS|event.sourcing|event-sourced` 66, the anti-language header regex 33
 files. Not a re-census: single-pattern rows with no reader pass; the standing
 numbers in `census-digest/SKILL.md` are what a real re-census must explain.
+
+### 2026-12-04 correction: a fleet path is not a repository
+
+The paragraph above counted top-level directories and read six of its seven
+md5 groups as duplicate debt. They are not: `GoReleaser-Wizard-plan`,
+`cqrs-htmx-w3`, `crm-stage-reasons`, `crm-stage-reasons2`, `crm-stage-cities`,
+`crm-stage-hays`, `go-cqrs-lite-issues`, and `project-discovery-sdk-rel` are
+git worktrees (`git rev-parse --git-common-dir` resolves each to its main
+checkout's `.git`), so "five pairs plus a triple" is five repositories and a
+six-repository group seen twice or three times. Only the scaffold group spans
+repositories: 13 copies in 10. Consequences, all in the script now:
+
+- Every pass reports `repos` (git common dir; a directory outside git is its
+  own). `projects` stays for comparability; consumers cite `files=` and
+  `repos=`. The inflation was real: 239 projects are 231 repositories, the
+  anti-language header is in 35 files but 28 repositories, `idempoten` in 38
+  files but 31.
+- `duplicates` labels each group `(same repository, K checkouts)` or
+  `(R repositories)`; `--cross-repo` keeps only the second kind;
+  `--since <prior capture>` prints only groups that capture lacks and counts
+  the ones it lost (against the 2026-11-21 capture: 7 new, 5 gone).
+- `history TERM` dates, per repository, the first commit whose glossary
+  matched — the mechanical answer to "explain every delta". Run on the
+  anti-language header it settles T176: of 28 repositories, 5 carried the
+  header before the census (the baseline's count was right and counted the
+  same header class), 19 added it on 2026-11-22 in the writing wave, one on
+  the census day, three were created with it afterwards
+  (`census-digest/evals/anti-language-delta-2026-12-04.txt`).
+- `evidence [TERM...]` writes the whole re-measure as one dated transcript;
+  `census-digest/evals/remeasure-2026-12-04.txt` is the first.
+- The scaffold copies are May–June 2026 boilerplate in nested modules,
+  templates, an example module, a test fixture and two plain projects, older
+  than the census and outside its depth-3 corpus — not new debt, and not one
+  bulk-fill job (`census-digest/evals/duplicates-delta-2026-12-04.txt`).
 
 ### Deliberately not linked
 
