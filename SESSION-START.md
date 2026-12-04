@@ -21,7 +21,8 @@
       NOT to Do") before editing anything.
 - [ ] **5. Run `scripts/check-skills.sh`** for the current structural state
       (skill count, thin skills, warnings). `--triggers` for the advisory
-      trigger-density report if today's work touches descriptions;
+      trigger-density report and the island advisory if today's work touches
+      descriptions or adds a skill;
       `--signal` for the advisory signal-density report (Principle 7) if
       today's work touches skill bodies — check 15 hard-fails pure
       throat-clearing either way.

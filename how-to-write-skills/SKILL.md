@@ -33,6 +33,7 @@ Crush follows the [Agent Skills](https://agentskills.io) open standard. A skill 
 - [Essential Skill Patterns](#essential-skill-patterns-learned-from-real-sessions) — session-learned patterns (triggers, disambiguation, condensing)
 - [Common Mistakes](#common-mistakes) — the failure modes every new skill author hits
 - [Testing Your Skill](#testing-your-skill) — how to verify a skill actually triggers and works
+- [Wiring a New Skill Into This Repo](#wiring-a-new-skill-into-this-repo) — the ordered checklist that makes a written skill findable
 - [Hard-Won Process Lessons](#hard-won-process-lessons) — the most-re-hit rules; full dated catalog in [./references/process-lessons.md](./references/process-lessons.md)
 - [Minimal Starter Template](#minimal-starter-template) — copy-paste starting point
 
@@ -438,6 +439,17 @@ Every eval run must persist, immediately per run: `evals/iteration-N/eval-X/{con
 ### Doctrine changes carry a higher bar
 
 A change to a skill's decision gates or doctrine (text that flips verdicts in future sessions) is not shipped by a single-probe flip demo: it needs ≥3 runs per arm, an old-skill arm archived from git, one cross-model arm, and an independent grader. The full bar and procedure: [`docs/doctrine-eval-protocol.md`](../docs/doctrine-eval-protocol.md); the mechanics are `scripts/run-eval.sh` (`--old-skill`, `--model`, `--grade`).
+
+## Wiring a New Skill Into This Repo
+
+A written skill that is not wired is invisible: on 2026-12-03 `census-digest` had a `FEATURES.md` row, no `README.md` row, and no skill naming it. Wire in this order:
+
+1. A `README.md` inventory row and a `FEATURES.md` row — `scripts/check-skills.sh` check 14 gates both inventories in both directions.
+2. A `CHANGELOG.md` entry under the current wave.
+3. Two-way description disambiguation with the skill it sits next to (Pattern 11), proved by two fresh-session probes saved under `<skill>/evals/`.
+4. A graph entry in `AGENTS.md` §5.5, and a `ROADMAP.md` check so a pre-existing idea is marked, not duplicated.
+5. `bash scripts/link-skills-to-agents.sh` for the `~/.agents/skills/` symlink, then `bash scripts/check-skills.sh` and `--selftest`.
+6. `bash scripts/check-skills.sh --triggers`: its island advisory must not list the new skill — add the handoff from the skill that owns the adjacent step.
 
 ## Hard-Won Process Lessons
 
