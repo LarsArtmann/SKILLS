@@ -35,6 +35,7 @@ When working on a Go project:
 8. For development rules (latest Go version, clean root, performance first, observability) — load [./references/rules.md](references/rules.md).
 9. For performance tuning (GOMAXPROCS economics, measuring the concurrency knee, container CPU quotas, GC knobs, cache-aware data layout, sync contention, IO/network/DB tuning, NUMA) — load [./references/performance-tuning.md](references/performance-tuning.md).
 10. For engineering philosophy (why behind the rules, from real-world experience) — load [./references/philosophy.md](references/philosophy.md).
+11. After editing any Go snippet or example file in this skill — run `how-to-golang/scripts/check-snippets.sh`. It parses every ```` ```go ```` block in SKILL.md and references/*.md plus the `references/<topic>-NN/main.go` examples with `gofmt -e`; exit 1 is a real guide defect (a failing block containing `...` is a deliberate placeholder, counted as a skip).
 
 ## Decision Trees
 
