@@ -34,7 +34,7 @@ Run it from this skill's directory:
 ./scripts/census.sh terms Finding Tombstone        # TERM  files=N  projects=N  repos=N
 ./scripts/census.sh history '^#{2,3}.*anti'        # per repository: when the TERM first appeared
 ./scripts/census.sh evidence Finding Tombstone     # every pass in one transcript; keep it under evals/
-./scripts/census.sh selftest                       # 26 checks; run after editing the script
+./scripts/census.sh selftest                       # 27 checks; run after editing the script
 ```
 
 **Cite `repos`, not `projects`.** A fleet path is not a repository: `crm`
