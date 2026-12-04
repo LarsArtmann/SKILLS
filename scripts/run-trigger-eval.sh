@@ -732,7 +732,11 @@ if ! command -v crush >/dev/null 2>&1; then
 	die "crush not on PATH"
 fi
 
-model_label="${model:-Crush's configured default}"
+if [[ -n "$model" ]]; then
+	model_label="$model"
+else
+	model_label="Crush's configured default"
+fi
 echo "skill:   $skill" >&2
 echo "queries: ${#ids[@]} from $query_file" >&2
 echo "out:     $out_dir" >&2

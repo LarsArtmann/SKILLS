@@ -2,11 +2,7 @@
 
 > _Context for AI agents working in this repository._
 >
-> <!-- agents-md-size-budget: 52000 — justified (T70, 2026-11-22): this repo's
->      charter makes AGENTS.md the operating manual for 38 skills (§5 graph,
->      gates, daemon rules); provenance detail already extracted to
->      docs/skill-forks.md. Growth beyond the budget means NEW provenance is
->      being inline'd — extract to docs/ instead of raising this. -->
+> <!-- agents-md-size-budget: 52000 — justified (T70, 2026-11-22): this repo's charter makes AGENTS.md the operating manual for 38 skills (§5 graph, gates, daemon rules); provenance detail already extracted to docs/skill-forks.md. Growth beyond the budget means NEW provenance is being inline'd — extract to docs/ instead of raising this. -->
 
 **Project:** A collection of [Agent Skills](https://agentskills.io) for [Crush](https://github.com/charmbracelet/crush) — structured, discoverable skill directories converted from raw prompt snippets.
 
@@ -60,7 +56,7 @@ SKILLS/
 | `<skill-name>/scripts/*`       | Edit freely — but keep executable                             |
 | `originals/*.md`               | **NEVER EDIT** — legacy source material, superseded by skills |
 | `README.md`                    | Update when adding/removing skills                            |
-| `how-to-write-skills/SKILL.md`       | Update when skill-writing guidance changes                    |
+| `how-to-write-skills/SKILL.md` | Update when skill-writing guidance changes                    |
 
 ---
 
@@ -433,7 +429,7 @@ depend on (hit 7× on the first draft, 2026-11-10).
 
 | File                                                         | Why It Matters                                                                                                                           |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `how-to-write-skills/SKILL.md`                                     | Complete guide for skill authoring — frontmatter rules, description-as-trigger, progressive disclosure, common mistakes                  |
+| `how-to-write-skills/SKILL.md`                               | Complete guide for skill authoring — frontmatter rules, description-as-trigger, progressive disclosure, common mistakes                  |
 | `docs/status/2026-05-03_07-51_comprehensive-skills-audit.md` | Master audit: every skill graded, every issue catalogued, top 25 next tasks ranked by impact. Read this before any bulk improvement work |
 | `go-modularize/SKILL.md`                                     | Best example of a rich, well-structured skill with concrete examples, decision tables, and failure mode catalog                          |
 | `nix-review/SKILL.md`                                        | Best example of a checklist-driven review skill with severity guide                                                                      |

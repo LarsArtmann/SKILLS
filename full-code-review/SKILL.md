@@ -34,9 +34,8 @@ map to review items, exit 2 means the foundation was never declared).
 2. **Delegate planning to the `pareto-planning` skill.** Do not re-implement Pareto
    breakdown, task splitting, or the D2 execution graph here — that duplication is a
    split brain (the same concept defined or configured in two places, so the two drift apart). Load
-   `pareto-planning/SKILL.md` and follow its process. It produces a
-   styled HTML plan with stat cards, badge-coded task tables, and an inline D2 execution
-   graph at `docs/planning/<YYYY-MM-DD_HH_MM-NAME>.html`.
+   `pareto-planning/SKILL.md` and follow its process. It produces the plan artifact
+   (name, shape and location are specified there, not here).
 
 3. Once the plan is written, return here and continue with the code review execution.
 
