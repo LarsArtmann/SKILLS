@@ -1,0 +1,8 @@
+timestamp_utc: 2026-12-04T23:45:06Z
+command: crush run --quiet
+prompt: Reply with the single word OK.
+model: default
+timeout_seconds: 60
+exit_code: 0
+duration_seconds: 52
+passed: true

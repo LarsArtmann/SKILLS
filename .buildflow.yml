@@ -20,11 +20,10 @@
 #      the canonical html-report-kit/references/wcag-review.md, 8 live status
 #      reports, skill, reference and fixture files). Unskipped, the plain
 #      gate goes red until `dprint fmt <files>` has run on them.
-#   3. AGENTS.md cannot be formatted by markdown plugin 0.22.1 ("Formatting
-#      not stable. Bailed after 5 tries"), so the repair step FAILS on it;
-#      the step cannot go green until AGENTS.md is excluded from dprint or
-#      the unstable construct is found (upstream plugin bug class; recorded
-#      deliberate non-fix).
+#   3. AGENTS.md was not dprint-stable ("Formatting not stable. Bailed
+#      after 5 tries") because of a multi-line HTML comment inside the top
+#      blockquote, so the repair step failed on it. Fixed 2026-12-05: the
+#      budget comment is one line and `dprint fmt AGENTS.md` is clean.
 # Formatting stays manual per AGENTS §1: `dprint fmt <files>` with the repo
 # dprint.json, whose excludes encode the frozen/live boundary.
 # tailwind-build (skipped 2026-11-22, round 5 — root cause of the "dprint"

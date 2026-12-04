@@ -85,9 +85,9 @@ shopt -s extglob
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 probe_prompt="Reply with the single word OK."
-wrapper_prompt='You are in the repository '"$repo_root"', which holds the installed agent skills. For the user request below, name the ONE skill you would load first (line 1: the skill name only), why (line 2), and any second skill (line 3, or `none`). Do not use any tools. Do not ask questions. Answer in exactly three lines.
+wrapper_prompt="You are in the repository $repo_root, which holds the installed agent skills. For the user request below, name the ONE skill you would load first (line 1: the skill name only), why (line 2), and any second skill (line 3, or \`none\`). Do not use any tools. Do not ask questions. Answer in exactly three lines.
 
-User request: '
+User request: "
 
 usage() {
 	sed -n '/^# Usage:/,/^# EXIT CODES/p' "${BASH_SOURCE[0]}" |
@@ -409,7 +409,7 @@ run_selftest() {
 	self=(bash "$self_copy")
 	: >"$fx/empty.txt"
 
-	printf 'SHOULD-NOT-BE-READ: the row a `while read` loop would have fed to the next session\n' >"$fx/stdin.txt"
+	printf 'SHOULD-NOT-BE-READ: the row a while-read loop would have fed to the next session\n' >"$fx/stdin.txt"
 	: >"$fx/crush.log"
 	export PATH="$fx/bin:$PATH" FAKE_CRUSH_LOG="$fx/crush.log"
 
@@ -520,7 +520,7 @@ FAKE_CRUSH
 		printf '%s\n' "$1" | tail -n 1
 	}
 
-	check "normalise: backticks, case, trailing period" "skill-name" "$(normalise '`Skill-Name`.')"
+	check "normalise: backticks, case, trailing period" "skill-name" "$(normalise "\`Skill-Name\`.")"
 	check "normalise: trailing word skill and period" "census-digest" "$(normalise 'Census-Digest skill.')"
 	check "normalise: double quotes" "stack-selection" "$(normalise '"stack-selection"')"
 	check "normalise: single quotes and surrounding whitespace" "go-release" "$(normalise \"  'Go-Release'  \")"
@@ -572,7 +572,7 @@ FAKE_CRUSH
 	check "all correct: table" \
 		"$(printf '%s\n' '| S1 | alpha | alpha | none | PASS |' '| S2 | !alpha | beta | none | PASS |')" \
 		"$(printf '%s\n' "$case_out" | grep '^|')"
-	check_re "no --model: the summary names Crush's default" 'Model: `.Crush.s configured default`' "$case_out"
+	check_re "no --model: the summary names Crush's default" 'Model: .Crush.s configured default.' "$case_out"
 	check "no --model: crush run got no -m" "model=default" "$(tail -n 3 "$fx/crush.log" | cut -f2 | sort -u)"
 	before="$(lines_in "$fx/crush.log")"
 	run_case alpha "$fx/clean.tsv" --out "$fx/out-c" --retry 0
@@ -773,8 +773,9 @@ done
 
 {
 	printf '# Trigger-eval battery: %s, %s\n\n' "$skill" "$(date +%F)"
-	printf 'One fresh `crush run --quiet` session per query, run one at a time with cwd `%s` (the installed skill list is visible), no tools, exactly three lines: the skill to load first, why, any second skill. Model: `%s`. Cap per attempt: %d s; a timed-out query was re-run at most %d time(s). Verdict rule: the first non-empty line, normalised (lowercase; backticks, quotes, surrounding whitespace, a trailing period and a trailing word "skill" removed), must equal `expect`, or differ from it when expect is `!<skill>`; a query that timed out on every attempt is a miss, recorded as `timeout` (an empty answer as `empty`). Queries as run: `queries.tsv`; raw answers `<id>.raw.txt`; timings `<id>.meta.txt`.\n\n' \
-		"$repo_root" "$model_label" "$timeout_secs" "$retry"
+	# The backticks are markdown code spans; the text goes into summary.md as is.
+	printf 'One fresh \`crush run --quiet\` session per query, run one at a time with cwd \`%s\` (the installed skill list is visible), no tools, exactly three lines: the skill to load first, why, any second skill. Model: \`%s\`. Cap per attempt: %d s; a timed-out query was re-run at most %d time(s). Verdict rule: the first non-empty line, normalised (lowercase; backticks, quotes, surrounding whitespace, a trailing period and a trailing word "skill" removed), must equal \`expect\`, or differ from it when expect is \`!%s\`; a query that timed out on every attempt is a miss, recorded as \`timeout\` (an empty answer as \`empty\`). Queries as run: \`queries.tsv\`; raw answers \`<id>.raw.txt\`; timings \`<id>.meta.txt\`.\n\n' \
+		"$repo_root" "$model_label" "$timeout_secs" "$retry" '<skill>'
 	printf '## Results: %d/%d correct\n\n' "$correct" "${#ids[@]}"
 	printf '| id | expect | first | second | verdict |\n'
 	printf '| --- | --- | --- | --- | --- |\n'
