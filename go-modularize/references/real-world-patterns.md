@@ -481,7 +481,7 @@ only, not ginkgo/gomega.
 ```
 module github.com/org/eventstore/domain_test
 
-go 1.26.4
+go 1.26
 
 require (
     github.com/org/eventstore/domain/v3 v0.0.0

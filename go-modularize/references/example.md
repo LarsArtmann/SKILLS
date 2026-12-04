@@ -83,7 +83,7 @@ github.com/org/eventstore/
 ### go.work
 
 ```
-go 1.26.4
+go 1.26
 
 use (
     .
@@ -100,7 +100,7 @@ use (
 ```
 module github.com/org/eventstore/domain/v3
 
-go 1.26.4
+go 1.26
 ```
 
 ### storage/go.mod (uses dual strategy: replace for GOWORK=off)
@@ -108,7 +108,7 @@ go 1.26.4
 ```
 module github.com/org/eventstore/storage/v3
 
-go 1.26.4
+go 1.26
 
 require github.com/org/eventstore/domain/v3 v0.0.0
 
