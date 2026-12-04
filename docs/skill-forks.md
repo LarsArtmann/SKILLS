@@ -260,6 +260,61 @@ three gaps, in full detail:
   (`npx skills add coreyhaines31/marketingskills@<skill> -g -y`), then record
   it here and in AGENTS §5.10.
 
+## offer-page — the page-layer split out of first-customers (moved from AGENTS §5.5, T198)
+
+Moved from AGENTS.md §5.5 on 2026-12-04 (T198, the AGENTS.md size budget);
+AGENTS.md keeps the rule in one sentence and points here.
+
+`offer-page` (added 2026-11-10) splits the page layer OUT of first-customers,
+making the Growth & Sales stack three layers: first-customers (strategy: what
+to sell, to whom, at what price) → offer-page (page assembly: 9-section arc,
+cut list, voice gates, page QA, page audit) → copywriting (third-party;
+line-level prose via offer-page's copy-brief).
+
+- **Page knowledge has exactly ONE owner.** The anatomy and the copy-brief
+  were git-mv'd into `offer-page/` the day the skill was added (`bb6059f`):
+  `first-customers/references/sales-page-anatomy.md` →
+  `offer-page/references/page-anatomy.md` and
+  `first-customers/assets/copy-brief.md` → `offer-page/assets/copy-brief.md`.
+- **Hand off BY SKILL NAME, never by cross-skill file path.** Per-skill
+  installs make `../offer-page/...` dangle — the same rule as the
+  html-report-kit vendoring (AGENTS §5.9). first-customers Step 4 and its
+  page-teardown mode name the skill (checked 2026-12-04: neither skill
+  carries a `../offer-page/` or `../first-customers/` path outside `evals/`).
+- **Both descriptions disambiguate two-way.** first-customers routes
+  page-build and teardown requests to offer-page; offer-page routes missing
+  offer, positioning, and proof inputs back to first-customers.
+- **Sourcing doctrine.** Every conversion number traces to a named primary or
+  carries an explicit unverified/secondary marker; the ledger and the
+  corrected "+68%" CTA myth live in the skill's references — the offer-page
+  bullet under "Growth & Sales stack" above carries the detail.
+- Session record: `docs/status/2026-11-10_01-01_offer-page-self-review-and-status.md`
+  and the CHANGELOG entry "Added (2026-11-10 — offer-page skill ...)".
+
+## design-to-code — engineering layer under frontend-design (moved from AGENTS §5.5, T198)
+
+Moved from AGENTS.md §5.5 on 2026-12-04 (T198, the AGENTS.md size budget);
+AGENTS.md keeps the two rules in one sentence and points here.
+
+`design-to-code` (added 2026-11-03) is the engineering layer under the
+third-party `frontend-design` skill: frontend-design owns aesthetic direction
+and ends where code begins; design-to-code owns the bridge — token encoding
+(`@theme` vs `:root`, promote criteria), the utility-first abstraction ladder,
+Tailwind v4 mechanics (verified against the official docs, with a
+verification-status table), and quality-floor audits.
+
+- **The disambiguation is one-way by necessity.** `frontend-design` and
+  `modern-web-guidance` are upstream-owned (AGENTS §5.10) and cannot name it
+  back; `website-launch` and `html-report-kit` scopes don't collide.
+  design-to-code's own description names all four neighbours (checked
+  2026-12-04: neither installed upstream skill mentions `design-to-code`).
+- **"Install, don't wrap" (T62; the canon is that section of
+  `how-to-write-skills/SKILL.md`).** Nothing from frontend-design's SKILL.md
+  is restated — every section adds mechanics that file does not contain.
+- Session record:
+  `docs/status/2026-11-03_20-39_design-to-code-skill-and-frontend-design-upstream-refresh.md`
+  and the CHANGELOG entry "Added (2026-11-03 — design-to-code skill ...)".
+
 ## census-digest integration — graph, seams, and the corpus script (2026-12-03; detail kept here per the AGENTS.md size budget)
 
 `census-digest` (added 2026-11-21) is the only skill in this repo whose unit
