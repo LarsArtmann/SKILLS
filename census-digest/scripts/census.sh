@@ -43,12 +43,20 @@
 #   census.sh stats                   # files=N projects=N repos=N bytes=N
 #   census.sh duplicates              # "N copies (<units>): path path ..." per md5 group
 #   census.sh terms [--list] TERM...  # TERM<TAB>files=N<TAB>projects=N<TAB>repos=N per row
+#   census.sh history TERM            # path<TAB>file_first_added<TAB>match_first_seen<TAB>commits_scanned, one row per repository
+#   census.sh evidence [TERM...]      # every pass in one transcript; save it under evals/
 #   census.sh selftest                # fixture tree; exit 1 on any mismatch
 #   options for the four fleet passes: --root DIR, --max-depth N (0 = any depth)
 #   options for duplicates only:
 #     --since FILE    print only groups absent from a prior `duplicates`
 #                     capture; say on stderr how many of its groups are gone
 #     --cross-repo    omit groups whose copies all sit in one repository
+#
+#   `evidence` is the re-measure command: it runs stats, duplicates, the
+#   any-depth stats (the blind spot), and `terms` for the TERMs given, each
+#   under a "$ <command>" header, so a dated capture is one redirect instead
+#   of hand-assembled output (three ad-hoc commands and two regenerations
+#   on 2026-12-03). It is not a census: no reader pass.
 #
 #   `duplicates` labels each group with its units: "(same repository, K
 #   checkouts)" for copies that live in worktrees of one repository, or
@@ -61,6 +69,16 @@
 #   term. files = corpus files containing the match; projects = distinct
 #   top-level directories among them; repos = distinct repositories among
 #   them. Zero matches is an answer (files=0), not an error.
+#
+#   `history` dates a delta: for every repository whose glossary matches TERM
+#   today it walks the representative file's git history, oldest commit
+#   first, and prints when the file was added and when TERM first appeared
+#   in it (author date). `no-git` marks a directory outside git. So "why did
+#   this count move since the last census" is answered by dates — new
+#   sections, new repositories, or nothing — not by guessing (2026-12-04:
+#   the anti-language count moved 5 -> 35 because 20 repositories added the
+#   section on 2026-11-22 and 4 were created with it; the baseline count was
+#   right).
 #
 # EXIT CODES
 #   0  ok
@@ -144,9 +162,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$mode" in
-corpus | stats | duplicates | terms | selftest) ;;
+corpus | stats | duplicates | terms | history | evidence | selftest) ;;
 *)
-	echo "ERROR: mode must be corpus, stats, duplicates, terms, or selftest (got '${mode:-}')" >&2
+	echo "ERROR: mode must be corpus, stats, duplicates, terms, history, evidence, or selftest (got '${mode:-}')" >&2
 	usage
 	exit 2
 	;;
@@ -159,6 +177,10 @@ if [[ "$mode" == "terms" && ${#terms[@]} -eq 0 ]]; then
 	echo "ERROR: terms needs at least one TERM" >&2
 	exit 2
 fi
+if [[ "$mode" == "history" && ${#terms[@]} -ne 1 ]]; then
+	echo "ERROR: history needs exactly one TERM (got ${#terms[@]})" >&2
+	exit 2
+fi
 if [[ "$mode" != "duplicates" && (-n "$since_file" || "$cross_repo" -eq 1) ]]; then
 	echo "ERROR: --since and --cross-repo apply to duplicates only (mode is '$mode')" >&2
 	exit 2
@@ -169,7 +191,7 @@ if [[ -n "$since_file" ]]; then
 		exit 2
 	}
 fi
-if [[ "$mode" != "selftest" ]]; then
+if [[ "$mode" != "selftest" && "$mode" != "evidence" ]]; then
 	[[ -d "$root" ]] || {
 		echo "ERROR: --root '$root' is not a directory" >&2
 		exit 2
@@ -178,6 +200,60 @@ if [[ "$mode" != "selftest" ]]; then
 	# files are written.
 	cd "$root"
 fi
+
+# run_evidence — the re-measure transcript: this script calls itself for
+# every pass, so each block is byte-for-byte what the named command prints.
+run_evidence() {
+	local self pass_args out
+	self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+	[[ -d "$root" ]] || {
+		echo "ERROR: --root '$root' is not a directory" >&2
+		exit 2
+	}
+	pass_args=(--root "$root" --max-depth "$max_depth")
+	# The reproduce line is meant to be pasted, so every TERM is quoted.
+	quoted_terms=""
+	for term in "${terms[@]}"; do
+		quoted_terms+=" $(printf '%q' "$term")"
+	done
+
+	# section ARGS... — print "$ <command>" and then its output; a failing
+	# pass ends the transcript with that pass's exit code.
+	section() {
+		echo "\$ census.sh $*"
+		if ! out="$("$self" "$@" 2>&1)"; then
+			printf '%s\n' "$out"
+			return 1
+		fi
+		printf '%s\n' "$out"
+		echo
+	}
+
+	echo "# census.sh evidence, $(date '+%Y-%m-%d %H:%M %Z'), root=$root, default depth $max_depth"
+	echo "# Reproduce: bash census-digest/scripts/census.sh evidence$quoted_terms"
+	echo "# Not a census: the mechanical passes only, no reader pass. A count without its time is a rumor: the fleet is live."
+	echo
+	section stats "${pass_args[@]}"
+	echo "# only groups labelled (R repositories) with R > 1 are cross-repository debt; (same repository, K checkouts) is one repository seen through its worktrees"
+	section duplicates "${pass_args[@]}"
+	section stats --root "$root" --max-depth 0
+	echo "# ^ --max-depth 0 = every depth: the difference from the first stats line is the nested-module blind spot of the default corpus"
+	echo
+	if [[ ${#terms[@]} -gt 0 ]]; then
+		section terms "${pass_args[@]}" "${terms[@]}"
+	else
+		echo "# no TERM given, so no terms pass"
+		echo
+	fi
+	# The selftest runs this mode, so inside the selftest the section would
+	# recurse; that run sets the flag.
+	if [[ -z "${CENSUS_SELFTEST_NESTED:-}" ]]; then
+		section selftest
+	else
+		echo "# selftest section skipped: this transcript runs inside the selftest"
+		echo
+	fi
+}
 
 # run_selftest — drive this script as a subprocess against a fixture tree, so
 # the test covers argument parsing, pruning, and exit codes, not just helpers.
@@ -213,6 +289,19 @@ run_selftest() {
 		commit -q -m init
 	"${git_env[@]}" git -C "$fx/alpha" worktree add -q --detach "$fx/alpha-wt" HEAD
 
+	# hist gets its match in a second commit, so `history` can date it.
+	mkdir -p "$fx/hist/docs"
+	printf 'hist uses Finding\n' >"$fx/hist/docs/$g"
+	"${git_env[@]}" git -C "$fx/hist" init -q
+	commit_in() {
+		"${git_env[@]}" git -C "$1" add -A
+		"${git_env[@]}" git -C "$1" -c user.name=census -c user.email=census@example.invalid \
+			commit -q -m "$2"
+	}
+	commit_in "$fx/hist" before
+	printf '\n## Anti-Language\n\n- Manager\n' >>"$fx/hist/docs/$g"
+	commit_in "$fx/hist" after
+
 	# check LABEL EXPECTED ACTUAL — string equality; a mismatch prints both.
 	check() {
 		if [[ "$2" == "$3" ]]; then
@@ -239,13 +328,13 @@ run_selftest() {
 	worktree_group="2 copies (same repository, 2 checkouts): alpha-wt/docs/$g alpha/docs/$g"
 
 	check "corpus: prunes archived/ and .Trash-1000/, keeps depth 4, lists worktree files" \
-		"$(printf '%s\n' alpha-wt/docs/$g alpha/docs/$g beta/docs/$g eps/docs/$g gamma/sub/docs/$g)" \
+		"$(printf '%s\n' alpha-wt/docs/$g alpha/docs/$g beta/docs/$g eps/docs/$g gamma/sub/docs/$g hist/docs/$g)" \
 		"$("$self" corpus --root "$fx")"
 	check "corpus: --max-depth 0 reaches nested module glossaries" \
-		"$(printf '%s\n' alpha-wt/docs/$g alpha/docs/$g beta/docs/$g eps/docs/$g gamma/sub/docs/$g zeta/packages/backend/docs/$g)" \
+		"$(printf '%s\n' alpha-wt/docs/$g alpha/docs/$g beta/docs/$g eps/docs/$g gamma/sub/docs/$g hist/docs/$g zeta/packages/backend/docs/$g)" \
 		"$("$self" corpus --root "$fx" --max-depth 0)"
 	check "stats: counts only corpus files; repos folds the worktree into its repository" \
-		"files=5 projects=5 repos=4 bytes=111" \
+		"files=6 projects=6 repos=5 bytes=158" \
 		"$("$self" stats --root "$fx")"
 	check "duplicates: worktree copies labelled, cross-repository group counted, count desc then line asc" \
 		"$(printf '%s\n' "$cross_group" "$worktree_group")" \
@@ -254,11 +343,18 @@ run_selftest() {
 		"$cross_group" \
 		"$("$self" duplicates --root "$fx" --cross-repo)"
 	check "terms: case-insensitive, files / projects / repos, zero is an answer" \
-		"$(printf 'term\tfiles\tprojects\trepos\nFinding\tfiles=5\tprojects=5\trepos=4\nfinding\tfiles=5\tprojects=5\trepos=4\nPurchase\tfiles=0\tprojects=0\trepos=0')" \
+		"$(printf 'term\tfiles\tprojects\trepos\nFinding\tfiles=6\tprojects=6\trepos=5\nfinding\tfiles=6\tprojects=6\trepos=5\nPurchase\tfiles=0\tprojects=0\trepos=0')" \
 		"$("$self" terms --root "$fx" Finding finding Purchase)"
 	check "terms --list: matching paths under each row" \
-		"$(printf 'term\tfiles\tprojects\trepos\nPurchase\tfiles=0\tprojects=0\trepos=0\nFinding\tfiles=5\tprojects=5\trepos=4\n  alpha-wt/docs/%s\n  alpha/docs/%s\n  beta/docs/%s\n  eps/docs/%s\n  gamma/sub/docs/%s' "$g" "$g" "$g" "$g" "$g")" \
+		"$(printf 'term\tfiles\tprojects\trepos\nPurchase\tfiles=0\tprojects=0\trepos=0\nFinding\tfiles=6\tprojects=6\trepos=5\n  alpha-wt/docs/%s\n  alpha/docs/%s\n  beta/docs/%s\n  eps/docs/%s\n  gamma/sub/docs/%s\n  hist/docs/%s' "$g" "$g" "$g" "$g" "$g" "$g")" \
 		"$("$self" terms --list --root "$fx" Purchase Finding)"
+	today="$(date +%F)"
+	check "history: dates the match per repository, one walk for a repository with worktrees, no-git outside git" \
+		"$(printf 'path\tfile_first_added\tmatch_first_seen\tcommits_scanned\nalpha-wt/docs/%s\t%s\t%s\t1\nbeta/docs/%s\tno-git\tno-git\t0\neps/docs/%s\tno-git\tno-git\t0\ngamma/sub/docs/%s\tno-git\tno-git\t0\nhist/docs/%s\t%s\t%s\t2' "$g" "$today" "$today" "$g" "$g" "$g" "$g" "$today" "$today")" \
+		"$("$self" history --root "$fx" Finding)"
+	check "history: a match added after the file existed is dated to the later commit" \
+		"$(printf 'path\tfile_first_added\tmatch_first_seen\tcommits_scanned\nhist/docs/%s\t%s\t%s\t2' "$g" "$today" "$today")" \
+		"$("$self" history --root "$fx" '^#{2,3}.*anti[- ]?(language|patterns|glossary)')"
 
 	prior="$fx/prior-duplicates.txt"
 	{
@@ -281,9 +377,17 @@ run_selftest() {
 	check "duplicates --since: a capture holding every current group prints nothing and says so" \
 		"--since $current: 0 new group(s); 0 group(s) from that capture no longer duplicate" \
 		"$("$self" duplicates --root "$fx" --since "$current" 2>&1)"
+	# Comment lines carry no pass output, and a removed comment leaves a
+	# second blank line, so drop the comments and squeeze the blanks.
+	evidence_body="$(CENSUS_SELFTEST_NESTED=1 "$self" evidence --root "$fx" Finding | grep -v '^#' | cat -s | sed 1d)"
+	check "evidence: every pass under its command header, selftest section skipped inside the selftest" \
+		"$(printf '$ census.sh stats --root %s --max-depth 4\nfiles=6 projects=6 repos=5 bytes=158\n\n$ census.sh duplicates --root %s --max-depth 4\n%s\n%s\n\n$ census.sh stats --root %s --max-depth 0\nfiles=7 projects=7 repos=6 bytes=178\n\n$ census.sh terms --root %s --max-depth 4 Finding\nterm\tfiles\tprojects\trepos\nFinding\tfiles=6\tprojects=6\trepos=5\n' "$fx" "$fx" "$cross_group" "$worktree_group" "$fx" "$fx")" \
+		"$evidence_body"
 	expect_exit "unknown mode" 2 wat --root "$fx"
 	expect_exit "unknown option" 2 corpus --root "$fx" --bogus
 	expect_exit "terms without a TERM" 2 terms --root "$fx"
+	expect_exit "history without a TERM" 2 history --root "$fx"
+	expect_exit "history with two TERMs" 2 history --root "$fx" Finding Tombstone
 	expect_exit "non-numeric --max-depth" 2 corpus --root "$fx" --max-depth x
 	expect_exit "unreadable --root" 2 stats --root "$fx/does-not-exist"
 	expect_exit "empty corpus" 2 stats --root "$fx/empty"
@@ -298,6 +402,10 @@ run_selftest() {
 
 if [[ "$mode" == "selftest" ]]; then
 	run_selftest
+	exit 0
+fi
+if [[ "$mode" == "evidence" ]]; then
+	run_evidence
 	exit 0
 fi
 
@@ -324,12 +432,12 @@ if [[ ${#files[@]} -eq 0 ]]; then
 	exit 2
 fi
 
-# unit_of FILE — "<checkout><TAB><repository>" for the directory holding FILE.
-# A git checkout reports both: the worktree root and the common dir (relative
-# to FILE's directory for a main checkout, absolute inside a worktree). Outside
-# git, the project directory is both.
+# unit_of FILE — "<checkout><TAB><repository><TAB>git|nogit>" for the directory
+# holding FILE. A git checkout reports its worktree root and the common dir
+# (relative to FILE's directory for a main checkout, absolute inside a
+# worktree). Outside git, the project directory is both.
 unit_of() {
-	local dir top common
+	local dir top common vcs=nogit
 	dir="$(dirname "$1")"
 	mapfile -t git_dirs < <(git -C "$dir" rev-parse --show-toplevel --git-common-dir 2>/dev/null)
 	if [[ ${#git_dirs[@]} -eq 2 ]]; then
@@ -339,15 +447,16 @@ unit_of() {
 		/*) ;;
 		*) common="$dir/$common" ;;
 		esac
+		vcs=git
 	else
 		top="$dir/.."
 		common="$dir/.."
 	fi
-	printf '%s\t%s\n' "$(realpath -m "$top")" "$(realpath -m "$common")"
+	printf '%s\t%s\t%s\n' "$(realpath -m "$top")" "$(realpath -m "$common")" "$vcs"
 }
 
-# unit_map — one "path<TAB>checkout<TAB>repository" line per corpus file, in
-# corpus order; every pass reads its counts from here.
+# unit_map — one "path<TAB>checkout<TAB>repository<TAB>git|nogit" line per
+# corpus file, in corpus order; every pass reads its counts from here.
 unit_map=()
 for file in "${files[@]}"; do
 	unit_map+=("$file	$(unit_of "$file")")
@@ -457,5 +566,45 @@ terms)
 			printf '%s\n' "$matches" | grep . | sed 's/^/  /' || true
 		fi
 	done
+	;;
+history)
+	command -v rg >/dev/null 2>&1 || {
+		echo "ERROR: history needs ripgrep (rg) on PATH" >&2
+		exit 2
+	}
+	command -v git >/dev/null 2>&1 || {
+		echo "ERROR: history needs git on PATH" >&2
+		exit 2
+	}
+	term="${terms[0]}"
+	declare -A represented
+	printf 'path\tfile_first_added\tmatch_first_seen\tcommits_scanned\n'
+	while IFS=$'\t' read -r file checkout repository vcs; do
+		# One row per repository: the first matching file in corpus order is
+		# its representative, so a repository with seven worktrees is walked once.
+		rg -q -i -e "$term" -- "$file" || continue
+		[[ -z "${represented[$repository]:-}" ]] || continue
+		represented["$repository"]=1
+		if [[ "$vcs" != "git" ]]; then
+			printf '%s\tno-git\tno-git\t0\n' "$file"
+			continue
+		fi
+		relative="$(realpath -m "$file")"
+		relative="${relative#"$checkout"/}"
+		mapfile -t commits < <(git -C "$checkout" log --reverse --format=%H -- "$relative" 2>/dev/null)
+		if [[ ${#commits[@]} -eq 0 ]]; then
+			printf '%s\tuntracked\tuntracked\t0\n' "$file"
+			continue
+		fi
+		added="$(git -C "$checkout" log --diff-filter=A --format=%as -- "$relative" | tail -1)"
+		first=""
+		for commit in "${commits[@]}"; do
+			if git -C "$checkout" show "$commit:$relative" 2>/dev/null | rg -q -i -e "$term"; then
+				first="$(git -C "$checkout" log -1 --format=%as "$commit")"
+				break
+			fi
+		done
+		printf '%s\t%s\t%s\t%s\n' "$file" "${added:-unknown}" "${first:-unknown}" "${#commits[@]}"
+	done < <(unit_map_source)
 	;;
 esac

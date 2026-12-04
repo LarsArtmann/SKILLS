@@ -1,0 +1,59 @@
+# T176 — why the anti-language header count moved: 5 header-explicit repositories on 2026-11-21, 35 files today
+# Generated 2026-12-04 04:40 CET from the SKILLS repo. Each block is the verbatim output of the command in its header.
+# Method: `history` walks one representative glossary per repository, oldest commit first, and prints the author
+# date of the first commit whose file matches the TERM. A match dated after 2026-11-21 is a section added since
+# the census; a match dated before it was countable on census day.
+
+$ census.sh terms '^#{2,3}.*anti[- ]?(language|patterns|glossary)'
+term	files	projects	repos
+^#{2,3}.*anti[- ]?(language|patterns|glossary)	files=35	projects=35	repos=28
+
+$ census.sh history '^#{2,3}.*anti[- ]?(language|patterns|glossary)'
+path	file_first_added	match_first_seen	commits_scanned
+Kernovia/docs/DOMAIN_LANGUAGE.md	2026-05-18	2026-11-22	9
+PapDashboard/docs/DOMAIN_LANGUAGE.md	2026-05-18	2026-11-22	8
+bank-sync/docs/DOMAIN_LANGUAGE.md	2026-05-17	2026-11-22	19
+crm-stage-cities/docs/DOMAIN_LANGUAGE.md	2026-09-19	2026-11-22	22
+emeet-pixyd/docs/DOMAIN_LANGUAGE.md	2026-05-18	2026-11-22	15
+file-and-image-renamer/docs/DOMAIN_LANGUAGE.md	2026-05-17	2026-11-22	16
+german-business-contract-automation/docs/DOMAIN_LANGUAGE.md	2026-05-17	2026-11-22	7
+go-business-rules/docs/DOMAIN_LANGUAGE.md	2026-05-18	2026-11-22	7
+go-cqrs-lite-issues/docs/DOMAIN_LANGUAGE.md	2026-05-18	2026-05-29	56
+go-daemon/docs/DOMAIN_LANGUAGE.md	2026-11-27	2026-11-27	2
+go-legalparty/docs/DOMAIN_LANGUAGE.md	2026-11-22	2026-11-22	5
+go-ndjson/docs/DOMAIN_LANGUAGE.md	2026-12-02	2026-12-02	1
+go-retry/docs/DOMAIN_LANGUAGE.md	2026-08-03	2026-11-22	12
+go-taskqueue/docs/DOMAIN_LANGUAGE.md	2026-09-06	2026-11-22	43
+golangci-lint-auto-configure/docs/DOMAIN_LANGUAGE.md	2026-05-18	2026-11-22	13
+google-domain-detector/docs/DOMAIN_LANGUAGE.md	2026-11-14	2026-11-22	5
+graph-features-language/docs/DOMAIN_LANGUAGE.md	2026-05-17	2026-11-22	8
+io-surface/docs/DOMAIN_LANGUAGE.md	2026-11-21	2026-11-21	3
+lead-engine/docs/DOMAIN_LANGUAGE.md	2026-11-30	2026-11-30	8
+monitor365-ui-sdk/docs/DOMAIN_LANGUAGE.md	2026-11-12	2026-11-22	7
+monitor365/docs/DOMAIN_LANGUAGE.md	2026-06-11	2026-06-14	22
+nix-email/docs/DOMAIN_LANGUAGE.md	2026-10-31	2026-11-22	4
+overview/docs/DOMAIN_LANGUAGE.md	2026-05-18	2026-11-22	20
+pim-sync/docs/DOMAIN_LANGUAGE.md	2026-11-13	2026-11-22	7
+template-graphs/docs/DOMAIN_LANGUAGE.md	2026-05-17	2026-11-22	5
+template-readme/docs/DOMAIN_LANGUAGE.md	2026-05-17	2026-09-26	4
+terraform-diagrams-aggregator/docs/DOMAIN_LANGUAGE.md	2026-05-17	2026-09-26	4
+wise-transaction-visualization/docs/DOMAIN_LANGUAGE.md	2026-05-28	2026-09-17	6
+
+# Reading of the table above (counts derived from it by awk, not by hand):
+#   repositories matching today: 28 (35 files; the rest are worktree copies of crm and go-cqrs-lite)
+#   match first seen BEFORE 2026-11-21: 5 — this is the baseline census count of 5, so the baseline pattern was not narrower:
+#   go-cqrs-lite-issues/docs/DOMAIN_LANGUAGE.md (first seen 2026-05-29)
+#   monitor365/docs/DOMAIN_LANGUAGE.md (first seen 2026-06-14)
+#   template-readme/docs/DOMAIN_LANGUAGE.md (first seen 2026-09-26)
+#   terraform-diagrams-aggregator/docs/DOMAIN_LANGUAGE.md (first seen 2026-09-26)
+#   wise-transaction-visualization/docs/DOMAIN_LANGUAGE.md (first seen 2026-09-17)
+#   match first seen ON 2026-11-21 (census day, after the count): 1
+#   match first seen ON 2026-11-22 (the writing wave the day after the census): 19
+#   match first seen later (glossary created with the section): 3
+#   outside git: 0
+
+# Verdict: the delta is sections added since the census (19 repositories on 2026-11-22, one on the census day)
+# plus four glossaries created with the section afterwards. The 2026-11-21 number of 5 was right for its day
+# and counted the same header class (anti-language, anti-patterns, anti-glossary).
+# Caveat: dates are author dates of commits reachable from each checkout's HEAD on the repository's default history;
+# a repository with a rewritten or shallow history would print a later date than the true first appearance.

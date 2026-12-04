@@ -1,0 +1,78 @@
+# Duplicate groups, 2026-12-04 — what they are and where they came from (evidence for T175 and T174)
+# Generated 2026-12-04 04:45 CET from the SKILLS repo. Each block is the verbatim output of the command in its header.
+# Correction to the 2026-12-03/04 session reports, which said "duplicates are back: 6 groups / 22 paths, plus five pairs":
+# six of the seven groups are ONE repository seen through its git worktrees. Only the scaffold group spans repositories.
+
+$ census.sh duplicates
+13 copies (10 repositories): CV/primitives/docs/DOMAIN_LANGUAGE.md CreditReformBilanzampel/core/docs/DOMAIN_LANGUAGE.md auto-deduplicate/test-go-project/docs/DOMAIN_LANGUAGE.md complaints-mcp/docs/DOMAIN_LANGUAGE.md cqrs-htmx-w3/usermgmt/docs/DOMAIN_LANGUAGE.md cqrs-htmx/usermgmt/docs/DOMAIN_LANGUAGE.md games/KeyCountdown/docs/DOMAIN_LANGUAGE.md go-composable-business-types/examples/docs/DOMAIN_LANGUAGE.md go-output/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/renderer/docs/DOMAIN_LANGUAGE.md templates/github-issue-graph/docs/DOMAIN_LANGUAGE.md templates/repo-validation/docs/DOMAIN_LANGUAGE.md
+3 copies (same repository, 3 checkouts): crm-stage-cities/docs/DOMAIN_LANGUAGE.md crm-stage-hays/docs/DOMAIN_LANGUAGE.md crm/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): GoReleaser-Wizard-plan/docs/DOMAIN_LANGUAGE.md GoReleaser-Wizard/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): cqrs-htmx-w3/docs/DOMAIN_LANGUAGE.md cqrs-htmx/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): crm-stage-reasons/docs/DOMAIN_LANGUAGE.md crm-stage-reasons2/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): go-cqrs-lite-issues/docs/DOMAIN_LANGUAGE.md go-cqrs-lite/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): project-discovery-sdk-rel/docs/DOMAIN_LANGUAGE.md project-discovery-sdk/docs/DOMAIN_LANGUAGE.md
+
+$ census.sh duplicates --cross-repo
+13 copies (10 repositories): CV/primitives/docs/DOMAIN_LANGUAGE.md CreditReformBilanzampel/core/docs/DOMAIN_LANGUAGE.md auto-deduplicate/test-go-project/docs/DOMAIN_LANGUAGE.md complaints-mcp/docs/DOMAIN_LANGUAGE.md cqrs-htmx-w3/usermgmt/docs/DOMAIN_LANGUAGE.md cqrs-htmx/usermgmt/docs/DOMAIN_LANGUAGE.md games/KeyCountdown/docs/DOMAIN_LANGUAGE.md go-composable-business-types/examples/docs/DOMAIN_LANGUAGE.md go-output/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/renderer/docs/DOMAIN_LANGUAGE.md templates/github-issue-graph/docs/DOMAIN_LANGUAGE.md templates/repo-validation/docs/DOMAIN_LANGUAGE.md
+
+$ census.sh duplicates --since ~/projects/docs/status/evidence/2026-11-21_domain-language-identical-file-groups.txt
+13 copies (10 repositories): CV/primitives/docs/DOMAIN_LANGUAGE.md CreditReformBilanzampel/core/docs/DOMAIN_LANGUAGE.md auto-deduplicate/test-go-project/docs/DOMAIN_LANGUAGE.md complaints-mcp/docs/DOMAIN_LANGUAGE.md cqrs-htmx-w3/usermgmt/docs/DOMAIN_LANGUAGE.md cqrs-htmx/usermgmt/docs/DOMAIN_LANGUAGE.md games/KeyCountdown/docs/DOMAIN_LANGUAGE.md go-composable-business-types/examples/docs/DOMAIN_LANGUAGE.md go-output/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/renderer/docs/DOMAIN_LANGUAGE.md templates/github-issue-graph/docs/DOMAIN_LANGUAGE.md templates/repo-validation/docs/DOMAIN_LANGUAGE.md
+3 copies (same repository, 3 checkouts): crm-stage-cities/docs/DOMAIN_LANGUAGE.md crm-stage-hays/docs/DOMAIN_LANGUAGE.md crm/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): GoReleaser-Wizard-plan/docs/DOMAIN_LANGUAGE.md GoReleaser-Wizard/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): cqrs-htmx-w3/docs/DOMAIN_LANGUAGE.md cqrs-htmx/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): crm-stage-reasons/docs/DOMAIN_LANGUAGE.md crm-stage-reasons2/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): go-cqrs-lite-issues/docs/DOMAIN_LANGUAGE.md go-cqrs-lite/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): project-discovery-sdk-rel/docs/DOMAIN_LANGUAGE.md project-discovery-sdk/docs/DOMAIN_LANGUAGE.md
+--since <2026-11-21 capture>: 7 new group(s); 5 group(s) from that capture no longer duplicate
+
+# Proof that each (same repository, K checkouts) group is worktrees: .git of every member resolves to one common dir.
+#   GoReleaser-Wizard-plan     -> /home/lars/projects/GoReleaser-Wizard/.git
+#   cqrs-htmx-w3               -> /home/lars/projects/cqrs-htmx/.git
+#   crm-stage-reasons          -> /home/lars/projects/crm/.git
+#   crm-stage-reasons2         -> /home/lars/projects/crm/.git
+#   crm-stage-cities           -> /home/lars/projects/crm/.git
+#   crm-stage-hays             -> /home/lars/projects/crm/.git
+#   go-cqrs-lite-issues        -> /home/lars/projects/go-cqrs-lite/.git
+#   project-discovery-sdk-rel  -> /home/lars/projects/project-discovery-sdk/.git
+#   crm (main checkout)        -> /home/lars/projects/crm/.git
+
+$ census.sh terms --list 'Unified Language\*\* for \x60.\x60'   (the scaffold marker: project name still a lone dot)
+term	files	projects	repos
+Unified Language\*\* for \x60\.\x60	files=17	projects=15	repos=14
+  CV/primitives/docs/DOMAIN_LANGUAGE.md
+  CreditReformBilanzampel/core/docs/DOMAIN_LANGUAGE.md
+  Kernovia/docs/DOMAIN_LANGUAGE.md
+  auto-deduplicate/test-go-project/docs/DOMAIN_LANGUAGE.md
+  blog/docs/DOMAIN_LANGUAGE.md
+  complaints-mcp/docs/DOMAIN_LANGUAGE.md
+  cqrs-htmx-w3/usermgmt/docs/DOMAIN_LANGUAGE.md
+  cqrs-htmx/usermgmt/docs/DOMAIN_LANGUAGE.md
+  desire-secrets/docs/DOMAIN_LANGUAGE.md
+  games/KeyCountdown/docs/DOMAIN_LANGUAGE.md
+  go-composable-business-types/examples/docs/DOMAIN_LANGUAGE.md
+  go-output/graph/docs/DOMAIN_LANGUAGE.md
+  project-dependency-graph/graph/docs/DOMAIN_LANGUAGE.md
+  project-dependency-graph/renderer/docs/DOMAIN_LANGUAGE.md
+  templates/github-issue-graph/docs/DOMAIN_LANGUAGE.md
+  templates/repo-validation/docs/DOMAIN_LANGUAGE.md
+  terraform-to-d2/docs/DOMAIN_LANGUAGE.md
+
+# The scaffold copies, dated (md5 prefix, first commit that added the file, repository, commit subject):
+#   5b32f8c3 is the byte-identical May-2026 template; the other four checksums are copies that were partly edited since.
+#   13 identical copies in 10 repositories, every one first committed 2026-05-18 .. 2026-08-10 as sub-module or sub-project boilerplate:
+#     nested module glossaries (6 files, 5 repositories): CV/primitives, CreditReformBilanzampel/core, cqrs-htmx/usermgmt (+ its worktree copy), go-output/graph, project-dependency-graph/graph, project-dependency-graph/renderer
+#     template sub-projects (2 files, 1 repository): templates/github-issue-graph, templates/repo-validation
+#     example module (1): go-composable-business-types/examples
+#     test fixture project (1): auto-deduplicate/test-go-project
+#     plain projects (2): complaints-mcp, games/KeyCountdown — both untouched since 2026-05-18; the 2026-11-21 writing wave did not reach them
+#     worktree copy of a nested module (1): cqrs-htmx-w3/usermgmt
+#   4 marker variants (project name still a dot, content otherwise edited): Kernovia, desire-secrets, terraform-to-d2 (anti-language sections and citation fixes landed 2026-11-22 and earlier), blog (OpenDSA terms)
+#   No copy carries the template-version marker that go-structure-linter's template stamps since 2026-11-21 (M23), so the generator has produced no new stub since; this is old boilerplate, not new debt.
+#   The 2026-11-21 census read ~/projects/*/docs/DOMAIN_LANGUAGE.md (213 files, depth 3), so the nested copies were outside its corpus by construction.
+
+# Verdicts:
+#   T175 (collapse the five identical pairs by deleting a copy): NOT-DO. Each pair is one repository plus a detached worktree of it
+#     (git worktree list shows them); deleting a worktree's glossary would be a deletion on that branch, not a de-duplication.
+#   T174 (fill 16 scaffold glossaries, one sentence plus five terms each): the premise does not survive the classification above.
+#     A hand-written glossary is wanted for the two plain projects at most; nested modules, templates, an example module and a test fixture
+#     need an owner decision (explicit "no domain vocabulary" line, or leave the scaffold) before anyone edits 14 repositories.

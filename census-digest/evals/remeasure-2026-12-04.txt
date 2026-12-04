@@ -1,0 +1,35 @@
+# census.sh evidence, 2026-12-04 04:39 CET, root=/home/lars/projects, default depth 4
+# Reproduce: bash census-digest/scripts/census.sh evidence Finding Tombstone branded idempoten CQRS\|event.sourcing\|event-sourced \^#\{2\,3\}.\*anti\[-\ \]\?\(language\|patterns\|glossary\) Unified\ Language\\\*\\\*\ for\ \\x60\\.\\x60
+# Not a census: the mechanical passes only, no reader pass. A count without its time is a rumor: the fleet is live.
+
+$ census.sh stats --root /home/lars/projects --max-depth 4
+files=254 projects=239 repos=231 bytes=3374589
+
+# only groups labelled (R repositories) with R > 1 are cross-repository debt; (same repository, K checkouts) is one repository seen through its worktrees
+$ census.sh duplicates --root /home/lars/projects --max-depth 4
+13 copies (10 repositories): CV/primitives/docs/DOMAIN_LANGUAGE.md CreditReformBilanzampel/core/docs/DOMAIN_LANGUAGE.md auto-deduplicate/test-go-project/docs/DOMAIN_LANGUAGE.md complaints-mcp/docs/DOMAIN_LANGUAGE.md cqrs-htmx-w3/usermgmt/docs/DOMAIN_LANGUAGE.md cqrs-htmx/usermgmt/docs/DOMAIN_LANGUAGE.md games/KeyCountdown/docs/DOMAIN_LANGUAGE.md go-composable-business-types/examples/docs/DOMAIN_LANGUAGE.md go-output/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/graph/docs/DOMAIN_LANGUAGE.md project-dependency-graph/renderer/docs/DOMAIN_LANGUAGE.md templates/github-issue-graph/docs/DOMAIN_LANGUAGE.md templates/repo-validation/docs/DOMAIN_LANGUAGE.md
+3 copies (same repository, 3 checkouts): crm-stage-cities/docs/DOMAIN_LANGUAGE.md crm-stage-hays/docs/DOMAIN_LANGUAGE.md crm/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): GoReleaser-Wizard-plan/docs/DOMAIN_LANGUAGE.md GoReleaser-Wizard/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): cqrs-htmx-w3/docs/DOMAIN_LANGUAGE.md cqrs-htmx/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): crm-stage-reasons/docs/DOMAIN_LANGUAGE.md crm-stage-reasons2/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): go-cqrs-lite-issues/docs/DOMAIN_LANGUAGE.md go-cqrs-lite/docs/DOMAIN_LANGUAGE.md
+2 copies (same repository, 2 checkouts): project-discovery-sdk-rel/docs/DOMAIN_LANGUAGE.md project-discovery-sdk/docs/DOMAIN_LANGUAGE.md
+
+$ census.sh stats --root /home/lars/projects --max-depth 0
+files=263 projects=239 repos=231 bytes=3397158
+
+# ^ --max-depth 0 = every depth: the difference from the first stats line is the nested-module blind spot of the default corpus
+
+$ census.sh terms --root /home/lars/projects --max-depth 4 Finding Tombstone branded idempoten CQRS|event.sourcing|event-sourced ^#{2,3}.*anti[- ]?(language|patterns|glossary) Unified Language\*\* for \x60\.\x60
+term	files	projects	repos
+Finding	files=54	projects=54	repos=51
+Tombstone	files=16	projects=16	repos=14
+branded	files=68	projects=67	repos=64
+idempoten	files=38	projects=38	repos=31
+CQRS|event.sourcing|event-sourced	files=69	projects=69	repos=61
+^#{2,3}.*anti[- ]?(language|patterns|glossary)	files=35	projects=35	repos=28
+Unified Language\*\* for \x60\.\x60	files=17	projects=15	repos=14
+
+$ census.sh selftest
+census.sh selftest: PASS 26, FAIL 0
+

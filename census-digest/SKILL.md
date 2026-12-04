@@ -29,21 +29,32 @@ exist (`--include`, exit 2) — a reader following it verbatim got no count.
 Run it from this skill's directory:
 
 ```bash
-./scripts/census.sh stats                            # files=N projects=N bytes=N
-./scripts/census.sh duplicates > /tmp/dup-groups.txt  # "N copies: path path ..."
-./scripts/census.sh terms --list Finding Tombstone   # TERM  files=N  projects=N
-./scripts/census.sh selftest                         # 12 checks; run after editing the script
+./scripts/census.sh stats                          # files=N projects=N repos=N bytes=N
+./scripts/census.sh duplicates --cross-repo        # "N copies (R repositories): path path ..."
+./scripts/census.sh terms Finding Tombstone        # TERM  files=N  projects=N  repos=N
+./scripts/census.sh history '^#{2,3}.*anti'        # per repository: when the TERM first appeared
+./scripts/census.sh evidence Finding Tombstone     # every pass in one transcript; keep it under evals/
+./scripts/census.sh selftest                       # 26 checks; run after editing the script
 ```
+
+**Cite `repos`, not `projects`.** A fleet path is not a repository: `crm`
+plus six sibling directories are seven git worktrees of one repository, so
+`projects` (distinct top-level directories) counts them seven times and their
+identical glossaries look like duplicate debt (2026-12-04: six of seven md5
+groups were worktree copies). Every pass resolves a file to its git common
+dir; a directory outside git is its own repository. Only a `duplicates` group
+labelled `(R repositories)` with R > 1 is cross-repository debt;
+`(same repository, K checkouts)` is one repository seen K times.
 
 `--max-depth` defaults to 4 (the 2026-11-21 baseline corpus); glossaries
 nested deeper in multi-module repos are a known blind spot (9 files on
-2026-12-03). Pass `--max-depth 0` to include them and say so beside the
+2026-12-04). Pass `--max-depth 0` to include them and say so beside the
 numbers.
 
 **Coming from another skill** (docs-health, naming-review, architecture-review,
 data-model-review, architecture-deepening, stack-selection): one fleet number
-is one `terms` row — cite the row and the run date; a full census is not
-needed.
+is one `terms` row — quote its `files=` and `repos=` counts with the run
+date; a full census is not needed.
 
 ## Procedure
 
@@ -61,7 +72,13 @@ needed.
    delta is attributed to a corpus change rather than to a derivation bug.
 
 2. Count the corpus: `./scripts/census.sh stats` (files, top-level projects,
-   total bytes).
+   repositories, total bytes).
+
+3. Against the previous census's capture:
+   `./scripts/census.sh duplicates --since <previous evidence file>` prints
+   only groups that capture lacks and says on stderr how many of its groups
+   are gone. A new `(same repository, ...)` group is a new worktree, not new
+   debt; do not write it up as one.
 
 ### Phase 2 — Reader subagents with the digest prompt
 
@@ -92,8 +109,8 @@ THE MOMENT the batch reports (never batch the writes to the end).
 
 ### Phase 3 — Derive, then string-verify
 
-1. Term frequencies: `./scripts/census.sh terms --list '<term>' ...` and
-   record its rows, not estimates. Concept-tallies that cannot be
+1. Term frequencies: `./scripts/census.sh terms '<term>' ...` and record its
+   rows (`files`, `repos`), not estimates. Concept-tallies that cannot be
    string-verified (e.g. "money-as-minor-units" described in per-project
    wording) must be LABELED as concept tallies, never counts.
 2. Cross-check every fleet-wide count against the md5 ground truth from
@@ -101,7 +118,12 @@ THE MOMENT the batch reports (never batch the writes to the end).
    (2026-11-21: 58 vs 38 stubs; the loop was wrong, the gate was right).
 3. Anti-language sections:
    `./scripts/census.sh terms --list '^#{2,3}.*anti[- ]?(language|patterns|glossary)'`
-   identifies header-explicit repos; "avoid-family" membership is
+   identifies header-explicit repositories. Then date the delta with the same
+   TERM in `./scripts/census.sh history`: a section first seen after the last
+   census was added since, one first seen before it was countable then
+   ([./evals/anti-language-delta-2026-12-04.txt](./evals/anti-language-delta-2026-12-04.txt):
+   5 → 35 files was 20 repositories adding the section on 2026-11-22 plus
+   four glossaries created with it). "Avoid-family" membership is
    content-judged and must be labeled as such, never counted as fact.
 
 ### Phase 4 — Report, then hand off by name
@@ -136,13 +158,21 @@ THE MOMENT the batch reports (never batch the writes to the end).
 **2026-11-21 full census:** 169 unique projects, 38 stubs (0 after the
 writing wave), 7 duplicate groups/51 paths (all folded at the time),
 anti-language 5 header-explicit, citations 53 repos/147 dangling, CQRS/ES
-union 68, sync 32, branded IDs 57, idempotency 28, error-family 25.
+union 68, sync 32, branded IDs 57, idempotency 28, error-family 25. Its
+corpus was `~/projects/*/docs/DOMAIN_LANGUAGE.md` (213 files), one level
+shallower than this script's default.
 
-**2026-12-03 script re-measure** (`census.sh`, depth-4 corpus; `projects`
-counts top-level directories, a different unit from the 169 above): 251 files,
-236 projects, 3.28 MB at 22:55 CET (the fleet gained a glossary during the
-session — 250 at 22:10, so stamp every count with its time; evidence:
-[./evals/remeasure-2026-12-03.txt](./evals/remeasure-2026-12-03.txt));
-duplicates back up to 6 groups/22 paths (a 12-copy group of the unfilled DDD
-scaffold, project name still `.`, plus five pairs); the Phase 3.3 header
-probe hits 33 files. A re-census should explain every delta.
+**2026-12-04 script re-measure** (`census.sh evidence`, depth-4 corpus;
+[./evals/remeasure-2026-12-04.txt](./evals/remeasure-2026-12-04.txt); the
+fleet is live — 250 files on 2026-12-03 at 22:10, 254 at 04:39 — so stamp
+every count with its time): 254 files, 239 projects, **231 repositories**,
+3.37 MB, 9 glossaries deeper than depth 4. Duplicate debt is ONE group, the
+unfilled May-2026 scaffold in 10 repositories (13 copies; what each copy is,
+and why six other groups are worktrees:
+[./evals/duplicates-delta-2026-12-04.txt](./evals/duplicates-delta-2026-12-04.txt)).
+Terms as files/repositories: Finding 54/51, Tombstone 16/14, branded 68/64,
+idempoten 38/31, CQRS-or-event-sourcing 69/61, anti-language header 35/28.
+The 2026-12-03 capture ([./evals/remeasure-2026-12-03.txt](./evals/remeasure-2026-12-03.txt))
+counted directories and read the worktree groups as "duplicates back"; that
+reading is withdrawn. A re-census explains every delta with `--since` and
+`history` before it reports one.
