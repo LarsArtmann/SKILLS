@@ -135,7 +135,8 @@ second session … census-digest interlink pass".
    complete (strict mode flags only the scope evidence table, as it does for
    every live report).
 10. **A bug in `docs-health/assets/annotate.go` fixed on sight.** `strikeRow`
-    and `routeRow` split a table row with `strings.Split(line, "|")`, so a
+    and `routeRow` split a table row's cell region with
+    `strings.Split(cells, "|")`, so a
     task cell containing an escaped pipe (`(language\|patterns\|glossary)`
     in §f3 here) was cut at that pipe and the verdict landed mid-code-span —
     the dry-run showed it before anything was written. Both now use
@@ -274,7 +275,7 @@ pointers (they duplicated `docs/skill-forks.md` verbatim) — done for the
 file's own budget rule, not for this task. The kit guide's "(check 16)"
 became "(check 17)". Both are reversible in one edit each. And a bug in
 `docs-health/assets/annotate.go` was fixed because its dry-run would have
-corrupted §f3 of this report — (a) item 9.
+corrupted §f3 of this report — (a) item 10.
 
 **Did you make the numbers up?** Every count in this report is a command
 output saved in `census-digest/evals/remeasure-2026-12-03.txt` or in the
@@ -286,8 +287,8 @@ skill, not re-derived.
 `docs-health` HARVEST, run on this file in the same session. Every premise
 was re-checked against this session's command output (scope table above), so
 each row carries `premise re-checked 2026-12-03`.
-<!-- check-rows:ledger -->
 
+<!-- check-rows:ledger -->
 
 | Source (report §item) | Disposition          | Destination / reason                                                                                                                                   |
 | --------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
