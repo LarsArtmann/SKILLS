@@ -13,6 +13,19 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
+### Changed (2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, living-doc sync)
+
+- **Kit drift is a structural failure (T197).** `scripts/sync-html-kit.sh`
+  takes `--root DIR` and discovers consumers only among top-level skills;
+  `scripts/check-skills.sh` check 19 runs it with `--check`, so a canonical
+  kit edit without a re-vendor fails the plain gate (fixture tree
+  `scripts/fixtures/check-skills/kit-drift/`; the gate's selftest grew from
+  5 to 7 legs).
+- **`.jscpd.json`** ignores `**/assets/html-report-kit/**`: the 13 vendored
+  kit copies are build artifacts of `sync-html-kit.sh`, byte-identical to
+  the canonical kit, which stays fully checked (26 duplicate-clone error
+  findings → 0; the 3 gmail-pair warnings stay pinned).
+
 ### Added (2026-12-03/04 — census-digest wired into nine skills; one corpus script; five gate hardenings)
 
 - **`census-digest` was an island and is now wired**: no skill named it, it

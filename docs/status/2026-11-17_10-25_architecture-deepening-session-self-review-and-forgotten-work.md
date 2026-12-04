@@ -98,7 +98,7 @@ The work shipped and every gate is green: 10 TODO rows closed, two new gates add
 
 10. **T153** decide the stale deployed `~/.config/crush/skills/README.md` (lists two removed skills).
 11. **T154** diff `~/projects/agent-skills` against HEAD, then trash or re-point it.
-12. Fix the crush-config fan-out sentence: either link the skill there or say `~/.agents/skills` suffices.
+12. ~~Fix the crush-config fan-out sentence: either link the skill there or say `~/.agents/skills` suffices.~~ done — fixed in crush-config `0cf72c0` (2026-12-05): skills/README.md now says `architecture-deepening` reaches Crush through the `~/.agents/skills` aggregation layer, not the `~/.config/crush/skills` fan-out this page tracks
 13. Check every other agent skill directory (`~/.claude`, `~/.codex`, `~/.cursor`, …) for a stale `improve-codebase-architecture` link — T137 asked for exactly this and I only checked `~/.agents`.
 
 **Gates and hygiene**
@@ -115,7 +115,7 @@ The work shipped and every gate is green: 10 TODO rows closed, two new gates add
 
 **Documents that now overstate**
 
-23. Correct the crush-config claim from b5/T152's evidence.
+23. ~~Correct the crush-config claim from b5/T152's evidence.~~ done — fixed in crush-config `0cf72c0` (2026-12-05): skills/README.md now says `architecture-deepening` reaches Crush through the `~/.agents/skills` aggregation layer, not the `~/.config/crush/skills` fan-out this page tracks
 24. Add `architecture-deepening` to `docs/external-dependencies.md` if kit/upstream provenance belongs there.
 25. Record the `evals/probe-YYYY-MM-DD.md` convention in `how-to-write-skills.md` (or in the skill itself).
 26. Mention checks 17 and 18 in `SESSION-START.md` step 5's list of what the checker covers.
