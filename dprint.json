@@ -19,6 +19,19 @@
     "docs/status/archived/**",
     "docs/planning/archived/**",
     "**/outputs/**",
-    "*-workspace/**"
+    "*-workspace/**",
+    "**/evals/iteration-*/**",
+    "**/evals/blind-compare-*/**",
+    "**/evals/census-handoff-*/**",
+    "**/evals/trigger-eval-*/**",
+    "**/evals/trigger-eval-*.md",
+    "**/evals/**/runs/**",
+    "**/evals/**/runs-*/**",
+    "**/evals/**/probe-*/**",
+    "**/evals/probe-*.md",
+    "**/evals/trigger-probe*.md",
+    "**/evals/**/output.md",
+    "**/evals/**/workdir/**",
+    "**/evals/**/fixture/**"
   ]
 }
