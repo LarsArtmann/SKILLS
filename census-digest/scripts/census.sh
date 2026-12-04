@@ -18,7 +18,8 @@
 #
 # CORPUS
 #   Every DOMAIN_LANGUAGE.md under --root (default ~/projects), excluding
-#   .git/, archived/, .Trash-1000/, .corpus-pins/, ci-siblings/. --max-depth
+#   every hidden directory (dot-prefixed component: .git/, trash, tool
+#   state), archived/, ci-siblings/. --max-depth
 #   is find's depth with the root at 0 (<project>/docs/DOMAIN_LANGUAGE.md is
 #   depth 3, <group>/<project>/docs/... is depth 4) and defaults to 4, the
 #   2026-11-21 baseline definition, kept so re-censuses stay comparable.
@@ -268,13 +269,14 @@ run_selftest() {
 
 	mkdir -p "$fx/alpha/docs" "$fx/beta/docs" "$fx/eps/docs" "$fx/gamma/sub/docs" \
 		"$fx/delta/docs/archived" "$fx/.Trash-1000/x/docs" \
-		"$fx/zeta/packages/backend/docs" "$fx/empty"
+		"$fx/zeta/packages/backend/docs" "$fx/empty" "$fx/.bf-jscpd-worktree/docs"
 	printf 'alpha uses Finding\n' >"$fx/alpha/docs/$g"
 	printf 'beta shares the Finding noun\n' >"$fx/beta/docs/$g"
 	printf 'beta shares the Finding noun\n' >"$fx/eps/docs/$g"
 	printf 'nested finding\n' >"$fx/gamma/sub/docs/$g"
 	printf 'excluded: archived copy\n' >"$fx/delta/docs/archived/$g"
 	printf 'excluded: trashed copy\n' >"$fx/.Trash-1000/x/docs/$g"
+	printf 'excluded: staged worktree copy\n' >"$fx/.bf-jscpd-worktree/docs/$g"
 	printf 'deeper than depth 4\n' >"$fx/zeta/packages/backend/docs/$g"
 
 	# alpha becomes a git repository with one detached worktree, the fleet's
@@ -412,11 +414,12 @@ fi
 # corpus_files — the ONE definition of the census corpus, sorted, root-relative.
 corpus_files() {
 	local -a prune
+	# Hidden directories under the root are tool state, never projects (.git,
+	# trash, a staged worktree a build tool leaves behind); `meta list` skips
+	# dot-directories the same way, so the census must too.
 	prune=(
-		-not -path '*/.git/*'
+		-not -path '*/.*'
 		-not -path '*/archived/*'
-		-not -path '*/.Trash-1000/*'
-		-not -path '*/.corpus-pins/*'
 		-not -path '*/ci-siblings/*'
 	)
 	if [[ "$max_depth" -eq 0 ]]; then
