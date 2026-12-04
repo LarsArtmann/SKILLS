@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    {
+      "path": ".dprint-plugins/*.wasm",
+      "rules": ["BC001"],
+      "reason": "dprint plugins vendored deliberately (T132, 2026-11-22) so formatting runs offline; dprint.json references these exact paths and vendor/ is buildflow-gitignored"
+    }
+  ]
+}

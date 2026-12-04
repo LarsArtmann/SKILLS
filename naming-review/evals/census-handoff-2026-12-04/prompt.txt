@@ -1,0 +1,1 @@
+I inherited this small repo (the current directory). Its results are typed `Violation` / `Violations` and I am not sure that is the right noun — `Finding`, `Diagnostic`, or something else may be what my other projects call the same thing. Do a naming review of this repo, settle that noun, and write the review to NAMING_REVIEW.md in the repo root. Do not rename anything.

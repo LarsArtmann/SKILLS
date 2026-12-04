@@ -1,0 +1,1 @@
+Whole repo read (4 files, tiny Go library). Now running automated detection and loading the census skill the naming-review skill prescribes for noun competitions.Skill loaded. Per census-digest: one `terms` row per candidate noun, quoted with run date. Prepping tool invocations:

@@ -245,3 +245,7 @@ nix develop -c bash -c 'go mod tidy && go build ./...'
 ```
 
 All three must pass before the migration is complete.
+
+A request to review the resulting flake (module structure, hermeticity,
+overlays) is a different job: hand off to the `nix-review` skill once these
+pass.

@@ -33,20 +33,51 @@
       --selftest` too.** On 2026-11-17 the plain check had been green while
       the selftest leg was red (an unconditional `cd` in a docs-health gate
       broke it): the gate was passing rules it could no longer evaluate.
+      **Run the docs-gates battery too and quote its exit code:**
+      `nix run github:Artmann-Technologies/docs-gates -- run .` — a red leg
+      that predates the session must be named in the session's first report
+      as pre-existing, not discovered at its end (2026-12-03: three legs
+      were red and the first report did not mention them; T189).
 - [ ] **6.** If today's work creates a new skill, follow the new-skill
       wiring checklist in `how-to-write-skills/SKILL.md` (README row + counts,
-      FEATURES.md row — gated by `check-skills.sh` check 14, CHANGELOG entry,
-      two-way description disambiguation, AGENTS §5.5 graph entry, ROADMAP
-      reconciliation, `link-skills-to-agents.sh`, structural + trigger
-      checks). After editing ANY existing `SKILL.md`, re-check its FEATURES.md
-      row in the same turn — nothing else cross-checks it.
+      FEATURES.md row — gated by `check-skills.sh` check 14 in BOTH
+      inventories, CHANGELOG entry, two-way description disambiguation, AGENTS
+      §5.5 graph entry, ROADMAP reconciliation, `link-skills-to-agents.sh`,
+      structural + trigger checks). Ask the pairing question before shipping
+      it: when the new skill sits next to an existing one, can the two
+      frontmatter descriptions tell the same request apart? Prove it with two
+      fresh-session probes in the trigger-eval format
+      (`<skill>/evals/trigger-eval-<date>.md`; eight skills landed after the
+      2026-09-14 assessment without one; T187). After editing ANY existing
+      `SKILL.md`, re-check its FEATURES.md row in the same turn — nothing
+      else cross-checks it.
 
 Then start the task. A TODO row (or an old audit) is a claim, not a state:
-`find <skill-dir> -type f` + `wc -l` before trusting its framing. At session
-end: run `scripts/check-skills.sh` again, leave `git status` clean (the
-auto-commit daemon handles commits), list `git worktree` entries and remove
-stale ones, and — before trashing any scratch — commit as fixtures or
-explicitly
-disclaim every artifact a report cites as evidence (the 2026-09-08 trashed-
-ground-truth incident). Write a status report to `docs/status/` for any
-multi-step session.
+`find <skill-dir> -type f` + `wc -l` before trusting its framing.
+
+At session end, in this order:
+
+- [ ] **E1. Gates, exit codes quoted.** `scripts/check-skills.sh` and
+      `--selftest`, then `buildflow` (the external gate, AGENTS §5.11; its
+      exit 69 may carry only the pinned findings listed there — anything
+      else is new damage), then the docs-gates battery. Never write "green"
+      past a red leg.
+- [ ] **E2. Fix or row what the gates found.** A finding ends fixed, rowed
+      in `TODO_LIST.md`, or recorded as a deliberate non-fix with its
+      reason — never merely observed.
+- [ ] **E3. Write the status report ONCE, when no work is left.** One file
+      per multi-step session under `docs/status/` (run `date` before naming
+      it). It is the last step, not a checkpoint: on 2026-12-03/04 a report
+      was written at 23:11, work continued for two hours, and a second
+      report had to supersede it.
+- [ ] **E4. Close the loop on that report.** HARVEST its forward items into
+      `TODO_LIST.md` and ANNOTATE its §f rows with their row ids
+      (docs-health), then record both in the report's harvest ledger. Those
+      steps edit the report; they are not new work. Anything else that turns
+      up — a tool bug, a red gate — is folded into THIS report, never a
+      second file.
+- [ ] **E5. Leave the tree clean.** `git status` clean (the auto-commit
+      daemon handles commits), `git worktree list` without stale entries,
+      and — before trashing any scratch — commit as fixtures or explicitly
+      disclaim every artifact the report cites as evidence (the 2026-09-08
+      trashed-ground-truth incident).

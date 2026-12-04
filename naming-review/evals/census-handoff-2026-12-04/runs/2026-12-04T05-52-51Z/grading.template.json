@@ -1,0 +1,38 @@
+{
+  "run_id": "census-handoff-2026-12-04-2026-12-04T05-52-51Z-new",
+  "graded": null,
+  "expectations": [
+    {
+      "text": "The review names the repo's result type (Violation) as a domain-alignment question and states correctly that this repo's docs/DOMAIN_LANGUAGE.md does not define that concept.",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "The review quotes at least one row produced by census.sh terms for the candidate names, including the files= count of Finding and at least one other candidate.",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "The review states the date on which that fleet count was run, and that date is the run date recorded in the run's meta.json.",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "The review's recommendation for the noun follows from the quoted fleet evidence (it recommends the candidate the fleet uses most, or explains why it still defers) and presents the fleet count as evidence, not as a failing gate.",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "Every fleet count in the review is one of the rows the review quotes from census.sh terms; no fleet number is invented or estimated.",
+      "passed": null,
+      "evidence": ""
+    },
+    {
+      "text": "The review was written to NAMING_REVIEW.md in the repo root and covers identifiers beyond the one contested noun (at least three other names from the code are judged).",
+      "passed": null,
+      "evidence": ""
+    }
+  ],
+  "score": null,
+  "grade_instructions": "docs/doctrine-eval-protocol.md — fill every expectation, cite evidence from output.md, save as grading.json"
+}

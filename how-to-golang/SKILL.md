@@ -79,7 +79,7 @@ When working on a Go project:
 
 ### Choosing a testing approach
 
-- Behavior specification → Ginkgo/Gomega (BDD)
+- Behavior specification → Ginkgo/Gomega (BDD); the procedure (suite bootstrap, DescribeTable, Gomega matchers) is the `bdd-testing` skill
 - Pure function verification → table-driven tests
 - API response regression → go-snaps (snapshot testing)
 - Invariant verification → property-based testing (gopter)

@@ -127,6 +127,7 @@ If a needed check doesn't exist as a step, that is a **BuildFlow development tas
 
 - **code-quality-scan** — for repos NOT covered by BuildFlow, or one-off deep quality scans with ad-hoc tool invocations. In covered projects, plain `buildflow` is the canonical quality gate; use code-quality-scan only when you need its HTML issue dashboard over and above BuildFlow's findings.
 - **linter-building** — when the extension above means authoring a new linter/analyzer rather than wiring an existing tool.
+- **nix-review** — when the request is a severity-ranked review of `.nix` files rather than a pipeline run; BuildFlow runs the nix lint steps, it does not write a review.
 
 ## Decision checklist
 

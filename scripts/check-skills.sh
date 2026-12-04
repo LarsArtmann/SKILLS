@@ -168,7 +168,7 @@ if [[ "$selftest" -eq 1 ]]; then
 	echo "selftest 3/5 green: --signal fixture counts exact"
 	st=0
 	island_out="$(bash "$self_path" --root "$fix/islands" --triggers 2>&1)" || st=1
-	if [[ "$st" -ne 0 ]] || ! grep -q '^  ISLAND        lone-isle$' <<<"$island_out" || ! grep -q '^  UNREACHABLE   caller$' <<<"$island_out" || grep -qE '^  (ISLAND|UNREACHABLE) +sink$' <<<"$island_out"; then
+	if [[ "$st" -ne 0 ]] || ! grep -q '^  ISLAND        lone-isle$' <<<"$island_out" || ! grep -q '^  UNREACHABLE   caller$' <<<"$island_out" || grep -qE '^  (ISLAND|UNREACHABLE) +(sink|deep-sink)$' <<<"$island_out"; then
 		echo "SELFTEST FAIL: islands tree must print ISLAND lone-isle and UNREACHABLE caller, and nothing for sink or deep-sink (named from a reference file)" >&2
 		printf '%s\n' "$island_out" >&2
 		exit 1
@@ -860,6 +860,14 @@ handoffs=(
 	"architecture-review/SKILL.md|census-digest"
 	"data-model-review/SKILL.md|census-digest"
 	"architecture-deepening/SKILL.md|census-digest"
+	# Island advisory follow-ups (2026-12-04): --triggers showed bdd-testing and
+	# nix-review named by no skill, so each got its handoff from the skill that
+	# owns the adjacent step. Pinned both ways where both sides have a step.
+	"how-to-golang/SKILL.md|bdd-testing"
+	"nix-private-go-repos/SKILL.md|nix-review"
+	"nix-review/SKILL.md|nix-private-go-repos"
+	"nix-review/SKILL.md|buildflow"
+	"buildflow/SKILL.md|nix-review"
 )
 for h in "${handoffs[@]}"; do
 	file="${h%%|*}"

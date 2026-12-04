@@ -269,6 +269,15 @@ After each fix, verify:
 - `nix fmt -- --check` passes (if formatter defined)
 - No regressions in other files
 
+Hand off by name — two things this review does not do itself:
+
+- Private GitHub dependencies and `vendorHash` repair belong to the
+  `nix-private-go-repos` skill; a hash is never pasted by hand.
+- In a project with a `.buildflow.yml`, run `buildflow` first (the `buildflow`
+  skill): its nix steps are the mechanical floor (formatter, deadnix, statix,
+  flake check). Review what no tool judges — module boundaries, overlays,
+  hermeticity, source filtering.
+
 ## Key Principles
 
 The reason for each check matters more than the check itself. A review that explains "why" is far more valuable than one that just says "fix this." When reporting issues, always include:

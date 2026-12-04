@@ -211,6 +211,17 @@ three gaps, in full detail:
    (SKILL.md's delegation to how-to-golang, line ~63, is the only path and
    was already in place).
 
+## stack-selection — maintenance cadence and known traps (moved from AGENTS §5.5, T177)
+
+- `stack-selection/scripts/stack-drift-check.sh` enforces go.mod ⊆ STACK.md
+  (wired into the skill's done bar and full-code-review).
+- `stack-selection/scripts/capability-map-diff.sh` re-verifies the capability
+  map against `meta list` — re-run after every meta `lib`-tag or importance
+  change batch (cadence decided 2026-10-27, T65).
+- Known traps, encoded in the skill: `meta` tag hygiene is inconsistent
+  (query all projects, intersect importance + keywords), and importance is
+  aspiration, not maturity — verify README + go.mod + tags before selecting.
+
 ## Growth & Sales stack — sourcing doctrine detail (moved from AGENTS §5.5, T148)
 
 - **first-customers**: page-conversion and PLG numbers are pinned to their

@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-12-04T06:12:46Z",
+  "arm": "new",
+  "pair_id": "census-handoff-2026-12-04-2026-12-04T05-52-43Z",
+  "eval_dir": "/home/lars/projects/SKILLS/naming-review/evals/census-handoff-2026-12-04",
+  "cwd": "/tmp/tmp.T2tV6w6wWy",
+  "skill_dir": "installed-skills",
+  "skill_ref": "WORKTREE",
+  "model": "default",
+  "skill_head": "",
+  "skill_dirty_paths": 0,
+  "workdir_captured": true,
+  "prompt_sha256": "1b4dc6a5238d9db3ae95b1b156e87c5516875c23ada0603598fe49f5805bb7d1",
+  "exit_code": 124,
+  "duration_seconds": 1200,
+  "harness": "crush run --quiet (fresh non-interactive session)"
+}
