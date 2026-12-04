@@ -139,12 +139,12 @@ The work shipped and every gate is green: 10 TODO rows closed, two new gates add
 35. Add a fifth reference? No — instead, cut: check whether `candidate-report.md` and `SKILL.md` now overlap after the design-it-twice extraction.
 36. Run `--signal` on `architecture-deepening` and delete anything the report flags that cannot change an action.
 37. Run `--triggers` on its description and confirm the score is not near-miss.
-38. Re-probe routing after any description edit (the probe file already says to).
+38. Re-probe routing after any description edit (the probe file already says to). **→ T111**
 39. Decide whether "port" should also appear in `candidate-report.md`'s language-discipline list (it lists nine nouns; the glossary now has ten).
 
 **Repo-wide awareness**
 
-40. `~/projects/Standup-Killer` and `~/projects/go-paperless` archived docs reference the removed skill; confirm they are frozen history, not live guidance.
+40. ~~`~/projects/Standup-Killer` and `~/projects/go-paperless` archived docs reference the removed skill; confirm they are frozen history, not live guidance.~~ done — verified 2026-12-04 that both hits are frozen history: `~/projects/Standup-Killer/docs/archive/architecture-improvements.md:5` (generated 2026-05-03, moved unchanged into `docs/archive/` on 2026-05-08, cited only from other files in that archive) and `~/projects/go-paperless/docs/status/archived/2026-09-13_18-37_18-skills-full-audit-and-hardening.md:9` (dated status report; go-paperless `docs/status/INDEX.md` lists it ARCHIVE); no `README.md` or `AGENTS.md` in either repo names the skill
 41. Decide whether `docs/reviews/archived/` HTML should be included in check 18 (currently excluded by scope).
 42. The `website-launch` compositions contain external URLs; if check 18 later widens its scope, they will need an allowlist reason.
 43. Consider a repo-level `scripts/check-html-artifacts.sh` instead of embedding HTML rules in `check-skills.sh`.

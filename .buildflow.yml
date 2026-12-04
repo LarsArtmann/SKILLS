@@ -6,15 +6,27 @@
 # therefore do not apply. Recorded deliberate non-fix per buildflow skill
 # step 7; per-file Go quality is verified per convention (go vet + gofmt +
 # --self-test).
-# dprint-format (skipped 2026-11-15): the full-pipeline executor stages a
-# copy of the repo WITHOUT repo config files (BuildFlow format_roundtrip.go),
-# so its dprint step runs on a generated exclude-less config and REWRITES
-# frozen point-in-time evidence — compiled eval output artifacts under
-# **/outputs/** and *-workspace/ (observed 3x on 2026-11-15; one corruption
-# was auto-committed and restored in 5e585c4). It also crashes on tables
-# nested in list items in archived status reports. Formatting stays manual
-# per AGENTS §1: `dprint fmt <files>` with the repo dprint.json, whose
-# excludes encode the frozen/live boundary.
+# dprint-format (skipped 2026-11-15; re-tested 2026-12-04, skip kept): the
+# original root cause is FIXED — BuildFlow 478945b stages the repo config
+# files (format_roundtrip.go), so the step honors dprint.json's excludes; a
+# scratch-clone run of `buildflow -s dprint-format --fix` changed 0 files
+# under **/outputs/** or *-workspace/. Three findings keep the skip:
+#   1. dprint.json's excludes missed the newer eval-evidence shapes (50 run
+#      output, workdir, probe and record files were rewritten). The excludes
+#      now cover **/evals/** evidence (iteration-*, dated *-20* names, runs,
+#      runs-*, probe-*, workdir, fixture, output.md); re-test: 0 eval files
+#      change except the living first-customers/evals/comparator.md.
+#   2. About 35 live files were not dprint-clean (13 vendored kit copies plus
+#      the canonical html-report-kit/references/wcag-review.md, 8 live status
+#      reports, skill, reference and fixture files). Unskipped, the plain
+#      gate goes red until `dprint fmt <files>` has run on them.
+#   3. AGENTS.md cannot be formatted by markdown plugin 0.22.1 ("Formatting
+#      not stable. Bailed after 5 tries"), so the repair step FAILS on it;
+#      the step cannot go green until AGENTS.md is excluded from dprint or
+#      the unstable construct is found (upstream plugin bug class; recorded
+#      deliberate non-fix).
+# Formatting stays manual per AGENTS §1: `dprint fmt <files>` with the repo
+# dprint.json, whose excludes encode the frozen/live boundary.
 # tailwind-build (skipped 2026-11-22, round 5 — root cause of the "dprint"
 # corruption class): this step REBUILDS css files with tailwindcss v4.3.3,
 # and the design-to-code eval outputs ARE tailwind build artifacts — the
