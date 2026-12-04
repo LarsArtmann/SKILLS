@@ -68,7 +68,7 @@ cache: Cache {
 
 Prefer semantic shape names over visual overrides; style only to mark
 boundaries (e.g. dashed for the "proposed" box in an improved-state diagram:
-`style.border-dashed: true`).
+`style.stroke-dash: 3`).
 
 ## Layout engines
 
