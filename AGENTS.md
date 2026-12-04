@@ -269,7 +269,7 @@ The global lockfile stopped tracking them (2026-11-26: zero old entries, so `ski
 
 1. NEVER edit anything under `~/.agents/skills/` or `~/.config/crush/skills/` — the repo is canonical. Editing a runtime copy either edits the repo through the symlink (confusing) or forks a third-party skill (drift).
 2. Own skills are **not** in the lockfile (removed 2026-08-14). If a future `skills add` ever reinstalls one, it will `rm -rf` the symlink and leave a real directory — recover with `scripts/link-skills-to-agents.sh --force`.
-3. Link state is managed by `scripts/link-skills-to-agents.sh` (`--check` for CI/verification, `--list` to inspect, default mode is idempotent repair). The old `sync-skills-to-agents.sh` rsync script is deleted — copying is exactly the drift this model eliminates.
+3. Link state is managed by `scripts/link-skills-to-agents.sh` (`--check` for CI/verification, `--list` to inspect, default mode is idempotent repair). The old `sync-skills-to-agents.sh` rsync script is deleted — copying is exactly the drift this model eliminates. `~/.config/crush/skills/` is unmanaged history, not a second layer to maintain: Crush reads `~/.agents/skills/` itself (nine repo skills have no crush-level link and load), no script creates that layer — do not add to it (decided for the record 2026-12-04, T193).
 4. Adding a new skill: create the directory here, run `scripts/link-skills-to-agents.sh`. Done.
 5. Removing a skill: `git rm` the directory, then remove the `~/.agents/skills/<skill>` symlink.
 6. Always read AND edit skill files through the repo path. Edit tools track paths, not symlink identity — reading via `~/.agents/...` or `~/.config/crush/...` then editing via the repo path fails with "file modified since last read" (hit 2026-08-14 and again 2026-08-21).
@@ -416,11 +416,9 @@ point-in-time artifacts that should not be rewritten: a long-lived archive
 legitimately holds pre-canon files — do NOT "repair" them wholesale; drain
 the ratchet only via a dedicated corpus campaign, and treat any count ABOVE
 the pin as new damage (it fails red on regression; measured 360/372 on
-2026-11-22). The 2026-11-10 corpus sweep archived 90 reports
-(2026-06→2026-10 + both June HTML snapshots + the reviews HTML) with
-every item struck-with-verdict, won't-implement, NOT-DO, or routed;
-`docs/status/` now holds only the recent 5, and routed items live in
-TODO_LIST T71–T121 + ROADMAP (Open Questions + themes 9/10). Pre-flight
+2026-11-22). The 2026-11-10 corpus sweep archived 90 reports with every item
+struck-with-verdict, won't-implement, NOT-DO, or routed (TODO_LIST T71–T121,
+ROADMAP themes 9/10). Pre-flight
 TODO/ROADMAP rows with `docs-gates freshness . --pre-flight` BEFORE
 writing them — candidate lines can genericize tokens other reports
 depend on (hit 7× on the first draft, 2026-11-10).
