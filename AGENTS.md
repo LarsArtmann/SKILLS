@@ -367,8 +367,8 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   dangle at exactly that call site. `.jscpd.json` ignores
   `**/assets/html-report-kit/**`: the 13 vendored kit copies are build
   artifacts of `scripts/sync-html-kit.sh`, byte-identical to the canonical
-  kit, which stays fully checked — before the ignore they were 26
-  duplicate-clone ERRORS (2026-12-04). Both stay advisory noise by design;
+  kit, which stays fully checked — they produced 26 duplicate-clone ERRORS
+  before the ignore (2026-12-04). Both stay advisory noise by design;
   treat count GROWTH as new damage, the counts themselves as pinned.
 * `docs-health/assets/annotate.go self-test` runs the ported
   marker/guard/prose assertions; `docs-health/assets/annotate-status-items_test.sh`

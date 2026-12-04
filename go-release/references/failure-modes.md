@@ -389,7 +389,7 @@ though; the `go-ecosystem-upgrade` skill's F15 owns the consumer-side diagnosis.
 GONOSUMDB=* go get <module>@vX.Y.Z   # skip checksum verification
 ```
 
-**Real fix**: The publisher must cut a new version. Report the issue upstream.
+**Real fix** for a moved tag: the publisher must cut a new version. Report it upstream.
 
 ### Procedure D: Multi-module release left go.sum stale
 
