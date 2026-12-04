@@ -28,6 +28,14 @@ _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, livi
   the canonical kit, which stays fully checked (26 duplicate-clone error
   findings → 0; the 3 gmail-pair warnings stay pinned).
 
+**Purged from `TODO_LIST.md` on 2026-12-05 (T199), 64 rows.** Verified done
+on 2026-12-04 against code: `T57`–`T60`, `T62`, `T63`, `T67`, `T69`–`T72`,
+`T74`, `T76`–`T78`, `T80`, `T81`, `T83`, `T85`, `T86`, `T88`–`T108`,
+`T117`, `T129`, `T139`, `T148`, `T153`–`T155` (evidence tables:
+`docs/status/2026-12-04_20-06_*` §a). `T141` closed NOT-DO (duplicate of
+mattpocock/skills#1012). Fixed in the sweep: `T79`, `T160`, `T162`,
+`T166`–`T173`, `T185`, `T186`, `T196`, `T197`. One row per bullet:
+
 - TODO_LIST purge (2026-12-05): website-launch stage 1: extract the templ-components Go SSG into canonical private repo `website-template` (Q0=Go, Q1=name, Q4=private decided; close parity gaps editLink/lastUpdated; acceptance: builds from a clean checkout) — done (verified done 2026-12-04 against code, `docs/status/2026-12-04_20-06_*` §a)
 - TODO_LIST purge (2026-12-05): website-launch template overhaul, stage 2 — `websitelaunch` CLI in the template repo: `doctor` (Phase 0 checks), `init` (scaffold), `check` (DoD/Phase 4 as code); stdlib-only, hard-capped small; validate `check` by running it against the extraction-source site — done (verified done 2026-12-04 against code, `docs/status/2026-12-04_20-06_*` §a)
 - TODO_LIST purge (2026-12-05): website-launch template overhaul, stage 3 — skill slim: Phase 3 → scaffold instructions, absorb references per disposition tables, update FEATURES row, re-run `evals/`, close the ROADMAP 848-line refactor question — done (verified done 2026-12-04 against code, `docs/status/2026-12-04_20-06_*` §a)
