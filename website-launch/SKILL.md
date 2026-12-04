@@ -17,7 +17,6 @@ description: >-
   tour", "promo clip", "make the launch sell the project" too.
 metadata:
   tags: website, firebase, go-ssg, dns, deployment, documentation
-allowed-tools: bash view edit write grep fetch
 ---
 
 # Website Launch

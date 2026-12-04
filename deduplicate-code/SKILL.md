@@ -11,7 +11,6 @@ description: >
   is the sole focus).
 metadata:
   tags: deduplication, quality, cleanup, art-dupl
-allowed-tools: bash view edit grep
 ---
 
 # Deduplicate Code

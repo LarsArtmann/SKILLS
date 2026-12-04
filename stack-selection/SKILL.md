@@ -18,7 +18,6 @@ description: >
   chosen deps).
 metadata:
   tags: stack, foundation, new-project, go, golang, libraries, sdk, dependencies, selection, architecture, meta, inception
-allowed-tools: bash view write edit grep
 ---
 
 # Stack Selection

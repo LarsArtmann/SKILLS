@@ -13,7 +13,6 @@ description: >-
   visual/frontend implementation to design-to-code.
 metadata:
   tags: sales, conversion, landing-page, offer, copywriting, marketing, pricing
-allowed-tools: view bash edit write fetch grep
 ---
 
 # Offer Page — build a page that sells

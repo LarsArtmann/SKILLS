@@ -16,7 +16,6 @@ description: >
   libraries; the census reports which vocabulary the fleet already speaks).
 metadata:
   tags: census, domain-language, glossary, fleet, survey, digests
-allowed-tools: bash view grep glob write
 ---
 
 # Census Digest — repeatable domain-language census over the fleet

@@ -2,7 +2,6 @@
 name: nix-private-go-repos
 description: |
   Use when building Go projects with Nix flakes that depend on private GitHub repositories. Triggers on phrases like "private Go repo in Nix", "vendor/ in Nix", "mkPreparedSource", "GOPRIVATE", "publicDeps", "validatePrivateDeps", "could not read Username", "410 Gone from proxy.golang.org", or when migrating a Go project from committed vendor/ to a hermetic Nix build. Covers flake inputs, mkPreparedSource, vendorHash, GOPRIVATE in devShells, and CI token authentication.
-allowed-tools: bash view edit grep
 metadata:
   tags: nix, flakes, go, golang, private-repos, github, vendor, mkPreparedSource, GOPRIVATE, reproducibility
 ---

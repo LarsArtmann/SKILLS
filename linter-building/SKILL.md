@@ -17,7 +17,6 @@ description: >
   this AUTHORS new ones) and how-to-golang (general Go policy).
 metadata:
   tags: linter, static-analysis, go, go-analysis, golangci-lint, sarif, autofix, finding, rules
-allowed-tools: bash view grep
 ---
 
 # Linter Building

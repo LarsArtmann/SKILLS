@@ -3,7 +3,7 @@ name: how-to-golang
 description: Use this skill when writing Go code, choosing Go libraries, setting up a Go project, reviewing Go dependencies, or when the user asks about Go best practices, Go library choices, banned Go libraries, Go architecture patterns, Go project structure, Go domain types, Go DI patterns, Go testing strategy, Go security, Go performance, or says "how to golang", "go policy", "go stack", "go libraries", "go architecture", "go code style", "go rules", "go testing", "go security", "type alias", "type definition", "type X = Y", "alias vs definition", or any Go development question. Also use when reviewing go.mod for banned dependencies. A decision guide for WHAT to use, not HOW. Distinct from linter-building (authoring linters — this is general Go policy) and from box-level Go build/cache INFRA (GOCACHE/GOMODCACHE, cache disks, toolchain provisioning — host-config territory; "Go performance" means application/library choices, never build-infrastructure).
 metadata:
   tags: go, golang, libraries, architecture, policy, banned, decisions, testing, security, performance, rules
-allowed-tools: bash view edit grep go
+allowed-tools: go
 ---
 
 # How to Golang

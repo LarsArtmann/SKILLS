@@ -2,7 +2,6 @@
 name: samber-do-best-practices
 description: |
   Use when the user works with samber/do v2 dependency injection in Go — registering services, resolving dependencies, writing providers, building composition roots, adding health checks or shutdown logic, or reviewing DI code. Also trigger on phrases like "samber/do", "dependency injection", "DI container", "do.New", "do.Provide", "do.Invoke", "injector", or "service locator". Audits usage against the DO-1 → DO-6 anti-pattern rules, applies canonical patterns, and wires lifecycle interfaces, scopes, and audit hooks where appropriate.
-allowed-tools: bash view edit grep lsp_definition lsp_references lsp_call_hierarchy
 metadata:
   tags: go, golang, dependency-injection, samber-do, di, container, lifecycle, best-practices, anti-patterns
 ---

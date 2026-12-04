@@ -17,7 +17,6 @@ description: >-
   agency's or freelancer's cold email or pitch to win a client.
 metadata:
   tags: sales, saas, conversion, pricing, launch, marketing, indie, growth
-allowed-tools: view bash edit write fetch grep
 ---
 
 # First Customers — the 0→1 Sales Playbook

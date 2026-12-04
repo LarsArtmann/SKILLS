@@ -14,7 +14,7 @@ description: >
   and ANY library — JS/TS, Go, Rust, Python, Ruby, etc.
 metadata:
   tags: library, dependency, utilization, adoption, audit, deep-dive, research, maximization, coverage, gap-analysis
-allowed-tools: bash view edit write ls grep agent agentic_fetch mcp_context7_resolve-library-id mcp_context7_query-docs
+allowed-tools: mcp_context7_resolve-library-id mcp_context7_query-docs
 ---
 
 # Library Deep Dive
