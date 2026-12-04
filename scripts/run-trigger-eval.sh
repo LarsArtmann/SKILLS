@@ -773,9 +773,8 @@ done
 
 {
 	printf '# Trigger-eval battery: %s, %s\n\n' "$skill" "$(date +%F)"
-	# The backticks are markdown code spans; the text goes into summary.md as is.
-	printf 'One fresh \`crush run --quiet\` session per query, run one at a time with cwd \`%s\` (the installed skill list is visible), no tools, exactly three lines: the skill to load first, why, any second skill. Model: \`%s\`. Cap per attempt: %d s; a timed-out query was re-run at most %d time(s). Verdict rule: the first non-empty line, normalised (lowercase; backticks, quotes, surrounding whitespace, a trailing period and a trailing word "skill" removed), must equal \`expect\`, or differ from it when expect is \`!%s\`; a query that timed out on every attempt is a miss, recorded as \`timeout\` (an empty answer as \`empty\`). Queries as run: \`queries.tsv\`; raw answers \`<id>.raw.txt\`; timings \`<id>.meta.txt\`.\n\n' \
-		"$repo_root" "$model_label" "$timeout_secs" "$retry" '<skill>'
+	printf "One fresh \`crush run --quiet\` session per query, run one at a time with cwd \`%s\` (the installed skill list is visible), no tools, exactly three lines: the skill to load first, why, any second skill. Model: \`%s\`. Cap per attempt: %d s; a timed-out query was re-run at most %d time(s). Verdict rule: the first non-empty line, normalised (lowercase; backticks, quotes, surrounding whitespace, a trailing period and a trailing word \"skill\" removed), must equal \`expect\`, or differ from it when expect is \`!<skill>\`; a query that timed out on every attempt is a miss, recorded as \`timeout\` (an empty answer as \`empty\`). Queries as run: \`queries.tsv\`; raw answers \`<id>.raw.txt\`; timings \`<id>.meta.txt\`.\n\n" \
+		"$repo_root" "$model_label" "$timeout_secs" "$retry"
 	printf '## Results: %d/%d correct\n\n' "$correct" "${#ids[@]}"
 	printf '| id | expect | first | second | verdict |\n'
 	printf '| --- | --- | --- | --- | --- |\n'
