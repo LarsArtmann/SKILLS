@@ -19,6 +19,8 @@ Write tests before implementation. Minimum 80% code coverage. All tests must pas
 
 ### Go TDD with Ginkgo
 
+This example shows the TDD loop only — tests first, then a table of `Context` blocks; the BDD procedure (suite bootstrap, `DescribeTable`, Gomega matchers, spec design) is the `bdd-testing` skill, not restated here.
+
 ```go
 var _ = Describe("UserService", func() {
     Describe("Create", func() {

@@ -79,6 +79,8 @@ fang.Execute(ctx, rootCmd,
 
 ## Testing (Ginkgo/Gomega)
 
+This is the minimal usage pattern — the same example inside the TDD loop is in [testing-strategy.md](testing-strategy.md); the procedure is the `bdd-testing` skill.
+
 ```go
 var _ = Describe("UserService", func() {
     It("creates a user", func() {

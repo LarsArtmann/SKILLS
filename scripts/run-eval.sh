@@ -31,6 +31,15 @@
 #                       the prompt so the skill is READ, not triggered —
 #                       use for measuring doctrine, not discovery).
 #                       Default: the session's installed skills decide.
+#                       The same instruction binds the session to
+#                       non-interactive conduct: no web search, no URL
+#                       fetch, no questions to the user, the complete answer
+#                       in this reply. WHY: on 2026-12-04 doctrine-eval arms
+#                       detoured into web search to "verify ecosystem
+#                       precedents" and ran out the arm cap, and a session
+#                       that calls the question tool blocks forever. Without
+#                       a skill dir nothing is prepended: the
+#                       trigger/discovery measurement must stay natural.
 #     --old-skill REF   Pair the current skill against its past self:
 #                       git-archive the skill directory from git REF into a
 #                       temp dir and run a second arm against it. Both arms
@@ -67,6 +76,25 @@
 #                   should I apply?" through the tool and never returned), so
 #                   the cap turns a hang into exit 124 plus whatever output
 #                   was printed.
+#     Provider probe: once per invocation, before the first arm, the arms'
+#                   exact command shape (`crush run --quiet`, plus -m when
+#                   --model was given) runs in a throwaway temp dir with the
+#                   prompt "Reply with the single word OK." under
+#                   EVAL_PROBE_TIMEOUT seconds (default 60). It passes only
+#                   on exit code 0 AND output holding at least one
+#                   non-whitespace character; anything else is ONE stderr
+#                   line naming the model, the timeout and the exit code,
+#                   then exit 2 with no arm started and no runs/ directory
+#                   created. WHY: on 2026-12-04 a battery lost two full
+#                   attempts (six arms, 45 minutes each, all exit 124)
+#                   because the provider never left its concurrency queue
+#                   and no probe ran first.
+#     probe.raw.txt + probe.meta.txt (raw output; exit code, seconds, model):
+#                   after a pass they sit in runs/<ts>/ next to the arm dirs,
+#                   written only once that dir exists for the arms; after a
+#                   failure they land in <eval-dir>/probe-failures/<ts>/,
+#                   because a runs/<ts> dir holding no arm would read as an
+#                   attempt.
 #
 # Requirements: `crush` on PATH; `jq` for --grade; git repo containing the
 # skill dir for --old-skill. Sessions run non-interactively in a throwaway
@@ -159,6 +187,7 @@ fi
 
 old_tmp=""
 cleanup_dirs=()
+probe_root=""
 cleanup() {
 	local d
 	for d in ${cleanup_dirs[@]+"${cleanup_dirs[@]}"}; do
@@ -230,6 +259,59 @@ worktree_skill_state() {
 	skill_dirty="$(git -C "$repo" status --porcelain -- "$dir" | grep -vc '/evals/' || true)"
 }
 
+# WHY a probe: on 2026-12-04 two full attempts (six arms, 45 minutes each)
+# died at exit 124 because every arm sat in the provider's concurrency queue
+# until its cap, and nothing had checked the provider first. A pass is exit
+# 0 plus at least one non-whitespace character of output. Evidence reaches
+# runs/<ts>/ only after a pass (that dir must never exist without an arm
+# behind it); a failure keeps its evidence in probe-failures/<ts>/ instead.
+provider_probe() {
+	local probe_timeout="${EVAL_PROBE_TIMEOUT:-60}" label start exit_code end
+	local probe_prompt="Reply with the single word OK."
+	local cmd=(crush run --quiet)
+	[[ -n "$model" ]] && cmd+=(-m "$model")
+	label="$model"
+	[[ -n "$label" ]] || label="the default model${default_model:+ ($default_model)}"
+	probe_root="$(mktemp -d)"
+	cleanup_dirs+=("$probe_root")
+	mkdir "$probe_root/cwd"
+	start=$(date +%s)
+	set +e
+	(
+		cd "$probe_root/cwd"
+		timeout --signal=TERM --kill-after=5 "$probe_timeout" "${cmd[@]}" "$probe_prompt" </dev/null >"$probe_root/raw.txt" 2>&1
+	)
+	exit_code=$?
+	set -e
+	end=$(date +%s)
+	{
+		printf 'timestamp_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+		printf 'command: %s\n' "${cmd[*]}"
+		printf 'prompt: %s\n' "$probe_prompt"
+		printf 'model: %s\n' "${model:-${default_model:-default}}"
+		printf 'timeout_seconds: %s\n' "$probe_timeout"
+		printf 'exit_code: %s\n' "$exit_code"
+		printf 'duration_seconds: %s\n' "$((end - start))"
+	} >"$probe_root/meta.txt"
+	if [[ $exit_code -eq 0 ]] && grep -q '[^[:space:]]' "$probe_root/raw.txt"; then
+		printf 'passed: true\n' >>"$probe_root/meta.txt"
+		echo "probe:   provider answered in $((end - start))s ($label)"
+		return 0
+	fi
+	printf 'passed: false\n' >>"$probe_root/meta.txt"
+	local fail_dir="$eval_dir/probe-failures/$ts"
+	save_probe_evidence "$fail_dir"
+	echo "error: provider probe failed: $label did not answer within ${probe_timeout}s (exit code $exit_code): the provider is out of quota or at its concurrency limit, so no arm was started. Evidence: $fail_dir. Retry once the provider answers." >&2
+	exit 2
+}
+
+save_probe_evidence() {
+	local dst="$1"
+	mkdir -p "$dst"
+	cp "$probe_root/raw.txt" "$dst/probe.raw.txt"
+	cp "$probe_root/meta.txt" "$dst/probe.meta.txt"
+}
+
 run_arm() {
 	local arm="$1" arm_skill_dir="$2" run_dir="$3" workdir
 	if [[ -n "$cwd_override" ]]; then
@@ -244,7 +326,7 @@ run_arm() {
 
 	local full_prompt="$prompt"
 	if [[ -n "$arm_skill_dir" ]]; then
-		full_prompt="Load and apply the agent skill at $arm_skill_dir/SKILL.md before answering: read SKILL.md first and follow any references it directs you to load. Then answer the user request below.
+		full_prompt="Load and apply the agent skill at $arm_skill_dir/SKILL.md before answering: read SKILL.md first and follow any references it directs you to load. This is a non-interactive session: do not use web search, do not fetch URLs, do not ask the user questions; finish with the complete answer in this reply. Then answer the user request below.
 
 $prompt"
 	fi
@@ -328,6 +410,8 @@ $prompt"
 
 echo "eval:    $eval_dir"
 [[ -n "$old_skill_ref" ]] && echo "pair:    new (worktree) vs old (git $old_skill_ref)"
+provider_probe
+save_probe_evidence "$eval_dir/runs/$ts"
 echo
 
 for i in "${!arm_names[@]}"; do
