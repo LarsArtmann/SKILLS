@@ -168,7 +168,7 @@ The `full-code-review` skill now delegates planning to `pareto-planning` (previo
 
 `verify-external-claims` and `verify-before-filing` form an **epistemic-hygiene pair** covering opposite directions of the same failure mode (unverified claims). `verify-external-claims` is **inbound** — verify external tool/library claims before encoding them into your own work. `verify-before-filing` is **outbound** — verify your own diagnosis before proposing changes to an external project. Each skill names the other explicitly; do not duplicate the rationale in both (the inbound/outbound split is stated once in `verify-external-claims/SKILL.md` and once in `verify-before-filing` §8). When adding a new verification-flavored skill, check whether it overlaps this pair before introducing a third angle.
 
-`jj-fork-pr-workflow` pairs with `verify-before-filing` on the outbound direction: it owns the VCS mechanics of upstream contribution (fork setup, the multi-PR sync loop, post-merge cleanup) and hands off to `verify-before-filing` for the diagnosis check before a PR is filed — link, do not restate the rationale. Its Phase 3 also writes the PR body and hands the prose to `github-voice`: the PR-body skeleton has exactly one owner (`github-voice/references/voice-profile.md` §5), the per-repo conventions around it are jj-fork-pr-workflow's, and both the skill and its `references/charmbracelet.md` defer to it BY SKILL NAME, restating no profile content.
+`jj-fork-pr-workflow` pairs with `verify-before-filing` on the outbound direction: it owns the VCS mechanics of upstream contribution (fork setup, the multi-PR sync loop, post-merge cleanup) and hands off to `verify-before-filing` for the diagnosis check before a PR is filed — link, do not restate the rationale. Its Phase 3 writes the PR body but hands the prose to `github-voice`: the PR-body skeleton has exactly one owner (`github-voice/references/voice-profile.md` §5), and the skill and its `references/charmbracelet.md` defer to it by skill name instead of restating it.
 
 `github-voice` (added 2026-09-12) is the prose layer over `verify-before-filing`: verify-before-filing gates WHAT to claim before filing upstream; github-voice shapes HOW the issue/PR/comment reads (Lars's voice, derived from a 10k-item corpus of his GitHub writing). `verify-before-filing`'s description carries the forward pointer; github-voice's description disambiguates back and also names `jj-fork-pr-workflow`. Its raw corpus lives OUTSIDE the repo at `~/.cache/github-voice-corpus/` (refreshable via its `scripts/`, rate-limit aware) — the repo carries only the distilled profile, and the GitHub-API findings live only in its corpus collector.
 
@@ -180,11 +180,11 @@ The `full-code-review` skill now delegates planning to `pareto-planning` (previo
 
 `first-customers` (added 2026-10-24) is the strategy layer over the third-party `copywriting` skill (same layering as `github-voice` over `verify-before-filing`): first-customers owns the 0→1 sales LOOP — stage diagnosis, VoC research, positioning, offer/pricing, page architecture, channels, activation, funnel metrics; `copywriting` owns the page PROSE once structure and messaging are set. `copywriting`'s description dangles a forward pointer to an `offers` skill that was never installed — first-customers' `references/offer-and-pricing.md` is the de-facto answer to that pointer (do not author a separate `offers/` skill without first reconciling with it). Also disambiguates one-way against `website-launch` (docs-site deployment) and `product-launch-video` (promo video asset); those two reference it, not vice versa, since it is the broader funnel. Research sourcing doctrine (sources pinned inline; the payments reference's verify-before-relying note — re-verify before advising a vendor): [docs/skill-forks.md](docs/skill-forks.md) → Growth & Sales stack.
 
-`offer-page` is the page layer of the Growth & Sales stack — first-customers (strategy) → offer-page (page assembly) → `copywriting` (third-party; line-level prose) — and page knowledge has exactly ONE owner: first-customers hands off BY SKILL NAME, never by cross-skill file path (per-skill installs make `../offer-page/...` dangle), both descriptions disambiguate two-way, and the split history and sourcing doctrine are in [docs/skill-forks.md](docs/skill-forks.md) → offer-page.
+`offer-page` is the page layer between first-customers (strategy) and third-party `copywriting` (prose); page knowledge has exactly ONE owner, and first-customers hands off BY SKILL NAME, never by cross-skill file path (per-skill installs make `../offer-page/...` dangle) — history, two-way routing and sourcing doctrine: [docs/skill-forks.md](docs/skill-forks.md) → offer-page.
 
 `stack-selection` (added 2026-10-27) is the head of a dependency-lifecycle chain, split by stage rather than restated: SELECT (`stack-selection`, project inception: discovers first-party candidates from the `meta` inventory — never a hardcoded list) → POLICY (`how-to-golang`, two-way) → WIRE (per-SDK skills + `buildflow` + `nix-private-go-repos`) → SHAPE (`go-modularize`, one-way) → AUDIT (`library-deep-dive`, two-way) → UPGRADE (`go-ecosystem-upgrade`) → RELEASE (`go-release`). Its output artifact is a living `STACK.md` decision record in the TARGET project, not a point-in-time report. Maintenance cadence and the two known `meta` traps: [docs/skill-forks.md](docs/skill-forks.md) → stack-selection.
 
-`design-to-code` is the engineering layer under the third-party `frontend-design` skill (frontend-design owns aesthetic direction and ends where code begins): the disambiguation is one-way by necessity, because `frontend-design` and `modern-web-guidance` are upstream-owned (§5.10) and cannot name it back, and under the T62 "install, don't wrap" rule nothing of frontend-design's body is restated — scope detail and provenance: [docs/skill-forks.md](docs/skill-forks.md) → design-to-code.
+`design-to-code` is the engineering layer under third-party `frontend-design`: it disambiguates one-way (frontend-design and `modern-web-guidance` are upstream-owned, §5.10, and cannot name it back) and, under T62 "install, don't wrap", restates nothing of frontend-design's body — scope and provenance: [docs/skill-forks.md](docs/skill-forks.md) → design-to-code.
 
 `architecture-deepening` (added 2026-11-15) is a **local fork, not a wrapper** of the third-party `improve-codebase-architecture` skill (removed from the skills-CLI install the same day; aggregation commit `fa4aeec`). Three upstream findings forced the fork (missing per-install sibling skills, tmpdir-hardcoded artifact, CDN rendering); provenance, evidence pointers, the sibling vocabulary's home, and the open sync/removal decisions: [docs/skill-forks.md](docs/skill-forks.md). Ownership boundary with its companions: `architecture-review` grades the whole structure, `architecture-visualization` draws current vs target with D2, and `architecture-deepening` shortlists refactor candidates and grills the chosen one — all three share `docs/architecture-understanding/` and cross-reference each other in both directions.
 
@@ -241,7 +241,7 @@ After editing the canonical kit, re-vendor into every consumer and verify:
 ./scripts/sync-html-kit.sh --list  # show consumers (authoritative list)
 ```
 
-When a new skill needs HTML reports: (1) reference `./assets/html-report-kit/...` from its `SKILL.md`, (2) run `./scripts/sync-html-kit.sh` to populate the vendored copy — the script auto-discovers any `SKILL.md` that mentions `html-report-kit`. Discovery is top-level skills only (a `SKILL.md` at depth 2 — not the kit's own, not the teaching-only mention in `how-to-write-skills`; vendored copies under `assets/html-report-kit/` are never consumers), `--root DIR` runs the sync against another tree (scratch copies, `--selftest` fixtures), and `scripts/check-skills.sh` check 19 runs `sync-html-kit.sh --check` — a canonical kit edit without the re-vendor now fails the plain gate (added 2026-12-04; fixture tree `scripts/fixtures/check-skills/kit-drift/`).
+When a new skill needs HTML reports: (1) reference `./assets/html-report-kit/...` from its `SKILL.md`, (2) run `./scripts/sync-html-kit.sh` to populate the vendored copy — the script auto-discovers any `SKILL.md` that mentions `html-report-kit`. Discovery is top-level skills only (`SKILL.md` at depth 2; vendored copies under `assets/html-report-kit/` are never consumers), `--root DIR` syncs a scratch tree, and `scripts/check-skills.sh` check 19 runs `sync-html-kit.sh --check`, so a canonical kit edit without the re-vendor fails the plain gate (added 2026-12-04; fixture tree `scripts/fixtures/check-skills/kit-drift/`).
 
 **Splice workflow (2026-11-24):** report authors write body fragments only and inject them into the untouched template shell via `html-report-kit/assets/splice-report.sh` (`--extract`, `--self-test`); the ~830-line stylesheet is never agent-authored, so token drift is structurally impossible (manual template-copy remains the shell-less fallback). Span contract: the script header and the guide's Splice Workflow section — consumers link it, never restate it. The 2026-11-22 `splice_report.py` prototype was removed, restoring the no-Python state (§5.11).
 
@@ -360,18 +360,15 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   clones are the marker-grammar tables recurring across subcommands of a
   deliberately single-file program (§1); deduplicating them into shared
   funcs adds indirection the one-file-per-program rule exists to avoid.
-  **jscpd (3)** — `gmail_drafts.sh` ↔ `gmail_eml_export.sh` share
+  **jscpd (3 warnings)** — `gmail_drafts.sh` ↔ `gmail_eml_export.sh` share
   19-35-line helper blocks (b64url/rfc2047/http plumbing): the scripts are
   DELIBERATELY standalone because the export path copies one script alone
   to `/tmp` for the `sudo -u inboxclean` run — a sourced common file would
-  dangle at exactly that call site. These 3 are warnings (BuildFlow makes
-  only 50+-line clones errors); the 26 duplicate-clone ERRORS
-  `buildflow -s jscpd` raised on 2026-12-04 were the kit's
-  `check-report-citations.sh` and `splice-report.sh` in the 13 vendored
-  copies, and `.jscpd.json` ignores `**/assets/html-report-kit/**`
-  because those copies are build artifacts of `scripts/sync-html-kit.sh`,
-  byte-identical to the canonical kit, which stays fully checked. Both
-  stay advisory noise by design;
+  dangle at exactly that call site. `.jscpd.json` ignores
+  `**/assets/html-report-kit/**`: the 13 vendored kit copies are build
+  artifacts of `scripts/sync-html-kit.sh`, byte-identical to the canonical
+  kit, which stays fully checked — before the ignore they were 26
+  duplicate-clone ERRORS (2026-12-04). Both stay advisory noise by design;
   treat count GROWTH as new damage, the counts themselves as pinned.
 * `docs-health/assets/annotate.go self-test` runs the ported
   marker/guard/prose assertions; `docs-health/assets/annotate-status-items_test.sh`
