@@ -378,8 +378,10 @@ vendored deps should be sufficient without re-running `go mod tidy`.
 **When**: A consumer reports `SECURITY ERROR: checksum mismatch` for a published
 module.
 
-**This means the publisher moved or re-created a tag.** The proxy serves old content,
-but the consumer's go.sum (or a different proxy path) is serving new content.
+**The most common cause on the publisher side is a moved or re-created tag.**
+The proxy serves old content, but the consumer's go.sum (or a different proxy
+path) is serving new content. A checksum mismatch has three causes in total,
+though; the `go-ecosystem-upgrade` skill's F15 owns the consumer-side diagnosis.
 
 **Consumer workaround** (temporary, not a real fix):
 
