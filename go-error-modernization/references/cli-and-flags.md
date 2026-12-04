@@ -120,10 +120,10 @@ This scopes the linter to ONLY `errors.As` findings (the high-precision diagnost
 Every flag below was originally tested on 2026-07-21 against the tool (then called `hierarchical-errors`, now renamed to `erraudit`). Results were obtained by creating a minimal reproduction file and running each flag in isolation. **The original results have not been independently reproduced against the renamed `erraudit` binary** — see the verification status at the top of this file.
 
 > **Update 2026-08-02:** The `--type-aware` flag was previously reported broken but is now recommended — the tool has been updated. The `--enforce-go-error-family` flag is newly available. Other flag behaviors have not been re-verified.
->
-> **Update 2026-12-04** (live `erraudit` binary `94c25a0`): `--type-aware` exists on `lint` only; `fix` rejects nothing because it never had the flag — it is type-aware by construction. Two `fix` invocations above and the flag table were corrected to match (TODO T167).
 
 > **Update 2026-10-16** (verified against the live `erraudit` binary in `github.com/larsartmann/wise-go`, a real Go SDK repo): three more rows verified — see the "Verified 2026-10-16" rows below. Two placement facts re-confirmed live: `//nolint:legacyerrors` suppresses ONLY when it sits on the `errors.Is` call line itself (trailing); a directive on the line above does NOT suppress. And `--enforce-generic-return` flags every `func (...) error` return (55 findings on that repo: 41 exported client methods + 14 unexported helpers) — treat as a DESIGN review flag, not a cleanup flag; repos that intentionally return the union error surface must decline it wholesale rather than "fix to zero".
+
+> **Update 2026-12-04** (live `erraudit` binary `94c25a0`): `--type-aware` exists on `lint` only; `fix` never had the flag — it is type-aware by construction. Two `fix` invocations above, the flag table and the summary table were corrected to match (TODO T167).
 
 ### Flags that WORK
 
@@ -338,16 +338,16 @@ This gates the build on `errors.As` modernizations only (high precision) while s
 
 ## Summary: what to trust and what not to trust
 
-> ⚠ The trust assignments below reflect the source feedback's original claims (2026-07-21), updated with the 2026-08-02 rename to `erraudit`. See the verification status at the top of this file.
+> ⚠ The trust assignments below reflect the source feedback's original claims (2026-07-21), updated for the 2026-08-02 rename to `erraudit`, the 2026-09-11 `--no-suppress` re-verification and the 2026-12-04 `--type-aware` scope. See the verification status at the top of this file.
 
-| Feature                                               | Trust it?                                                      |
-| ----------------------------------------------------- | -------------------------------------------------------------- |
-| `fix` subcommand (errors.As transformations)          | **Yes** — safe, correct, refuses errors.Is                     |
-| `--type-aware` (recommended on every invocation)      | **Yes** — updated 2026-08-02; previously broken, now works     |
-| `lint --type legacy_as`                               | **Yes** — reliable fallback filter for high-precision findings |
-| `--enforce-go-error-family`                           | **Yes** — optional stricter mode for structured error families |
-| `//nolint:legacyerrors` suppression                   | **Yes** — works correctly (but name is undocumented)           |
-| `lint` on errors.Is findings (without `--type-aware`) | **No** — 0% precision on real codebases. Review manually.      |
-| `--no-suppress` flag                                  | **No** — broken, does not show suppressed violations           |
-| `-o` / `-f` flags on `lint`                           | **No** — ignored, output always goes to stdout as text         |
-| `--severity` / `--severity-threshold`                 | **No** — does not filter errors.Is advisories                  |
+| Feature                                               | Trust it?                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `fix` subcommand (errors.As transformations)          | **Yes** — safe, correct, refuses errors.Is                                      |
+| `--type-aware` (`lint` only; recommended there)       | **Yes** — updated 2026-08-02; `fix` never had it (by design, 2026-12-04)        |
+| `lint --type legacy_as`                               | **Yes** — reliable fallback filter for high-precision findings                  |
+| `--enforce-go-error-family`                           | **Yes** — optional stricter mode for structured error families                  |
+| `//nolint:legacyerrors` suppression                   | **Yes** — works correctly (but name is undocumented)                            |
+| `lint` on errors.Is findings (without `--type-aware`) | **No** — 0% precision on real codebases. Review manually.                       |
+| `--no-suppress` flag                                  | **Yes on the root invocation** — re-verified 2026-09-11 (was broken 2026-07-21) |
+| `-o` / `-f` flags on `lint`                           | **No** — ignored, output always goes to stdout as text                          |
+| `--severity` / `--severity-threshold`                 | **No** — does not filter errors.Is advisories                                   |

@@ -194,6 +194,11 @@ switch, and after every message send (`internal/ui/model/ui.go:521,795,1313`). `
 ## 5. External PR description
 
 - `## Why` + `## What changed` (or `## What`), optionally `## Test plan`.
+  This skill owns that skeleton; the `jj-fork-pr-workflow` skill owns the
+  per-repo conventions around it (for charmbracelet: a Conventional-Commits
+  title, because the PR title is squashed verbatim into history, and the two
+  org-template checkboxes) — a one-paragraph PR may carry the same content
+  without the headings.
 - Why = the user-visible pain or design gap in 2-3 sentences. What
   changed = mechanical bullet list, one line per change, backticked
   identifiers.

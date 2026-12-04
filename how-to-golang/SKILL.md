@@ -118,7 +118,7 @@ These are the most common violations. For the complete list, load [./references/
 | testify                 | ginkgo/v2 + gomega              |
 | gorm                    | sqlc                            |
 | viper                   | koanf                           |
-| gorilla/mux, gin       | `net/http.ServeMux` + `huma/v2` |
+| gorilla/mux, gin        | `net/http.ServeMux` + `huma/v2` |
 | pkg/errors              | cockroachdb/errors              |
 | logrus/zerolog          | slog + charm.land/log/v2        |
 | go-playground/validator | govalid                         |

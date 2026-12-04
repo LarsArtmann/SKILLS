@@ -158,9 +158,12 @@ jj git push -b fix-tui-rerender
   the fork's parent as the PR target). In a non-colocated checkout, point gh
   at jj's underlying git dir first: `GIT_DIR="$(jj git root)" gh pr create`.
 - Write the PR body to the target repo's template (GitHub auto-inserts it
-  for empty bodies; an explicit `gh pr create --body` bypasses it). For
-  charmbracelet the template is just two checkboxes, so structure the body
-  yourself — see
+  for empty bodies; an explicit `gh pr create --body` bypasses it). The body
+  skeleton and the title voice are the `github-voice` skill's (its voice
+  profile owns the `## Why` / `## What changed` shape, read off the owner's
+  merged PRs); this skill owns the VCS mechanics and the target repo's
+  convention table. For charmbracelet the template is just two checkboxes, so
+  the skeleton carries the body — see
   [./references/charmbracelet.md](./references/charmbracelet.md).
 - **Before filing, verify the diagnosis**: the `verify-before-filing` skill
   owns that step. A rebased, green, well-described PR whose premise is wrong

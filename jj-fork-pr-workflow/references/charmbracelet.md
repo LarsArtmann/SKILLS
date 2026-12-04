@@ -33,10 +33,12 @@ meta-repo; individual repos can override, so re-check the target repo's
 2. **Title the PR in Conventional Commits** — it will be squashed verbatim
    into history. One logical concern per PR; split with `jj split` if needed.
 3. **Write the PR body** — the org template only contributes two
-   checkboxes, so structure the body yourself (problem → fix → evidence).
-   CONTRIBUTING asks for before/after repro steps on bug fixes. When
-   passing `gh pr create --body` explicitly, include the checkboxes
-   yourself — GitHub only auto-inserts the template for empty bodies:
+   checkboxes. Take the skeleton from the `github-voice` skill (`## Why` =
+   the problem, `## What changed` = the fix, evidence under each: CONTRIBUTING
+   asks for before/after repro steps on bug fixes). When passing
+   `gh pr create --body` explicitly, include the checkboxes yourself — GitHub
+   only auto-inserts the template for empty bodies. In this repo the prose
+   stays heading-light when the PR is one paragraph long:
 
    ```markdown
    `bubbletea` re-renders the full view on every mouse move, causing visible

@@ -691,12 +691,22 @@ assets/splice-report.sh --extract assets/report-template.html > body.html
 
 # 3. Splice it into the untouched shell
 assets/splice-report.sh assets/report-template.html docs/<category>/<date>_<slug>.html body.html
+
+# 4. Assemble, then verify: grep the written report for the shell's structural tokens
+rg -n '<main class="main"|class="sidebar"|--surface|--accent|<script>' \
+  docs/<category>/<date>_<slug>.html
 ```
 
 The script fails loudly when an anchor is missing or non-unique, the span is inverted,
 or the fragment does not end on the main close line — it never guesses spans. Its
 `--self-test` includes a round-trip identity check against every shipped template;
 run it after any template or anchor change.
+
+Step 4 is the assemble-then-verify gate: grep the written file for the template's
+structural tokens — the `<main class="main">` report landmark, the sidebar nav
+container, the `--surface` and `--accent` token names, and the scrollspy
+`<script>` tag. A missing token means a hand-typed shell, or a splice that
+dropped the head or the tail — fix by re-splicing, not by patching.
 
 ### Fragment rules
 

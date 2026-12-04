@@ -4,14 +4,14 @@ The data-model-review skill produces a self-contained HTML presentation at `docs
 
 ## Design Requirements
 
-- **Single file**, zero external dependencies (no CDN, no JS, no build step)
-- **Dark theme** with semantic color coding
+- **Single file**, zero external dependencies (no CDN, no external JS, no build step; the template's ~20-line scrollspy is the only script and is progressive enhancement)
+- **Editorial-light theme** — the kit's assignment for this audit brief (the dark dashboard is for scan output and status pages) — with semantic color coding
 - **Manual CSS syntax highlighting** for Go
 - **Responsive grid layouts** for comparisons
-- **Cards** with left-border color coding:
-  - `var(--rose)` = problem
-  - `var(--emerald)` = solution
-  - `var(--amber)` = warning
+- **Cards** with left-border color coding on the kit's semantic tokens (the older names still resolve as aliases):
+  - `var(--problem)` = problem (alias `--rose`)
+  - `var(--solution)` = solution (alias `--emerald`)
+  - `var(--warning)` = warning (alias `--amber`)
 
 ## Required Sections
 

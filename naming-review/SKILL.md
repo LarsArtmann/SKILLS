@@ -123,6 +123,8 @@ For each identifier, check ALL categories below. Read `references/common-naming-
 
 When two candidate names compete for one concept and this repo's `docs/DOMAIN_LANGUAGE.md` does not settle it, fleet usage is evidence rather than a coin flip: load the `census-digest` skill and run its `scripts/census.sh terms --list '<name-a>' '<name-b>'`. Each row gives `files=` and `repos=` — repositories, so the git worktrees of one repository count once (2026-12-04: `Finding` in 54 files across 51 repositories, `Tombstone` in 16 across 14); quote both counts and the run date in the report.
 
+Evidence has an order, and a review stops where its mode says: (1) this repo, (2) the fleet census above, (3) ecosystem precedent — how the wider ecosystem names the concept (a Sourcegraph search, a web search). Step (3) is optional and interactive-only: take it when a person can vet the sources. A non-interactive review (`crush run`, an eval arm, a CI job) ends on local and fleet evidence and labels any ecosystem claim as unverified — on 2026-12-04 three eval arms escalated the fleet query into web searches and timed out without producing a report.
+
 #### Implementation Leakage — Does the name expose how instead of what?
 
 - [ ] **No "Impl/Concrete/Default" suffixes** — these leak architecture; use domain names (`InMemoryPaymentGateway` is OK, `PaymentGatewayImpl` is not)
