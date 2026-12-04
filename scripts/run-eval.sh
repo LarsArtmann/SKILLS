@@ -263,10 +263,9 @@ worktree_skill_state() {
 
 # WHY a probe: on 2026-12-04 two full attempts (six arms, 45 minutes each)
 # died at exit 124 because every arm sat in the provider's concurrency queue
-# until its cap, and nothing had checked the provider first. A pass is exit
-# 0 plus at least one non-whitespace character of output. Evidence reaches
-# runs/<ts>/ only after a pass (that dir must never exist without an arm
-# behind it); a failure keeps its evidence in probe-failures/<ts>/ instead.
+# until its cap, and nothing had checked the provider first. The evidence
+# reaches runs/<ts>/ only after a pass: that dir must never exist without an
+# arm behind it, so a failure writes probe-failures/<ts>/ instead.
 provider_probe() {
 	local probe_timeout="${EVAL_PROBE_TIMEOUT:-60}" label start exit_code end
 	local probe_prompt="Reply with the single word OK."

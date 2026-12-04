@@ -241,7 +241,7 @@ location question). Step 6 did not apply (no new skill).
 
 12. **Run the website-launch trigger battery** (→ T158).
 13. **Promote the gh retry helper** (→ T159).
-14. **verify-before-filing expiry line** (→ T160).
+14. ~~**verify-before-filing expiry line** (→ T160).~~ done — T160 landed 2026-12-04 (commit `339f326`): verify-before-filing Gate 5 carries the row-expiry rule; the row was purged 2026-12-05
 15. **crush-config lessons** (→ T161): the provider table from §b4, the
     burst protocol from §e2, the incremental-artifact rule, and the
     correction of the "three has held" cap.

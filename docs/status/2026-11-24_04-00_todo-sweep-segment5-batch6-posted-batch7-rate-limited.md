@@ -254,7 +254,7 @@ report at that point.
 
 8. **Run the website-launch trigger battery** (→ T158).
 9. **Promote the gh retry helper** (→ T159).
-10. **verify-before-filing expiry line** (→ T160).
+10. ~~**verify-before-filing expiry line** (→ T160).~~ done — T160 landed 2026-12-04 (commit `339f326`): verify-before-filing Gate 5 carries the row-expiry rule; the row was purged 2026-12-05
 11. **Crush-config: fix the concurrency-cap lesson and add the
     incremental-artifact rule** (→ T161).
 12. **Assemble-then-verify + tee-raw rules** (→ T162).

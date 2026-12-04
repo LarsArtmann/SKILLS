@@ -276,8 +276,8 @@ one-way description fences; three stale references.
    samber-do-best-practices route to Phase 6 (T170).
 6. Add the jj-fork-pr-workflow → github-voice handoff in Phase 3 and name one
    owner for the PR body skeleton (T171).
-7. Row the stale references that contradict their own SKILL.md: fix them
-   (T173).
+7. ~~Row the stale references that contradict their own SKILL.md: fix them~~ done — T173 fixed 2026-12-04: `data-model-review/references/output-guide.md`, `bdd-testing/references/spec-design.md` and the go-ecosystem-upgrade failure-mode catalog now agree with their SKILL.md files (`docs/status/2026-12-04_20-06_*` §a); the row was purged 2026-12-05
+   ~~(T173).~~
 8. Add the missing description fences: the BuildFlow carve-out in
    code-quality-scan, architecture-deepening in the architecture-review
    description (T172).

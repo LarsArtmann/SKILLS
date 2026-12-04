@@ -134,8 +134,8 @@ Scope: this session's run only, plus verifications run at 13:20.
 10. Build a 3-shape eval corpus for go-modularize (single-app monorepo,
     library monorepo, over-modularized) so future doctrine changes have a
     regression net (Medium, M).
-11. Check whether skill fixes belong in CHANGELOG.md (convention is
-    completed-TODO logging; if yes, add the fix row) (Low, XS).
+11. ~~Check whether skill fixes belong in CHANGELOG.md (convention is~~ done — yes — skill fixes are recorded as dated `### Fixed` entries; this fix is the CHANGELOG entry `### Fixed (2026-11-15 — go-modularize: gate 2 pays in two currencies; single-app monorepos unblocked)`
+    ~~completed-TODO logging; if yes, add the fix row) (Low, XS).~~
 12. Watch the first production run of the fixed doctrine in a real CV session
     and verify policy payoff is applied with its evidence bar, not as a
     split-license (ongoing).

@@ -144,7 +144,7 @@ overlapping items.
 | 8   | Cold-session eval of the splice instructions (agent follows them without session context)         | Medium   | M      | Quality     |
 | 9   | Plan AGENTS.md §5.9 extraction to `docs/` before the 52000 B budget is hit again (266 B headroom) | Low      | S      | Cleanup     |
 | 10  | Guide: mention splice `--self-test` in the Report-Integrity Checklist's mechanical checks          | Low      | S      | Documentation |
-| 11  | Consider a check-skills gate: kit consumers must link splice-report.sh (only if restatement recurs) | Low      | S      | Quality     |
+| ~~11~~  | ~~Consider a check-skills gate: kit consumers must link splice-report.sh (only if restatement recurs)~~ **Won't implement — conditional gate, condition not met — the assemble-then-verify rule landed 2026-12-04 (T162, kit guide Splice Workflow step 4) and check-skills check 19 gates vendored drift (T197); re-open only if a consumer is caught hand-authoring the stylesheet again.** | ~~Low~~ | ~~S~~ | ~~Quality~~ |
 | 12  | Optional convenience: `--extract --variant dark\|editorial` wrapper                                | Low      | S      | Feature     |
 | 13  | Skim `example-editorial-report.html` for consistency with the rewritten Quick Start numbering      | Low      | S      | Quality     |
 | 14  | Watch the first real spliced report in a consumer series; verify continuity in the wild            | Medium   | S      | Quality     |
