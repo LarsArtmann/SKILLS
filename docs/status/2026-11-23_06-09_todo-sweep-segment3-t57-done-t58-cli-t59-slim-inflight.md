@@ -282,7 +282,7 @@ No irreversible damage. The daemon heuristic-committed mid-work twice
 
 **T59 tail (do first):**
 1. Run `scripts/check-skills.sh` (quote exit code) + `--selftest` after the slim.
-2. Re-run `website-launch/evals/` battery (description changed materially).
+2. ~~Re-run `website-launch/evals/` battery (description changed materially).~~ done — run record `website-launch/evals/iteration-2/README.md` (commit `2b7b78b`, 2026-11-23): the iteration-1 battery, the only one `evals/` held at report time, was re-run post-slim with 3 fresh subagents, 20/20 assertions PASS; the separate 20-query `trigger-eval.json` battery (authored 2026-11-24) is still unrun under T158
 3. Fix common-pitfalls.md duplicate numbering (31/32/33 ×2).
 4. Agent-commit the T59 tail + this report (detailed message).
 
@@ -328,7 +328,7 @@ No irreversible damage. The daemon heuristic-committed mid-work twice
 35. gogenfilter rebuild on the template (decision Q3: "eventually, keep hand-maintained until then") — ROADMAP, not now.
 36. Codify "clean-checkout proof" + "validate the validator both directions" in how-to-write-skills.md process lessons.
 37. crush-config `references/lessons.md`: module-cache 0444 + cp mode inheritance; golden-oracle path verification; gitignore-shadow class.
-38. website-launch eval queries: refresh any Astro-era trigger phrasings to cover the Go SSG description.
+38. ~~website-launch eval queries: refresh any Astro-era trigger phrasings to cover the Go SSG description.~~ done — `website-launch/evals/trigger-eval.json` (authored 2026-11-24, commit `54a8240`): 10 positive queries in Go-SSG phrasing, e.g. "scaffold a website for my new project from the Go template, then deploy it to firebase hosting"; the one Astro mention is a deliberate legacy-maintenance positive; running the battery remains T158
 39. T33 remainder once routed: emeet-pixyd composition rebuild, first 20–30s product video (site choice open), og:image-from-poster upgrade.
 40. Watch item after next real CV session: T126's policy-payoff evidence bar (named artifact + measured advance, not split-license).
 

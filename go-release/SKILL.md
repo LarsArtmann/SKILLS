@@ -187,9 +187,10 @@ grep '^replace' go.mod
 # If any point at local paths, remove them before tagging
 ```
 
-This is the single most common cause of broken library releases. If you need
-`replace` for local development, use `go.work` instead — it overrides `go.mod`
-locally without leaking into published tags.
+This is the single most common cause of broken library releases. A module tagged and
+consumed through the module proxy must not carry `replace` in its tagged `go.mod` — use
+`go.work` for local development; it overrides `go.mod` without leaking into published
+tags. Application monorepos are the exception; the `go-modularize` skill owns that rule.
 
 ### 3.2 Run go mod tidy
 
@@ -263,9 +264,8 @@ git status   # should be clean — all changes committed
 ```
 
 If the tree is dirty, commit all release prep (CHANGELOG, go.mod, go.sum) before
-tagging. **The tag must point at a commit that includes ALL release changes.**
-Tagging before committing the CHANGELOG or go.mod fix is the most common release
-mistake.
+tagging. **The tag must point at a commit that includes ALL release changes.** Tagging
+before committing the CHANGELOG or go.mod fix is the most common release mistake.
 
 ### 4.4 CI is green on the exact commit being tagged
 
@@ -460,9 +460,10 @@ Or via command: `go mod edit -retract=v1.2.4`
 
 ### Checksum mismatch in consumers
 
-This means a tag was moved after the proxy cached it. The proxy serves old content
-forever. The fix is on the publisher side: cut a new version. As a consumer, you
-can work around it temporarily with `GONOSUMDB` but should report it upstream.
+The most common cause on the publisher side is a moved tag — the proxy serves old
+content forever, so cut a new version. As a consumer, you can work around it temporarily
+with `GONOSUMDB` but should report it upstream. A checksum mismatch has three causes in
+total, though — the `go-ecosystem-upgrade` skill's F15 owns the consumer-side diagnosis.
 
 ### go get fails with "unknown revision"
 
