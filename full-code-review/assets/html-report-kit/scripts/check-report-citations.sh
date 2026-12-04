@@ -61,6 +61,7 @@ parse_citation() {
 	cite_start="${BASH_REMATCH[2]}"
 	cite_end="${BASH_REMATCH[4]:-}"
 	[[ $cite_path == */* || $cite_path == *.* ]] || return 1
+	[[ $cite_path =~ [A-Za-z] ]] || return 1
 	return 0
 }
 
@@ -91,9 +92,10 @@ for report in "$@"; do
 	report_dir="$(cd "$(dirname "$report")" && pwd)"
 
 	# Candidates in report order, keeping only valid citation forms (the path
-	# must contain a slash or a dot); then deduplicate, first occurrence wins.
+	# must contain a slash or a dot, and a letter, so a decimal ratio such as
+	# 5.7:1 is not a path); then deduplicate, first occurrence wins.
 	mapfile -t candidates < <(
-		report_text "$report" | grep -oE -- "$CITE_RE" | awk -F: '$1 ~ /[\/.]/' || true
+		report_text "$report" | grep -oE -- "$CITE_RE" | awk -F: '$1 ~ /[\/.]/ && $1 ~ /[A-Za-z]/' || true
 	)
 	mapfile -t citations < <(
 		if [[ ${#candidates[@]} -gt 0 ]]; then
