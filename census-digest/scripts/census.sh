@@ -335,6 +335,9 @@ run_selftest() {
 	check "corpus: --max-depth 0 reaches nested module glossaries" \
 		"$(printf '%s\n' alpha-wt/docs/$g alpha/docs/$g beta/docs/$g eps/docs/$g gamma/sub/docs/$g hist/docs/$g zeta/packages/backend/docs/$g)" \
 		"$("$self" corpus --root "$fx" --max-depth 0)"
+	check "corpus: hidden directories are never projects; the visible sibling stays listed" \
+		"alpha/docs/$g" \
+		"$("$self" corpus --root "$fx" | grep -E '^(\.bf-jscpd-worktree|alpha)/' || true)"
 	check "stats: counts only corpus files; repos folds the worktree into its repository" \
 		"files=6 projects=6 repos=5 bytes=158" \
 		"$("$self" stats --root "$fx")"
