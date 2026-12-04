@@ -195,8 +195,8 @@ its own); this report file is written after that commit.
 2. Finish offer-page eval-2: old arm, then grade the pair.
 3. Run one cross-model new-skill arm for offer-page eval-1 on `zai/glm-5.3`.
 4. Run first-customers eval-2 paired ×3, eval-3 paired ×1, cross-model ×1.
-5. Re-run the first-customers trigger battery with the final description and
-   write `first-customers/evals/trigger-eval-2026-11-29.md` from raw outputs.
+5. ~~Re-run the first-customers trigger battery with the final description and~~ done — re-run 2026-11-30 with the report-time final description (boundary clause last, commit `f55133a`): raw record `first-customers/evals/trigger-eval-2026-11-30-battery-1-clause-v1.raw.txt`, 20 fresh sessions, 19/20 (q14 agency cold-email over-triggers). A second full run after a clause reword: `first-customers/evals/trigger-eval-2026-11-30-battery-2-final.raw.txt`, 19/20 (q19 over-triggers). The predicted `trigger-eval-2026-11-29.md` was never written. Caveat: the clause was reworded again on 2026-11-30 (commit `2e89d7b`, the wording at HEAD); it has only targeted probes (`first-customers/evals/trigger-probes-2026-11-30-*.raw.txt`, 5 queries, 14/15) and `first-customers/evals/trigger-eval-2026-11-30-battery-3-final.raw.txt` is a header-only stub.
+   ~~write `first-customers/evals/trigger-eval-2026-11-29.md` from raw outputs.~~
 6. Revert or keep the completion-criteria text per the grading verdict.
 7. Update the offer-page FEATURES row: 3 refs + 3 assets, battery result.
 8. Update the first-customers FEATURES row: MoR vendors re-verified 2026-11-29.
@@ -204,7 +204,7 @@ its own); this report file is written after that commit.
    `safe-strike.sh --apply --batch --purge`.
 10. Close T75 once items 1–4 are graded.
 11. Add the CHANGELOG entry for this session under Unreleased.
-12. Run `dprint fmt` on the touched files and confirm with `git diff -w`.
+12. ~~Run `dprint fmt` on the touched files and confirm with `git diff -w`.~~ **Won't implement — session-local wrap-up step, superseded. Checked 2026-12-04: `dprint check` (exit 20) over the 12 hand-edited skill files touched by the session commits (`5d5cf05` through `b86bd4d`, 2026-11-29 10:53 to 2026-11-30 04:04) finds 4 files still not dprint-clean, all mis-aligned markdown tables: `offer-page/assets/audit-fix-list-template.md`, `first-customers/references/channels-and-launch.md`, `first-customers/references/metrics-and-payments.md`, `first-customers/evals/comparator.md` (the other 8 are clean). No formatter pass ran in the session and these 4 are untouched since, so they still need `dprint fmt`.**
 13. Run `docs-gates run .` and quote the exit code.
 14. Re-run `scripts/check-skills.sh --selftest`.
 15. Add the modern-web-guidance and website-launch pointers to offer-page
