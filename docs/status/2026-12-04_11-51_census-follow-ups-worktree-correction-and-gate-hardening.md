@@ -295,15 +295,15 @@ L (>2 h). Nine rows; four extend existing rows.
 
 | # | Task | Impact | Effort | Category |
 | --- | --- | --- | --- | --- |
-| 1 | Finish T179: run `naming-review/evals/census-handoff-2026-12-04` one arm at a time (default model, then `--model zai/glm-5.3-flash`) when the provider has slots, grade with an independent session, fill `grading.json` and the README | High | S | Test |
-| 2 | (repo: project-meta) Make `meta dupdocs` repository-aware the way `census.sh` is: resolve each directory to its git common dir, label a group that lives in one repository as checkouts, fail `--ci` only on cross-repository groups; then the overview tile is right without a second command (T181) | Medium | M | Fleet tooling |
-| 3 | (repo: projects) Scaffold glossaries (T174): decide the policy for the nine nested-module, template, example and test-fixture copies, then write real glossaries for the two plain projects `complaints-mcp` and `games/KeyCountdown`; verify with the scaffold-marker probe | Medium | M | Fleet docs |
-| 4 | (repo: go-structure-linter) The scaffold template renders its project name as `.` when the fixer runs inside a sub-module; render the module or repository name, and offer an explicit "no domain vocabulary" scaffold for template, example and fixture modules | Medium | M | Tooling |
-| 5 | `scripts/run-eval.sh`: probe the provider before the first arm (a 60 s `crush run` that must answer; exit 2 when it does not) and append the non-interactive constraint (no web search, no fetch, no questions) to prompts in doctrine-eval mode | Medium | S | Tooling |
-| 6 | `naming-review/SKILL.md`: mark the ecosystem-precedent step (Sourcegraph, web search) as optional and interactive-only, so a non-interactive review ends on local and fleet evidence | Low | S | Skill |
-| 7 | Make kit drift a structural failure: `check-skills.sh` runs `scripts/sync-html-kit.sh --check`, so a canonical kit edit without a re-vendor fails the plain gate | Medium | S | Tooling |
-| 8 | Archive campaign (existing T157): `audit-all` 83 unharvested items, `routing` 1 unrouted row, `cadence` 31 reports — it is now the only reason buildflow's exit 69 carries more than the four file-size findings | High | L | Documentation |
-| 9 | AGENTS.md headroom: move the offer-page and design-to-code history (about 600 bytes) to `docs/skill-forks.md` before the next graph entry; the file is 109 bytes under its budget | Low | S | Documentation |
+| 1 | Finish T179: run `naming-review/evals/census-handoff-2026-12-04` one arm at a time (default model, then `--model zai/glm-5.3-flash`) when the provider has slots, grade with an independent session, fill `grading.json` and the README **→ T179** | High | S | Test |
+| 2 | (repo: project-meta) Make `meta dupdocs` repository-aware the way `census.sh` is: resolve each directory to its git common dir, label a group that lives in one repository as checkouts, fail `--ci` only on cross-repository groups; then the overview tile is right without a second command (T181) **→ T181** | Medium | M | Fleet tooling |
+| 3 | (repo: projects) Scaffold glossaries (T174): decide the policy for the nine nested-module, template, example and test-fixture copies, then write real glossaries for the two plain projects `complaints-mcp` and `games/KeyCountdown`; verify with the scaffold-marker probe **→ T174** | Medium | M | Fleet docs |
+| 4 | (repo: go-structure-linter) The scaffold template renders its project name as `.` when the fixer runs inside a sub-module; render the module or repository name, and offer an explicit "no domain vocabulary" scaffold for template, example and fixture modules **→ T194** | Medium | M | Tooling |
+| 5 | `scripts/run-eval.sh`: probe the provider before the first arm (a 60 s `crush run` that must answer; exit 2 when it does not) and append the non-interactive constraint (no web search, no fetch, no questions) to prompts in doctrine-eval mode **→ T195** | Medium | S | Tooling |
+| 6 | `naming-review/SKILL.md`: mark the ecosystem-precedent step (Sourcegraph, web search) as optional and interactive-only, so a non-interactive review ends on local and fleet evidence **→ T196** | Low | S | Skill |
+| 7 | Make kit drift a structural failure: `check-skills.sh` runs `scripts/sync-html-kit.sh --check`, so a canonical kit edit without a re-vendor fails the plain gate **→ T197** | Medium | S | Tooling |
+| 8 | Archive campaign (existing T157): `audit-all` 83 unharvested items, `routing` 1 unrouted row, `cadence` 31 reports — it is now the only reason buildflow's exit 69 carries more than the four file-size findings **→ T157** | High | L | Documentation |
+| 9 | AGENTS.md headroom: move the offer-page and design-to-code history (about 600 bytes) to `docs/skill-forks.md` before the next graph entry; the file is 109 bytes under its budget **→ T198** | Low | S | Documentation |
 
 ## g) Questions I cannot answer myself
 

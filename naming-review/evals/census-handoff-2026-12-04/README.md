@@ -22,8 +22,8 @@ routing; this eval is the end-to-end proof TODO row T179 asks for.
 
 | Directory | When | Arms | Result |
 | --------- | ---- | ---- | ------ |
-| `runs-attempt-1-timeout/` | 05:52 CET | default ×2, glm-5.3-flash ×1 | all exit 124 at the 1200 s cap; no `NAMING_REVIEW.md` |
-| `runs-attempt-2-provider-queue/` | 07:25 CET | same three | all exit 124 at 900 s with one byte of output each |
+| `runs-attempt-1-timeout/` | 06:52 CET | default ×2, glm-5.3-flash ×1 | all exit 124 at the 1200 s cap; no `NAMING_REVIEW.md` |
+| `runs-attempt-2-provider-queue/` | 08:25 CET | same three | all exit 124 at 900 s with one byte of output each |
 | `runs/` | — | — | empty; the completed runs land here |
 
 Attempt 1 ran out of time because the sessions went on to verify "ecosystem

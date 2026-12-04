@@ -13,6 +13,94 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
+### Added (2026-12-03/04 — census-digest wired into nine skills; one corpus script; five gate hardenings)
+
+- **`census-digest` was an island and is now wired**: no skill named it, it
+  named no skill, it had no `README.md` row, and its term probe named a
+  ripgrep flag that does not exist (`--include`, exit 2). Eleven directed
+  edges to nine skills, all by skill name, nine pinned in the
+  `check-skills.sh` handoff guard: `docs-health` (routing row), HARVEST,
+  `pareto-planning`, `stack-selection`, `naming-review`,
+  `architecture-review`, `data-model-review`, `architecture-deepening`,
+  `html-report-kit` (editorial variant, 13th consumer). Detail:
+  `docs/skill-forks.md` → census-digest.
+- **`census-digest/scripts/census.sh`** is the one corpus definition:
+  `corpus`, `stats`, `duplicates` (`--cross-repo`, `--since <prior capture>`),
+  `terms [--list]`, `history TERM`, `evidence [TERM...]`, `selftest`
+  (26 checks; a fixture repository with a detached git worktree). Every
+  pass resolves a file to its **repository** (the git common dir), so the
+  worktrees of one repository no longer count as projects or as duplicate
+  groups; `stats` and `terms` report `repos` beside `projects`, and
+  consumers cite `files=` and `repos=`. Evidence: `census-digest/evals/`
+  (`remeasure-2026-12-04.txt`, `anti-language-delta-2026-12-04.txt`,
+  `duplicates-delta-2026-12-04.txt`, `trigger-eval-2026-12-03.md`).
+- **Inventory coverage is gated in both files**: check 14 requires a
+  `FEATURES.md` first-column row and a `**<skill>**` row in `README.md` for
+  every skill, and fails on rows that name no skill directory. Fixture
+  trees `readme-drift`; the gate's selftest grew from 3 to 5 legs.
+- **Island advisory** at the end of `check-skills.sh --triggers`: a skill
+  that no other skill's loadable files name, and one that also names no
+  skill, with fixture tree `islands`. Its first run found `nix-review`
+  named by nothing and `bdd-testing` unreachable; both got their handoff
+  (`how-to-golang` → `bdd-testing`; `nix-review` ↔
+  `nix-private-go-repos`; `nix-review` ↔ `buildflow`), five more guard pins.
+- **`.binary-checker.json`** suppresses BC001 on the deliberately vendored
+  `.dprint-plugins/*.wasm` (T132) with its reason, so a plain `buildflow`
+  run exits 69 from the pinned findings only (4 `file-size-check`, 3
+  `docs-gates` until `T157`); AGENTS §5.11 names them.
+- **`SESSION-START.md`**: step 5 runs the docs-gates battery and the island
+  advisory, step 6 asks the pairing question for a new skill, and the
+  closing list is an ordered E1–E5 (gates, fix-or-row, write the report
+  once, harvest and annotate it, leave the tree clean).
+- **`how-to-write-skills/SKILL.md`** gained "Wiring a New Skill Into This
+  Repo": the checklist `SESSION-START.md` step 6 pointed at did not exist.
+- **`naming-review/evals/census-handoff-2026-12-04/`**: fixture, prompt, six
+  assertions and a README for the end-to-end handoff proof (T179). No run
+  completed on 2026-12-04: three sessions went on to web search in a
+  non-interactive run, three waited in the provider's concurrency queue.
+  The transcripts show 3 of 3 sessions ran `census.sh terms` through the
+  naming-review skill and quoted the row with its date.
+- **Harvest**: rows `T174`–`T182` and `T190`–`T193` from the two
+  2026-12-03/04 census reports; rows `T194`–`T198` from the 11-51 report.
+
+### Fixed (2026-12-04 — fleet counts counted directories, not repositories)
+
+- **"Duplicates are back: 6 groups / 22 paths" was wrong.** Six of the seven
+  md5 groups were one repository seen through its git worktrees (`crm` and
+  six siblings, five more pairs); only the unfilled May-2026 template group
+  spans repositories (13 copies in 10). `census.sh` now labels each group
+  `(same repository, K checkouts)` or `(R repositories)`; the 2026-12-03
+  reading is withdrawn in the skill, `docs/skill-forks.md` and the 11-51
+  report. Row `T175` closed NOT-DO.
+- **The anti-language delta is explained** (`T176`): of 28 repositories with
+  such a header, 5 had it before the 2026-11-21 census (the baseline count
+  was right and counted the same header kinds), 19 added it on 2026-11-22,
+  one on the census day, three were created with it afterwards.
+- **`docs-health/assets/annotate.go`** row writers cut a task cell at an
+  escaped pipe; `strikeRow` and `routeRow` now share the reader's masking.
+  The shell harness has the writer-path fixture (46 → 56 assertions,
+  `T191`).
+- **`AGENTS.md` is under its 52,000-byte budget** (51,891; `T177`): the
+  2026-09-14 assessment paragraph, the first-customers history and the
+  github-voice corpus detail became pointers; the stack-selection
+  maintenance notes moved to `docs/skill-forks.md`.
+- **HARVEST's selection rule is unchanged by the integration.** A clause
+  added on 2026-12-03 (a report named by its producing skill is a source
+  even outside `docs/status/`) changed which sources HARVEST selects, which
+  is doctrine by the protocol's scope line; it is reverted, and the
+  producer side (`census-digest` Phase 4) names the report instead.
+- **`collector-extraction`** claimed the census reads `meta` tags; it finds
+  glossaries by path.
+- **`html-report-kit` guide** cited "(check 16)" for the variant gate; it is
+  check 17. Vendored copies re-synced twice after canonical edits by other
+  sessions.
+
+### Done (removed from TODO_LIST.md on 2026-12-04)
+
+`T175` (NOT-DO: worktrees), `T176`, `T177`, `T178`, `T180`, `T182`, `T187`,
+`T189`, `T190`, `T191`, `T192`, `T193` (the `~/.config/crush/skills/` layer
+is recorded as unmanaged history; no link was added).
+
 ### Added (2026-12-03 — skill consolidation assessment: no directory merge, seven content-level contradictions rowed)
 
 - **The question "Should we consolidate some skills?" is answered with
