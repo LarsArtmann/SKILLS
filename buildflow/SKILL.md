@@ -113,7 +113,7 @@ Whatever the symptom, close the loop (step 7): a confirmed problem ends fixed, f
 ## Anti-patterns
 
 - **Don't run `golangci-lint --fix` directly** to clean a repo: it exits 1 for "issues remain that I cannot fix" (normal, not a crash) and it bypasses BuildFlow's verify step and module fan-out cache isolation. Use `buildflow --fix`.
-- **Don't hand-fix vendorHash** — that is nix-hash-fix's entire job; manual pasting drifts from the lock state the doctor cross-checks.
+- **Don't hand-fix vendorHash** — that is nix-hash-fix's entire job; manual pasting drifts from the lock state the doctor cross-checks. In a project BuildFlow does not cover, the manual fakeHash-then-paste procedure lives in the `nix-private-go-repos` skill.
 - **Don't write lint/format/CI scripts that duplicate steps** BuildFlow already orchestrates — extend coverage instead (see below).
 - **Don't bulk-edit generated/managed configs** (`.golangci.yml`, `.oxlintrc.json`, `dprint.json`, clippy lints) without reviewing what auto-configure would produce — and never fight it by re-adding blocks it deliberately removed without checking `git log -S` first.
 - **Don't trust a green step that scanned zero files** — check the summary's file counts and the "not applicable" section; a tool with no matching inputs is a no-op, not a pass over your code.

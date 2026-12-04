@@ -17,7 +17,7 @@ allowed-tools: bash view edit grep
 
 1. **Run the build command.** If it fails, every build error is a Critical finding.
 
-2. **Run the lint command.** For Go: `golangci-lint run ./...` (or `go vet ./...` as fallback). Map each finding to a severity using the classification in tool-guidance.md.
+2. **Run the lint command.** For Go: `golangci-lint run ./...` (or `go vet ./...` as fallback). In a project with a `.buildflow.yml` (BuildFlow-covered), run plain `buildflow` instead — it is the canonical gate there and already runs the linters; the bare command is for repos BuildFlow does not cover (see the `buildflow` skill). Map each finding to a severity using the classification in tool-guidance.md.
 
 3. **Run the duplicate code finder.**
    - Use `art-dupl --type-aware --sort total-tokens -t 5 --html` for Go

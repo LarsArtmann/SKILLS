@@ -77,6 +77,13 @@ When working on a Go project:
 - All third-party JSON libs (json-iterator, sonic, easyjson, go-json) are superseded by stdlib v2
 - Exception: transitive dependencies from gin/huma are acceptable
 
+### Choosing an HTTP router
+
+- New code → `net/http.ServeMux` (Go 1.22+ method-and-pattern routing) + `huma/v2` through its `humago` adapter
+- `gin` (and with it `humagin`) only in a service that predates the 2026-09-13 rule; port it when you touch the router — it sits on the moderate list in [./references/banned-libraries.md](references/banned-libraries.md)
+- Why this reading (2026-12-04): 23 `humago` imports vs 2 `humagin` across the fleet, and the `go-appkit` preset spine serves plain `net/http`
+- HTTP middleware (CORS, CSRF, rate limit, security headers, recovery, request ID) → `github.com/larsartmann/httputil`, never hand-rolled (the `httputil` skill owns the wiring)
+
 ### Choosing a testing approach
 
 - Behavior specification → Ginkgo/Gomega (BDD); the procedure (suite bootstrap, DescribeTable, Gomega matchers) is the `bdd-testing` skill
@@ -111,7 +118,7 @@ These are the most common violations. For the complete list, load [./references/
 | testify                 | ginkgo/v2 + gomega              |
 | gorm                    | sqlc                            |
 | viper                   | koanf                           |
-| gorilla/mux             | gin                             |
+| gorilla/mux, gin       | `net/http.ServeMux` + `huma/v2` |
 | pkg/errors              | cockroachdb/errors              |
 | logrus/zerolog          | slog + charm.land/log/v2        |
 | go-playground/validator | govalid                         |

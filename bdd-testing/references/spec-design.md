@@ -69,8 +69,9 @@ It("returns ErrNotFound when the user does not exist", func() {
 
 It("wraps the cause when the database fails", func() {
     _, err := store.Get(ctx, "any")
-    var dbErr *DBError
-    Expect(errors.AsType(&dbErr)).To(BeTrue()) // Go 1.26+ generic form
+    dbErr, ok := errors.AsType[*DBError](err) // Go 1.26+ generic form
+    Expect(ok).To(BeTrue())
+    Expect(dbErr).NotTo(BeNil())
 })
 ```
 
@@ -87,11 +88,11 @@ Migration order: highest-churn package first (refactor pain = highest payback).
 
 ## Smells and their redesign
 
-| Smell                                    | Redesign                                            |
-| ---------------------------------------- | --------------------------------------------------- |
-| Spec names need "correctly", "properly"  | Name the observable: "returns grams as an integer"  |
-| Same 10-line setup in many `It`s         | Hoist ONE level; or builder with per-spec delta     |
-| Order-dependent failures (`-p` breaks it)| Shared mutable subject — construct per spec          |
-| `It` body over ~15 lines                 | Extract act into helper, or split the behavior      |
-| Nested Contexts contradict each other    | Condition belongs in `It` phrasing or a new Describe |
-| Specs fail after a pure refactor         | They asserted internals — rewrite from public API   |
+| Smell                                     | Redesign                                             |
+| ----------------------------------------- | ---------------------------------------------------- |
+| Spec names need "correctly", "properly"   | Name the observable: "returns grams as an integer"   |
+| Same 10-line setup in many `It`s          | Hoist ONE level; or builder with per-spec delta      |
+| Order-dependent failures (`-p` breaks it) | Shared mutable subject — construct per spec          |
+| `It` body over ~15 lines                  | Extract act into helper, or split the behavior       |
+| Nested Contexts contradict each other     | Condition belongs in `It` phrasing or a new Describe |
+| Specs fail after a pure refactor          | They asserted internals — rewrite from public API    |

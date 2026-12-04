@@ -11,6 +11,8 @@ The source feedback dated 2026-07-21 reports these flags and behaviors as **"ver
 3. The closest public tool is Go's own `modernize` analyzer (`golang.org/x/tools/gopls/internal/analysis/modernize/cmd/modernize`), which uses a `-fix` flag rather than `lint`/`fix` subcommands and does not have a `--type legacy_as` filter.
 
 > **Update 2026-08-02:** The tool has been renamed to `erraudit` and the `--type-aware` flag is now recommended (it was previously reported as broken). The `--enforce-go-error-family` flag is newly available. Other flag behaviors have not been re-verified against the renamed binary.
+>
+> **Update 2026-12-04** (live `erraudit` binary `94c25a0`): `fix` needs no flag to be type-aware — it is type-aware by design (`--type-aware` exists on `lint` only); the `fix` invocations and the flag table below were corrected to match (TODO T167).
 
 **Treat the pre-2026-08-02 claims as hypotheses to verify against your installed `erraudit` binary.** The verification methodology below (minimal reproduction files, flag isolation, remove-and-restore) is sound and reusable regardless of which specific tool you are testing.
 
@@ -41,11 +43,11 @@ If the binary does not exist publicly, the **methodology** in this file still te
 
 ### Step 1: Run `fix` in dry-run mode
 
-Run in **every directory containing a `go.mod`** — a monorepo may have multiple modules. Always pass `--type-aware`:
+Run in **every directory containing a `go.mod`** — a monorepo may have multiple modules. No flag is needed — `fix` is type-aware by design (`--type-aware` exists on `lint` only; re-verified 2026-12-04):
 
 ```bash
 find . -name go.mod -not -path "*/vendor/*" | while read gomod; do
-  (cd "$(dirname "$gomod")" && GOEXPERIMENT=jsonv2 erraudit fix ./... --type-aware)
+  (cd "$(dirname "$gomod")" && GOEXPERIMENT=jsonv2 erraudit fix ./...)
 done
 ```
 
@@ -55,7 +57,7 @@ This shows a diff of every `errors.As` → `errors.AsType` transformation it WOU
 
 ```bash
 find . -name go.mod -not -path "*/vendor/*" | while read gomod; do
-  (cd "$(dirname "$gomod")" && GOEXPERIMENT=jsonv2 erraudit fix ./... --type-aware --write)
+  (cd "$(dirname "$gomod")" && GOEXPERIMENT=jsonv2 erraudit fix ./... --write)
 done
 ```
 
@@ -118,6 +120,8 @@ This scopes the linter to ONLY `errors.As` findings (the high-precision diagnost
 Every flag below was originally tested on 2026-07-21 against the tool (then called `hierarchical-errors`, now renamed to `erraudit`). Results were obtained by creating a minimal reproduction file and running each flag in isolation. **The original results have not been independently reproduced against the renamed `erraudit` binary** — see the verification status at the top of this file.
 
 > **Update 2026-08-02:** The `--type-aware` flag was previously reported broken but is now recommended — the tool has been updated. The `--enforce-go-error-family` flag is newly available. Other flag behaviors have not been re-verified.
+>
+> **Update 2026-12-04** (live `erraudit` binary `94c25a0`): `--type-aware` exists on `lint` only; `fix` rejects nothing because it never had the flag — it is type-aware by construction. Two `fix` invocations above and the flag table were corrected to match (TODO T167).
 
 > **Update 2026-10-16** (verified against the live `erraudit` binary in `github.com/larsartmann/wise-go`, a real Go SDK repo): three more rows verified — see the "Verified 2026-10-16" rows below. Two placement facts re-confirmed live: `//nolint:legacyerrors` suppresses ONLY when it sits on the `errors.Is` call line itself (trailing); a directive on the line above does NOT suppress. And `--enforce-generic-return` flags every `func (...) error` return (55 findings on that repo: 41 exported client methods + 14 unexported helpers) — treat as a DESIGN review flag, not a cleanup flag; repos that intentionally return the union error surface must decline it wholesale rather than "fix to zero".
 
@@ -125,7 +129,8 @@ Every flag below was originally tested on 2026-07-21 against the tool (then call
 
 | Flag                        | Subcommand  | Behavior                                                                                                                                                                                           | Verified                                                                                             |
 | --------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `--type-aware`              | both        | Uses type information to reduce `errors.Is` false positives on sentinel matches. **Recommended on every invocation (updated 2026-08-02).**                                                         | Updated                                                                                              |
+| `--type-aware`              | lint        | Uses type information to reduce `errors.Is` false positives on sentinel matches. **Recommended on every `lint` invocation (updated 2026-08-02).**                                                  | 2026-12-04 (live binary 94c25a0: absent from `fix --help`, present on `lint`)                        |
+| `--write` (`-w`)            | fix         | Writes the fixes to disk; without it `fix` is a dry-run that only prints the diff                                                                                                                  | 2026-12-04 (live binary 94c25a0)                                                                     |
 | `--type legacy_as`          | `lint`      | Filters to only `errors.As` findings. Exits 0 if none. **Fallback CI filter.**                                                                                                                     | Yes (2026-07-21)                                                                                     |
 | `--enforce-go-error-family` | both        | Optional stricter mode: enforces that all errors belong to a structured error family.                                                                                                              | New (2026-08-02)                                                                                     |
 | `--enforce-coded-errors`    | `lint`      | Enforces coded errors (the go-error-family coded-error contract). Combined with `--type-aware` it is the canonical clean-tree gate in wise-go.                                                     | **Yes (2026-10-16, live binary; exit 0 on the clean tree)**                                          |

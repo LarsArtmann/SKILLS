@@ -554,7 +554,8 @@ declare a patch floor.
 - Bump the root and the nested module in ONE `go get` resolution:
   `go get github.com/org/repo@vX github.com/org/repo/server@vX`
 - Re-check the consumer's `go` directive after the bump; restore a silently
-  lowered one with `go mod edit -go=X.Y.Z`
+  lowered one with `go mod edit -go=X.Y` (major.minor only — a real patch
+  floor belongs in the separate `toolchain go1.26.7` directive, never in `go`)
 - Expect consumer `go mod tidy` to DROP the root require entirely once nothing
   imports root packages — that is the composability win, not drift
 - Verify workspace-repo consumers in BOTH modes: hermetic `GOWORK=off` and

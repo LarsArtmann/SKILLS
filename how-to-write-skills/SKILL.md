@@ -454,7 +454,7 @@ A written skill that is not wired is invisible: on 2026-12-03 `census-digest` ha
 ## Hard-Won Process Lessons
 
 Each of these cost a real session time; all are verified by a status report
-in `docs/status/`. The five below are the most re-hit; the full catalog —
+in `docs/status/`. The six below are the most re-hit; the full catalog —
 grouped by theme (evidence and exit codes, editing, scripts and gates, repo
 environment, extractions, carried rules) — lives in
 [./references/process-lessons.md](./references/process-lessons.md). Load it
@@ -465,6 +465,7 @@ when a session touches its theme.
 - **Run `date` before naming any timestamped file.** A report was named `19-02` on a 22:23 evening (2026-10-08 d4), and after midnight a session's "today" is stale (2026-11-24).
 - **Verify numbers before shipping them, including your own counts.** "7 consumer repos" shipped from `go.mod` greps that never checked `// indirect` (2026-10-08 d5).
 - **Commit multi-file rewrites before the auto-commit daemon's next sweep.** Its timer is minutes; heuristic bundles swallowed three of four intended detailed commits in one sweep segment (2026-11-23 06-09 e7, 06-59 d7; AGENTS §7/§5.12 own the daemon rules).
+- **After correcting a dated claim in a SKILL.md, `rg` the whole skill directory for the superseded wording.** A fix that lands in the entry point and not in the reference that repeats it is a new contradiction (2026-12-03: 3 of 7).
 
 ## Minimal Starter Template
 

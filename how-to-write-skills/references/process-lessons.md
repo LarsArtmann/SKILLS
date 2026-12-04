@@ -119,6 +119,10 @@
   the limit was discovered at save time (2026-11-23 02-36 report, e4);
   linter-building sat at 988/1024 with the next addition already needing a
   prune (2026-10-08 23-18 report, f24).
+- **After correcting a dated claim in a SKILL.md, `rg` the whole skill
+  directory for the superseded wording.** A fix that lands in the entry
+  point and not in the reference that repeats it is a new contradiction
+  (2026-12-03: 3 of 7).
 
 ## Scripts, gates, and validators
 

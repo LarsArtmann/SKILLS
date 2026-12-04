@@ -137,6 +137,8 @@ go-standard = {
 
 For projects not using the `go-standard` module from `github.com/LarsArtmann/go-nix-helpers`:
 
+**Covered by BuildFlow (the project has a `.buildflow.yml`)?** Run `buildflow` instead: its nix-hash-fix step computes and writes `vendorHash`, and pasting a hash by hand is exactly the step it exists to remove (see the `buildflow` skill). The fakeHash-then-paste steps below are the manual path for projects BuildFlow does not cover.
+
 1. Add each private dependency as a flake input with a `github:` URL and `flake = false`.
 2. Import `mkPreparedSource` from `github.com/LarsArtmann/go-nix-helpers` and list the private deps in the `deps` map.
 3. Set `vendorHash` with `pkgs.lib.fakeHash`, run `nix build .#default`, and copy the correct hash from the error.

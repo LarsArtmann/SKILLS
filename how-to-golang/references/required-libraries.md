@@ -6,7 +6,8 @@ Decision guide for WHAT to use. For HOW, read the library docs.
 
 | Category      | Library                                           | Import                                                                                                                                                                                                                        |
 | ------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTTP/API      | Gin + Huma (via humagin)                          | `github.com/gin-gonic/gin` + `github.com/danielgtaylor/huma/v2` + `github.com/danielgtaylor/huma/v2/adapters/humagin`                                                                                                         |
+| HTTP/API      | Huma v2 on `net/http` (`humago` adapter)           | `github.com/danielgtaylor/huma/v2` + `github.com/danielgtaylor/huma/v2/adapters/humago`                                                                                                                                         |
+| HTTP middleware | httputil                                         | `github.com/larsartmann/httputil` — CORS, CSRF, rate limit, security headers, recovery, request ID                                                                                                                             |
 | DI            | samber/do/v2                                      | `github.com/samber/do/v2`                                                                                                                                                                                                     |
 | Config        | Koanf                                             | `github.com/knadh/koanf/v2`                                                                                                                                                                                                   |
 | SQL           | sqlc                                              | `github.com/sqlc-dev/sqlc`                                                                                                                                                                                                    |
@@ -34,6 +35,11 @@ Decision guide for WHAT to use. For HOW, read the library docs.
 | Crypto        | stdlib                                            | `crypto/rand` + `crypto/sha256`                                                                                                                                                                                               |
 | Observability | OpenTelemetry                                     | `go.opentelemetry.io/otel`                                                                                                                                                                                                    |
 | Domain Types  | go-composable-business-types                      | See [./domain-types.md](./domain-types.md)                                                                                                                                                                                    |
+
+HTTP/API rule (settled 2026-12-04, T166): new code is `ServeMux` + `huma/v2` through the
+`humago` adapter. A service that predates the 2026-09-13 ban keeps `gin` and the `humagin`
+adapter until its router is touched — `gin` is on the moderate list in
+[./banned-libraries.md](./banned-libraries.md), so the two files agree.
 
 ## Additional Recommended Libraries
 

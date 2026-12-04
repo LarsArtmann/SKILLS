@@ -89,23 +89,28 @@ var _ = Describe("UserService", func() {
 })
 ```
 
-## HTTP API (Gin + Huma)
+## HTTP API (Huma on `net/http`)
 
 ```go
 import (
-    "github.com/gin-gonic/gin"
+    "net/http"
+
     "github.com/danielgtaylor/huma/v2"
-    "github.com/danielgtaylor/huma/v2/adapters/humagin"
+    "github.com/danielgtaylor/huma/v2/adapters/humago"
 )
 
-router := gin.Default()
-api := humagin.New(router, huma.DefaultConfig("My API", "1.0.0"))
+router := http.NewServeMux()
+api := humago.New(router, huma.DefaultConfig("My API", "1.0.0"))
 
 huma.Register(api, huma.Operation{
     Method: http.MethodPost,
     Path:   "/users",
 }, CreateUserHandler)
 ```
+
+`gin` services that predate the 2026-09-13 rule use the `humagin` adapter on the
+same two calls; the rule and its evidence live in
+[./required-libraries.md](./required-libraries.md) (HTTP/API rule, 2026-12-04).
 
 **Header maps are canonicalized — `Etag`, not `ETag`.** `http.Header.Get/Set`
 canonicalize keys on every access (`textproto.CanonicalMIMEHeaderKey`), so a

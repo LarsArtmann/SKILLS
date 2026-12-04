@@ -13,61 +13,67 @@ Never roll your own auth. Use proven libraries.
 | OAuth2        | golang.org/x/oauth2 | `golang.org/x/oauth2`          |
 | Password hash | argon2 or bcrypt    | `golang.org/x/crypto/argon2`   |
 
-### Auth Middleware (Gin)
+### Auth middleware (`net/http`)
 
 ```go
-func AuthMiddleware(jwtKey func(token string) (Claims, error)) gin.HandlerFunc {
-    return func(c *gin.Context) {
-        token := strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer ")
-        if token == "" {
-            c.AbortWithStatusJSON(401, gin.H{"error": "missing token"})
-            return
-        }
-        claims, err := jwtKey(token)
-        if err != nil {
-            c.AbortWithStatusJSON(401, gin.H{"error": "invalid token"})
-            return
-        }
-        c.Set("claims", claims)
-        c.Next()
+type claimsKey struct{}
+
+// ClaimsFrom reads the claims AuthMiddleware stored on the request context.
+func ClaimsFrom(ctx context.Context) (Claims, bool) {
+    claims, ok := ctx.Value(claimsKey{}).(Claims)
+    return claims, ok
+}
+
+func AuthMiddleware(jwtKey func(token string) (Claims, error)) func(http.Handler) http.Handler {
+    return func(next http.Handler) http.Handler {
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+            token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+            if token == "" {
+                http.Error(w, `{"error":"missing token"}`, http.StatusUnauthorized)
+                return
+            }
+            claims, err := jwtKey(token)
+            if err != nil {
+                http.Error(w, `{"error":"invalid token"}`, http.StatusUnauthorized)
+                return
+            }
+            next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), claimsKey{}, claims)))
+        })
     }
 }
 ```
+
+A `gin` service that predates the ServeMux rule keeps the `gin.HandlerFunc` form of
+the same logic (see the HTTP/API rule in [./required-libraries.md](./required-libraries.md)).
 
 ## Rule 028: API Security
 
 Every API endpoint enforces: rate limiting, input validation, security headers.
 
-### Rate Limiting
+### Rate limiting
 
 ```go
-import "golang.org/x/time/rate"
+import "github.com/larsartmann/httputil"
 
-func RateLimitMiddleware(r *rate.Limiter) gin.HandlerFunc {
-    return func(c *gin.Context) {
-        if !r.Allow() {
-            c.AbortWithStatusJSON(429, gin.H{"error": "rate limit exceeded"})
-            return
-        }
-        c.Next()
-    }
-}
+// Per-client token bucket (100 requests per minute by default): 429 + Retry-After
+// on rejection, idle-key eviction, an optional cap on tracked keys.
+handler := httputil.KeyedRateLimiterMiddleware(httputil.DefaultKeyedRateLimiterConfig())(next)
 ```
 
-### Security Headers
+### Security headers
 
 ```go
-func SecurityHeaders() gin.HandlerFunc {
-    return func(c *gin.Context) {
-        c.Header("X-Content-Type-Options", "nosniff")
-        c.Header("X-Frame-Options", "DENY")
-        c.Header("X-XSS-Protection", "0") // Deprecated; use CSP instead
-        c.Header("Content-Security-Policy", "default-src 'self'")
-        c.Header("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
-        c.Next()
-    }
-}
+import "github.com/larsartmann/httputil"
+
+// Defaults: X-Content-Type-Options, X-Frame-Options=DENY, Referrer-Policy.
+// Set ContentSecurityPolicy and StrictTransportSecurity on the config explicitly.
+handler := httputil.SecurityHeaders(httputil.DefaultSecurityHeadersConfig())(next)
 ```
+
+Do not hand-roll these two: `httputil` ships them as `func(http.Handler) http.Handler`
+(signatures read from the library source 2026-12-04: `ratelimit_keyed.go`, `security.go`).
+Wiring and middleware ordering are the `httputil` skill's job. `golang.org/x/time/rate`
+remains the tool for in-process limits that are not HTTP middleware.
 
 ### Input Validation
 

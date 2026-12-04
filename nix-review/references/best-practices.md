@@ -90,13 +90,14 @@ Based on 126+ projects standardized across 3 sessions. This is the canonical pat
               templ
             ];
             GOWORK = "off";
-            GOPRIVATE = "github.com/larsartmann";
+            # Both casings: the owner's repos use both spellings and GOPRIVATE patterns are case-sensitive (rule from the nix-private-go-repos skill).
+            GOPRIVATE = "github.com/larsartmann/*,github.com/LarsArtmann/*";
           };
 
           devShells.ci = pkgs.mkShellNoCC {
             packages = with pkgs; [ goPkg golangci-lint templ ];
             GOWORK = "off";
-            GOPRIVATE = "github.com/larsartmann";
+            GOPRIVATE = "github.com/larsartmann/*,github.com/LarsArtmann/*";
           };
 
           treefmt.programs = {
@@ -166,7 +167,7 @@ A minimal devShell for CI that excludes interactive tools (gopls, editors) to re
 devShells.ci = pkgs.mkShellNoCC {
   packages = with pkgs; [ goPkg golangci-lint templ ];
   GOWORK = "off";
-  GOPRIVATE = "github.com/larsartmann";
+  GOPRIVATE = "github.com/larsartmann/*,github.com/LarsArtmann/*";
 };
 ```
 
@@ -623,7 +624,7 @@ devShells.full = pkgs.mkShellNoCC {
 devShells.ci = pkgs.mkShellNoCC {
   packages = with pkgs; [ goPkg golangci-lint templ ];
   GOWORK = "off";
-  GOPRIVATE = "github.com/larsartmann";
+  GOPRIVATE = "github.com/larsartmann/*,github.com/LarsArtmann/*";
 };
 ```
 

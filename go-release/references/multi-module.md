@@ -244,7 +244,10 @@ DB hiccup should never read as a release failure — that's a proxy-side
 symptom, not a bad tag).
 
 If any `go get` fails with `unknown revision 000000000000`, a sub-module go.mod has a
-`replace` directive that wasn't caught in Step 2. Fix it, amend, re-tag, re-push.
+`replace` directive that wasn't caught in Step 2. Fix the directive, commit, and cut the
+NEXT version — a tag the module proxy has fetched is immutable, so a deleted-and-recreated
+tag reads as `unknown revision 000000000000` to anyone who cached the old one (SKILL.md:
+never a re-tag; see quick-reference.md).
 
 ---
 
