@@ -122,6 +122,8 @@ gh search prs --repo OWNER/REPO --state closed "keyword"
 
 Check the current source on `master` — the feature may have been added since you last checked.
 
+A queued "file an upstream issue" TODO row expires: re-run this search when the row is EXECUTED, not when it was written. Upstream moves on its own schedule — the sibling-dependency finding rowed on 2026-11-16 was already fixed upstream by the time it was executed on 2026-12-04 (mattpocock/skills#1012 landed a Prerequisites section on the skill's docs page). When a canonical issue exists, contribute the delta as a comment there instead of filing a new one.
+
 ## 5. Only Then Draft
 
 If all five gates pass, draft the issue with:

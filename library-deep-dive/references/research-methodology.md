@@ -312,31 +312,13 @@ builds non-interactive tools.
 
 ### Adoption Score (0–100)
 
-Weight findings by impact, not count. A library with 50 convenience helpers that go
-unused should not score worse than one where a single critical performance feature
-is missed.
-
-Suggested weighting:
-
-| Component                                           | Weight | Rationale                                |
-| --------------------------------------------------- | ------ | ---------------------------------------- |
-| Critical features (core API, performance, security) | 40%    | These matter most                        |
-| Advanced features (high-value missed opportunities) | 25%    | Differentiates "using" from "leveraging" |
-| Configuration optimization                          | 15%    | Defaults are often suboptimal            |
-| Best-practice adherence (no anti-patterns)          | 10%    | Correctness check                        |
-| Version currency                                    | 10%    | Stale = missing everything new           |
-
-Score each component as a percentage (leveraged / applicable), then apply weights.
-
-### Interpretation
-
-| Score  | Meaning                                                                |
-| ------ | ---------------------------------------------------------------------- |
-| 90–100 | **Maximized** — extracting nearly all value; minor tuning only         |
-| 75–89  | **Strong** — solid adoption with a few high-value gaps                 |
-| 60–74  | **Moderate** — using the basics well but missing significant value     |
-| 40–59  | **Surface-level** — barely scratching the surface; major opportunities |
-| 0–39   | **Token adoption** — the library is present but almost entirely unused |
+One owner: the derived row-count rubric, its inputs and its bands live in the
+skill entry point ([../SKILL.md](../SKILL.md), Phase 4 "Scoring rubric") —
+`score = round(100 × Σ row scores / A)` over the applicable capability rows.
+Do not rebuild a weighted judgement here: the 40/25/15/10/10 component model
+this file carried until 2026-12-04 was the pre-rubric version and disagreed
+with the entry point on both the formula and the bands (T170). Impact is not
+lost — it drives the ranking below.
 
 ### Top Opportunities Ranking
 

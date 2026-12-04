@@ -51,6 +51,8 @@ Destination: `docs/architecture-understanding/YYYY-MM-DD_HH-mm_<slug>-deepening.
 
 Follow the kit's series discipline: list the target directory, skim the most recent 1-3 reports (TOC + findings), and splice a body fragment — never transcribe CSS ([Splice Workflow](./assets/html-report-kit/references/html-output-guide.md#splice-workflow)).
 
+Assemble, then verify: after the report is assembled from the kit template, grep the output for the template's structural tokens — the `<main class="main">` report landmark, the `<aside class="sidebar" data-nav>` nav container, the `--surface` and `--accent` token names, and the scrollspy `<script>` tag — before calling it done. A missing token means the shell was hand-typed instead of taken from the template; fix by re-splicing ([splice-report.sh](./assets/html-report-kit/assets/splice-report.sh)), not by patching.
+
 - Template: [./assets/html-report-kit/assets/report-template-editorial.html](./assets/html-report-kit/assets/report-template-editorial.html) (the editorial-light variant; a brief reads better on paper stock than on a dashboard ground)
 - Design spec: [./assets/html-report-kit/references/html-output-guide.md](./assets/html-report-kit/references/html-output-guide.md)
 

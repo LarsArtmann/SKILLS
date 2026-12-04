@@ -65,6 +65,23 @@ Rules:
   harvested on 2026-12-03 reported DRIFT and the stamp had to be cleared
   (`--clear-stamp`). Either land the rows unformatted and format them with a
   later batch, or format a scratch copy first and pre-flight that text.
+  Procedure consequences (the matcher constants behind them live in
+  [the battery](../SKILL.md#the-battery) section of the SKILL.md body):
+  - The pre-flight judges token FREQUENCY, not meaning: a token that
+    appears on enough living lines goes generic and drops out, so an old
+    item whose only distinctive tokens go generic flips to DRIFT — reword
+    the candidate, never the old item (2026-12-04: the tokens `class`,
+    `file` and `fold` inside "scaffold" in a candidate row flipped a
+    historical item to DRIFT; rewording the candidate fixed it).
+  - Every harvested §f item needs at least one token unique to it — a row
+    ID minted at harvest time is the reliable one.
+  - Tokens must share one physical line: a wrapped table row is one line
+    only because dprint keeps it on one line.
+  - Questions are not tasks: they go to section g of the report and to
+    ROADMAP "Open questions", never to TODO_LIST.
+  - `docs-gates freshness . --pre-flight --replace="OLD LINE"` was rejected
+    for a row ID and for a line substring in two tests on 2026-12-03 —
+    pass the full old line.
 
 ## Anti-patterns (not already stated in the body)
 

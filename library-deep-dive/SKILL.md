@@ -119,7 +119,7 @@ Every "Partially Used", "Missed Opportunity", and "Misused" finding must include
 
 Synthesize the gap analysis into an actionable assessment.
 
-1. **Adoption Score** (0–100): weighted by impact, not just count. A missed performance feature weighs more than an unused convenience helper.
+1. **Adoption Score** (0–100): the share of applicable capability rows the project leverages — derived from the rubric below, never judged. Impact is deliberately not folded into the score; it ranks the opportunities in step 3, so a missed critical feature tops the action list while the score stays re-derivable.
 2. **Version Currency**: Is the project on the latest? How many minor/major versions behind? What notable features are in the gap?
 3. **Top Opportunities**: Rank all findings by (impact × ease) — the Pareto set that delivers the most value for the least effort.
 4. **Risk Assessment**: Are any usages actively dangerous (deprecated APIs, known security issues, footguns)?
@@ -158,6 +158,7 @@ Use `date` CLI for the filename date. Use kebab-case for the library name.
 After the report, consider which related skills add value:
 
 - If the library is Go and the project needs better type safety around it → `data-model-review`
+- If the library is `samber/do` (or the project wires it) → `samber-do-best-practices`, which owns the DO-1…DO-6 anti-pattern audit
 - If the project's foundation was never deliberately selected (dependencies accumulated ad-hoc, no STACK.md) → `stack-selection` — the inception counterpart of this audit: it selects the foundation before adoption, this skill audits utilization after
 - If hand-rolled code duplicates library functionality → `deduplicate-code`
 - If the codebase needs a broader quality pass → `code-quality-scan` or `full-code-review`

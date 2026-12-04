@@ -1,13 +1,6 @@
 // source: how-to-golang/references//home/lars/projects/SKILLS/how-to-golang/references/security block #2
-import "golang.org/x/time/rate"
+import "github.com/larsartmann/httputil"
 
-func RateLimitMiddleware(r *rate.Limiter) gin.HandlerFunc {
-    return func(c *gin.Context) {
-        if !r.Allow() {
-            c.AbortWithStatusJSON(429, gin.H{"error": "rate limit exceeded"})
-            return
-        }
-        c.Next()
-    }
-}
-
+// Per-client token bucket (100 requests per minute by default): 429 + Retry-After
+// on rejection, idle-key eviction, an optional cap on tracked keys.
+handler := httputil.KeyedRateLimiterMiddleware(httputil.DefaultKeyedRateLimiterConfig())(next)

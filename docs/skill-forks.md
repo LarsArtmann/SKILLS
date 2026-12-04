@@ -245,8 +245,8 @@ three gaps, in full detail:
   unverified/secondary marker; `voice-and-gates.md` carries the
   unverified-number ledger (HubSpot "+202%", Crazy Egg "+64%", Basecamp
   "60 seconds", Spiegel "270%") and page-anatomy.md owns the corrected CTA
-  myth (the circulating "+68%" is wrong; the archived ContentVerve primary
-  says +213.16%).
+  myth (the circulating "+68%" is wrong; the corrected figure and its
+  provenance live there).
 - **copywriting (third-party, `coreyhaines31/marketingskills`)**: its
   "Related Skills" section points at six siblings that are NOT installed
   (`copy-editing`, `cro`, `emails`, `popups`, `ab-testing`, `offers`). Decided
