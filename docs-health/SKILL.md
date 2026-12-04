@@ -185,7 +185,7 @@ pre-flighted command (dry-run default).
 
 _The primary mode for most runs._ Status reports capture what a session did AND what should happen next. The "next" part is forward-looking intent. If it lives only in the timestamped report, it is lost — subsequent sessions never read old reports as a backlog source.
 
-1. **Select reports.** Most recent 1–3 in `docs/status/`. Go further back only if sparse. Reading all 100+ historical reports produces duplication, not coverage. Never descend into `archived/` subdirectories — those reports are fully resolved and hold zero open items (see "The documentation model"). A report the user or its producing skill names explicitly is a source even outside that scan — e.g. a fleet census report under `docs/research/` (the `census-digest` skill writes it as HTML, so read its recommendations and hygiene sections directly instead of waiting for it to appear under `docs/status/`).
+1. **Select reports.** Most recent 1–3 in `docs/status/`. Go further back only if sparse. Reading all 100+ historical reports produces duplication, not coverage. Never descend into `archived/` subdirectories — those reports are fully resolved and hold zero open items (see "The documentation model").
 2. **Extract forward-looking items.** "Next tasks" / "Top N", "partially done" with open work, actionable "improvements."
    - **Drop resolved items.** If a report carries `done at` / `Won't implement` markers (from ANNOTATE), those are closed — route to CHANGELOG (if missing), never TODO_LIST. Harvest only items with NO marker.
    - **Questions are not tasks.** Unresolved questions route to the user or ROADMAP "Open questions", never TODO_LIST.
