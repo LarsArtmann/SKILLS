@@ -1,8 +1,8 @@
 # D2 Syntax Cheat Sheet
 
 > Loaded on demand by `architecture-visualization/SKILL.md`. Every snippet on
-> this page was rendered with the local `d2` binary (v0.8.x, ELK engine) on
-> 2026-09-08 — if it is here, it compiles.
+> this page was rendered with the local `d2` binary (v0.9.0, ELK engine,
+> verified 2026-12-04) — if it is here, it compiles.
 
 ## Verify before you draw
 
@@ -74,8 +74,8 @@ boundaries (e.g. dashed for the "proposed" box in an improved-state diagram:
 
 - Default (dagre) is fine for small graphs and renders fastest.
 - `--layout=elk` for large architectures — better automatic positioning of
-  dense graphs (verified: both engines compiled the sample above on 0.8.x;
-  ELK is bundled, no separate install).
+  dense graphs (verified: both engines compiled the sample above on
+  v0.9.0, 2026-12-04; ELK is bundled, no separate install).
 - `--watch` for live iteration while authoring (opens a browser — avoid in
   headless agent sessions; just re-render the file instead).
 
