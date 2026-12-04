@@ -90,7 +90,7 @@ Pattern across d2–d7: **recall without execution** — the rules existed, I ev
 18. ~~`how-to-write-skills.md` location decision (§5.6, pre-existing)~~ done (routed — ROADMAP Open Questions (how-to-write-skills location, pre-existing))
 19. `website-launch` 803-line trim (allowlisted WARN) **→ routed to TODO_LIST 2026-11-10**
 20. Verify updated HeyGen suite (11 skills) still behaves in a real composition — outside this repo's gates **→ routed to TODO_LIST 2026-11-10**
-21. Consider feedback file for "review-time-caught defects" (d5/d6 class) — or fold into e1/e3 which already encode it **→ routed to TODO_LIST 2026-11-10**
+21. Consider feedback file for "review-time-caught defects" (d5/d6 class) — or fold into e1/e3 which already encode it **→ routed to TODO_LIST 2026-11-10 (T111)**
 22. Mac-side skills story (feeds from g3): document whatever the answer is in §5.10 **→ routed to ROADMAP 2026-11-10**
 
 ## g) QUESTIONS I CANNOT ANSWER MYSELF
