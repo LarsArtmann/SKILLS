@@ -13,23 +13,23 @@ its own); this report file is written after that commit.
 
 **Verified this session (command → result):**
 
-| Claim | Evidence |
-| ----- | -------- |
-| Structural gate green before and after | `scripts/check-skills.sh` → exit 0 (start, and again 21:07); `--selftest` → exit 0 (3/3, start only) |
-| Trigger reports healthy | `--triggers`: offer-page 15 markers STRONG (desc 732), first-customers 18 markers STRONG (desc 973 after the boundary clause) |
-| offer-page trigger battery 20/20 | 20 fresh `crush run -m zai/glm-5.3-flash` sessions, one per query; record with verbatim answers persisted at `offer-page/evals/trigger-eval-2026-11-29.md` |
-| first-customers trigger battery, three runs | run 1 (old description) 17/20 strict; run 2 (boundary clause mid-description) 18/20; run 3 spot check after moving the clause last: 5/5 (q14, q20, q19, q01, q05). Runs 1–2 raw outputs and all of run 3 lived only in `/tmp` — see d2 |
-| Pinned claims re-verified against raw page bytes | 57 claim checks: three read-only subagents fetched raw HTML with python urllib and grepped it; every finding I encoded was re-grepped by me from their saved files before writing; Lindgaard DOI read from Crossref JSON directly |
-| Lemon Squeezy closed to new sign-ups | banner text on the live pricing page and 2026-update page: "no longer accepting new sign-ups and will shut down on March 31, 2027"; body: "we've closed new store sign-ups" |
-| Lemon Squeezy MoR page is dead | `<title>Not Found…`, HTTP 404; absent from sitemap |
-| Indie Hackers article does not say what the skill claimed | raw page: 0 hits for "warm network", "launch spike", "first 10 paying"; ranked list starts "1. SEO (After Succeeding With Another Acquisition Channel)" |
-| ProductLed benchmark page is a 2025 update | meta description "The latest 2025 PLG benchmarks from 600+ SaaS companies", dateModified 2025-02-06; "average free-to-paid conversion across models is about 9%" |
-| 40-60% never-return figure source | Product-Led Playbook ch. 5: "Forty to 60% of users who sign up for your product never return." |
-| Onboarding page rewritten | title "SaaS Onboarding Best Practices: Process + Checklist", dateModified 2026-11-17; 0 hits for "85%", 0 for "teardown" |
-| Stripe Managed Payments facts | docs.stripe.com: "Managed Payments is the Stripe merchant of record solution…"; "Stripe determines access to Managed Payments based on an eligibility review…"; all 27 EU codes present on the eligibility page; no fee published |
-| Paddle / Gumroad | Paddle "5% + 50¢" per checkout transaction, self-serve signup; Gumroad "10% + 50¢ direct, 30% via Discover", merchant of record |
-| Doctrine-eval harness works | `scripts/run-eval.sh … --old-skill 226f1e1` → exit 0; offer-page eval-1 three paired runs on disk, all six arms exit 0 (207–373 s each) |
-| ROADMAP bullets landed byte-exact | `docs-gates freshness . --pre-flight` SAFE; `--land-parity` OK (10 lines) |
+| Claim                                                     | Evidence                                                                                                                                                                                                                               |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Structural gate green before and after                    | `scripts/check-skills.sh` → exit 0 (start, and again 21:07); `--selftest` → exit 0 (3/3, start only)                                                                                                                                   |
+| Trigger reports healthy                                   | `--triggers`: offer-page 15 markers STRONG (desc 732), first-customers 18 markers STRONG (desc 973 after the boundary clause)                                                                                                          |
+| offer-page trigger battery 20/20                          | 20 fresh `crush run -m zai/glm-5.3-flash` sessions, one per query; record with verbatim answers persisted at `offer-page/evals/trigger-eval-2026-11-29.md`                                                                             |
+| first-customers trigger battery, three runs               | run 1 (old description) 17/20 strict; run 2 (boundary clause mid-description) 18/20; run 3 spot check after moving the clause last: 5/5 (q14, q20, q19, q01, q05). Runs 1–2 raw outputs and all of run 3 lived only in `/tmp` — see d2 |
+| Pinned claims re-verified against raw page bytes          | 57 claim checks: three read-only subagents fetched raw HTML with python urllib and grepped it; every finding I encoded was re-grepped by me from their saved files before writing; Lindgaard DOI read from Crossref JSON directly      |
+| Lemon Squeezy closed to new sign-ups                      | banner text on the live pricing page and 2026-update page: "no longer accepting new sign-ups and will shut down on March 31, 2027"; body: "we've closed new store sign-ups"                                                            |
+| Lemon Squeezy MoR page is dead                            | `<title>Not Found…`, HTTP 404; absent from sitemap                                                                                                                                                                                     |
+| Indie Hackers article does not say what the skill claimed | raw page: 0 hits for "warm network", "launch spike", "first 10 paying"; ranked list starts "1. SEO (After Succeeding With Another Acquisition Channel)"                                                                                |
+| ProductLed benchmark page is a 2025 update                | meta description "The latest 2025 PLG benchmarks from 600+ SaaS companies", dateModified 2025-02-06; "average free-to-paid conversion across models is about 9%"                                                                       |
+| 40-60% never-return figure source                         | Product-Led Playbook ch. 5: "Forty to 60% of users who sign up for your product never return."                                                                                                                                         |
+| Onboarding page rewritten                                 | title "SaaS Onboarding Best Practices: Process + Checklist", dateModified 2026-11-17; 0 hits for "85%", 0 for "teardown"                                                                                                               |
+| Stripe Managed Payments facts                             | docs.stripe.com: "Managed Payments is the Stripe merchant of record solution…"; "Stripe determines access to Managed Payments based on an eligibility review…"; all 27 EU codes present on the eligibility page; no fee published      |
+| Paddle / Gumroad                                          | Paddle "5% + 50¢" per checkout transaction, self-serve signup; Gumroad "10% + 50¢ direct, 30% via Discover", merchant of record                                                                                                        |
+| Doctrine-eval harness works                               | `scripts/run-eval.sh … --old-skill 226f1e1` → exit 0; offer-page eval-1 three paired runs on disk, all six arms exit 0 (207–373 s each)                                                                                                |
+| ROADMAP bullets landed byte-exact                         | `docs-gates freshness . --pre-flight` SAFE; `--land-parity` OK (10 lines)                                                                                                                                                              |
 
 **NOT verified, and why:**
 
