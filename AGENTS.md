@@ -364,7 +364,14 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   19-35-line helper blocks (b64url/rfc2047/http plumbing): the scripts are
   DELIBERATELY standalone because the export path copies one script alone
   to `/tmp` for the `sudo -u inboxclean` run — a sourced common file would
-  dangle at exactly that call site. Both stay advisory noise by design;
+  dangle at exactly that call site. These 3 are warnings (BuildFlow makes
+  only 50+-line clones errors); the 26 duplicate-clone ERRORS
+  `buildflow -s jscpd` raised on 2026-12-04 were the kit's
+  `check-report-citations.sh` and `splice-report.sh` in the 13 vendored
+  copies, and `.jscpd.json` ignores `**/assets/html-report-kit/**`
+  because those copies are build artifacts of `scripts/sync-html-kit.sh`,
+  byte-identical to the canonical kit, which stays fully checked. Both
+  stay advisory noise by design;
   treat count GROWTH as new damage, the counts themselves as pinned.
 * `docs-health/assets/annotate.go self-test` runs the ported
   marker/guard/prose assertions; `docs-health/assets/annotate-status-items_test.sh`

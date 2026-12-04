@@ -126,6 +126,7 @@ the scaffold's CSP header is stale until identity settles).
 ### T59 — skill slim (in flight, uncommitted tail)
 
 Done:
+
 - **SKILL.md (840→862 lines):** frontmatter description/tags → Go SSG
   template pattern (legacy-Astro maintenance trigger kept); intro notes the
   2026-10-27 decision and the no-new-Astro-sites rule; Environment section
@@ -167,6 +168,7 @@ Done:
   note, absorbed-references list).
 
 Missing (T59 tail):
+
 1. `scripts/check-skills.sh` + `--selftest` NOT yet run after the slim
    (link-lint, signal, structure over the edited skill).
 2. `evals/` re-run (T59 row requires it: trigger eval battery — the
@@ -281,6 +283,7 @@ No irreversible damage. The daemon heuristic-committed mid-work twice
 ## f) NEXT — up to 40 queued items
 
 **T59 tail (do first):**
+
 1. Run `scripts/check-skills.sh` (quote exit code) + `--selftest` after the slim.
 2. ~~Re-run `website-launch/evals/` battery (description changed materially).~~ done — run record `website-launch/evals/iteration-2/README.md` (commit `2b7b78b`, 2026-11-23): the iteration-1 battery, the only one `evals/` held at report time, was re-run post-slim with 3 fresh subagents, 20/20 assertions PASS; the separate 20-query `trigger-eval.json` battery (authored 2026-11-24) is still unrun under T158
 3. Fix common-pitfalls.md duplicate numbering (31/32/33 ×2).
