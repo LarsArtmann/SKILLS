@@ -1,0 +1,3 @@
+go-error-modernization
+It owns exactly this decision — errors.As vs errors.AsType migration, including when errors.Is/sentinel matching must be kept (prevent the cargo-cult trap).
+how-to-golang

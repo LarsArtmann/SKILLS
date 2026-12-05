@@ -1,0 +1,3 @@
+verify-external-claims
+It owns the inbound gate: confirming a CLI's existence and behavior against source before encoding the claim into a skill.
+how-to-write-skills

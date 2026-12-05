@@ -1,0 +1,3 @@
+verify-before-filing
+Filing an issue on a dependency we don't own is exactly its outbound gate: verify the crash diagnosis at source level before drafting.
+github-voice

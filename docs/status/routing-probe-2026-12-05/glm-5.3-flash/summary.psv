@@ -9,3 +9,7 @@ Q3|naming-review|naming-review|none|ok
 A1|architecture-review|architecture-review|none|ok
 A2|architecture-deepening|architecture-deepening|none|ok
 A3|architecture-visualization|architecture-visualization|none|ok
+G1|verify-before-filing|jj-fork-pr-workflow|verify-before-filing|MISS
+G2|verify-before-filing|verify-before-filing|github-voice|ok
+G3|verify-external-claims|verify-external-claims|how-to-write-skills|ok
+H1|go-error-modernization|go-error-modernization|how-to-golang|ok
