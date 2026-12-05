@@ -1,0 +1,3 @@
+samber-do-best-practices
+The request asks for a correctness audit of samber/do usage, which this skill owns (DO-1→DO-6 anti-pattern rules, canonical patterns, wiring/lifecycle review).
+library-deep-dive

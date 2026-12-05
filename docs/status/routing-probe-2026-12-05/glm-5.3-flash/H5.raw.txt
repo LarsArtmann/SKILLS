@@ -1,0 +1,3 @@
+stack-selection
+"review our Go stack decisions" matches its trigger for re-aligning or auditing a project's chosen foundation and emitting/updating a STACK.md decision record.
+how-to-golang

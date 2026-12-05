@@ -1,0 +1,3 @@
+docs-health
+The request matches its ANNOTATE mode exactly: "update or annotate old status reports, mark old reports as done, bring old audits up to date" (resolves items with inline verdicts, archives fully-resolved reports).
+none

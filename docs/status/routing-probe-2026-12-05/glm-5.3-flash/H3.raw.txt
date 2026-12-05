@@ -1,0 +1,3 @@
+bdd-testing
+Matches directly: "write BDD tests" triggers it (Ginkgo/Gomega, Describe/It structure, spec suite setup).
+how-to-golang
