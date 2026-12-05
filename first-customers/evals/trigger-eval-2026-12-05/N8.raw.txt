@@ -1,0 +1,3 @@
+website-launch
+The request is to create a project documentation site and deploy it to Firebase Hosting with a custom domain, which this skill owns; note that it treats new sites as a Go + templ SSG and legacy Astro sites as maintenance-only, so Astro Starlight for a new site conflicts with its stated doctrine.
+modern-web-guidance

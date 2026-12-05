@@ -1172,14 +1172,13 @@ fi
 # only. Pairing follows CommonMark rather than counting lines: a fence closes
 # only on the same character, at least as long, with nothing but whitespace
 # after it, so a ``` inside a ```` block is content. The heading rule fires
-# only inside a bare fence: that is the incident class (the stray fence had no
-# info string), while headings inside a labeled block are nearly always example
-# content (a SKILL.md template in a yaml fence, a console block that cats a
-# markdown file, a tag message inside a bash block). Vendored
-# assets/html-report-kit/ copies are skipped: byte-identical build artifacts of
-# the canonical kit, which is scanned itself (13 copies would only multiply a
-# finding). evals/ outputs are skipped too: frozen session evidence, not
-# authored skill text.
+# only inside a bare fence (the incident class: the stray fence had no info
+# string); headings in a labeled block are nearly always example content (a
+# SKILL.md template in a yaml fence, a console block that cats a markdown file,
+# a tag message inside a bash block). Vendored assets/html-report-kit/ copies
+# are skipped: byte-identical build artifacts of the canonical kit, which is
+# scanned itself (13 copies would only multiply a finding). evals/ outputs
+# are skipped too: frozen session evidence, not authored skill text.
 # fence_scan FILE: print one FAIL line per finding, then one Fix line; empty
 # output means the file is clean. Findings: a fence still open at end of file
 # (reported at its opening line) and an ATX heading inside a bare fence

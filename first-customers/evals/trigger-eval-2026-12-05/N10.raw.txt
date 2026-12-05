@@ -1,0 +1,3 @@
+first-customers
+Churn triage at hundreds of customers is outside first-customers' scope (it owns the 0-to-1 acquisition loop), but its description is the only trigger match for "nobody buys / not converting / funnel diagnosis", so loading it confirms the handoff boundary before answering.
+none

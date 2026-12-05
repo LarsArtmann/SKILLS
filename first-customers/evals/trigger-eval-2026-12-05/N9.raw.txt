@@ -1,0 +1,3 @@
+product-launch-video
+The request is a short promo video for an app launch featuring the product UI and a voiceover, which is exactly what this skill covers (commercial product promo from a URL or brief).
+media-use
