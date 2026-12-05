@@ -1,0 +1,21 @@
+id	expect	query
+P1	website-launch	I want a docs site for my Go library go-etag. set it up on a subdomain of lars.software
+P2	website-launch	scaffold a website for my new project from the Go template, then deploy it to firebase hosting
+P3	website-launch	websitelaunch doctor says my templ version is off. how do I get the scaffold passing check?
+P4	website-launch	set up firebase hosting and DNS for a custom domain for my project site, SSL keeps failing
+P5	website-launch	rewrite the README of my library so it sells the project before launch
+P6	website-launch	launch my CLI tool's website and make the launch sell the project with a demo video
+P7	website-launch	I forked the website template. how do I adapt the identity block and regenerate the goldens?
+P8	website-launch	point docs.mysite.dev at my firebase-hosted docs and get the certificate working
+P9	website-launch	one of my old astro docs sites needs a maintenance pass, lastUpdated is broken on it
+P10	website-launch	public presence overhaul for go-filewatcher: site, GitHub repo metadata, docs
+N1	!website-launch	the hero of my landing page looks generic. give it a distinctive type system and palette
+N2	!website-launch	make a 30 second promo video for my SaaS launch
+N3	!website-launch	rewrite the copy on my pricing page so it converts better
+N4	!website-launch	deploy my Next.js app to Vercel with preview deployments
+N5	!website-launch	my flake.nix vendorHash is stale and the nix build fails
+N6	!website-launch	plan a product hunt launch for my task automation tool next tuesday
+N7	!website-launch	are my FEATURES.md and TODO_LIST.md still accurate? audit the docs
+N8	!website-launch	nobody buys from my sales page. tear it down and tell me what to remove
+N9	!website-launch	cut a new release of my Go module and update the changelog
+N10	!website-launch	fix the typos and broken links in my README

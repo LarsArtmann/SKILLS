@@ -29,7 +29,11 @@ map to review items, exit 2 means the foundation was never declared).
 
 ## Planning Phase
 
-1. Before you start, make sure our repo/git is clean. Run `git status`, then commit any pending work with a very detailed message.
+1. Before you start, run `git status`. If the tree is dirty, the review must not silently
+   absorb or commit someone else's work: commit pending work ONLY when the repo's commit
+   policy (its `AGENTS.md`) or the user asks the session to commit, with a VERY DETAILED
+   commit message; otherwise note the dirty paths in the report and review the working tree
+   as it is.
 
 2. **Delegate planning to the `pareto-planning` skill.** Do not re-implement Pareto
    breakdown, task splitting, or the D2 execution graph here — that duplication is a
@@ -81,8 +85,22 @@ visual treatment.
 
 ## Git Workflow
 
-- Before starting: run `git status`, then commit any pending work with a very detailed message.
-- After each significant change: run `git status`, then commit with a very detailed message.
+- Before starting: run `git status`. If the tree is dirty, the review must not silently
+  absorb or commit someone else's work: commit pending work ONLY when the repo's commit
+  policy (its `AGENTS.md`) or the user asks the session to commit, with a VERY DETAILED
+  commit message; otherwise note the dirty paths in the report and review the working tree
+  as it is.
+- After each significant change: run `git status` to verify what changed, then check the
+  repo's commit policy — its `AGENTS.md` or the user's instruction. Commit policy is a
+  property of the repo under review, not of this skill: some repos' `AGENTS.md` tells
+  sessions to commit their own artifacts, many rely on an auto-commit daemon, and a session
+  must never create a commit the repo's rules did not ask for.
+  - When that policy or the user asks the session to commit, commit the review's own
+    changes (report, TODOs, on-the-spot fixes) with a VERY DETAILED commit message.
+  - Otherwise leave them in the working tree (staged or unstaged as the repo expects) for
+    the user or the repo's auto-commit mechanism.
+  - Work that was already pending when the review started follows the same policy — it is
+    never swept into the review's commit silently.
 - Do not push unless the user explicitly requests it.
 - WAIT FOR FURTHER INSTRUCTIONS!
 
