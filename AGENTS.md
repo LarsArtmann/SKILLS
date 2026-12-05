@@ -293,11 +293,9 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   Python is not gone: `scripts/check-skill-links.sh` and
   `scripts/site-dod-check.sh` embed `python3` heredocs (need `python3` on
   PATH), and `gmail-drafts/scripts/gmail_drafts_backoff.py` is tracked
-  (since 2026-11-12), so `ruff-check-fix` scans again (5 findings on
-  2026-12-05; the `[Rejection:tool.not_applicable]` state is over).
-  Conversion was verified equivalence-style: old Python vs new Go/shell
-  ran side-by-side on fixtures and the real corpus (byte-identical
-  markdown corpus, semantically identical JSON).
+  (since 2026-11-12), so `ruff-check-fix` scans again (5 findings,
+  2026-12-05). The conversion was verified equivalence-style (old and new
+  ran side-by-side on fixtures and the real corpus).
 * linter-building eval fixtures are real Go modules under
   `linter-building/evals/*/fixture/`: keep their `go.mod` module paths
   dotted (`example.com/fixture/tiny` — gomod-check rejects dotless paths)
@@ -322,10 +320,9 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
 * `dprint-format` ran SKIPPED in `.buildflow.yml` 2026-11-15 → 2026-12-05:
   BuildFlow then staged the repo WITHOUT its config files
   (`format_roundtrip.go`), so the step formatted on an exclude-less config
-  and rewrote frozen eval artifacts (`**/outputs/**`, `*-workspace/`; seen
-  4×, twice laundered into history by the daemon, restored `5e585c4`,
-  `7ce09d9`) and crashed on tables nested in list items in archived
-  reports. Skip LIFTED (T205): BuildFlow 478945b stages the config, a
+  and rewrote frozen eval artifacts (seen 4× on 2026-11-15, twice laundered
+  by the daemon and restored) and crashed on tables nested in list items in
+  archived reports. Skip LIFTED (T205): BuildFlow 478945b stages the config, a
   clone rehearsal changed 0 files, every live file is dprint-clean. The
   `dprint.json` excludes ARE the frozen/live boundary (archived reports,
   `CHANGELOG.md`, eval run/workdir/probe/record/fixture evidence, gate-test
@@ -333,15 +330,16 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   dprint closes the check-20 fixture's deliberate stray fence and shifts
   its pinned lines (2 FAILs became 1, reproduced 2026-12-05). Format new
   live files when written (`dprint fmt <files>` from the repo root). In
-  dprint-managed markdown no wrapped line may start with `+` or `>`
-  (dprint reads a bullet or a blockquote and rewrites the paragraph), and
-  whitespace-exact strings belong in code fences or script headers, never
-  in inline code (leading spaces are stripped). The local pre-commit hook
+  dprint-managed markdown no wrapped line may start with a plus or a
+  greater-than sign followed by a space (dprint reads a bullet or a
+  blockquote and rewrites the paragraph), and whitespace-exact strings
+  belong in code fences or script headers, never in inline code (dprint
+  strips the spaces inside the backticks). The local pre-commit hook
   carries a frozen-evidence guard that fails any commit staging a file
   under an eval `outputs/` dir without `FROZEN_OK=1` (validated both
   directions 2026-11-15; hook is local-only — recreate it after fresh
-  clones, see the hook file header; it covers only agent/human commits —
-  the daemon bypasses hooks entirely, §5.12).
+  clones, see the hook file header; it covers only agent/human commits,
+  §5.12).
 * **Round 5 (2026-11-22) root-caused: the corruptor was `tailwind-build`,
   not dprint.** With dprint-format skipped, a pipeline run still rewrote
   four frozen design-to-code eval css files — `tailwind-build` regenerates

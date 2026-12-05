@@ -689,18 +689,31 @@ assets/splice-report.sh --extract assets/report-template.html > body.html
 
 # 2. Edit the fragment: top-bar (or drop it), sidebar TOC, <main> content, footer
 
-# 3. Splice it into the untouched shell
-assets/splice-report.sh assets/report-template.html docs/<category>/<date>_<slug>.html body.html
+# 3. Splice it into the untouched shell — with the title: the shell's placeholder
+#    <title>Report Title</title> sits above the span, so the fragment never reaches it
+assets/splice-report.sh assets/report-template.html docs/<category>/<date>_<slug>.html body.html \
+  --title "<document title>"
 
 # 4. Assemble, then verify: grep the written report for the shell's structural tokens
 rg -n '<main class="main"|class="sidebar"|--surface|--accent|<script>' \
   docs/<category>/<date>_<slug>.html
+
+# 5. Lint the finished report: exit 0 required, one "FAIL <file>: <finding>" line otherwise
+assets/splice-report.sh --lint-report docs/<category>/<date>_<slug>.html
 ```
 
 The script fails loudly when an anchor is missing or non-unique, the span is inverted,
-or the fragment does not end on the main close line — it never guesses spans. Its
-`--self-test` includes a round-trip identity check against every shipped template;
-run it after any template or anchor change.
+the fragment does not end on the main close line, or `--title` meets an output without
+exactly one `<title>` element — it never guesses spans. Its `--self-test` includes a
+round-trip identity check against every shipped template; run it after any template
+or anchor change.
+
+`--title` is part of the call, not a nicety: the body span starts below the head, so the
+shell's placeholder `<title>Report Title</title>` survives every splice and the browser
+tab reads "Report Title" (observed 2026-12-05: at least six shipped reports). The splice
+prints a stderr `WARNING` when the written output still carries the placeholder, and
+`--title "<document title>"` (exactly five arguments) rewrites the output's single
+`<title>` element, HTML-escaping `&`, `<`, `>`.
 
 Step 4 is the assemble-then-verify gate: grep the written file for the template's
 structural tokens — the `<main class="main">` report landmark, the sidebar nav
@@ -708,16 +721,31 @@ container, the `--surface` and `--accent` token names, and the scrollspy
 `<script>` tag. A missing token means a hand-typed shell, or a splice that
 dropped the head or the tail — fix by re-splicing, not by patching.
 
+Step 5 is the mechanical gate: `--lint-report` exits 0 on a finished report and prints
+one `FAIL <file>: <finding>` line per finding otherwise — a placeholder string
+(`Report Title`, `YYYY`, `SUPERB_NAME`, `TODO:`) outside the `<style>` block, an
+`href="#id"` with no `id="id"`, not exactly one `<style>`/`<main>` block, or unbalanced
+`<main>`/`<aside>`/`<nav>` tags. Fix in the fragment, then re-splice and re-lint.
+
 ### Fragment rules
 
 - Last non-blank line must be exactly the main close line (`</main>` at 6-space
   indent) — the shell closes everything after it.
 - The optional top-bar may be dropped for quieter reports; the anchor only has to
   exist in the template, not in the fragment.
+- Pass `--title "<document title>"` on every splice call — the shell's `<title>` line
+  sits above the span, so without it the tab reads "Report Title", the splice warns
+  on stderr, and `--lint-report` fails.
+- Fill the scaffold's own placeholder slots (`YYYY-MM-DD` in the top-bar, eyebrow and
+  footer; `<h1>Report Title</h1>`) — the lint treats every one left behind as an
+  unfinished report.
 - Build the interior from the [Component Catalog](#component-catalog) and delete the
   scaffold sections you don't need.
 - `body.html` is scratch input — delete it after splicing; the spliced report is the
   artifact.
+- Finish with `assets/splice-report.sh --lint-report <output>`: exit 0 before the report
+  is saved. Each `FAIL` line names the placeholder, dangling anchor, or unbalanced tag
+  to fix in the fragment — then re-splice, never patch the output.
 - Deliberate theming (rare): splice first, then edit the output's `:root` primitives
   and document the deviation inside the report.
 
@@ -779,6 +807,11 @@ checklist before any HTML report ships:
    cross-check (every `href="#x"` has `id="x"`), placeholder grep
    (TODO/FIXME/PLACEHOLDER/lorem/TBD), and one render screenshot for the
    record.
+6. **Lint the spliced output.** Run `assets/splice-report.sh --lint-report <output>`
+   ([Splice Workflow](#splice-workflow)) and require exit 0 before saving: it fails on
+   a placeholder `Report Title`/`YYYY`/`SUPERB_NAME`/`TODO:` outside the stylesheet, a
+   dangling `href="#id"`, or a missing or duplicated `<style>`/`<main>` block or
+   unbalanced `<main>`/`<aside>`/`<nav>` tags.
 
 Amendments to a SHIPPED report are dated, never silent rewrites.
 
