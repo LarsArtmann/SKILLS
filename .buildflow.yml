@@ -6,26 +6,20 @@
 # therefore do not apply. Recorded deliberate non-fix per buildflow skill
 # step 7; per-file Go quality is verified per convention (go vet + gofmt +
 # --self-test).
-# dprint-format (skipped 2026-11-15; re-tested 2026-12-04, skip kept): the
-# original root cause is FIXED — BuildFlow 478945b stages the repo config
-# files (format_roundtrip.go), so the step honors dprint.json's excludes; a
-# scratch-clone run of `buildflow -s dprint-format --fix` changed 0 files
-# under **/outputs/** or *-workspace/. Three findings keep the skip:
-#   1. dprint.json's excludes missed the newer eval-evidence shapes (50 run
-#      output, workdir, probe and record files were rewritten). The excludes
-#      now cover **/evals/** evidence (iteration-*, dated *-20* names, runs,
-#      runs-*, probe-*, workdir, fixture, output.md); re-test: 0 eval files
-#      change except the living first-customers/evals/comparator.md.
-#   2. About 35 live files were not dprint-clean (13 vendored kit copies plus
-#      the canonical html-report-kit/references/wcag-review.md, 8 live status
-#      reports, skill, reference and fixture files). Unskipped, the plain
-#      gate goes red until `dprint fmt <files>` has run on them.
-#   3. AGENTS.md was not dprint-stable ("Formatting not stable. Bailed
-#      after 5 tries") because of a multi-line HTML comment inside the top
-#      blockquote, so the repair step failed on it. Fixed 2026-12-05: the
-#      budget comment is one line and `dprint fmt AGENTS.md` is clean.
-# Formatting stays manual per AGENTS §1: `dprint fmt <files>` with the repo
-# dprint.json, whose excludes encode the frozen/live boundary.
+# dprint-format (skip LIFTED 2026-12-05, TODO T205): BuildFlow 478945b stages
+# the repo config files (format_roundtrip.go), so the step honors
+# dprint.json's excludes; every live file is dprint-clean; a clone rehearsal
+# with the skip removed changed 0 files (`buildflow -s dprint-format --fix`).
+# The excludes encode the frozen/live boundary: eval evidence
+# (**/evals/** run, workdir, probe and record files, fixture trees),
+# archived reports, CHANGELOG.md, and gate-test inputs
+# (stack-selection/scripts/testdata/**, scripts/fixtures/**). Test inputs
+# must stay excluded: dprint closes the deliberate stray fence of the
+# check-20 fixture and shifts its pinned lines, which disarms selftest leg 8
+# (reproduced 2026-12-05: 2 FAILs at lines 58/60 became 1 FAIL at line 59).
+# New live files are formatted when written (`dprint fmt <files>` from the
+# repo root); wrap prose so no line starts with `+ ` or `> `, which dprint
+# parses as a bullet or a blockquote and rewrites.
 # tailwind-build (skipped 2026-11-22, round 5 — root cause of the "dprint"
 # corruption class): this step REBUILDS css files with tailwindcss v4.3.3,
 # and the design-to-code eval outputs ARE tailwind build artifacts — the
@@ -36,14 +30,13 @@
 # Round 4 (2026-11-15, "no formatter in window") is most plausibly this
 # same step in a non-fix run — misattributed to dprint because dprint was
 # the known corruptor.
-# prettier-format (skipped 2026-11-22, same class as dprint by mechanism):
-# detect mode only warns today, but `buildflow --fix` runs prettier --write,
-# which has NO exclude mechanism in the staged copy (same missing-config
-# root cause as dprint) and flags the same frozen css files. Formatting
-# doctrine for this repo is manual dprint (above); prettier adds a live
-# corruption vector under --fix without adding coverage dprint lacks.
+# prettier-format (skipped 2026-11-22, same corruption class as tailwind):
+# detect mode only warns today, but `buildflow --fix` runs prettier --write;
+# this repo tracks no prettier config, so there is no exclude mechanism for
+# the frozen css eval artifacts prettier flags. Formatting doctrine for this
+# repo is dprint (above); prettier adds a live corruption vector under --fix
+# without adding coverage dprint lacks.
 skip_steps:
   - go-structure-linter
-  - dprint-format
   - tailwind-build
   - prettier-format
