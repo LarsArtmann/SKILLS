@@ -1,0 +1,3 @@
+website-launch
+The request is a full public-presence overhaul (project website, GitHub repo metadata, docs), which is exactly what website-launch owns via its websitelaunch CLI flow.
+none

@@ -1,0 +1,3 @@
+website-launch
+The request is a custom domain + SSL go-live for a Firebase-hosted docs site, which this skill owns (DNS, Firebase Hosting, lars.software domains).
+modern-web-guidance

@@ -82,8 +82,18 @@ verifiably no worse than you found them.
 
 ## Git Workflow
 
-1. Before you start, make sure our repo/git is clean. Run `git status`, then commit any pending work with a very detailed message.
-2. After each significant change: run `git status`, then commit with a very detailed message.
+1. Before you start: run `git status`. If the tree is dirty, commit pending work ONLY
+   when the repo's commit policy (its `AGENTS.md`) or the user asks the session to
+   commit, with a VERY DETAILED commit message — never sweep someone else's pending
+   work into a commit of your own; otherwise note the dirty paths in the plan and
+   plan against the working tree as it is.
+2. After each significant change: run `git status`, then apply the same policy check.
+   Commit policy is a property of the repo the skill runs in, not of this skill: some
+   repos' `AGENTS.md` tells sessions to commit their own artifacts, many rely on an
+   auto-commit daemon, and a session must never create a commit the repo's rules did
+   not ask for. When that policy or the user asks, commit the plan's own changes with
+   a VERY DETAILED commit message; otherwise leave them in the working tree for the
+   user or the repo's auto-commit mechanism.
 3. Do not push unless the user explicitly requests it.
 
 ## Full Execution Mode
