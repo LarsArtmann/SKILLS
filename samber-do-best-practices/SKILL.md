@@ -19,9 +19,9 @@ The single source of truth is the comprehensive report in [./references/samber-d
 | `github.com/samber/do/v2` is a public library; all canonical patterns follow from its public API        | ✅ Verified   | [pkg.go.dev/github.com/samber/do/v2](https://pkg.go.dev/github.com/samber/do/v2) (composition root, `Provide`/`ProvideValue`/`ProvideNamed`, `Invoke`/`InvokeAs`, `Shutdown`, `Package`, lifecycle interfaces) |
 | DO-1 through DO-6 are sound DI principles that apply to any dependency-injection container              | ✅ Verified   | Reasoning self-evident from the API contract (`Must*` panics on runtime paths, missing `Shutdown` leaks resources, global injectors prevent testing)                                                           |
 | `branching-flow/pkg/doanalyzerv2` implements DO-1 → DO-6 as analyzer rules                              | ❌ Unverified | Private LarsArtmann repo (`git@github.com:LarsArtmann/branching-flow.git`, SSH-only); the specific rule IDs and implementations cannot be checked without access                                               |
-| `samber-do-auditlog` provides the §2 audit hooks (registrations, invocations, health checks, shutdowns) | ❌ Unverified | Private LarsArtmann repo; API surface is from local code, not a public package                                                                                                                                 |
+| `samber-do-auditlog` provides the §2 audit hooks (registrations, invocations, health checks, shutdowns) | ✅ Verified | Public LarsArtmann repo ([github.com/LarsArtmann/samber-do-auditlog](https://github.com/LarsArtmann/samber-do-auditlog)); README confirms it records registrations, invocations, shutdowns, and health checks (a recording wrapper around `injector.HealthCheck`) — verified 2026-12-05 via the public repo README |
 
-**Bottom line:** the canonical patterns and anti-patterns are durable and survive independently of the private tooling. If the private linter or audit library changes or disappears, the skill's recommendations remain valid.
+**Bottom line:** the canonical patterns and anti-patterns are durable and survive independently of the external tooling. If the private linter or the public audit library changes or disappears, the skill's recommendations remain valid.
 
 ## 1. Before Editing
 
@@ -115,5 +115,5 @@ Additional structural smells to reject:
 - **cmdguard** — cmdguard's `Scope` IS samber/do/v2, so these rules govern every
   service a cmdguard CLI registers: `v5.Provide`/`Override` call sites,
   `do.ShutdownerWithError`/`do.HealthcheckerWithContext` implementations that the
-  auto `doctor` command surfaces, and the reverse-invocation-order shutdown that
-  `WithGracefulShutdown()` triggers.
+  auto `doctor` command surfaces, and the dependents-first, parallel-wave shutdown
+  that `WithGracefulShutdown()` triggers.
