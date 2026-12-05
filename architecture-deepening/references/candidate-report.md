@@ -16,9 +16,19 @@ Never the OS temp directory: the brief is an artifact the user keeps (that hard-
 ## Before writing
 
 1. List the destination directory and skim the most recent 1-3 reports: reused candidates, resolved findings, and earlier recommendations change what counts as new.
-2. Copy [`../assets/html-report-kit/assets/report-template-editorial.html`](../assets/html-report-kit/assets/report-template-editorial.html) and edit it. Never re-type CSS from memory or from a rendered report — transcription drift reintroduces bugs the kit already fixed.
-3. Use the editorial-light template, not `report-template.html` (the dark dashboard): a brief reads better on paper stock.
-4. [`../assets/sample-candidate-brief.html`](../assets/sample-candidate-brief.html) is a rendered fixture showing two candidates in the real classes (before/after pair, one `table.compare`, both badge tiers). Read it for shape, never edit it as if it were a template.
+2. Splice, never transcribe — write only a body fragment (the top-bar line through `</main>`) and inject it into the untouched editorial shell (the editorial-light template, not the dark dashboard: a brief reads better on paper stock) with [the script](../assets/html-report-kit/assets/splice-report.sh). Never re-type CSS from memory or from a rendered report — transcription drift reintroduces bugs the kit already fixed.
+
+   ```bash
+   assets/html-report-kit/assets/splice-report.sh --extract assets/html-report-kit/assets/report-template-editorial.html > body.html
+   #   edit body.html: top-bar, sidebar TOC, <main> content, footer
+   assets/html-report-kit/assets/splice-report.sh assets/html-report-kit/assets/report-template-editorial.html docs/architecture-understanding/YYYY-MM-DD_HH-mm_<slug>-deepening.html body.html \
+     --title "<document title>"
+   assets/html-report-kit/assets/splice-report.sh --lint-report docs/architecture-understanding/YYYY-MM-DD_HH-mm_<slug>-deepening.html   # exit 0 required
+   ```
+
+   Why: the kit's [Splice Workflow](../assets/html-report-kit/references/html-output-guide.md#splice-workflow) is the contract these commands follow.
+   Without a shell, copy the editorial template and hand-edit its body in place.
+3. [`../assets/sample-candidate-brief.html`](../assets/sample-candidate-brief.html) is a rendered fixture showing two candidates in the real classes (before/after pair, one `table.compare`, both badge tiers). Read it for shape, never edit it as if it were a template.
 
 Vendored kit files:
 
