@@ -123,6 +123,24 @@
   directory for the superseded wording.** A fix that lands in the entry
   point and not in the reference that repeats it is a new contradiction
   (2026-12-03: 3 of 7).
+- **In formatter-managed markdown, whitespace-exact strings belong in code
+  fences or script headers, never in inline code spans, and no wrapped line
+  may start with a plus or a greater-than sign followed by a space.**
+  dprint strips the spaces inside inline code, so an anchor like a
+  leading-space string silently loses its meaning (2026-11-24 09-09 report,
+  d.4; hit again 2026-12-05 in this repo's `AGENTS.md`, where an inline-code
+  "plus space" came back as a bare plus), and it reads a wrapped line that
+  starts with those characters as a bullet or a blockquote and rewrites the
+  paragraph (2026-12-05: three live files, a leading "plus" became a dash).
+  The repo-level statement of this rule lives in `AGENTS.md` §5.11; this
+  entry is the authoring-side form.
+- **Grep for restatements of the doctrine you are about to change before
+  planning the work.** A ten-consumer split brain (ten skills still
+  teaching a retired template workflow) was found mid-flight; a 30-second
+  repo grep for the sentence being changed at planning time would have
+  sized the job (2026-11-24 09-09 report, e.5). Search for the exact
+  phrase of the old rule, not for the topic; this is the pre-planning
+  counterpart of the post-fix `rg` sweep above.
 
 ## Scripts, gates, and validators
 
@@ -246,6 +264,12 @@
   rendering.** A brief lost its entire 842-line CSS block to string
   surgery — head was computed but never concatenated — and only the render
   check caught it (2026-11-23 06-59 report, d1/e1).
+- **A conversion checklist sweeps the consuming docs, not just the code.**
+  The 2026-10-11 Python-to-bash conversion verified script equivalence but
+  never grepped the skill's SKILL.md for the dead API names, so Python-era
+  instructions outlived the implementation by a month (2026-11-12 15-38
+  report, e.5). Rule of thumb: after converting or replacing a script,
+  grep every SKILL.md and reference for the old names.
 
 ## Carried general rules
 
