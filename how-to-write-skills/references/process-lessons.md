@@ -243,6 +243,15 @@
   canonical issue instead of filing again (2026-11-24 sweep,
   orchestrator-verified; report pending). `verify-before-filing` Gate 5
   owns the duplicate search.
+- **Never `git stash` in a repository that has a live auto-commit daemon or
+  parallel sessions; use a scratch copy for A/B diagnostics.** A
+  `git stash -- AGENTS.md` issued mid-diagnosis swallowed the author's
+  edit in a repo where a daemon commits the working tree every ~2 minutes
+  and other sessions edit the same files; it was recovered only because the
+  stash happened to hold that one file (2026-11-24 09-09 report, d.1/e.2).
+  Rule of thumb: to compare before/after, copy the file to a scratch path
+  inside or under /tmp and diff against it, never move work out of the
+  working tree.
 
 ## Extractions and generated artifacts
 
