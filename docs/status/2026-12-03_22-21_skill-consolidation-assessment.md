@@ -454,7 +454,7 @@ Every row of the table above was re-read against the tree at `5935e26`
 | stack-selection ↔ go-ecosystem-upgrade | weak | holds | One-way (`stack-selection/SKILL.md:17` description, `:203` chain table UPGRADE); 0 mentions back. |
 | stack-selection ↔ go-release | weak | holds | One pointer (`stack-selection/SKILL.md:204`, chain table RELEASE); 0 mentions back. |
 
-Result: 23 of the 32 labels hold as written, 7 content findings are fixed (T169, T170, T171 and T172 on 2026-12-04; the Ginkgo and pareto-spec restatements on 2026-12-05), 1 label changed and none is unverified. Appendix B carries ten `content:` rows, not nine; the three not fixed (art-dupl threshold rule, DI snippet, release-gate mirror) are small and still true.
+Result: 24 of the 32 labels hold as written, 7 content findings are fixed (T169, T170, T171 and T172 on 2026-12-04; the Ginkgo and pareto-spec restatements on 2026-12-05), 1 label changed and none is unverified. Appendix B carries ten `content:` rows, not nine; the three not fixed (art-dupl threshold rule, DI snippet, release-gate mirror) are small and still true.
 
 Labels I would change now, each `moderate` to `weak` because the finding that carried the rating is resolved and the pair points both ways: architecture-review ↔ architecture-deepening (fence two-way since T172), code-quality-scan ↔ buildflow (carve-out at `code-quality-scan/SKILL.md:19`), full-code-review ↔ pareto-planning (restated spec removed at `full-code-review/SKILL.md:38-42`) and jj-fork-pr-workflow ↔ github-voice (one skeleton owner, T171).
 
