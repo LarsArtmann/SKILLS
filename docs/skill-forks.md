@@ -52,6 +52,11 @@ designs will diverge.
 - Open: T150 (stay upstream-synchronised via periodic diff vs freeze as
   owned-here), T151 (keep the third-party original removed globally or
   reinstall for other agents/machines).
+- AGENTS.md §5.5 restated this section in condensed form until 2026-12-05
+  (the date, the removal commit, the three findings in one parenthesis, then
+  the ownership bullet word for word); the T198 size pass reduced it to one
+  sentence — local fork, not wrapper; the three-way ownership boundary; the
+  shared output directory — that points here (moved from AGENTS §5.5, T198).
 
 ## Third-party install channel: modern-web-guidance (MWG)
 
@@ -260,6 +265,56 @@ three gaps, in full detail:
   (`npx skills add coreyhaines31/marketingskills@<skill> -g -y`), then record
   it here and in AGENTS §5.10.
 
+## first-customers — strategy layer over third-party copywriting (moved from AGENTS §5.5, T198)
+
+Moved from AGENTS.md §5.5 on 2026-12-05 (T198, the AGENTS.md size budget);
+AGENTS.md keeps the rule in one sentence and points here.
+
+`first-customers` (added 2026-10-24) is the strategy layer over the third-party
+`copywriting` skill — the same layering as `github-voice` over
+`verify-before-filing`: first-customers owns the 0→1 sales LOOP (stage
+diagnosis, VoC research, positioning, offer/pricing, page architecture,
+channels, activation, funnel metrics); `copywriting` owns the page PROSE once
+structure and messaging are set. "Page architecture" is the 2026-10-24
+wording: page assembly has been `offer-page`'s since 2026-11-10 (next
+section).
+
+- **Scope inventory.** Added 2026-10-24 as SKILL.md + 8 references (~1,400
+  lines); depth wave 2 the same day added the page-teardown mode, the worked
+  example, the cold-outreach + waitlist-email references and the
+  launch-checklist + copy-brief assets. That inventory left AGENTS.md in the
+  T177 pass (2026-12-04) without landing here; the full lists are the
+  CHANGELOG entries "Added (2026-10-24 — first-customers: the 0→1 online
+  sales playbook)" and "Changed (2026-10-24 — first-customers depth +
+  verify-hygiene wave 2)". The copy-brief moved to `offer-page/assets/` on
+  2026-11-10 (next section).
+- **The dangling `offers` pointer.** `copywriting`'s description ends "For
+  the offer underneath the copy (bonuses, guarantees, value framing), see
+  offers" — a sibling skill that was never installed;
+  `first-customers/references/offer-and-pricing.md` is the de-facto answer to
+  that pointer, so do not author a separate `offers/` skill without first
+  reconciling with it (the 2026-11-29 decision not to install the sibling is
+  under "Growth & Sales stack" above). Checked 2026-12-05: no `offers`
+  directory in the repo or in `~/.agents/skills/`.
+- **Neighbours `website-launch` and `product-launch-video`.** first-customers
+  disambiguates against `website-launch` (docs-site deployment) and
+  `product-launch-video` (promo video asset) because it is the broader
+  funnel. Direction, checked 2026-12-05: first-customers' description and
+  its Related skills section name both, while neither `website-launch/` nor
+  the installed third-party `product-launch-video` names first-customers (the
+  only hits under `website-launch/` are trigger-eval artifacts). AGENTS.md
+  §5.5 worded it the other way round ("those two reference it, not vice
+  versa") until this pass; its sentence now carries the checked direction.
+- **Sourcing doctrine.** Sources are pinned inline; the payments reference
+  carries a verify-before-relying note (re-verify before advising a vendor).
+  The detail is the first-customers bullet under "Growth & Sales stack"
+  above.
+- Session records (archived):
+  `docs/status/archived/2026-10-24_17-28_first-customers-session-full-status-self-review.md`,
+  `docs/status/archived/2026-10-24_17-57_first-customers-depth-verify-hygiene-evals.md`,
+  `docs/status/archived/2026-10-24_18-49_first-customers-wave2-full-status-self-review.md`
+  and `docs/status/archived/2026-10-24_first-customers-skill-research-and-authoring.md`.
+
 ## offer-page — the page-layer split out of first-customers (moved from AGENTS §5.5, T198)
 
 Moved from AGENTS.md §5.5 on 2026-12-04 (T198, the AGENTS.md size budget);
@@ -326,6 +381,9 @@ Every edge below is tier 1 (hand off BY SKILL NAME; per-skill installs make
 `../census-digest/...` dangle) and is pinned in the cross-skill handoff
 guard (`scripts/check-skills.sh`, the `handoffs` array; the census ↔
 docs-health, census ↔ stack-selection, and review-skill edges both ways).
+AGENTS.md §5.5 lists the same edges as one sentence and points here —
+condensed 2026-12-05 (T198, the AGENTS.md size budget), which dropped its
+"(integrated 2026-12-03)" date because this section already carries it.
 
 | Edge                              | What flows                                                                                                                                                                                                                               | Where it is written                                                              |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
