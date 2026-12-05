@@ -1,0 +1,3 @@
+samber-do-best-practices
+The request is a direct audit of samber/do v2 dependency-injection usage (providers, resolution, lifecycle wiring), which is exactly what this skill's description triggers on, auditing usage against its anti-pattern rules.
+none

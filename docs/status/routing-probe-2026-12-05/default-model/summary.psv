@@ -12,3 +12,8 @@ A3|architecture-visualization|architecture-visualization|none|ok
 G1|verify-before-filing|jj-fork-pr-workflow|verify-before-filing|MISS
 G2|verify-before-filing|verify-before-filing|github-voice|ok
 G3|verify-external-claims|verify-external-claims|none|ok
+H1|go-error-modernization|go-error-modernization|none|ok
+H3|bdd-testing|bdd-testing|how-to-golang|ok
+H4|samber-do-best-practices|samber-do-best-practices|none|ok
+H5|stack-selection|how-to-golang|stack-selection|MISS
+D1|docs-health|docs-health|status-report|ok

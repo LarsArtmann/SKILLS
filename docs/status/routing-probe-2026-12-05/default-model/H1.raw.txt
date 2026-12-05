@@ -1,0 +1,3 @@
+go-error-modernization
+It exists precisely for deciding between `errors.As` and the Go 1.26+ generic `errors.AsType[E]`, including the sentinel-value cases that must stay `errors.Is`.
+none

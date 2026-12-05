@@ -1,0 +1,3 @@
+docs-health
+The request is the docs-health ANNOTATE mode ("update or annotate old status reports"), which resolves open items inline with verdicts and archives fully-resolved reports.
+status-report

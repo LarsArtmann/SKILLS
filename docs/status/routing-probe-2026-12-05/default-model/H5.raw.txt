@@ -1,0 +1,3 @@
+how-to-golang
+It is the decision guide for Go stack, library, and architecture policy, which is exactly what a review of Go stack decisions needs.
+stack-selection
