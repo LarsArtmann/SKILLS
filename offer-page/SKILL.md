@@ -27,12 +27,12 @@ foggy one; if the offer is the problem, stop and fix it upstream
 
 ## Inputs — do not start prose without them
 
-| Missing input                                                                   | Get it from                                                                                    |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| The offer: what they get, price, guarantee                                      | first-customers Step 3 (offer-and-pricing)                                                     |
-| ONE reader: ICP (ideal customer profile), their verbatim words, awareness stage | first-customers Steps 1-2 (research, positioning)                                              |
-| ONE goal: buy / start trial / join waitlist / book demo                         | decide now — exactly one; a page for two goals converts for neither                            |
-| Proof that actually exists today                                                | first-customers Step 5 — the proof ladder (rungs usable today; borrow trust at zero customers) |
+| Missing input                                                                                                                                  | Get it from                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| The offer: what they get, price, guarantee                                                                                                     | first-customers Step 3 (offer-and-pricing)                                                     |
+| ONE reader: ICP (ideal customer profile), their verbatim words, awareness stage (how far the reader already knows the problem and the product) | first-customers Steps 1-2 (research, positioning)                                              |
+| ONE goal: buy / start trial / join waitlist / book demo                                                                                        | decide now — exactly one; a page for two goals converts for neither                            |
+| Proof that actually exists today                                                                                                               | first-customers Step 5 — the proof ladder (rungs usable today; borrow trust at zero customers) |
 
 ## Build procedure
 
@@ -79,7 +79,8 @@ the user must supply — never a plausible invention or an unchosen default.
    a checkable outcome — anything vague, anonymous or outcome-free is
    deleted, not softened.
 5. **Offer block** — enumerate the value stack (core + named bonuses with
-   values), anchor, dated unconditional guarantee adjacent to the price,
+   values), anchor (a reference price or summed value the real price is set
+   against), dated unconditional guarantee adjacent to the price,
    ~3 tiers with the recommended one centered. Urgency only with a true
    reason-why.
    Done when: the full price (taxes and fees included), the complete stack,
