@@ -1,0 +1,3 @@
+architecture-deepening
+Its trigger list matches exactly: "shallow module", "deepen the architecture", refactoring candidates — it scans for shallow modules and misplaced seams, ranks candidates, then grills the picked one.
+none

@@ -1,0 +1,3 @@
+naming-review
+The request is exactly its trigger: audit identifiers, vague names ("bad names", "vague verbs") — it covers clarity, honesty, and domain alignment for all identifier types.
+none

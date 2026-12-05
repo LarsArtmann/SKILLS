@@ -5,3 +5,7 @@ R4|brutal-self-review|brutal-self-review|docs-health|ok
 R5|status-report|status-report|next-queue|ok
 Q1|deduplicate-code|deduplicate-code|code-quality-scan|ok
 Q2|code-quality-scan|code-quality-scan|full-code-review|ok
+Q3|naming-review|naming-review|none|ok
+A1|architecture-review|architecture-review|none|ok
+A2|architecture-deepening|architecture-deepening|none|ok
+A3|architecture-visualization|architecture-visualization|none|ok

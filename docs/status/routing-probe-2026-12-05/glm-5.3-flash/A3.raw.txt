@@ -1,0 +1,3 @@
+architecture-visualization
+The request explicitly asks for current vs target architecture as diagrams — this skill owns generating D2 diagrams of how the system IS vs how it SHOULD BE.
+none

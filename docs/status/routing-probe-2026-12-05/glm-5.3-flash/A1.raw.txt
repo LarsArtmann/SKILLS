@@ -1,0 +1,3 @@
+architecture-review
+Its description triggers directly on "review my architecture" — it owns the scored structural assessment of modularity, coupling, and cohesion.
+none
