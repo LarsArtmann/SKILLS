@@ -156,8 +156,13 @@ full external dependencies table (pointer at AGENTS.md §10).
   JSON results for `stack-selection`; most skills have no eval directory
   (counted 2026-12-05). `verify-external-claims` was exercised for real on
   2026-08-16.
-- **Trigger collision analysis completed 2026-08-04.** Zero real collisions
-  found; all high-overlap pairs disambiguated with "Distinct from" text.
+- **Trigger collisions are measured now, and not zero.** The 2026-08-04
+  analysis found none and disambiguated every high-overlap pair with "Distinct
+  from" text; a 2026-12-03 probe routed 21/21 collision-zone queries to the
+  intended owner (one model, self-graded). The 2026-12-05 batteries show
+  over-triggering at the edges: `website-launch` took a Next.js-on-Vercel
+  deploy request (N4); `first-customers` took a churn and an A/B-testing
+  question about grown products (N10, N11).
 - **Legacy `how-to-golang` snippet issues fixed 2026-08-04** (gopter, json/v2,
   E2E HTTP, Rule 002). The newer `performance-tuning.md` (2026-08-16) snippets
   were compile-checked once on 2026-08-21 (all 31 Go blocks in `references/`,

@@ -313,6 +313,9 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   It can also hard-fail the whole run (buildflow exit 69) when a real host is
   unreachable: `crush.land` did on 2026-10-30 and was replaced with the live
   upstream URL.
+* `scripts/ghr.sh` wraps one `gh` call and retries only on the pre-request
+  `error connecting to api.github.com` (DNS-flake playbook in its header;
+  the 2026-11-24 SERVFAIL waves).
 * `dprint-format` is SKIPPED in `.buildflow.yml` (2026-11-15, same class as
   the lychee entry): BuildFlow's full-pipeline executor stages a copy of the
   repo WITHOUT repo config files (`format_roundtrip.go` in the BuildFlow
