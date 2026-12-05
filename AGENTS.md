@@ -291,11 +291,11 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   `github-voice/scripts/{check-draft,analyze-corpus,collect-corpus}/*.go`,
   gmail-drafts → `scripts/gmail_{drafts,eml_export}.sh` (bash + curl + jq).
   Python is not gone: `scripts/check-skill-links.sh` and
-  `scripts/site-dod-check.sh` embed `python3` heredocs (need `python3` on
-  PATH), and `gmail-drafts/scripts/gmail_drafts_backoff.py` is tracked
+  `scripts/site-dod-check.sh` embed `python3` heredocs, and
+  `gmail-drafts/scripts/gmail_drafts_backoff.py` is tracked
   (since 2026-11-12), so `ruff-check-fix` scans again (5 findings,
-  2026-12-05). The conversion was verified equivalence-style (old and new
-  ran side-by-side on fixtures and the real corpus).
+  2026-12-05). The conversion was verified equivalence-style on fixtures
+  and the real corpus.
 * linter-building eval fixtures are real Go modules under
   `linter-building/evals/*/fixture/`: keep their `go.mod` module paths
   dotted (`example.com/fixture/tiny` — gomod-check rejects dotless paths)
