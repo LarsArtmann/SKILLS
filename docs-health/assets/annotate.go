@@ -2985,6 +2985,141 @@ func selfTest() error {
 		failures = append(failures, "tokMatchesKey: range semantics broken")
 	}
 
+	// ----- remove-row: close one TODO row by id. The sed-against-a-padded-
+	// table edit class that broke rows (five cells instead of six) on
+	// 2026-12-03/04. Pins: middle row out with table and alignment untouched,
+	// last row of a table out, unknown id refused, duplicated id refused, and
+	// a second-table (Low Impact) row out without touching the same-looking
+	// row in the first table. -----
+	rrSample := `# TODO_LIST
+
+## a) High Impact
+
+| ID  | Task           | Priority |
+| --- | -------------- | -------- |
+| T1  | first open row | High     |
+| T23 | the middle row | High     |
+| T2  | the middle row | High     |
+| T3  | the last row   | High     |
+
+## b) Low Impact
+
+| ID  | Task           | Priority |
+| --- | -------------- | -------- |
+| T29 | the middle row | Low      |
+| T4  | a low row      | Low      |
+`
+	rrDir, err := os.MkdirTemp("", "annotate-remove-row")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(rrDir)
+
+	rrTarget := rrDir + "/TODO_LIST.md"
+	rrWrite := func(content string) {
+		if wErr := os.WriteFile(rrTarget, []byte(content), 0o644); wErr != nil {
+			failures = append(failures, "remove-row fixture: "+wErr.Error())
+		}
+	}
+
+	// middle row: every other byte, padding included, must be identical
+	rrWrite(rrSample)
+	var rrStdout, rrStderr bytes.Buffer
+	if runErr := removeRowRun([]string{"-repo", rrDir, "-id", "T23"}, &rrStdout, &rrStderr); runErr != nil {
+		failures = append(failures, "remove-row middle: unexpected error "+runErr.Error())
+	}
+
+	rrGot, _ := os.ReadFile(rrTarget)
+	check("remove-row middle row out, table+alignment untouched",
+		string(rrGot), strings.Replace(rrSample, "| T23 | the middle row | High     |\n", "", 1))
+	check("remove-row prints the removed row to stderr",
+		strings.Contains(rrStderr.String(), "| T23 | the middle row | High     |"), true)
+	check("remove-row notes the removal",
+		strings.Contains(rrStdout.String(), "removed row T23"), true)
+
+	// last row of a table: the blank line and the section after it survive
+	rrWrite(rrSample)
+	rrStdout.Reset()
+	rrStderr.Reset()
+	if runErr := removeRowRun([]string{"-repo", rrDir, "--id", "T3"}, &rrStdout, &rrStderr); runErr != nil {
+		failures = append(failures, "remove-row last: unexpected error "+runErr.Error())
+	}
+
+	rrGot, _ = os.ReadFile(rrTarget)
+	check("remove-row last row of a table out",
+		string(rrGot), strings.Replace(rrSample, "| T3  | the last row   | High     |\n", "", 1))
+
+	// unknown id: refused, nothing written
+	rrWrite(rrSample)
+	rrStdout.Reset()
+	rrStderr.Reset()
+	missRun := removeRowRun([]string{"-repo", rrDir, "-id", "T99"}, &rrStdout, &rrStderr)
+	check("remove-row unknown id refuses", missRun != nil, true)
+	if missRun != nil {
+		check("remove-row unknown id names the miss",
+			strings.Contains(missRun.Error(), `row id "T99" not found`), true)
+	}
+
+	rrGot, _ = os.ReadFile(rrTarget)
+	check("remove-row unknown id writes nothing", string(rrGot), rrSample)
+
+	// duplicated id: refused, nothing written (ids must be unique file-wide)
+	rrDup := strings.Replace(rrSample,
+		"| T29 | the middle row | Low      |\n",
+		"| T7  | duplicate one  | Low      |\n| T7  | duplicate two  | Low      |\n", 1)
+	rrWrite(rrDup)
+	rrStdout.Reset()
+	rrStderr.Reset()
+	dupRun := removeRowRun([]string{"-repo", rrDir, "-id", "T7"}, &rrStdout, &rrStderr)
+	check("remove-row duplicate id refuses", dupRun != nil, true)
+	if dupRun != nil {
+		check("remove-row duplicate id names both lines",
+			strings.Contains(dupRun.Error(), "matches 2 rows"), true)
+	}
+
+	rrGot, _ = os.ReadFile(rrTarget)
+	check("remove-row duplicate id writes nothing", string(rrGot), rrDup)
+
+	// second table: the Low Impact row goes, the same-looking (same task
+	// text) first-table row and everything else stay
+	rrWrite(rrSample)
+	rrStdout.Reset()
+	rrStderr.Reset()
+	if runErr := removeRowRun([]string{"-repo", rrDir, "-id", "T29"}, &rrStdout, &rrStderr); runErr != nil {
+		failures = append(failures, "remove-row second table: unexpected error "+runErr.Error())
+	}
+
+	rrGot, _ = os.ReadFile(rrTarget)
+	check("remove-row second-table row out, first table untouched",
+		string(rrGot), strings.Replace(rrSample, "| T29 | the middle row | Low      |\n", "", 1))
+	check("remove-row keeps the same-looking row elsewhere",
+		strings.Contains(string(rrGot), "| T2  | the middle row | High     |"), true)
+
+	// dry-run: reports the row, writes nothing
+	rrWrite(rrSample)
+	rrStdout.Reset()
+	if dryRunErr := removeRowRun([]string{"-repo", rrDir, "-id", "T23", "--dry-run"}, &rrStdout, &rrStderr); dryRunErr != nil {
+		failures = append(failures, "remove-row dry-run: unexpected error "+dryRunErr.Error())
+	}
+
+	rrGot, _ = os.ReadFile(rrTarget)
+	check("remove-row dry-run writes nothing", string(rrGot), rrSample)
+	check("remove-row dry-run reports the row", strings.Contains(rrStdout.String(), "would remove"), true)
+
+	// missing TODO_LIST.md: refused with nothing written
+	rrEmpty, err := os.MkdirTemp("", "annotate-remove-row-empty")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(rrEmpty)
+
+	noFileRun := removeRowRun([]string{"-repo", rrEmpty, "-id", "T1"}, &rrStdout, &rrStderr)
+	check("remove-row missing file refuses", noFileRun != nil, true)
+	if noFileRun != nil {
+		check("remove-row missing file names TODO_LIST.md",
+			strings.Contains(noFileRun.Error(), "TODO_LIST.md"), true)
+	}
+
 	if len(failures) > 0 {
 		return fail("self-test FAILED (%d):\n  %s", len(failures), strings.Join(failures, "\n  "))
 	}
