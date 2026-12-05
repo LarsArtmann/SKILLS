@@ -740,18 +740,18 @@ rm /tmp/firebase-ci-key.json
 
 ### Step 2: Add CI workflow
 
-Two-job pattern (same as the legacy Astro flow, Go build):
+The template ships the workflow: `.github/workflows/deploy-website.yml`,
+scaffolded by `websitelaunch init` — three edits per project, not a new
+file. Two-job pattern (same as the legacy Astro flow, Go build):
 
-1. **build-website** — checkout, `nix shell nixpkgs#go nixpkgs#tailwindcss_4 -c
-   bash website/build.sh`, upload `website/dist` artifact
-2. **deploy-website** — download artifact, deploy to Firebase via
-   `GOOGLE_APPLICATION_CREDENTIALS` (the service-account secret from step 1)
+1. **build-website** — checkout, nix build, upload the `dist` artifact
+2. **deploy-website** — download artifact, deploy to Firebase
 
-The template repo does not yet ship a ready-made workflow file (tracked as
-template follow-up, decision Q5: only the CI-deploy item migrates into the
-template). Until then write it per project — keep the branch name in sync
-with the repo's default (`master` here), and include rollback:
-`firebase hosting:rollback` reverts a broken deploy.
+1. **Branch** — `branches: [master]` must equal the project's default branch.
+2. **Opt-in** — `gh variable set FIREBASE_DEPLOY_ENABLED --body true` plus
+   the `FIREBASE_SERVICE_ACCOUNT` secret from step 1; without them only
+   the build job runs. Manual trigger: `workflow_dispatch`.
+3. **Rollback** — `firebase hosting:rollback` reverts a broken deploy.
 
 ---
 
