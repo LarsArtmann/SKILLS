@@ -1,0 +1,4 @@
+nix-private-go-repos
+Its description names vendorHash, nix hash-mismatch errors, and failed builds for Go flakes that depend on private repos, which is the closest match for a stale vendorHash.
+buildflow
+（如果你指的是常规的 BuildFlow 覆盖项目）

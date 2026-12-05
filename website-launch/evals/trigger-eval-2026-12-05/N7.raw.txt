@@ -1,0 +1,3 @@
+docs-health
+The request is a documentation accuracy audit of living docs (FEATURES.md, TODO_LIST.md), which is exactly docs-health's VERIFY mode; both files are named in its trigger description.
+none
