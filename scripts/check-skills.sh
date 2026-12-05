@@ -67,6 +67,12 @@
 #    19. Kit-vendor drift: runs scripts/sync-html-kit.sh --check, so a
 #        canonical html-report-kit edit without the re-vendor fails the plain
 #        gate (drifted twice on 2026-12-04, caught only by hand-run checks).
+#    20. Markdown fence structure: every .md in a skill directory must have
+#        balanced fences (CommonMark pairing: same character, at least as
+#        long, no info string on the closer) and no ATX heading inside a code
+#        block that is not labeled markdown/md/mdx. A stray four-backtick
+#        line in website-launch rendered "## Deployment Issues" and dozens of
+#        pitfalls as code from 2026-07-14 to 2026-12-05 with every gate green.
 #
 # DELIBERATE NON-FIX (recorded 2026-11-22, was TODO T93): this script does
 # NOT structurally validate `.go` script assets (gofmt/vet presence,
@@ -96,7 +102,11 @@
 #                                      # yield exactly the two README FAILs;
 #                                      # the kit-drift tree must yield exactly
 #                                      # the kit-drift FAIL naming the stale
-#                                      # file, and turn green after a sync)
+#                                      # file, and turn green after a sync; the
+#                                      # fences/fail tree must yield exactly
+#                                      # the unclosed-fence and heading-in-code
+#                                      # FAILs, and the fences/pass tree must
+#                                      # exit 0 with the OK line)
 #   scripts/check-skills.sh --root DIR # run against DIR instead of the repo
 #                                      # (selftest plumbing; combinable with
 #                                      #  any mode)
@@ -155,7 +165,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$pass_out" >&2
 		exit 1
 	fi
-	echo "selftest 1/7 green: pass tree exits 0 with the OK line"
+	echo "selftest 1/9 green: pass tree exits 0 with the OK line"
 	st=0
 	fail_out="$(bash "$self_path" --root "$fix/fail" check 2>&1)" || st=1
 	n_fail="$(grep '^FAIL' <<<"$fail_out" | grep -vc '^FAIL: one or more' || true)"
@@ -164,14 +174,14 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$fail_out" >&2
 		exit 1
 	fi
-	echo "selftest 2/7 green: fail tree yields exactly one check-15 FAIL + remediation"
+	echo "selftest 2/9 green: fail tree yields exactly one check-15 FAIL + remediation"
 	sig_out="$(bash "$self_path" --root "$fix/pass" --signal 2>&1)"
 	if ! grep -Eq '^  signal-fixture +preamble=6 +prose=1 +filler=0 +jargon=1 *$' <<<"$sig_out"; then
 		echo "SELFTEST FAIL: --signal counters drifted from the signal-fixture pins (expected preamble=6 prose=1 filler=0 jargon=1)" >&2
 		printf '%s\n' "$sig_out" >&2
 		exit 1
 	fi
-	echo "selftest 3/7 green: --signal fixture counts exact"
+	echo "selftest 3/9 green: --signal fixture counts exact"
 	st=0
 	island_out="$(bash "$self_path" --root "$fix/islands" --triggers 2>&1)" || st=1
 	if [[ "$st" -ne 0 ]] || ! grep -q '^  ISLAND        lone-isle$' <<<"$island_out" || ! grep -q '^  UNREACHABLE   caller$' <<<"$island_out" || grep -qE '^  (ISLAND|UNREACHABLE) +(sink|deep-sink)$' <<<"$island_out"; then
@@ -179,7 +189,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$island_out" >&2
 		exit 1
 	fi
-	echo "selftest 4/7 green: islands tree prints the pinned island advisory lines"
+	echo "selftest 4/9 green: islands tree prints the pinned island advisory lines"
 	st=0
 	drift_out="$(bash "$self_path" --root "$fix/readme-drift" check 2>&1)" || st=1
 	drift_fails="$(grep '^FAIL' <<<"$drift_out" | grep -v '^FAIL: one or more' || true)"
@@ -188,7 +198,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$drift_out" >&2
 		exit 1
 	fi
-	echo "selftest 5/7 green: readme-drift tree yields exactly the missing-row and residue-row FAILs"
+	echo "selftest 5/9 green: readme-drift tree yields exactly the missing-row and residue-row FAILs"
 	st=0
 	kit_out="$(bash "$self_path" --root "$fix/kit-drift" check 2>&1)" || st=1
 	kit_fails="$(grep '^FAIL' <<<"$kit_out" | grep -v '^FAIL: one or more' || true)"
@@ -197,7 +207,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$kit_out" >&2
 		exit 1
 	fi
-	echo "selftest 6/7 green: kit-drift tree yields exactly the kit-drift FAIL naming the stale file"
+	echo "selftest 6/9 green: kit-drift tree yields exactly the kit-drift FAIL naming the stale file"
 	# The remediation must work too (validate the validator): on a scratch copy
 	# of the same tree, a real sync has to make the gate pass again. The
 	# committed fixture is never written to.
@@ -213,8 +223,25 @@ if [[ "$selftest" -eq 1 ]]; then
 		exit 1
 	fi
 	rm -rf "$kit_tmp"
-	echo "selftest 7/7 green: sync-html-kit.sh repairs the drifted copy and the gate turns green"
-	echo "OK: check-skills.sh selftest passed (7/7)."
+	echo "selftest 7/9 green: sync-html-kit.sh repairs the drifted copy and the gate turns green"
+	st=0
+	fences_out="$(bash "$self_path" --root "$fix/fences/fail" check 2>&1)" || st=1
+	fences_fails="$(grep '^FAIL' <<<"$fences_out" | grep -v '^FAIL: one or more' || true)"
+	if [[ "$st" -eq 0 ]] || [[ "$(grep -c . <<<"$fences_fails")" -ne 2 ]] || ! grep -q '^FAIL stray-fence/references/notes.md:44: unclosed fence' <<<"$fences_fails" || ! grep -q '^FAIL stray-fence/references/notes.md:46: heading inside code block' <<<"$fences_fails" || [[ "$(grep -c '^  Fix: ' <<<"$fences_out")" -ne 1 ]]; then
+		echo "SELFTEST FAIL: fences fail tree must yield exactly two FAILs (the unclosed fence and the swallowed heading, at the pinned lines) plus one Fix line (got: $(grep -c . <<<"$fences_fails"))" >&2
+		printf '%s\n' "$fences_out" >&2
+		exit 1
+	fi
+	echo "selftest 8/9 green: fences fail tree yields exactly the unclosed-fence and heading-in-code FAILs at the pinned lines"
+	st=0
+	fences_pass_out="$(bash "$self_path" --root "$fix/fences/pass" check 2>&1)" || st=1
+	if [[ "$st" -ne 0 ]] || ! grep -q '^OK: all 1 skills pass structural checks\.$' <<<"$fences_pass_out" || ! grep -q '^Fence structure: 2 markdown files scanned; 0 unclosed' <<<"$fences_pass_out"; then
+		echo "SELFTEST FAIL: fences pass tree (the fail tree minus its stray fence line) must exit 0 with the OK line and a zero-finding fence summary (got exit $st)" >&2
+		printf '%s\n' "$fences_pass_out" >&2
+		exit 1
+	fi
+	echo "selftest 9/9 green: fences pass tree passes with its markdown example block and bash comment blocks intact"
+	echo "OK: check-skills.sh selftest passed (9/9)."
 	exit 0
 fi
 
@@ -1136,6 +1163,100 @@ elif command -v go >/dev/null 2>&1; then
 else
 	echo "NOTE: go not on PATH — docs-health annotate self-test skipped"
 fi
+
+# --- Markdown fence structure (2026-12-05) ---------------------------------------
+# A stray four-backtick line at website-launch/references/common-pitfalls.md:178
+# rendered "## Deployment Issues" and dozens of pitfalls as code from
+# 2026-07-14 to 2026-12-05 while every gate stayed green: the frontmatter,
+# link and TOC checks never look at fence pairing and markdownlint is advisory
+# only. Pairing follows CommonMark rather than counting lines: a fence closes
+# only on the same character, at least as long, with nothing but whitespace
+# after it, so a ``` inside a ```` block is content. Vendored
+# assets/html-report-kit/ copies are skipped: byte-identical build artifacts of
+# the canonical kit, which is scanned itself (13 copies would only multiply a
+# finding).
+# fence_scan FILE: print one FAIL line per finding, then one Fix line; empty
+# output means the file is clean. Findings: a fence still open at end of file
+# (reported at its opening line) and an ATX heading inside a code block that
+# is not labeled markdown/md/mdx (reported at the heading, naming its fence).
+fence_scan() {
+	awk '
+		function report(at, text) {
+			name = FILENAME
+			sub(/^\.\//, "", name)
+			printf "FAIL %s:%d: %s\n", name, at, text
+			found = 1
+		}
+		function label(info) {
+			return info == "" ? "no info string" : "info string \"" info "\""
+		}
+		{
+			line = $0
+			sub(/\r$/, "", line)
+			match(line, /^ */)
+			indent = RLENGTH
+			body = substr(line, indent + 1)
+			ch = substr(body, 1, 1)
+			run = 0
+			if (ch == "`" || ch == "~") {
+				run = 1
+				while (substr(body, run + 1, 1) == ch) run++
+			}
+			if (open) {
+				if (indent <= 3 && ch == och && run >= olen && substr(body, run + 1) ~ /^[ \t]*$/) {
+					open = 0
+					next
+				}
+				# Column 0 and two or more "#": a lone "# " is a comment in
+				# every shell, YAML and Python block; an indented "#" line is
+				# ordinary content.
+				if (!md && ch == "#") {
+					match(body, /^#*/)
+					n = RLENGTH
+					after = substr(body, n + 1, 1)
+					if (n >= 2 && n <= 6 && (after == " " || after == "\t" || after == ""))
+						report(FNR, "heading inside code block: \"" line "\" is inside the fence opened at line " oline " (" label(oinfo) ")")
+				}
+				next
+			}
+			if (indent > 3 || run < 3) next
+			info = substr(body, run + 1)
+			gsub(/^[ \t]+/, "", info)
+			gsub(/[ \t]+$/, "", info)
+			if (ch == "`" && index(info, "`") > 0) next
+			open = 1
+			och = ch
+			olen = run
+			oline = FNR
+			oinfo = info
+			split(info, words, /[ \t]+/)
+			md = (tolower(words[1]) ~ /^(markdown|md|mdx)$/)
+		}
+		END {
+			if (open)
+				report(oline, "unclosed fence: opened here with " olen " " (och == "`" ? "backticks" : "tildes") " and never closed; the " (NR - oline) " lines after it render as code")
+			if (found)
+				printf "  Fix: a fence closes only with the same character, at least as long, alone on its line. Close or delete the stray fence, or label a block whose headings are example content markdown, md, or mdx.\n"
+		}
+	' "$1"
+}
+fence_files=0
+fence_unclosed=0
+fence_headings=0
+while IFS= read -r -d '' f; do
+	fence_files=$((fence_files + 1))
+	fence_out="$(fence_scan "$f")" || {
+		echo "FAIL ${f#./}: fence scan did not run" >&2
+		failed=1
+		continue
+	}
+	[[ -z "$fence_out" ]] && continue
+	printf '%s\n' "$fence_out"
+	failed=1
+	fence_unclosed=$((fence_unclosed + $(grep -c '^FAIL [^:]*:[0-9]*: unclosed fence: ' <<<"$fence_out" || true)))
+	fence_headings=$((fence_headings + $(grep -c '^FAIL [^:]*:[0-9]*: heading inside code block: ' <<<"$fence_out" || true)))
+done < <(find "${skill_dirs[@]}" -name '*.md' -type f -not -path '*/assets/html-report-kit/*' -print0 | LC_ALL=C sort -z)
+echo "Fence structure: $fence_files markdown files scanned; $fence_unclosed unclosed fence(s), $fence_headings heading(s) inside code blocks."
 
 if [[ "$failed" -ne 0 ]]; then
 	echo
