@@ -1,0 +1,3 @@
+deduplicate-code
+Its trigger is exactly this request ("find duplicates", "copy-paste code", "reduce duplication") and it runs semantic clone detection with harmful-vs-intentional judgment, which matters here because the vendored html-report-kit copies and standalone gmail scripts are duplication by design.
+code-quality-scan

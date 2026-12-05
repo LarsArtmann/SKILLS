@@ -3,3 +3,8 @@ R2|status-report|status-report|docs-health|ok
 R3|status-report|status-report|brutal-self-review|ok
 R4|brutal-self-review|brutal-self-review|none|ok
 R5|status-report|status-report|none|ok
+Q1|deduplicate-code|deduplicate-code|code-quality-scan|ok
+Q2|code-quality-scan|code-quality-scan|buildflow|ok
+Q3|naming-review|naming-review|none|ok
+A1|architecture-review|architecture-review|none|ok
+A2|architecture-deepening|architecture-deepening|none|ok

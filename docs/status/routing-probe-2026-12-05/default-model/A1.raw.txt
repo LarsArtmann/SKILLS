@@ -1,0 +1,3 @@
+architecture-review
+The request is a direct trigger for a graded structural assessment of codebase architecture (modularity, coupling, cohesion) with an action roadmap.
+none

@@ -1,0 +1,4 @@
+code-quality-scan
+Its trigger matches almost verbatim ("run build and lint", "lint my project", "scan for issues") and it runs the existing automated tools for a sorted list of all problems.
+buildflow
+The repo's minimal `.buildflow.yml` makes plain `buildflow` the canonical quality gate for LarsArtmann projects, so the skill should confirm the invocation and how to read its exit codes.

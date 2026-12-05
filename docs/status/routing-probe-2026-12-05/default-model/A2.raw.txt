@@ -1,0 +1,3 @@
+architecture-deepening
+The request asks to find shallow modules and refactor candidates, which is exactly what this skill scans for and ranks.
+none
