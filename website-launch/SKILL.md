@@ -747,11 +747,11 @@ file. Two-job pattern (same as the legacy Astro flow, Go build):
 1. **build-website** — checkout, nix build, upload the `dist` artifact
 2. **deploy-website** — download artifact, deploy to Firebase
 
-3. **Branch** — `branches: [master]` must equal the project's default branch.
-4. **Opt-in** — `gh variable set FIREBASE_DEPLOY_ENABLED --body true` plus
-   the `FIREBASE_SERVICE_ACCOUNT` secret from step 1; without them only
-   the build job runs. Manual trigger: `workflow_dispatch`.
-5. **Rollback** — `firebase hosting:rollback` reverts a broken deploy.
+- **Branch** — `branches: [master]` must equal the project's default branch.
+- **Opt-in** — `gh variable set FIREBASE_DEPLOY_ENABLED --body true` plus
+  the `FIREBASE_SERVICE_ACCOUNT` secret from step 1; without them only
+  the build job runs. Manual trigger: `workflow_dispatch`.
+- **Rollback** — `firebase hosting:rollback` reverts a broken deploy.
 
 ---
 
