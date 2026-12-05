@@ -21,12 +21,22 @@ Use the **editorial light** template (`report-template-editorial.html`) as the s
 point. Library deep dives are long-form research findings — the editorial theme's warm,
 readable layout, sticky sidebar TOC, and issue-card vocabulary fit this report type best.
 
-Copy the template, keep the CSS design tokens and component styles intact, and write
-the report-specific content into the body.
+Splice, never transcribe: write only a body fragment (the top-bar line through `</main>`)
+and inject it into the untouched template shell with
+[../assets/html-report-kit/assets/splice-report.sh](../assets/html-report-kit/assets/splice-report.sh):
 
-Never assemble the file by line-count splicing (`head -n N template.html > out && cat body >> out`):
-a later template edit shifts the boundary and silently corrupts the report. Copy the
-template to the output path, then edit its body in place.
+```bash
+assets/html-report-kit/assets/splice-report.sh --extract assets/html-report-kit/assets/report-template-editorial.html > body.html
+#   edit body.html: top-bar, sidebar TOC, <main> content, footer
+assets/html-report-kit/assets/splice-report.sh assets/html-report-kit/assets/report-template-editorial.html docs/<category>/<date>_<slug>.html body.html \
+  --title "<document title>"
+assets/html-report-kit/assets/splice-report.sh --lint-report docs/<category>/<date>_<slug>.html   # exit 0 required
+```
+
+The stylesheet travels inside the shell, so transcription drift is impossible by
+construction — the contract: [Splice Workflow](../assets/html-report-kit/references/html-output-guide.md#splice-workflow).
+
+Without a shell, copy the editorial template and edit its body in place.
 
 ---
 
