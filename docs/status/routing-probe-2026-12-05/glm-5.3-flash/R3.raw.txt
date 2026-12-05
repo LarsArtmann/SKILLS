@@ -1,0 +1,3 @@
+status-report
+The wrap-up is a point-in-time snapshot of done/broken/left work, which status-report explicitly owns (vs docs-health for ongoing doc maintenance).
+brutal-self-review

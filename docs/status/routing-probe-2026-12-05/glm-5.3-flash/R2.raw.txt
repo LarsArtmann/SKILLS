@@ -1,0 +1,3 @@
+status-report
+The request is a direct "what's the status / project state" question, which is exactly this skill's trigger for generating a point-in-time snapshot of what's done, broken, partial, and next.
+none
