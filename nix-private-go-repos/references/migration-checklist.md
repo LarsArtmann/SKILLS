@@ -65,9 +65,7 @@ Use this checklist when moving a Go project from committed `vendor/` to a hermet
 
 ## CI verification
 
-- [ ] Choose CI authentication strategy:
-  - [ ] Deploy keys (read-only) across all private repos, or
-  - [ ] `GITHUB_TOKEN` with `git config insteadOf` rewriting SSH to HTTPS.
+- [ ] Use the fleet-standard CI authentication for `github:` inputs — a PAT stored as a secret plus `access-tokens = github.com=$PAT` in the nix-installer `extra-conf`. See [ci-auth.md](ci-auth.md) for the decision table. Deploy keys are the legacy path, only for flakes still on `git+ssh://` inputs not yet migrated to `github:`.
 - [ ] Verify `nix flake update` and `nix build .#default` pass in a CI runner.
 - [ ] Verify `nix flake check` passes in CI.
 
