@@ -1,0 +1,3 @@
+go-release
+It owns the full Go release lifecycle, including cutting the CHANGELOG for the new version.
+none

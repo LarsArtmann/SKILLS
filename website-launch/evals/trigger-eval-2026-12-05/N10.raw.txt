@@ -1,0 +1,3 @@
+how-to-write-skills
+The README edit follows the repo's skill-authoring canon: `how-to-write-skills` is the repo-local authority for authoring and fixing skill docs, and its description matches "fixing a SKILL.md" work in this repo.
+docs-health

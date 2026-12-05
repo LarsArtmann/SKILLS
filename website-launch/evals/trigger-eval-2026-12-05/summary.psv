@@ -15,3 +15,6 @@ N4|!website-launch|website-launch|none|MISS
 N5|!website-launch|nix-private-go-repos|buildflow|ok
 N6|!website-launch|first-customers|none|ok
 N7|!website-launch|docs-health|none|ok
+N8|!website-launch|offer-page|none|ok
+N9|!website-launch|go-release|none|ok
+N10|!website-launch|how-to-write-skills|docs-health|ok

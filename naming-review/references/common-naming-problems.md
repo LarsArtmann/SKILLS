@@ -313,7 +313,7 @@ def generate_invoice(order): ...
 
 ### 12. The "Manager/Handler/Processor" Class
 
-These names are垃圾桶 — they collect unrelated behavior because the name is vague enough to hold anything.
+These names are garbage bins — they collect unrelated behavior because the name is vague enough to hold anything.
 
 ```typescript
 // BAD — "Manager" that does 12 unrelated things
