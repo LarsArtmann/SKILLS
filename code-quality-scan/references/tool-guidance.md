@@ -55,7 +55,7 @@ art-dupl --type-aware --sort total-tokens -t 5 --html
 ```
 
 - `--type-aware`: match code structurally, not just textually
-- `-t 5`: minimum token count for a clone (lower = more results, higher = fewer)
+- `-t 5`: minimum number of duplicated statements art-dupl reports as a clone (its default; lower = more results, higher = fewer)
 - `--sort total-tokens`: largest clones first
 - `--html`: view output in browser
 
