@@ -416,31 +416,31 @@ is three weeks old and eval-verified), `design-to-code` ↔ `website-launch`,
 None of these was re-read by this session. Treat each as a pointer, not a
 finding.
 
-- `samber-do-best-practices`: DO-6 rationale "non-deterministic shutdown ordering (issue #219)" (`references/anti-pattern-examples.md:131`) versus "dependency-aware DAG-wave shutdown" (`references/quick-reference.md:37`).
+~~- `samber-do-best-practices`: DO-6 rationale "non-deterministic shutdown ordering (issue #219)" (`references/anti-pattern-examples.md:131`) versus "dependency-aware DAG-wave shutdown" (`references/quick-reference.md:37`).~~ done — fixed 2026-12-04: `references/anti-pattern-examples.md:131` now dates the change (ordering was non-deterministic in earlier versions; v2.1.0 shuts dependents down first, probe-dated) and agrees with `references/quick-reference.md:37`
 
-- `go-modularize`: worked examples carry patch-floor `go 1.26.4` directives (`references/example.md:86,103,111`; `real-world-patterns.md:484`) against go-ecosystem-upgrade's major.minor-only rule.
+~~- `go-modularize`: worked examples carry patch-floor `go 1.26.4` directives (`references/example.md:86,103,111`; `real-world-patterns.md:484`) against go-ecosystem-upgrade's major.minor-only rule.~~ done — fixed 2026-12-04: all four directives read `go 1.26` (`references/example.md:86,103,111`, `real-world-patterns.md:484`)
 
-- `go-release` `SKILL.md:190-192` ("use go.work instead of replace") versus `go-modularize` `SKILL.md:296` (app monorepos need both).
+~~- `go-release` `SKILL.md:190-192` ("use go.work instead of replace") versus `go-modularize` `SKILL.md:296` (app monorepos need both).~~ done — fixed 2026-12-04: `go-release/SKILL.md:190-193` scopes the rule (a tagged module must not carry `replace`) and names the exception owner, `go-modularize` (its `SKILL.md:296` keeps both)
 
-- `go-release` `SKILL.md:461-463` (a checksum mismatch means a moved tag) versus go-ecosystem-upgrade F15 (three causes).
+~~- `go-release` `SKILL.md:461-463` (a checksum mismatch means a moved tag) versus go-ecosystem-upgrade F15 (three causes).~~ done — fixed 2026-12-04: `go-release/SKILL.md:463-466` says three causes and defers to F15 (`go-ecosystem-upgrade/references/failure-mode-catalog.md:441`); same sentence in `references/failure-modes.md:384`
 
-- `how-to-golang` teaches Ginkgo twice outside `bdd-testing` (`references/testing-strategy.md:20-42`, `key-patterns.md:80-90`).
+~~- `how-to-golang` teaches Ginkgo twice outside `bdd-testing` (`references/testing-strategy.md:20-42`, `key-patterns.md:80-90`).~~ done — fixed 2026-12-05: `bdd-testing` is named as the procedure owner at `SKILL.md:90`, `references/testing-strategy.md:22` and `references/key-patterns.md:82`; both snippets stay, scoped as minimal examples
 
-- `full-code-review` `SKILL.md:38-39` restates pareto-planning's output spec; filename placeholders already differ (`SKILL.md:64` in each).
+~~- `full-code-review` `SKILL.md:38-39` restates pareto-planning's output spec; filename placeholders already differ (`SKILL.md:64` in each).~~ done — fixed 2026-12-05: `SKILL.md:38-42` delegates and says the plan artifact's name, shape and location live in pareto-planning; the placeholders differ (`SKILL.md:51` vs `pareto-planning/SKILL.md:64`)
 
-- `github-voice` `references/voice-profile.md:147,160-161` mandates file:line cites while `verify-before-filing` `SKILL.md:135-142` warns they go stale.
+~~- `github-voice` `references/voice-profile.md:147,160-161` mandates file:line cites while `verify-before-filing` `SKILL.md:135-142` warns they go stale.~~ done — fixed 2026-12-05: `references/voice-profile.md:146,159-162` re-derives line numbers at the commit filed from (hash pinned or lines quoted verbatim) and names `verify-before-filing` (`SKILL.md:137-140`) as the owner of the freshness rule
 
-- `nix-private-go-repos` `references/migration-checklist.md:69-70` offers CI options its `ci-auth.md:60-61` labels legacy; `FEATURES.md:135` and `docs/external-dependencies.md:19` still say go-nix-helpers is `git+ssh`.
+~~- `nix-private-go-repos` `references/migration-checklist.md:69-70` offers CI options its `ci-auth.md:60-61` labels legacy; `FEATURES.md:135` and `docs/external-dependencies.md:19` still say go-nix-helpers is `git+ssh`.~~ done — fixed 2026-12-05: `references/migration-checklist.md:68` gives the PAT + `access-tokens` rule and labels deploy keys legacy, as `ci-auth.md:60-61` does; `FEATURES.md:135,141` and `docs/external-dependencies.md:19` say public, fetched with `github:`
 
-- `data-model-review` Step 7 (`SKILL.md:154-162`) is the only skill in its cluster that auto-stages and commits.
+~~- `data-model-review` Step 7 (`SKILL.md:154-162`) is the only skill in its cluster that auto-stages and commits.~~ done — fixed 2026-12-05: `SKILL.md:156` defers to the repo's commit policy, as do full-code-review (`SKILL.md:31-35`), pareto-planning (`SKILL.md:85-86`), library-deep-dive (`SKILL.md:169`) and go-modularize (`SKILL.md:383-391`)
 
-- `naming-review` `references/common-naming-problems.md:316` contains stray non-English text.
+~~- `naming-review` `references/common-naming-problems.md:316` contains stray non-English text.~~ done — fixed 2026-12-05: `references/common-naming-problems.md:316` reads "garbage bins"; no CJK or Latin-ext letters remain in the file
 
-- ✓ `allowed-tools` frontmatter is inconsistent across skills: linter-building lists `bash view grep`; pareto-planning, architecture-visualization and go-modularize list `d2` only (`rg '^allowed-tools:'`, verified).
+~~- ✓ `allowed-tools` frontmatter is inconsistent across skills: linter-building lists `bash view grep`; pareto-planning, architecture-visualization and go-modularize list `d2` only (`rg '^allowed-tools:'`, verified).~~ done — fixed 2026-12-05: the built-in tool names are gone from every `allowed-tools` line; the 10 real lines list external executables only (`d2`, `go`, `gh`, `goreleaser gh`, `jj gh`, two `mcp_*` names), the rule at `how-to-write-skills/SKILL.md:69`
 
-- ✓ `architecture-deepening` honours `ARCH_REVIEW_OUT` (`SKILL.md:49`), a variable `architecture-review` never mentions (`rg`, verified).
+~~- ✓ `architecture-deepening` honours `ARCH_REVIEW_OUT` (`SKILL.md:49`), a variable `architecture-review` never mentions (`rg`, verified).~~ done — fixed 2026-12-05: the `ARCH_REVIEW_OUT` alias is removed; `SKILL.md:50` names `ARCH_DEEPENING_OUT` only (`grep -rn ARCH_REVIEW_OUT architecture-deepening/` returns nothing; `FEATURES.md:34` records the removal)
 
-- `code-quality-scan` `SKILL.md:29` versus `buildflow` `references/failure-triage.md:33-38` on whether a tool upgrade can survive the result cache.
+~~- `code-quality-scan` `SKILL.md:29` versus `buildflow` `references/failure-triage.md:33-38` on whether a tool upgrade can survive the result cache.~~ done — fixed 2026-12-05: `SKILL.md:28-33` and `buildflow/references/failure-triage.md:33` now agree that a tool upgrade invalidates the result cache (binary name, path, size and mtime are in the key)
 
 ---
 

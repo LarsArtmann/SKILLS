@@ -14,7 +14,7 @@ This is a **documentation-only content repository**. There is no build system, n
 
 If you are looking for source code to build, test, or lint: **there is none**. The "product" is the markdown content itself.
 
-**Shell scripts:** format every `.sh` with shfmt (tab indentation) BEFORE writing/committing; the repo owner reformats non-conforming scripts (see `b6163c2`), which trips "modified since read" guards. Quality gate: `scripts/check-skills.sh` (run after every change). Shellcheck gate: `scripts/check-shell.sh` runs shellcheck at full severity over every `.sh` in the repo (falls back to `nix run nixpkgs#shellcheck` when no shellcheck is on PATH); the baseline is clean, so keep it that way. Intentional style exceptions carry an inline `# shellcheck disable=SCxxxx  # reason` comment at the offending line, never a file-wide or repo-wide exclusion (added 2026-11-17 from the `nix-private-go-repos/scripts/list-private-deps.sh` unquoted-variable bug class, commit `a8a6139`). An external tool (buildflow) also lints this repo via a minimal committed `.buildflow.yml` (quality-gate config, not a build system — §9 still bans go.mod/CI/package manager) — see §5.11 for what it covers and which invocation is reliable.
+**Shell scripts:** format every `.sh` with shfmt (tab indentation) BEFORE writing/committing; the repo owner reformats non-conforming scripts (see `b6163c2`), which trips "modified since read" guards. Quality gate: `scripts/check-skills.sh` (run after every change). Its check 20 fails on an unclosed fence and on a heading inside a bare fence: one stray fence line once rendered 70 lines of a skill as code while every other check passed (gmail-drafts, 2026-11-10), so run it after any markdown surgery. Shellcheck gate: `scripts/check-shell.sh` runs shellcheck at full severity over every `.sh` in the repo (falls back to `nix run nixpkgs#shellcheck` when no shellcheck is on PATH); the baseline is clean, so keep it that way. Intentional style exceptions carry an inline `# shellcheck disable=SCxxxx  # reason` comment at the offending line, never a file-wide or repo-wide exclusion (added 2026-11-17 from the `nix-private-go-repos/scripts/list-private-deps.sh` unquoted-variable bug class, commit `a8a6139`). An external tool (buildflow) also lints this repo via a minimal committed `.buildflow.yml` (quality-gate config, not a build system — §9 still bans go.mod/CI/package manager) — see §5.11 for what it covers and which invocation is reliable.
 
 **Go tooling:** the script assets are single-file, stdlib-only Go programs run via `go run <file.go>` (`docs-health/assets/annotate.go`; `github-voice/scripts/{check-draft,analyze-corpus,collect-corpus}/*.go`) — the repo still has no go.mod by design (§9), so each program is deliberately one self-contained file in its own directory. Format with gofmt, check with `go vet <file.go>`, and run the embedded `self-test` subcommands after edits.
 
@@ -283,15 +283,17 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
 
 - `--self-test`. What agents must know:
 
-* **No Python left (2026-10-11):** all 12 former `.py` script assets were
-  converted — docs-health annotators → `docs-health/assets/annotate.go`
+* **The 12 former `.py` script assets were converted (2026-10-11)** —
+  docs-health annotators → `docs-health/assets/annotate.go`
   (one Go program, subcommands `rows`/`prose`/`status-items`/`emit-keys`/
   `check-rows`/`self-test`), github-voice corpus tooling →
   `github-voice/scripts/{check-draft,analyze-corpus,collect-corpus}/*.go`,
   gmail-drafts → `scripts/gmail_{drafts,eml_export}.sh` (bash + curl + jq).
-  ruff has nothing to scan anymore; `buildflow -s ruff-check-fix --format
-  finding` now returns exit 0 with a `[Rejection:tool.not_applicable]`
-  note ("no files matching: **/*.py") — that rejection IS the green state.
+  Python is not gone: `scripts/check-skill-links.sh` and
+  `scripts/site-dod-check.sh` embed `python3` heredocs (need `python3` on
+  PATH), and `gmail-drafts/scripts/gmail_drafts_backoff.py` is tracked
+  (since 2026-11-12), so `ruff-check-fix` scans again (5 findings on
+  2026-12-05; the `[Rejection:tool.not_applicable]` state is over).
   Conversion was verified equivalence-style: old Python vs new Go/shell
   ran side-by-side on fixtures and the real corpus (byte-identical
   markdown corpus, semantically identical JSON).
@@ -316,32 +318,41 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
 * `scripts/ghr.sh` wraps one `gh` call and retries only on the pre-request
   `error connecting to api.github.com` (DNS-flake playbook in its header;
   the 2026-11-24 SERVFAIL waves).
-* `dprint-format` is SKIPPED in `.buildflow.yml` (2026-11-15, same class as
-  the lychee entry): BuildFlow's full-pipeline executor stages a copy of the
-  repo WITHOUT repo config files (`format_roundtrip.go` in the BuildFlow
-  repo), so its dprint step formats on a generated exclude-less config and
-  REWRITES frozen eval output artifacts (`**/outputs/**`, `*-workspace/`) —
-  observed 4× on 2026-11-15, twice laundered into history by the auto-commit
-  daemon and restored (`5e585c4`, `7ce09d9`); it also crashes on tables
-  nested in list items in archived reports. Formatting discipline is manual:
-  `dprint fmt <files>` with the repo `dprint.json`, whose excludes encode the
-  frozen/live boundary (archived status/planning reports, eval outputs,
-  workspaces). The local pre-commit hook carries a frozen-evidence guard
-  that fails any commit staging a file under an eval `outputs/` dir without
-  `FROZEN_OK=1` (validated both directions 2026-11-15; hook is local-only —
-  recreate it after fresh clones, see the hook file header; it covers only
-  agent/human commits — the daemon bypasses hooks entirely, §5.12).
+* `dprint-format` ran SKIPPED in `.buildflow.yml` 2026-11-15 → 2026-12-05:
+  BuildFlow then staged the repo WITHOUT its config files
+  (`format_roundtrip.go`), so the step formatted on an exclude-less config
+  and rewrote frozen eval artifacts (`**/outputs/**`, `*-workspace/`; seen
+  4×, twice laundered into history by the daemon, restored `5e585c4`,
+  `7ce09d9`) and crashed on tables nested in list items in archived
+  reports. Skip LIFTED (T205): BuildFlow 478945b stages the config, a
+  clone rehearsal changed 0 files, every live file is dprint-clean. The
+  `dprint.json` excludes ARE the frozen/live boundary (archived reports,
+  `CHANGELOG.md`, eval run/workdir/probe/record/fixture evidence, gate-test
+  inputs `scripts/fixtures/**` and `stack-selection/scripts/testdata/**`):
+  dprint closes the check-20 fixture's deliberate stray fence and shifts
+  its pinned lines (2 FAILs became 1, reproduced 2026-12-05). Format new
+  live files when written (`dprint fmt <files>` from the repo root). In
+  dprint-managed markdown no wrapped line may start with `+ ` or `> `
+  (dprint reads a bullet or a blockquote and rewrites the paragraph), and
+  whitespace-exact strings belong in code fences or script headers, never
+  in inline code (leading spaces are stripped). The local pre-commit hook
+  carries a frozen-evidence guard that fails any commit staging a file
+  under an eval `outputs/` dir without `FROZEN_OK=1` (validated both
+  directions 2026-11-15; hook is local-only — recreate it after fresh
+  clones, see the hook file header; it covers only agent/human commits —
+  the daemon bypasses hooks entirely, §5.12).
 * **Round 5 (2026-11-22) root-caused: the corruptor was `tailwind-build`,
   not dprint.** With dprint-format skipped, a pipeline run still rewrote
   four frozen design-to-code eval css files — `tailwind-build` regenerates
   them with tailwindcss v4.3.3, SEMANTICALLY changing frozen artifacts; the
   daemon laundered it into `3123c19` within 40 seconds (restored
   `a917805`). Round 4 is most plausibly the same step in a non-fix run;
-  full evidence in the 2026-11-22 status report. `tailwind-build` AND `prettier-format` are therefore SKIPPED in
-  `.buildflow.yml` (prettier by mechanism: `buildflow --fix` would run
-  `prettier --write` on the same files with no exclude mechanism in the
-  staged copy). The skip entry in `.buildflow.yml` carries the full
-  evidence. Correcting the record: the "dprint corruption" incident class
+  full evidence in the 2026-11-22 status report. `tailwind-build` AND
+  `prettier-format` are therefore SKIPPED in `.buildflow.yml` (prettier by
+  mechanism: `buildflow --fix` would run `prettier --write` on the same
+  files; the repo tracks no prettier config, so nothing excludes them).
+  The skip entries in `.buildflow.yml` carry the full evidence. Correcting
+  the record: the "dprint corruption" incident class
   was tailwind-build corruption for at least rounds 4-5; rounds 1-3
   followed `buildflow --fix` runs where BOTH dprint and tailwind ran.
 * The findings gate: a plain `buildflow` run here exits 69 from pinned
@@ -349,7 +360,9 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   `docs-health/assets/annotate.go`, `github-voice/scripts/*/**.go`; T69
   owns the triage, splitting them would contradict §1) and, until archive
   campaign `T157` lands, 3 `docs-gates` legs (`audit-all`, `routing`,
-  `cadence`; first seen 2026-12-04). The 4 `binary-check` hits on the
+  `cadence`; first seen 2026-12-04). Not yet triaged: 5 `ruff-check-fix`
+  findings in `gmail-drafts/scripts/gmail_drafts_backoff.py` (2026-12-05,
+  T211). The 4 `binary-check` hits on the
   vendored `.dprint-plugins/*.wasm` (T132) are suppressed with their reason
   in `.binary-checker.json`. Any other tool in the error list is new damage;
   all steps ✔ with that exit 69 = this repo's green.
@@ -400,7 +413,7 @@ consequences for agents:
    the §5.11 pre-commit frozen-evidence guard can NEVER fire on a daemon
    commit. The hook protects only agent/human commits; against daemon
    sweeps the ONLY defenses are the dprint.json excludes and the
-   `.buildflow.yml` skip. If a formatter corrupts frozen evidence again,
+   `.buildflow.yml` skips. If a formatter corrupts frozen evidence again,
    expect the daemon to commit the corruption — check `git log` for
    heuristic commits before assuming a live process (2026-11-15 round-4
    rule stands). Live test deliberately not performed: it would require
