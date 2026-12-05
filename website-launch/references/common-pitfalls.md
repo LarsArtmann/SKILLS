@@ -175,7 +175,6 @@ export GOEXPERIMENT=jsonv2
 ```
 ````
 
-````
 ## Deployment Issues
 
 ### 8. Firebase upload endpoint unreachable
@@ -190,7 +189,7 @@ Firewalls or DNS policies may block it.
 **Fix:** Verify reachability before deploying:
 ```bash
 node -e "require('https').get('https://upload-firebasehosting.googleapis.com', r => console.log(r.statusCode))"
-````
+```
 
 If unreachable, deploy from a different network.
 
