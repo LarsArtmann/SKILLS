@@ -1,0 +1,1 @@
+Empty `reports/`, no tests — the repo is two Go files. Now automated detection + fleet census in parallel.
