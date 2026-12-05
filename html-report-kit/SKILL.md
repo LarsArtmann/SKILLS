@@ -74,7 +74,9 @@ The `Artifact` decision rule (see `how-to-write-skills/SKILL.md`):
    ```bash
    ./assets/splice-report.sh --extract ./assets/report-template.html > body.html
    #   edit body.html: top-bar, sidebar TOC, <main> content, footer
-   ./assets/splice-report.sh ./assets/report-template.html docs/status/<date>_<slug>.html body.html
+   ./assets/splice-report.sh ./assets/report-template.html docs/status/<date>_<slug>.html body.html \
+     --title "<document title>"
+   ./assets/splice-report.sh --lint-report docs/status/<date>_<slug>.html   # exit 0 required
    ```
 
    The fragment spans the top-bar line through `</main>` (exact contract:
