@@ -27,6 +27,41 @@ _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, livi
   kit copies are build artifacts of `sync-html-kit.sh`, byte-identical to
   the canonical kit, which stays fully checked (26 duplicate-clone error
   findings → 0; the 3 gmail-pair warnings stay pinned).
+- **Report splices carry a title and a lint (T200 follow-on).**
+  `html-report-kit/assets/splice-report.sh` gained `--title "<document
+  title>"` (HTML-escaped, one warning when the placeholder stays) and
+  `--lint-report <file.html>` (placeholder title or year, `SUPERB_NAME`,
+  `TODO:`, dangling `href="#id"`, exactly one `<style>` and `<main>`,
+  balanced `main`/`aside`/`nav`); the self-test was extended and the kit
+  re-vendored into the 13 consumers. `library-deep-dive/references/output-guide.md`,
+  `architecture-deepening/references/candidate-report.md` and
+  `go-modularize/references/phases.md` (step 3.8.2) now teach the splice
+  instead of a template copy; six consumer reports with a placeholder
+  `<title>` got their `<h1>` text (`projects/docs/research/2026-11-27_*`
+  and five under `games/SwettySwipperWeb/docs/`, lint exit 0).
+- **Stale claims corrected (T200).** `samber-do-best-practices/SKILL.md`
+  (auditlog row marked verified public; the cmdguard bullet states the
+  dependents-first, parallel-wave shutdown, samber/do v2.1.0
+  `scope.go:377-421`); `docs/external-dependencies.md` carries a dated
+  PRIVATE check on the branching-flow row; `code-quality-scan/SKILL.md`
+  names the report path `docs/reviews/<YYYY-MM-DD>_code-quality-scan.html`
+  and its `references/tool-guidance.md` says `-t` counts duplicated
+  statements; `website-launch/SKILL.md` Phase 7 Step 2 points at the
+  shipped CI workflow.
+- **AGENTS.md corrected.** The §5.11 "No Python left" bullet now names the
+  two remaining `python3` heredocs (`scripts/check-skill-links.sh`,
+  `scripts/site-dod-check.sh`) and the tracked `gmail_drafts_backoff.py`
+  that keeps ruff at 5 findings (T211); §1 gained the fence-check-20
+  lesson; the §5.11 intro names all three remaining skips.
+- **Hard-won process lessons** grew from 46 to 50 entries in
+  `how-to-write-skills/references/process-lessons.md`: formatter-managed
+  markdown, conversion checklists sweep the docs, grep for restatements
+  before planning, never `git stash` next to a live commit daemon.
+- **Status reports resolved inline.** `docs/status/2026-11-12_15-38_*` and
+  `2026-11-24_09-09_*` carry a verdict on every open item (the remainder
+  is routed to T157, T198, T210, T212, T213); four items that passed the
+  freshness gate only by token coincidence were closed with their
+  evidence so the second purge batch could land.
 
 **Purged from `TODO_LIST.md` on 2026-12-05 (T199), 64 rows.** Verified done
 on 2026-12-04 against code: `T57`–`T60`, `T62`, `T63`, `T67`, `T69`–`T72`,
