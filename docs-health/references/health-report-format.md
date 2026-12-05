@@ -8,7 +8,7 @@ diagnosis, not a point-in-time snapshot; snapshot status reports belong in
 
 Print an inline summary table to the conversation (do NOT write to a file):
 
-```
+```markdown
 ## Documentation Health Report
 
 **Accuracy: 7.75/10** (computed: 10 − 1·1 Critical − 0.5·2 Medium − 0.25·1 Low = 7.75)

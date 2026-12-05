@@ -292,7 +292,7 @@ fill in:
 Copy [../assets/CHANGELOG-template.md](../assets/CHANGELOG-template.md)
 and fill in. Follow the [Keep a Changelog](https://keepachangelog.com/) format:
 
-```
+```markdown
 ## [version] - date
 
 ### Added

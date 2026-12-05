@@ -19,6 +19,20 @@ export FOO=1
 ```
 ````
 
+A labeled fence never trips the heading rule, whatever its label: this
+yaml block shows a SKILL.md template whose `## Template heading` is
+example content:
+
+```yaml
+---
+name: template
+---
+
+## Template heading
+
+1. [Step 1]
+```
+
 A plain bash block may carry `#` comment lines of its own:
 
 ```bash

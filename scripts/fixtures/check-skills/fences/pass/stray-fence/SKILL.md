@@ -2,9 +2,10 @@
 name: stray-fence
 description: >
   Use when verifying check 20's pass path on a selftest tree: this is the
-  fences/fail tree with its stray fence line removed. The markdown example
-  block with a heading and the bash blocks with # comments stay, and the
-  gate must pass. Not a real skill; do not install.
+  fences/fail tree with its stray fence line removed. The labeled example
+  blocks (markdown and yaml) that contain headings, and the bash blocks
+  with # comments, stay, and the gate must pass. Not a real skill; do not
+  install.
 metadata:
   tags: fixture, testing
 ---

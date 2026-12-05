@@ -67,12 +67,12 @@
 #    19. Kit-vendor drift: runs scripts/sync-html-kit.sh --check, so a
 #        canonical html-report-kit edit without the re-vendor fails the plain
 #        gate (drifted twice on 2026-12-04, caught only by hand-run checks).
-#    20. Markdown fence structure: every .md in a skill directory must have
-#        balanced fences (CommonMark pairing: same character, at least as
-#        long, no info string on the closer) and no ATX heading inside a code
-#        block that is not labeled markdown/md/mdx. A stray four-backtick
-#        line in website-launch rendered "## Deployment Issues" and dozens of
-#        pitfalls as code from 2026-07-14 to 2026-12-05 with every gate green.
+#    20. Markdown fence structure: every authored .md in a skill directory
+#        must have balanced fences (CommonMark pairing: same character, at
+#        least as long, no info string on the closer), and no ATX heading may
+#        sit inside a bare (unlabeled) fence. A stray four-backtick line in
+#        website-launch rendered "## Deployment Issues" and dozens of pitfalls
+#        as code from 2026-07-14 to 2026-12-05 with every gate green.
 #
 # DELIBERATE NON-FIX (recorded 2026-11-22, was TODO T93): this script does
 # NOT structurally validate `.go` script assets (gofmt/vet presence,
@@ -227,7 +227,7 @@ if [[ "$selftest" -eq 1 ]]; then
 	st=0
 	fences_out="$(bash "$self_path" --root "$fix/fences/fail" check 2>&1)" || st=1
 	fences_fails="$(grep '^FAIL' <<<"$fences_out" | grep -v '^FAIL: one or more' || true)"
-	if [[ "$st" -eq 0 ]] || [[ "$(grep -c . <<<"$fences_fails")" -ne 2 ]] || ! grep -q '^FAIL stray-fence/references/notes.md:44: unclosed fence' <<<"$fences_fails" || ! grep -q '^FAIL stray-fence/references/notes.md:46: heading inside code block' <<<"$fences_fails" || [[ "$(grep -c '^  Fix: ' <<<"$fences_out")" -ne 1 ]]; then
+	if [[ "$st" -eq 0 ]] || [[ "$(grep -c . <<<"$fences_fails")" -ne 2 ]] || ! grep -q '^FAIL stray-fence/references/notes.md:58: unclosed fence' <<<"$fences_fails" || ! grep -q '^FAIL stray-fence/references/notes.md:60: heading inside code block' <<<"$fences_fails" || [[ "$(grep -c '^  Fix: ' <<<"$fences_out")" -ne 1 ]]; then
 		echo "SELFTEST FAIL: fences fail tree must yield exactly two FAILs (the unclosed fence and the swallowed heading, at the pinned lines) plus one Fix line (got: $(grep -c . <<<"$fences_fails"))" >&2
 		printf '%s\n' "$fences_out" >&2
 		exit 1
@@ -240,7 +240,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$fences_pass_out" >&2
 		exit 1
 	fi
-	echo "selftest 9/9 green: fences pass tree passes with its markdown example block and bash comment blocks intact"
+	echo "selftest 9/9 green: fences pass tree passes with its labeled example blocks and bash comment blocks intact"
 	echo "OK: check-skills.sh selftest passed (9/9)."
 	exit 0
 fi
@@ -1171,14 +1171,19 @@ fi
 # link and TOC checks never look at fence pairing and markdownlint is advisory
 # only. Pairing follows CommonMark rather than counting lines: a fence closes
 # only on the same character, at least as long, with nothing but whitespace
-# after it, so a ``` inside a ```` block is content. Vendored
+# after it, so a ``` inside a ```` block is content. The heading rule fires
+# only inside a bare fence: that is the incident class (the stray fence had no
+# info string), while headings inside a labeled block are nearly always example
+# content (a SKILL.md template in a yaml fence, a console block that cats a
+# markdown file, a tag message inside a bash block). Vendored
 # assets/html-report-kit/ copies are skipped: byte-identical build artifacts of
 # the canonical kit, which is scanned itself (13 copies would only multiply a
-# finding).
+# finding). evals/ outputs are skipped too: frozen session evidence, not
+# authored skill text.
 # fence_scan FILE: print one FAIL line per finding, then one Fix line; empty
 # output means the file is clean. Findings: a fence still open at end of file
-# (reported at its opening line) and an ATX heading inside a code block that
-# is not labeled markdown/md/mdx (reported at the heading, naming its fence).
+# (reported at its opening line) and an ATX heading inside a bare fence
+# (reported at the heading, naming the fence).
 fence_scan() {
 	awk '
 		function report(at, text) {
@@ -1186,9 +1191,6 @@ fence_scan() {
 			sub(/^\.\//, "", name)
 			printf "FAIL %s:%d: %s\n", name, at, text
 			found = 1
-		}
-		function label(info) {
-			return info == "" ? "no info string" : "info string \"" info "\""
 		}
 		{
 			line = $0
@@ -1210,12 +1212,12 @@ fence_scan() {
 				# Column 0 and two or more "#": a lone "# " is a comment in
 				# every shell, YAML and Python block; an indented "#" line is
 				# ordinary content.
-				if (!md && substr(line, 1, 1) == "#") {
+				if (oinfo == "" && substr(line, 1, 1) == "#") {
 					match(line, /^#*/)
 					n = RLENGTH
 					after = substr(line, n + 1, 1)
 					if (n >= 2 && n <= 6 && (after == " " || after == "\t" || after == ""))
-						report(FNR, "heading inside code block: \"" line "\" is inside the fence opened at line " oline " (" label(oinfo) ")")
+						report(FNR, "heading inside code block: \"" line "\" is inside the bare fence opened at line " oline)
 				}
 				next
 			}
@@ -1229,14 +1231,12 @@ fence_scan() {
 			olen = run
 			oline = FNR
 			oinfo = info
-			split(info, words, /[ \t]+/)
-			md = (tolower(words[1]) ~ /^(markdown|md|mdx)$/)
 		}
 		END {
 			if (open)
 				report(oline, "unclosed fence: opened here with " olen " " (och == "`" ? "backticks" : "tildes") " and never closed; " (NR > oline ? "the " (NR - oline) " lines after it render as code" : "nothing follows it"))
 			if (found)
-				printf "  Fix: a fence closes only with the same character, at least as long, alone on its line. Close or delete the stray fence, or label a block whose headings are example content markdown, md, or mdx.\n"
+				printf "  Fix: a fence closes only with the same character, at least as long, alone on its line. Close or delete the stray fence; a block whose headings are example content needs an info string (for example markdown).\n"
 		}
 	' "$1"
 }
@@ -1255,7 +1255,7 @@ while IFS= read -r -d '' f; do
 	failed=1
 	fence_unclosed=$((fence_unclosed + $(grep -c '^FAIL [^:]*:[0-9]*: unclosed fence: ' <<<"$fence_out" || true)))
 	fence_headings=$((fence_headings + $(grep -c '^FAIL [^:]*:[0-9]*: heading inside code block: ' <<<"$fence_out" || true)))
-done < <(find "${skill_dirs[@]}" -name '*.md' -type f -not -path '*/assets/html-report-kit/*' -print0 | LC_ALL=C sort -z)
+done < <(find "${skill_dirs[@]}" -name '*.md' -type f -not -path '*/assets/html-report-kit/*' -not -path '*/evals/*' -print0 | LC_ALL=C sort -z)
 echo "Fence structure: $fence_files markdown files scanned; $fence_unclosed unclosed fence(s), $fence_headings heading(s) inside code blocks."
 
 if [[ "$failed" -ne 0 ]]; then
