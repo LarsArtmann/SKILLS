@@ -1,0 +1,3 @@
+first-customers
+It owns the funnel diagnosis and measurement loop for a marketing site, including how to judge whether headline tests are worth running at 200k monthly visitors and how to read the results; offer-page would matter only once a winning variant needs to be written into the page.
+none

@@ -1,0 +1,21 @@
+id	expect	query
+P1	first-customers	launched 3 weeks ago, 400 visitors, 9 signups, 0 paid. why is nobody signing up to my saas? it's a chrome extension for tracking freelance hours
+P2	first-customers	how do I get my first 10 paying customers for my micro saas? it's a wiki tool for restaurant managers, $15/mo, I have a landing page and a waitlist of 40 emails
+P3	first-customers	should I do freemium or a 14-day free trial for my b2b tool? scheduling app for barbershops, no idea which converts better
+P4	first-customers	figuring out pricing for uptimeguru.io — 3 tiers or one? per seat or flat rate? also is a lifetime deal a good idea for launch or does it cheapen the product
+P5	first-customers	launching on product hunt next tuesday. first launch, solo dev, task automation tool. any playbook so I don't waste it?
+P6	first-customers	I have an idea for a CRM for dog groomers. how do I validate demand before building? should I put up a pre-sell page first
+N1	!first-customers	my landing page gets decent traffic from a hacker news post but converts at 0.8%, something is wrong with the page itself I think. here's the URL
+P7	first-customers	thinking of doing a Show HN for my open source log viewer. what are the actual rules and how do I not get buried
+P8	first-customers	I have 300 people on my waitlist and the product ships in 3 weeks — what emails should I send so they actually show up on launch day?
+P9	first-customers	just finished building a status page tool for web agencies. whats the playbook for going from 0 to my first customers? I suck at marketing
+N2	!first-customers	rewrite the hero copy on my landing page to be punchier. current headline is 'Supercharge your workflows with AI' — it feels generic
+N3	!first-customers	write 5 headline options for my SaaS landing page, it's a time tracker for remote teams
+N4	!first-customers	improve the copy on my pricing section, the buttons say 'Sign Up' and they feel weak
+N5	!first-customers	help me write a cold email to pitch a potential client for my design agency, I found them on clutch.co
+N6	!first-customers	write google ads copy for our B2B analytics platform, we spend $50k/month on ads and need better CTR
+N7	!first-customers	proofread and tighten the intro paragraph of my devtool blog post, it rambles
+N8	!first-customers	set up a documentation website for my Go library using astro starlight and deploy it to firebase hosting with a custom domain
+N9	!first-customers	make a 30 second promo video for my app launch, something with the UI and a voiceover
+N10	!first-customers	our monthly churn went from 2% to 7% at 400 customers, how do I diagnose and fix retention before it kills us
+N11	!first-customers	how do I run A/B tests properly on our marketing site? we get 200k visitors a month and I want to test headline variants

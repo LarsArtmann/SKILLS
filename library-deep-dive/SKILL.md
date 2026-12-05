@@ -166,9 +166,8 @@ After the report, consider which related skills add value:
 ### Phase 7: Git Workflow
 
 1. Run `git status` to verify what changed.
-2. Stage the report: `git add docs/research/<file>.html`.
-3. Commit with a VERY DETAILED message describing the library reviewed, the adoption score, key findings, and missed opportunities.
-4. Do not push unless the user explicitly requests it.
+2. Check the repo's commit policy — its `AGENTS.md` or the user's instruction. Commit the report with a VERY DETAILED message describing the library reviewed, the adoption score, key findings, and missed opportunities ONLY when that policy or the user asks the session to commit; otherwise leave the report in the working tree for the user or the repo's auto-commit mechanism.
+3. Do not push unless the user explicitly requests it.
 
 ### Phase 8: Done bar (added 2026-10-24, from the go-cqrs-lite run)
 
