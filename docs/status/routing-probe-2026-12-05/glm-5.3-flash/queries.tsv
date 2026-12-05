@@ -1,0 +1,22 @@
+id	expect	query
+R1	brutal-self-review	what did we get wrong this session? be honest
+R2	status-report	what's the status of the project?
+R3	status-report	write the session wrap-up: what's done, what's broken, what did we forget
+R4	brutal-self-review	are there ghost systems or split brains in this repo?
+R5	status-report	what's fucked up right now and what should we prioritize next?
+Q1	deduplicate-code	find code duplication in this repo
+Q2	code-quality-scan	run the linters and tell me everything wrong with this codebase
+Q3	naming-review	audit the identifiers in our codebase, the names are vague
+A1	architecture-review	review my architecture
+A2	architecture-deepening	which modules are too shallow and should be refactored?
+A3	architecture-visualization	draw the current architecture and the target architecture as diagrams
+G1	verify-before-filing	open a PR upstream to charmbracelet fixing this bug
+G2	verify-before-filing	file an issue on a library we depend on about this crash
+G3	verify-external-claims	check that this CLI really exists before I document it in the skill
+H1	go-error-modernization	should I use errors.As or errors.AsType here?
+H3	bdd-testing	write BDD tests for the payment flow
+H4	samber-do-best-practices	are we using samber/do correctly in this service?
+H5	stack-selection	review our Go stack decisions
+D1	docs-health	bring the old status reports up to date
+D2	docs-health	harvest the last status report into the TODO list
+N1	data-model-review	redesign our types so invalid states are unrepresentable
