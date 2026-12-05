@@ -66,7 +66,7 @@ description: ... # REQUIRED: WHEN to activate — trigger context, not a skill d
 license: ... # Optional
 metadata: # Optional
   tags: foo, bar
-allowed-tools: ... # Optional: space-separated pre-approved tools
+allowed-tools: ... # Optional, declarative only (Crush does not read it): external executables, never built-in tool names
 ---
 # Skill Title
 

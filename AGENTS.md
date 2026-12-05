@@ -198,7 +198,7 @@ There is no `crush.json` in this repo, so Crush does not auto-discover these ski
 
 ### 5.8 `allowed-tools` Frontmatter Field
 
-`pareto-planning` uses `allowed-tools: d2` to pre-approve the D2 CLI for graph rendering. Consider adding it to other skills that rely on specific CLI tools (e.g., `art-dupl` for `deduplicate-code`, `d2` for `architecture-visualization`).
+`allowed-tools` is declarative only: Crush does not read the field (verified 2026-12-05 against `internal/skills/skills.go`, which parses `name`, `description`, `user-invocable`, `disable-model-invocation`, `license`, `compatibility` and `metadata`), so it pre-approves nothing. House rule (2026-12-05): list only the external executables or MCP tools a session needs beyond a stock one (`d2`, `gh`, `jj`, `goreleaser`, `go`), never Crush's built-in tool names; omit the key when there are none.
 
 ### 5.9 Shared HTML Design System (`html-report-kit`)
 
