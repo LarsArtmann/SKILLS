@@ -298,7 +298,7 @@ execution — if you hit one, the mitigation is here.
 | 6  | **internal/ access breakage**  | Moving a package behind `internal/` blocks cross-module access                                                                                                   | `go build` fails with "use of internal package" from another module                                   | Remember: `internal/` restricts access to the _module_ tree, not just the package tree. A sub-module's `internal/` is invisible to all other modules. The reverse move breaks too: promoting an `internal/` package to root level publishes it to every importer — treat as an API addition, never a file move.                                                                                                 |
 | 7  | **Error type inaccessibility** | `errors.Is`/`errors.As` fail because error types moved to a module the consumer doesn't import                                                                   | Tests pass locally (workspace provides all modules) but fail in isolation or for external consumers   | Keep **contract** errors in the interface module (domain), not in implementations. Implementation-specific errors live in the implementation module. See [./references/real-world-patterns.md](./references/real-world-patterns.md) §Error Architecture.                                                                                                                                                        |
 | 8  | **Over-modularization**        | Micro-modules with no payoff in either currency — every consumer imports A and B together                                                                        | `git log --stat` shows same files changed together AND no consumer imports one without the other      | Examine the boundary — do NOT auto-merge. Merge only if no consumer benefits from the seam (see Default Posture). Co-change alone is not a verdict.                                                                                                                                                                                                                                                             |
-| 9  | **Stale go.work**              | `go.work` references deleted or renamed modules                                                                                                                  | `go work sync` reports errors or `go build` fails at root                                             | Run `go work sync` after every structural change. Commit `go.work` and `go.work.sum` together.                                                                                                                                                                                                                                                                                                                  |
+| 9  | **Stale go.work**              | `go.work` references deleted or renamed modules                                                                                                                  | `go work sync` reports errors or `go build` fails at root                                             | Run `go work sync` after every structural change. Commit `go.work` and `go.work.sum` together per the repo's commit policy.                                                                                                                                                                                                                                                                                     |
 | 10 | **Build system breakage**      | Build system references old module paths                                                                                                                         | `nix build`, `make`, or CI fails after module moves                                                   | Update build system immediately after each module move.                                                                                                                                                                                                                                                                                                                                                         |
 | 11 | **Under-modularization**       | God-modules bundling unrelated sub-domains at the wrong depth                                                                                                    | One go.mod with 14+ packages; importing feature X drags in feature Y's types                          | Split along sub-domain boundaries that pass gate 2 in either currency (forced-import evidence or a committed policy). The inverse of FM#8 — "too few" is as real a failure as "too many."                                                                                                                                                                                                                       |
 | 12 | **Workspace-only testing**     | Tests pass with `go.work` but fail in isolation — version mismatches, missing replace directives, or stale module references                                     | `GOWORK=off go build ./...` fails per-module but `go build ./...` at root passes                      | Test every module with `GOWORK=off` in CI. See [./references/real-world-patterns.md](./references/real-world-patterns.md) §CI Verification.                                                                                                                                                                                                                                                                     |
@@ -351,15 +351,15 @@ of `go.work`.
 The full phase procedures live in [./references/phases.md](./references/phases.md). Load
 it before executing. Summary:
 
-| Phase                        | Goal                                                                              |
-| ---------------------------- | --------------------------------------------------------------------------------- |
-| **1 — Detect Current State** | Map go.mod files, classify state, assess re-modularization if needed              |
-| **2 — Research & Analysis**  | Map dependencies, find coupling, audit `internal/` and error types                |
-| **3 — Draft Proposal**       | Define modules, enforce DAG, choose replace/go.work strategy, write HTML proposal |
-| **4 — Brutal Self-Review**   | Proposal-specific checklist, cross-reference with `how-to-golang`                 |
-| **5 — Execution Plan**       | Pareto-tiered task list, each step independently revertable                       |
-| **6 — Execute**              | One step at a time, build/test/lint after each, commit checkpoints                |
-| **7 — Final Reflection**     | Verify structure, independence, naming, documentation, deprecation                |
+| Phase                        | Goal                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| **1 — Detect Current State** | Map go.mod files, classify state, assess re-modularization if needed                |
+| **2 — Research & Analysis**  | Map dependencies, find coupling, audit `internal/` and error types                  |
+| **3 — Draft Proposal**       | Define modules, enforce DAG, choose replace/go.work strategy, write HTML proposal   |
+| **4 — Brutal Self-Review**   | Proposal-specific checklist, cross-reference with `how-to-golang`                   |
+| **5 — Execution Plan**       | Pareto-tiered task list, each step independently revertable                         |
+| **6 — Execute**              | One step at a time, build/test/lint after each, commit per the repo's commit policy |
+| **7 — Final Reflection**     | Verify structure, independence, naming, documentation, deprecation                  |
 
 ---
 
@@ -379,14 +379,16 @@ output. Dependency graphs render as D2→inline SVG within the HTML.
 
 ## Git Workflow
 
-| When                           | Action                                        |
-| ------------------------------ | --------------------------------------------- |
-| Before starting                | Ensure clean git state, create feature branch |
-| After Phase 3 (proposal)       | Commit with detailed message                  |
-| After Phase 4 (self-review)    | Commit proposal updates                       |
-| After Phase 5 (execution plan) | Commit the plan                               |
-| After each Phase 6 step        | Commit with detailed message                  |
-| After Phase 7 (reflection)     | Commit documentation updates                  |
+Commit policy is a property of the repo, not of this skill: commit only when the repo's `AGENTS.md` or the user asks the session to commit; otherwise leave the work for the user or the repo's auto-commit mechanism.
+
+| When                           | Action                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Before starting                | Ensure clean git state, create feature branch                                                           |
+| After Phase 3 (proposal)       | Commit per the repo's commit policy (its `AGENTS.md` or the user's instruction) with a detailed message |
+| After Phase 4 (self-review)    | Commit proposal updates per the repo's commit policy (its `AGENTS.md` or the user's instruction)        |
+| After Phase 5 (execution plan) | Commit the plan per the repo's commit policy (its `AGENTS.md` or the user's instruction)                |
+| After each Phase 6 step        | Commit per the repo's commit policy (its `AGENTS.md` or the user's instruction) with a detailed message |
+| After Phase 7 (reflection)     | Commit documentation updates per the repo's commit policy (its `AGENTS.md` or the user's instruction)   |
 
 Do not push unless the user explicitly requests it.
 
