@@ -2260,6 +2260,138 @@ func repairPartialFile(path string, dry bool) (int, error) {
 	return repaired, nil
 }
 
+// ---------- remove-row (close one TODO row by id) ----------
+
+// removeRowRun deletes exactly one table row from <repo>/TODO_LIST.md: the
+// row whose first cell equals the id. Row location rides the scanTables
+// scanner check-rows and bare-rows already share (one table grammar; no
+// second parser to drift), so a padded or escaped-pipe row is split by the
+// same splitCells rules the gates use. The write re-joins the splitKeepEnds
+// lines minus the one entry — every other byte, padding included, is
+// untouched — through repairFile's tmp + read-back path. The removed row is
+// printed on errOut; the summary note goes to out. Refusals (missing file,
+// unknown id, id matching more than one row) return an error and write
+// nothing: closing a TODO row by hand with sed against a padded table is
+// the edit class that broke rows into five cells instead of six
+// (2026-12-03/04), and TODO_LIST.md itself pins the ritual ("a finished row
+// is removed and logged in CHANGELOG.md, never kept").
+func removeRowRun(argv []string, out, errOut io.Writer) error {
+	repo := ""
+	id := ""
+	dry := false
+
+	for i := 0; i < len(argv); i++ {
+		switch argv[i] {
+		case "-repo", "--repo":
+			if i+1 >= len(argv) {
+				return fail("remove-row: -repo needs a repository directory argument")
+			}
+
+			i++
+			repo = argv[i]
+		case "-id", "--id":
+			if i+1 >= len(argv) {
+				return fail("remove-row: -id needs a row-id argument")
+			}
+
+			i++
+			id = argv[i]
+		case "--dry-run":
+			dry = true
+		default:
+			return fail("remove-row: unknown argument %q", argv[i])
+		}
+	}
+
+	if repo == "" || id == "" {
+		return fail("usage: remove-row -repo <dir> -id <row-id> [--dry-run]")
+	}
+
+	path := filepath.Join(repo, "TODO_LIST.md")
+
+	tables, err := scanTables(path)
+	if err != nil {
+		return err
+	}
+
+	var hits []scanRow
+	for _, t := range tables {
+		for _, r := range t.rows {
+			if cells := splitCells(r.str); len(cells) > 0 && cells[0] == id {
+				hits = append(hits, r)
+			}
+		}
+	}
+
+	if len(hits) == 0 {
+		return fail("remove-row: %s: row id %q not found in any table", path, id)
+	}
+
+	if len(hits) > 1 {
+		at := make([]string, 0, len(hits))
+		for _, h := range hits {
+			at = append(at, strconv.Itoa(h.no))
+		}
+
+		return fail("remove-row: %s: row id %q matches %d rows (lines %s), refusing — ids must be unique",
+			path, id, len(hits), strings.Join(at, ", "))
+	}
+
+	hit := hits[0]
+
+	if dry {
+		fmt.Fprintf(out, "remove-row: %s: DRY would remove line %d: %s\n", path, hit.no, hit.str)
+
+		return nil
+	}
+
+	// scanTables read the file once; re-read and re-check the hit line so a
+	// file that changed between the two reads fails loudly instead of
+	// deleting whatever now sits at that line number.
+	_, lines, err := readLines(path)
+	if err != nil {
+		return err
+	}
+
+	if hit.no < 1 || hit.no > len(lines) || splitCells(strings.TrimRight(lines[hit.no-1], "\n"))[0] != id {
+		return fail("remove-row: %s: row %s moved between scan and read (line %d no longer matches), refusing",
+			path, id, hit.no)
+	}
+
+	removed := strings.TrimRight(lines[hit.no-1], "\n")
+	next := strings.Join(append(append([]string{}, lines[:hit.no-1]...), lines[hit.no:]...), "")
+
+	tmp := path + ".remove-row-tmp"
+	if err := os.WriteFile(tmp, []byte(next), 0o644); err != nil {
+		return err
+	}
+
+	_, writtenLines, err := readLines(tmp)
+	if err != nil {
+		return err
+	}
+
+	// Read-back guard (repairFile's newline-collapse shape): what comes off
+	// disk must be exactly the original minus the removed line, or the
+	// target stays untouched.
+	if strings.Join(writtenLines, "") != next {
+		return fail("remove-row: %s: read-back mismatch (newline-collapse guard); %s left untouched", tmp, path)
+	}
+
+	if err := os.Rename(tmp, path); err != nil {
+		return err
+	}
+
+	fmt.Fprintln(errOut, removed)
+	fmt.Fprintf(out, "remove-row: %s: removed row %s (line %d)\n", path, id, hit.no)
+
+	return nil
+}
+
+func cmdRemoveRow(argv []string) error {
+	return removeRowRun(argv, os.Stdout, os.Stderr)
+}
+
 func selfTest() error {
 	failures := []string{}
 	check := func(name string, got, want any) {
