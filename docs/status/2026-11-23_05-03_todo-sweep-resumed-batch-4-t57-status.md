@@ -314,8 +314,8 @@ closing report.
     lockfile hash-drift check.
 13. T136: first real architecture-deepening run against a small repo
     (verify brief path, kit rendering, grilling loop; age FEATURES).
-14. T139: architecture-deepening 20-query trigger-eval battery (fresh
-    session each; default provider per directive).
+14. ~~T139: architecture-deepening 20-query trigger-eval battery (fresh~~ done — the battery ran 2026-11-23 (architecture-deepening/evals/trigger-eval-2026-11-23.md); T139 was purged as done 2026-12-05
+    ~~session each; default provider per directive).~~
 15. T125: go-modularize library-monorepo + over-modularized eval shapes
     per evals/README.md owner gate.
 16. g2 answer → T140: comment on mattpocock/skills#1437 (github-voice

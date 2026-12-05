@@ -119,7 +119,7 @@ The work shipped and every gate is green: 10 TODO rows closed, two new gates add
 24. Add `architecture-deepening` to `docs/external-dependencies.md` if kit/upstream provenance belongs there.
 25. Record the `evals/probe-YYYY-MM-DD.md` convention in `how-to-write-skills.md` (or in the skill itself).
 26. Mention checks 17 and 18 in `SESSION-START.md` step 5's list of what the checker covers.
-27. Re-read `how-to-write-skills.md`'s "new skill wiring checklist" and confirm the fork satisfies every line (evals, CHANGELOG, ROADMAP reconciliation).
+27. ~~Re-read `how-to-write-skills.md`'s "new skill wiring checklist" and confirm the fork satisfies every line (evals, CHANGELOG, ROADMAP reconciliation).~~ done — verified 2026-12-05: README.md and FEATURES.md rows (check-skills exit 0), evals under architecture-deepening/evals/, CHANGELOG entries and a ROADMAP mention
 
 **Process memory**
 
