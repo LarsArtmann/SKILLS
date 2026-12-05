@@ -1,0 +1,8 @@
+timestamp_utc: 2026-12-05T00:29:07Z
+command: crush run --quiet -m zai/glm-5.3-flash
+prompt: Reply with the single word OK.
+model: zai/glm-5.3-flash
+timeout_seconds: 180
+exit_code: 0
+duration_seconds: 46
+passed: true
