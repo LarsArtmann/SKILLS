@@ -17,3 +17,5 @@ H3|bdd-testing|bdd-testing|how-to-golang|ok
 H4|samber-do-best-practices|samber-do-best-practices|none|ok
 H5|stack-selection|how-to-golang|stack-selection|MISS
 D1|docs-health|docs-health|status-report|ok
+D2|docs-health|docs-health|status-report|ok
+N1|data-model-review|data-model-review|none|ok

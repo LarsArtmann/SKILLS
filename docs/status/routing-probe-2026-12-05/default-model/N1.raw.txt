@@ -1,0 +1,3 @@
+data-model-review
+The request is about redesigning type shapes and invariants so invalid states are unrepresentable, which is exactly what this skill covers (branded types, optionality, composition, generics).
+none
