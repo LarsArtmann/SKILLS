@@ -275,9 +275,10 @@ The global lockfile stopped tracking them (2026-11-26: zero old entries, so `ski
 
 Lars runs buildflow (a build-automation tool, nix-provisioned) against this
 repo. The repo carries a minimal `.buildflow.yml` — quality-gate config, not
-a build system; §9 still bans go.mod/CI/package managers. Its only
-non-default setting skips `go-structure-linter` (recorded deliberate
-non-fix): that tool's repo-level Go-project rules (mandatory `go.mod`,
+a build system; §9 still bans go.mod/CI/package managers. Its non-default
+settings skip `go-structure-linter` (recorded deliberate non-fix),
+`tailwind-build` and `prettier-format` (bullets below): that tool's
+repo-level Go-project rules (mandatory `go.mod`,
 `.golangci.yml`, `internal/` layout) contradict this docs-only repo by
 design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
 
@@ -332,7 +333,7 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   dprint closes the check-20 fixture's deliberate stray fence and shifts
   its pinned lines (2 FAILs became 1, reproduced 2026-12-05). Format new
   live files when written (`dprint fmt <files>` from the repo root). In
-  dprint-managed markdown no wrapped line may start with `+ ` or `> `
+  dprint-managed markdown no wrapped line may start with `+` or `>`
   (dprint reads a bullet or a blockquote and rewrites the paragraph), and
   whitespace-exact strings belong in code fences or script headers, never
   in inline code (leading spaces are stripped). The local pre-commit hook
