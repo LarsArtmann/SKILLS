@@ -1,0 +1,3 @@
+verify-before-filing
+An outbound issue to an external project first needs the diagnosis verified at source level, so this skill gates what gets claimed before anything is drafted.
+github-voice

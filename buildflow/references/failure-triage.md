@@ -30,12 +30,13 @@ The globally installed `buildflow` (`~/.local/bin/buildflow`) can be a plain cop
 
 ## 4. Result cache weirdness
 
-The detector result cache is content-addressed (SHA-256 over matched input files + config files + tool binary + BuildFlow binary identity), 7-day TTL, on by default. Its blind spot: findings that depend on filesystem state OUTSIDE matched files (e.g. an untracked directory's existence) replay until TTL even after you delete the cause.
+The detector result cache is content-addressed (SHA-256 over matched input files + config files + tool binary + BuildFlow build fingerprint), 7-day TTL, on by default. The final key is repo hash + build fingerprint + key material: the tool slot hashes the binary name plus its resolved PATH location with size+mtime — an upgrade replacing the binary at the same path invalidates cached results — and probes `--version` only for formatter binaries (golangci-lint is not probed); the BuildFlow slot is a build FINGERPRINT derived from version, commit, toolchain and VCS state, with the raw binary SHA-256 only as fallback (source: `execution/result_cache_3.go`, `execution/build_fingerprint.go`, verified 2026-12-05). Its blind spot: findings that depend on filesystem state OUTSIDE matched files (e.g. an untracked directory's existence) replay until TTL even after you delete the cause.
 
 - **Bypass for one run:** `BUILDFLOW_NO_RESULT_CACHE=1` (or `--result-cache=false`).
-- **Note:** a no-cache run does NOT overwrite the stale entry (tracked as a BuildFlow gap). Surgical purge:
-  `nix shell nixpkgs#sqlite -c sqlite3 ~/.cache/buildflow/buildflow.db "DELETE FROM result_cache WHERE value LIKE '%<finding text>%';"`
-- After upgrading/rebuilding BuildFlow, all cache entries miss by design (binary hash is part of the key) — a full re-run after upgrade is expected, not a bug.
+- **Note:** a no-cache run now overwrites the stale entry (reads are disabled but fresh results still write through under the identical content-addressed key, so one bypass run heals the staleness instead of the entry persisting for the full TTL; landed 2026-09-20, commit `24a2732ad`).
+- **Surgical purge** (only for entries no fresh run can heal — leftovers keyed under an old build fingerprint or a repo/tool that no longer runs; `buildflow cache purge` wipes whole tables, never by finding text):
+  `nix shell nixpkgs#sqlite -c sqlite3 ~/.cache/buildflow/cache.db "DELETE FROM result_cache WHERE value LIKE '%<finding text>%';"`
+- After upgrading/rebuilding BuildFlow, all cache entries miss by design (the build fingerprint changes) — a full re-run after upgrade is expected, not a bug.
 
 ## 5. Pre-commit hook issues
 

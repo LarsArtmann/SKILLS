@@ -1,0 +1,3 @@
+architecture-visualization
+It generates D2 diagrams of the current system and the ideal target architecture, which is exactly a current-vs-target drawing request.
+none

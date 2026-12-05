@@ -1,0 +1,3 @@
+verify-external-claims
+It exists precisely for confirming that an external CLI is real before its claims get written into a skill or documentation.
+none
