@@ -593,6 +593,12 @@ For simple node-and-arrow visuals:
 </div>
 ```
 
+Richer diagrams go in as inline SVG rendered outside the report (the D2 route
+`go-modularize` teaches: render D2, paste the SVG). The third-party
+`diagram-design` skill produces standalone diagram files and is not a kit
+dependency, so consumer skills do not cite it for report blocks (decided
+2026-12-05).
+
 ### Grid Layouts
 
 ```html
