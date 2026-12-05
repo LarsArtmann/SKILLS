@@ -218,8 +218,8 @@ Nothing destructive, three honest process fumbles:
    corrected sentences, no existing gate verdict flipped) get the
    additive-only exemption, or do you want the full ≥3-runs/arm
    old-vs-new eval protocol run before the change is considered ratified?
-2. **Interior gates for profileagent:** do you want the package-size law
-   + internal-shape freeze (f11/f12) as committed TODO rows now, or does
+2. **Interior gates for profileagent:** do you want the package-size law +
+   internal-shape freeze (f11/f12) as committed TODO rows now, or does
    your "I hate internal/" instinct point at a different endgame (e.g.
    shrinking internal/ itself rather than policing it)?
 3. **Report home:** this report lives in SKILLS (where the work landed).

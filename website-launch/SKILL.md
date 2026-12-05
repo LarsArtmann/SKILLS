@@ -502,8 +502,8 @@ GOWORK=off GOEXPERIMENT=jsonv2 go run ./cmd/site --out dist --repo-root . --upda
 
 ### 3.2 What `init` does not do (the manual map)
 
-1. **Content** — docs pages as markdown in `content/docs/**/*.md` (`title`
-   + `description` frontmatter) PLUS a `DocRef` entry in the `docSidebar`
+1. **Content** — docs pages as markdown in `content/docs/**/*.md` (`title` +
+   `description` frontmatter) PLUS a `DocRef` entry in the `docSidebar`
    registry (`internal/pages/docs.go`). Both, or the page does not render;
    the test suite fails on either orphaning.
 2. **Landing sections** — the content tables in `internal/pages/data.go`

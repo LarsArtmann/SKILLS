@@ -81,8 +81,8 @@ to carry correct state, §d). Cross-repo: templ-components `38063b57`
    series; no overlap with the 2026-11-01 review), committed `cf725c9d`.
    Step 4 stop-and-ask recorded — **grilling loop awaits the owner's
    candidate pick** (top recommendation: export the demo route manifest).
-   FEATURES row aged NEW→FULLY_FUNCTIONAL with the run note; README row
-   + New-skills paragraph updated (ten→nine New).
+   FEATURES row aged NEW→FULLY_FUNCTIONAL with the run note; README row +
+   New-skills paragraph updated (ten→nine New).
 7. **T63 — first real triggered MWG task.** Search→retrieve trail recorded:
    `search "accessible dialog modal"` → 10 candidates judged by
    description → `retrieve "dialog,platform-controls-dismiss-dialog,

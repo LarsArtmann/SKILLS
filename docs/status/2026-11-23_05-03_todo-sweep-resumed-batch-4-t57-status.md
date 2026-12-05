@@ -123,8 +123,9 @@
    owner decision with two concrete options. Re-vendored; gates green.
 10. **T100 — bdd-testing deepened with spec-design guidance.** New
     `bdd-testing/references/spec-design.md`: granularity tests (user-verb
-    / assertion-count / refactor tests), Context semantics (precondition
-    > input class > actor; outcome-named Contexts are an anti-pattern),
+    / assertion-count / refactor tests), Context semantics
+    (precondition > input class > actor; outcome-named Contexts are an
+    anti-pattern),
     two-level nesting max with the specialization test, setup layering
     (BeforeEach at the level where it becomes true, JustBeforeEach for
     construction, DeferCleanup beside the act, builders over shared
