@@ -49,9 +49,9 @@ cross-referencing its open items is deliberately out of scope here.
 
 ## b) PARTIALLY DONE
 
-1. **Session-start discipline.** Compensated partially (feedback `ls`, TODO grep,
-   newest-status grep) but never executed `SESSION-START.md` as written — a documented
-   failure mode (2026-09-08 d6) repeated in miniature.
+1. ~~**Session-start discipline.** Compensated partially (feedback `ls`, TODO grep,~~ **Won't implement — the miss is recorded in d.2 and the rule it skipped already exists in AGENTS.md §8.0 (execute SESSION-START.md); there is nothing further to build.**
+   ~~newest-status grep) but never executed `SESSION-START.md` as written — a documented~~
+   ~~failure mode (2026-09-08 d6) repeated in miniature.~~
 2. **Python-era cleanup.** 2 of 4 instances fixed; the other 2 deliberately left as **→ T210 — the two remaining rows (KeyError, json.loads) wait on the keep-or-scrub decision**
    historical "rules earned the hard way" (decision unconfirmed — question 3).
 3. ~~**Repo hygiene.** pycache trashed but `.gitignore` still lacks `__pycache__/`/`*.pyc`~~ done — .gitignore carries **pycache**/ and *.pyc since c84c0dd (2026-11-12; re-checked 2026-12-05)
@@ -115,7 +115,7 @@ cross-referencing its open items is deliberately out of scope here.
     advisory in `.buildflow.yml` — currently advisory-noise only.
 11. ~~README gmail-drafts row says "🟢 Solid" — accurate again after today; re-confirm~~ done — re-confirmed 2026-12-05 — README.md:102 still "🟢 Solid" (row unchanged since 255b4cc, 2026-10-04); FEATURES.md:105 reads "🟢 FULLY_FUNCTIONAL … stray-fence + Python-era residue repaired 2026-11-12" (61b8673); the README↔FEATURES status-parity leg of check 14 (scripts/check-skills.sh:633, since 6fa9a3c) passes — check-skills exit 0.
     ~~at next README sweep rather than now.~~
-12. ~~Record the "gate blind to fence corruption" lesson in AGENTS.md §5 once the lint~~ **Won't implement — conditional on the item-3 lint, and that lint still does not exist (check-skills.sh header lists 19 checks, none fence-related; AGENTS.md carries no "fence" text) — not before, per the item's own rule; it rides with the fence-lint row proposed 2026-12-05.**
+12. ~~Record the "gate blind to fence corruption" lesson in AGENTS.md §5 once the lint~~ **done 2026-12-05 — the lint exists (check 20 in scripts/check-skills.sh, Markdown fence structure, 20 checks in the header) and the lesson is recorded in AGENTS.md §1 ("Its check 20 fails on an unclosed fence ... one stray fence line once rendered 70 lines of a skill as code"); this replaces the earlier same-day "Won't implement — the lint does not exist yet" verdict, whose condition is now met.**
     ~~from item 3 exists (memory entry then, not before — no unmechanized claims).~~
 
 ## g) Questions I can NOT figure out myself
