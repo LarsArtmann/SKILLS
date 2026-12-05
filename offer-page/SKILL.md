@@ -27,12 +27,12 @@ foggy one; if the offer is the problem, stop and fix it upstream
 
 ## Inputs — do not start prose without them
 
-| Missing input                                           | Get it from                                                         |
-| ------------------------------------------------------- | ------------------------------------------------------------------- |
-| The offer: what they get, price, guarantee              | first-customers Step 3 (offer-and-pricing)                          |
-| ONE reader: ICP, their verbatim words, awareness stage  | first-customers Steps 1-2 (research, positioning)                   |
-| ONE goal: buy / start trial / join waitlist / book demo | decide now — exactly one; a page for two goals converts for neither |
-| Proof that actually exists today                        | the proof ladder — borrow trust if zero customers                   |
+| Missing input                                                                   | Get it from                                                                                    |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| The offer: what they get, price, guarantee                                      | first-customers Step 3 (offer-and-pricing)                                                     |
+| ONE reader: ICP (ideal customer profile), their verbatim words, awareness stage | first-customers Steps 1-2 (research, positioning)                                              |
+| ONE goal: buy / start trial / join waitlist / book demo                         | decide now — exactly one; a page for two goals converts for neither                            |
+| Proof that actually exists today                                                | first-customers Step 5 — the proof ladder (rungs usable today; borrow trust at zero customers) |
 
 ## Build procedure
 
@@ -47,24 +47,26 @@ with a handover table, one row per step: `met` / `not met` / `pending`, each
 with its evidence or the input it waits on. A step nobody checked is pending,
 not done. A fact you do not have (module count, quote wording, guarantee
 terms) is a bracketed CAPITALS placeholder listed in that table as an input
-the user must supply — never a plausible invention.
+the user must supply — never a plausible invention or an unchosen default.
 
 0. **Write the 5-second contract first**: three plain sentences — what is it,
    who is it for, what happens next. If you cannot write them, an input is
    missing; go upstream. Every section below exists to serve these three
    sentences.
-   Done when: someone who has never seen the product answers all three
-   (what, who, next) from the sentences alone.
+   Done when: someone who has never seen the product answers all three from
+   the sentences alone.
 1. **Skeleton** — pick sections from the 9-section persuasion arc with its
    skip rules, and set length by traffic temperature (colder and pricier =
    longer; zero padding): [./references/page-anatomy.md](references/page-anatomy.md).
    Done when: every kept section has a one-line thesis and every skip cites
    the traffic fact that justifies it.
-2. **Hero** — name the reader's awareness stage in one line (problem-aware,
-   solution-aware, product-aware), then a headline matched to it (draft 25-50
-   variants, keep the clearest, not the cleverest), subhead = the mechanism
-   ("how"), the product itself as visual, CTA that names the get + a friction
-   reducer ("No credit card · 2-minute setup"), one micro-proof line.
+2. **Hero** — name the reader's awareness stage in one line (unaware,
+   problem-, solution-, product- or most-aware; stage→headline table in
+   page-anatomy.md), then a headline matched to it (draft 25-50 variants,
+   keep the clearest, not the cleverest), subhead = the mechanism ("how"),
+   the product itself as visual, CTA that names the get + a friction reducer
+   ("No credit card · 2-minute setup"), one micro-proof line (a number or
+   logo line under the CTA).
    Done when: the stage is stated, a fresh reader passes the 5-second test on
    the hero alone, and the button names what they get.
 3. **Body** — problem in the reader's verbatim words, then mechanism, then
@@ -88,19 +90,20 @@ the user must supply — never a plausible invention.
    (Part 1 = mining, owned by the first-customers strategy layer; Part 2 = assembly).
    Done when: every entry traces to a mined source row in the worksheet and
    its answer ends pointing back at the CTA.
-7. **Final CTA + P.S.** — restate the promise and the risk reversal.
+7. **Final CTA + P.S.** — restate the promise and the risk reversal (the
+   guarantee).
    Done when: the closing block still makes the sale to a reader who scrolled
    straight to it.
-8. **Voice gates** — run all ten mechanical pass/fail tests (grade ≤ 7,
-   you ≥ 3× we, verbatim customer phrase, specificity, CTA shape, skim path,
-   rhythm, honesty): [./references/voice-and-gates.md](references/voice-and-gates.md).
+8. **Voice gates** — run all ten mechanical pass/fail tests; the gate table
+   and the way to measure each live in
+   [./references/voice-and-gates.md](references/voice-and-gates.md).
    A page that fails a gate is not done, whatever it looks like.
    Done when: all ten gates are recorded pass/fail with their measured values
    (grade, hard-word count, you:we counts) — an impression is not a result.
 9. **Cut-list pass** — delete everything on the three-tier cut list:
-   attention leaks (nav, carousels, competing CTAs), buying friction (late
-   costs, forced registration, form bloat), and trust destroyers (fake
-   urgency, fabricated proof): [./references/cut-list.md](references/cut-list.md).
+   A = measurably hurts conversion (nav, competing CTAs, late costs, form
+   bloat), B = wastes attention (stock photos, cookie walls), C = destroys
+   trust (fake urgency, fabricated proof): [./references/cut-list.md](references/cut-list.md).
    Done when: a top-to-bottom sweep finds none of the 20 cut-list items.
 10. **QA before launch** — fresh-reader 5-second test (test clarity only);
     load < 2s; check mobile first (83% of landing-page visits are mobile);
@@ -116,24 +119,17 @@ line reads.
 
 ## Mode: audit (page already exists)
 
-Audit before proposing anything; do not rewrite during the audit. Write the
-audit into a copy of
+Audit before proposing anything; nothing is rewritten until the user picks
+fixes. Write the audit into a copy of
 [./assets/audit-fix-list-template.md](assets/audit-fix-list-template.md)
-(provenance header, findings table, ranked fix list) and persist it to disk
-(default `<target-repo>/docs/offer-page-audit.md`, or wherever the user
-prefers) — a chat-only audit evaporates; the file is the before/after
-evidence when fixes get picked. Order: (1) 5-second test; (2) headline vs
-the traffic's actual awareness stage; (3) section gaps vs the arc; (4) proof
-claimed vs proof legitimately available; (5) offer sharpness — stack, anchor,
-guarantee; (6) friction and leaks vs the cut list; (7) voice gates; (8) FAQ:
-researched or invented. Each finding states what is true and cites the
-evidence on the page; the fix list is numbered by expected impact, one fix
-per item, each citing its finding. Close with ONE question — which fixes to
-apply now — plus a recommendation (the top three and why); ask it as the last
+(fill every slot; its findings table is the audit order, 5-second test
+first) and persist it to disk (default
+`<target-repo>/docs/offer-page-audit.md`, or wherever the user prefers) — a
+chat-only audit evaporates. Close with ONE question — which fixes to apply
+now — plus a recommendation (the top three and why); ask it as the last
 line of your message in plain text, not through the question tool, which
-never returns in a non-interactive session. Rewrite only after the user picks
-fixes. If the page is fine but there is no traffic or
-no activation, that is a funnel problem — first-customers.
+never returns in a non-interactive session. If the page is fine but there
+is no traffic or no activation, that is a funnel problem — first-customers.
 
 ## Honesty rules (always)
 
@@ -143,13 +139,12 @@ no activation, that is a funnel problem — first-customers.
 - Name the limitations and who the offer is NOT for — disqualification sells.
 - Drafted copy — the friction reducer and micro-proof line included — states
   only what the user supplied, in the user's own numbers ("600 subscribers",
-  not "600+"); a guarantee window, bonus, or delivery term nobody chose is a
-  placeholder, never a default.
+  not "600+".
 
 ## Related skills
 
 - **first-customers** — owns the funnel: the offer, positioning, pricing
-  design, proof ladder, launch channels. This skill consumes its outputs.
+  design, proof ladder, launch channels.
 - **copywriting** (third-party) — prose polish per line, via the copy brief.
 - **design-to-code** / **frontend-design** — visual and frontend
   implementation once the persuasive structure passes its gates.
