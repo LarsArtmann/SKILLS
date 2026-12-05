@@ -31,7 +31,7 @@ _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, livi
   `html-report-kit/assets/splice-report.sh` gained `--title "<document
   title>"` (HTML-escaped, one warning when the placeholder stays) and
   `--lint-report <file.html>` (placeholder title or year, `SUPERB_NAME`,
-  `TODO:`, dangling `href="#id"`, exactly one `<style>` and `<main>`,
+  `TODO:`, dangling `href="#id"`, a single `<style>` and `<main>`,
   balanced `main`/`aside`/`nav`); the self-test was extended and the kit
   re-vendored into the 13 consumers. `library-deep-dive/references/output-guide.md`,
   `architecture-deepening/references/candidate-report.md` and
