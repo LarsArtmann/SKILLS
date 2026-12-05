@@ -1,0 +1,3 @@
+code-quality-scan
+The request is to run automated linters/build checks and produce a sorted list of all problems, which is exactly this skill's trigger ("lint my project", "what's wrong with my code"); full-code-review and deduplicate-code cover only narrower slices.
+full-code-review

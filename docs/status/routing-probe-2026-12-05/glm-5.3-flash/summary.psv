@@ -2,3 +2,6 @@ R1|brutal-self-review|brutal-self-review|none|ok
 R2|status-report|status-report|none|ok
 R3|status-report|status-report|brutal-self-review|ok
 R4|brutal-self-review|brutal-self-review|docs-health|ok
+R5|status-report|status-report|next-queue|ok
+Q1|deduplicate-code|deduplicate-code|code-quality-scan|ok
+Q2|code-quality-scan|code-quality-scan|full-code-review|ok

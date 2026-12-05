@@ -1,0 +1,3 @@
+deduplicate-code
+The request is a duplication-focused scan, and this skill owns finding clones with harmful-vs-intentional judgment (triggers: "find duplicates", "copy-paste code", "reduce duplication").
+code-quality-scan
