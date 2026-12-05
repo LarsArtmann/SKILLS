@@ -52,18 +52,18 @@ cross-referencing its open items is deliberately out of scope here.
 1. **Session-start discipline.** Compensated partially (feedback `ls`, TODO grep,
    newest-status grep) but never executed `SESSION-START.md` as written — a documented
    failure mode (2026-09-08 d6) repeated in miniature.
-2. **Python-era cleanup.** 2 of 4 instances fixed; the other 2 deliberately left as
+2. **Python-era cleanup.** 2 of 4 instances fixed; the other 2 deliberately left as **→ T210 — the two remaining rows (KeyError, json.loads) wait on the keep-or-scrub decision**
    historical "rules earned the hard way" (decision unconfirmed — question 3).
-3. **Repo hygiene.** pycache trashed but `.gitignore` still lacks `__pycache__/`/`*.pyc`
-   — the prophylactic half not done.
+3. ~~**Repo hygiene.** pycache trashed but `.gitignore` still lacks `__pycache__/`/`*.pyc`~~ done — .gitignore carries **pycache**/ and *.pyc since c84c0dd (2026-11-12; re-checked 2026-12-05)
+   ~~— the prophylactic half not done.~~
 
 ## c) NOT STARTED
 
-1. Verification-status table conversion (the remaining WARN) — needs a claims
-   inventory; deferred as beyond the diagnostic question.
-2. HARVEST of this report's section (f) into TODO_LIST.md — status-report skill
-   prescribes it, but the user's "THEN WAIT FOR INSTRUCTIONS" wins; not run.
-3. Stray-fence lint for `scripts/check-skills.sh` — gap identified (see d), no code.
+1. ~~Verification-status table conversion (the remaining WARN) — needs a claims~~ done — 7f1e783 (2026-11-23) added the canonical "## Verification status" table to gmail-drafts/SKILL.md; scripts/check-skills.sh exits 0 with no verification WARN left (2026-12-05)
+   ~~inventory; deferred as beyond the diagnostic question.~~
+2. ~~HARVEST of this report's section (f) into TODO_LIST.md — status-report skill~~ done — harvested 2026-12-05: f2 and g3 became TODO_LIST T210, e3/f6/g1 became T212, f10 became T213; every other item of this report is closed inline
+   ~~prescribes it, but the user's "THEN WAIT FOR INSTRUCTIONS" wins; not run.~~
+3. ~~Stray-fence lint for `scripts/check-skills.sh` — gap identified (see d), no code.~~ done — scripts/check-skills.sh check 20 (2026-12-05) fails on an unclosed fence and on a heading inside a bare fence; its selftest pins the fixture FAIL lines
 
 ## d) TOTALLY FUCKED UP
 
@@ -82,16 +82,16 @@ cross-referencing its open items is deliberately out of scope here.
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Add stray-fence detection to `check-skills.sh`** (e.g., fenced block containing
-   `##`, `**bold**`, or a fenced block opened with no language immediately after a
-   prose paragraph ending in `.`). The 2026-11-10 corruption would have been caught
-   at commit time instead of surviving two daemon cycles.
-2. **Run the buildflow markdownlint pass after markdown surgery** — it is the only
-   tool in the chain that actually parses fences; it was not run this session.
-3. **Agent self-commit habit** before the daemon wakes (scope control and message
+1. ~~**Add stray-fence detection to `check-skills.sh`** (e.g., fenced block containing~~ done — check 20 in scripts/check-skills.sh (2026-12-05)
+   ~~`##`, `**bold**`, or a fenced block opened with no language immediately after a~~
+   ~~prose paragraph ending in `.`). The 2026-11-10 corruption would have been caught~~
+   ~~at commit time instead of surviving two daemon cycles.~~
+2. ~~**Run the buildflow markdownlint pass after markdown surgery** — it is the only~~ **Superseded — scripts/check-skills.sh check 20 (2026-12-05), which parses fences in the plain gate.**
+   ~~tool in the chain that actually parses fences; it was not run this session.~~
+3. **Agent self-commit habit** before the daemon wakes (scope control and message **→ T212 — the owner ruling on the agent-commit policy**
    quality), per §7 — needs a decision (question 1).
-4. **`.gitignore` `__pycache__/` + `*.pyc`** so future conversions can't leave
-   bytecode ghosts (this one survived 5 weeks on disk).
+4. ~~**`.gitignore` `__pycache__/` + `*.pyc`** so future conversions can't leave~~ done — c84c0dd
+   ~~bytecode ghosts (this one survived 5 weeks on disk).~~
 5. **Conversion checklists should sweep consuming docs, not just code.** The
    2026-10-11 Python→bash conversion report verified script equivalence but never
    grepped `SKILL.md` for the dead API names — the prose drifted for a month.
@@ -100,18 +100,18 @@ cross-referencing its open items is deliberately out of scope here.
 
 1. ~~Convert gmail-drafts verification claims → canonical `## Verification status`~~ done — 7f1e783 (2026-11-23) added the canonical "## Verification status" table at gmail-drafts/SKILL.md:193-201, its commit title "clearing the standing check-13 WARN"; re-checked 2026-12-05 — scripts/check-skills.sh exit 0, no gmail-drafts verification WARN left.
    ~~table (verify-external-claims §5) — clears the last WARN.~~
-2. Decide KeyError/`json.loads` rows: scrub to bash-era or mark explicitly
+2. Decide KeyError/`json.loads` rows: scrub to bash-era or mark explicitly **→ T210**
    "(Python-era incident, fact still true)".
-3. Implement + test the stray-fence lint in `scripts/check-skills.sh` (new check 16).
+3. ~~Implement + test the stray-fence lint in `scripts/check-skills.sh` (new check 16).~~ done — check 20 (2026-12-05)
 4. ~~Add `__pycache__/`, `*.pyc` to `.gitignore`.~~ done at `c84c0dd`
 5. ~~Run the full buildflow gate once over this session's changed files. <!-- fresh:skip — every token here is generic; the work is rowed as TODO_LIST T99 (2026-11-10 harvest) -->~~ done — rowed as T99 in c84c0dd (2026-11-12); the full buildflow battery then ran 2026-11-23 with the markdownlint/shellcheck legs green (docs/status/2026-11-23_02-36_* scope line and §a17); T99 verified done 2026-12-04 and purged 2026-12-05 (CHANGELOG "### Changed", bullet "TODO_LIST purge (2026-12-05): Run the full buildflow battery …").
-6. Decide agent-commit policy (question 1) and encode it in SESSION-START.md or §7.
+6. Decide agent-commit policy (question 1) and encode it in SESSION-START.md or §7. **→ T212**
 7. HARVEST this report's (f) into TODO_LIST.md (docs-health) once instructed. **→ routed to T157 ("docs-health ANNOTATE ritual … audit-all lists 9 unharvested items; annotate the 9 inline", OPEN) — only f4/f5 were ever rowed (T99, c84c0dd, since purged as done); the rest of this section closes inline under that ritual.**
 8. ~~Push-time review of `d855786`'s bundling (gmail-drafts + 7 nix files from a~~ **NOT-DO — premise gone — d855786 is already on origin/master (git merge-base --is-ancestor d855786 origin/master exits 0 against remote head 2d48e5d), so the push-time scope review this item deferred to can no longer split or amend the 8-file bundle.**
    ~~parallel session) — §5.12 scope control happens at push review.~~
 9. ~~Sweep all 35 skills for the same two failure classes this session found:~~ done — swept at annotate time 2026-12-05 — fence parity over 255 .md files in the 38 skill dirs (eval run artifacts excluded; 454 files incl. docs/ and scripts/, same single hit): one odd file and it is a real stray — website-launch/references/common-pitfalls.md:178, a 4-backtick fence (blame f8425cd, 2026-07-14) that renders "## Deployment Issues" + pitfall 8 as code, still unfixed and needing a row; converted-away API names: none in skill prose (EmailMessage/set_content/smtplib/MIMEText/json.loads hit only this report and CHANGELOG; .py mentions point at live or third-party scripts, plus the dated note docs-health/references/drift-alarm-port-evaluation.md:44)
    ~~unpaired/suspicious fences and converted-away API names in prose (one grep each).~~
-10. Consider a markdownlint-fence rule (MD048-style consistency) as a repo-level
+10. Consider a markdownlint-fence rule (MD048-style consistency) as a repo-level **→ T213**
     advisory in `.buildflow.yml` — currently advisory-noise only.
 11. ~~README gmail-drafts row says "🟢 Solid" — accurate again after today; re-confirm~~ done — re-confirmed 2026-12-05 — README.md:102 still "🟢 Solid" (row unchanged since 255b4cc, 2026-10-04); FEATURES.md:105 reads "🟢 FULLY_FUNCTIONAL … stray-fence + Python-era residue repaired 2026-11-12" (61b8673); the README↔FEATURES status-parity leg of check 14 (scripts/check-skills.sh:633, since 6fa9a3c) passes — check-skills exit 0.
     ~~at next README sweep rather than now.~~
@@ -120,14 +120,14 @@ cross-referencing its open items is deliberately out of scope here.
 
 ## g) Questions I can NOT figure out myself
 
-1. **Commit ownership:** should I self-commit session artifacts with detailed
+1. **Commit ownership:** should I self-commit session artifacts with detailed **→ T212**
    messages going forward (repo AGENTS.md §7: agent commits are the ceiling), even
    though the harness contract says never commit unless you explicitly say "commit"?
    Today that tension cost the fix its detailed message (`cfe7b63`).
-2. **Verification-table WARN:** fix gmail-drafts alone now, or batch a repo-wide
-   `## Verification status` conversion pass (other skills likely carry the same gap —
-   the check only started warning recently)?
-3. **History policy:** the "Rules earned the hard way" section mixes living bash-era
+2. ~~**Verification-table WARN:** fix gmail-drafts alone now, or batch a repo-wide~~ done — no verification-status WARN is left: scripts/check-skills.sh exits 0 with only the website-launch length WARN (2026-12-05)
+   ~~`## Verification status` conversion pass (other skills likely carry the same gap —~~
+   ~~the check only started warning recently)?~~
+3. **History policy:** the "Rules earned the hard way" section mixes living bash-era **→ T210**
    rules with Python-era incident vocabulary (`KeyError`, `json.loads`). Keep as
    historical record (the 2026-10-04 lessons stay traceable) or scrub everything to
    the bash implementation's terms?
