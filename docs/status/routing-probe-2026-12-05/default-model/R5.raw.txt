@@ -1,0 +1,3 @@
+status-report
+The request is a point-in-time project health check ("what's fucked up / what to prioritize next"), which is exactly the status-report skill's trigger: inventory of what's done, broken, partially complete, plus ranked next tasks.
+none

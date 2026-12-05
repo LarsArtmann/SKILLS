@@ -1,0 +1,3 @@
+brutal-self-review
+Its description explicitly triggers on "wants to find ghost systems, split brains" (self-critique of the repo's current state), and it answers "what did we get wrong".
+none

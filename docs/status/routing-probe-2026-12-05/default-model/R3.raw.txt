@@ -1,0 +1,3 @@
+status-report
+The request asks for a session snapshot of done, broken and forgotten items, which is exactly the point-in-time state inventory this skill produces.
+brutal-self-review
