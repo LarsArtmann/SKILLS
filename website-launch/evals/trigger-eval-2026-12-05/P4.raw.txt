@@ -1,0 +1,3 @@
+website-launch
+The request is the skill's core territory: scaffolding is done and the remaining work is the Firebase Hosting go-live steps for a custom domain (DNS records, domain claim, SSL issuance, and diagnosing why the certificate keeps failing).
+none

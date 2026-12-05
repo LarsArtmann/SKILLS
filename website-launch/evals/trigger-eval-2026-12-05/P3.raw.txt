@@ -1,0 +1,3 @@
+website-launch
+The request concerns the websitelaunch CLI doctor check and its templ version requirement for the Go SSG scaffold, which this skill owns.
+none
