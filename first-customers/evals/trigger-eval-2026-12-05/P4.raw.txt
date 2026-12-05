@@ -1,0 +1,3 @@
+first-customers
+The request is pricing and offer design (tiers, per-seat vs flat, lifetime deal at launch), which first-customers owns via its offer/pricing reference; uptimeguru.io is a product at the 0-to-1 launch stage.
+offer-page

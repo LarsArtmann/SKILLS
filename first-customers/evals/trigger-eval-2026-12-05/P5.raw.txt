@@ -1,0 +1,3 @@
+first-customers
+A first Product Hunt launch for a solo product is the 0-to-1 launch-channel and funnel step that this skill owns (demand, positioning, launch channels, activation).
+none

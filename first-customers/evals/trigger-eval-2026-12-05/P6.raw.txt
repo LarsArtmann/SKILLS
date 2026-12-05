@@ -1,0 +1,3 @@
+first-customers
+The request is about validating demand and pre-selling before building (0-to-1 sales loop for a micro-SaaS), which this skill owns; its description lists "validate demand" and "pre-sell" as triggers.
+offer-page
