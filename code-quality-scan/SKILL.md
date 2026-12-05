@@ -25,7 +25,12 @@ metadata:
 
 4. **Collect and classify all findings** by severity (Critical / High / Medium / Low).
 
-5. **Distrust cached green verdicts.** Build/lint gates that cache results (buildflow result cache, golangci-lint cache, nix store hits) can serve a stale green produced before a tool upgrade — 2026-09-11 incident: a 168h-TTL cache masked 58 lint errors that only `BUILDFLOW_NO_RESULT_CACHE=1` revealed, with only a docs commit in between. After any tool upgrade, and before attributing a green gate to current code, run the gate once with caching disabled, quote the exit code (not the output tail), and note cache age alongside any green verdict.
+5. **Distrust cached green verdicts.** BuildFlow's result cache keys on the tool
+   binary and the BuildFlow binary, so a tool upgrade invalidates it (details:
+   the `buildflow` skill's failure-triage reference). Outside that key: findings
+   that depend on state beyond the tool's matched files, golangci-lint's own
+   cache, nix store hits. Before trusting a green gate, rerun it with caching
+   disabled, quote the exit code (not the output tail), and note cache age.
 
 ## Output
 
