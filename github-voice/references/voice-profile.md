@@ -144,7 +144,7 @@ Skeleton (recent, representative):
 ```markdown
 ## Problem (or **Problem** — 2-4 sentences, what breaks for the user)
 
-<quoted source with file:line, or command output, as a code fence>
+<quoted source with file:line (numbers re-derived at the commit you file from, hash pinned or lines verbatim), or command output, as a code fence>
 
 ## Impact (optional — quantified: "re-reads 200MB every 2s")
 
@@ -158,7 +158,10 @@ Skeleton (recent, representative):
 - **Versions pinned early**: "do v2.1.0 (also re-verified on v2.0.0),
   Go 1.26".
 - Quotes the offending source with `// backend.go:123 (newBackend)`
-  comment headers inside the fence.
+  comment headers inside the fence. Line numbers are re-derived at the
+  commit being filed from, with either the commit hash pinned beside the
+  cite or the lines quoted verbatim — a freshness rule that the
+  `verify-before-filing` skill owns.
 - Reproducer = minimal code + the exact command + **before/after**
   blocks when the bug is a transformation.
 - States verification provenance: "verified on v1.0.1, same for every

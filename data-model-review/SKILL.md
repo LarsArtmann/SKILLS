@@ -153,11 +153,13 @@ After the redesign is complete, consider which related skills should be activate
 Before finishing:
 
 1. Run `git status` to verify what changed.
-2. Stage the new HTML file specifically with `git add <file>`.
-3. Commit with a VERY DETAILED commit message describing:
-   - What was reviewed
-   - Problems identified (list them)
-   - Go type system features used in the redesign
-   - Files added
-   - Design decisions
-4. Do not push unless the user explicitly requests it.
+2. Check the repo's commit policy — its `AGENTS.md` or the user's instruction. Commit policy is a property of the repo under review, not of this skill: some repos' `AGENTS.md` tells sessions to commit their own artifacts, many rely on an auto-commit daemon, and a session must never create a commit the repo's rules did not ask for.
+   - When that policy or the user asks the session to commit, commit the report with a VERY DETAILED commit message describing:
+     - What was reviewed
+     - Problems identified (list them)
+     - Go type system features used in the redesign
+     - Files added
+     - Design decisions
+   - Otherwise leave the report in the working tree (staged or unstaged as the repo expects) for the user or the repo's auto-commit mechanism.
+   - Go source files changed by the redesign follow the same policy — they are never swept into the report's commit silently.
+3. Do not push unless the user explicitly requests it.
