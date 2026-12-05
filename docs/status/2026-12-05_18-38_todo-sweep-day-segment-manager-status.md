@@ -167,12 +167,15 @@ step).
    row 12). The fixes are chosen (two strikes, two route markers, one row-text
    repair for T204 whose `\|` cell breaks `docs-gates strike`) and not applied.
    **→ T156**
-2. **T157, the archive campaign.** Numbers at 18:43: `audit-all` 70
-   UNHARVESTED lines over 25 reports (top: 2026-11-26_08-29 with 10,
-   2026-11-17_10-25 with 8, 2026-11-29_21-07 and 2026-11-24_08-57 with 6
-   each); `routing` 1 unrouted row (2026-11-24_06-24 line 93); `cadence`
-   ARCHIVE-OVERDUE, 33 unarchived reports, oldest 32 days. Two of the 33 are
-   fully bare tables that must be resolved whole (T216). **→ T157**
+2. **T157, the archive campaign.** Numbers at 18:43, before this report
+   and its four rows existed: `audit-all` 70 UNHARVESTED lines over 25
+   reports (top: 2026-11-26_08-29 with 10, 2026-11-17_10-25 with 8,
+   2026-11-29_21-07 and 2026-11-24_08-57 with 6 each); `routing` 1 unrouted
+   row (2026-11-24_06-24 line 93); `cadence` ARCHIVE-OVERDUE, 33 unarchived
+   reports, oldest 32 days. Re-measured at 19:20 with T215 to T218 and this
+   report landed: 67 lines (three of them now bound by T216, which is about
+   those very rows) and 34 unarchived reports. Two of them are fully bare
+   tables that must be resolved whole (T216). **→ T157**
 3. **FEATURES.md** is 8 hours behind the tree for html-report-kit,
    code-quality-scan, website-launch, library-deep-dive, architecture-deepening,
    go-modularize and how-to-write-skills. **→ T156**
@@ -223,11 +226,16 @@ step).
    trailing spaces out of the inline-code span in the very sentence that
    records the inline-code whitespace lesson (caught on re-read, reworded
    without backticks).
-6. **A sloppy brief.** The kit brief named one evidence file wrongly
-   (`search-on-once-…`); harmless because the subagent was told not to
-   re-verify, still sloppy. Two shell slips: a `sed` with an unescaped `|`,
-   and an ERE where `\|` meant alternation (the scratch file was garbage;
-   nothing landed from it).
+6. **A sloppy brief, and three shell slips.** The kit brief named one
+   evidence file wrongly (`search-on-once-…`); harmless because the
+   subagent was told not to re-verify, still sloppy. Shell slips: a `sed`
+   with an unescaped `|`; an ERE where `\|` meant alternation (the scratch
+   file was garbage; nothing landed from it); and the same mistake again at
+   19:15, where a `sed -E` rewrote the start of all 373 lines of the first
+   saved copy of this report. It was restored from the daemon's clean 19:10
+   commit `7a5f5b1` and re-verified (freshness FRESH, check-rows complete).
+   Twice in one afternoon is a pattern: no `sed -i` on repo files, use the
+   edit tool.
 7. **Parallel sessions collided twice.** A foreign session extended
    `docs-health/assets/annotate.go` while my subagents ran; one saw a
    `check-skills` FAIL (subcommand map mismatch) that was not its fault. The
@@ -322,7 +330,7 @@ Ranked by impact. Every row is routed to a living row of `TODO_LIST.md`.
 | 4  | Rule on the agent-commit policy and encode it in AGENTS.md §7 and SESSION-START.md **→ T212**                                                                                                                           | High   | S      | Decision      |
 | 5  | Resolve the two bare-table reports row by row (40 and 30 rows), then archive both **→ T216**                                                                                                                            | Medium | M      | Documentation |
 | 6  | Run the first plain `buildflow` with `dprint-format` active and confirm the pinned findings are the only red **→ T156**                                                                                                 | Medium | M      | Quality       |
-| 7  | Archive campaign remainder: 33 unarchived reports, 70 unharvested lines in 25 reports, one unrouted row, the four false binds **→ T157**                                                                                | Medium | L      | Documentation |
+| 7  | Archive campaign remainder: 34 unarchived reports, 67 unharvested lines, one unrouted row, the four false binds **→ T157**                                                                                              | Medium | L      | Documentation |
 | 8  | Decide the policy for the nine non-project scaffold glossaries (15 stubs remain in the fleet) **→ T215**                                                                                                                | Medium | S      | Decision      |
 | 9  | T68: decide the `agent-skills` branch policy (the MWG inventory commit sits on a feature branch) **→ T68**                                                                                                              | High   | S      | Decision      |
 | 10 | T122: re-adjudicate the CV root module under two-currency gate 2 once the owner rules on the root-slim policy **→ T122**                                                                                                | High   | M      | Quality       |
