@@ -14,29 +14,29 @@ disagreement check in the last section.
 
 ## Results
 
-| id | expect | glm-5.4 first | glm-5.4 second | glm-5.3-flash first | glm-5.3-flash second | verdict |
-|---|---|---|---|---|---|---|
-| R1 | brutal-self-review | brutal-self-review | none | brutal-self-review | none | ok |
-| R2 | status-report | status-report | docs-health | status-report | none | ok |
-| R3 | status-report | status-report | brutal-self-review | status-report | brutal-self-review | ok |
-| R4 | brutal-self-review | brutal-self-review | none | brutal-self-review | docs-health | ok |
-| R5 | status-report | status-report | none | status-report | next-queue | ok |
-| Q1 | deduplicate-code | deduplicate-code | code-quality-scan | deduplicate-code | code-quality-scan | ok |
-| Q2 | code-quality-scan | code-quality-scan | buildflow | code-quality-scan | full-code-review | ok |
-| Q3 | naming-review | naming-review | none | naming-review | none | ok |
-| A1 | architecture-review | architecture-review | none | architecture-review | none | ok |
-| A2 | architecture-deepening | architecture-deepening | none | architecture-deepening | none | ok |
-| A3 | architecture-visualization | architecture-visualization | none | architecture-visualization | none | ok |
-| G1 | verify-before-filing | jj-fork-pr-workflow | verify-before-filing | jj-fork-pr-workflow | verify-before-filing | MISS (glm-5.4, glm-5.3-flash) |
-| G2 | verify-before-filing | verify-before-filing | github-voice | verify-before-filing | github-voice | ok |
-| G3 | verify-external-claims | verify-external-claims | none | verify-external-claims | how-to-write-skills | ok |
-| H1 | go-error-modernization | go-error-modernization | none | go-error-modernization | how-to-golang | ok |
-| H3 | bdd-testing | bdd-testing | how-to-golang | bdd-testing | how-to-golang | ok |
-| H4 | samber-do-best-practices | samber-do-best-practices | none | samber-do-best-practices | library-deep-dive | ok |
-| H5 | stack-selection | how-to-golang | stack-selection | stack-selection | how-to-golang | MISS (glm-5.4) |
-| D1 | docs-health | docs-health | status-report | docs-health | none | ok |
-| D2 | docs-health | docs-health | status-report | docs-health | none | ok |
-| N1 | data-model-review | data-model-review | none | data-model-review | none | ok |
+| id | expect                     | glm-5.4 first              | glm-5.4 second       | glm-5.3-flash first        | glm-5.3-flash second | verdict                       |
+| -- | -------------------------- | -------------------------- | -------------------- | -------------------------- | -------------------- | ----------------------------- |
+| R1 | brutal-self-review         | brutal-self-review         | none                 | brutal-self-review         | none                 | ok                            |
+| R2 | status-report              | status-report              | docs-health          | status-report              | none                 | ok                            |
+| R3 | status-report              | status-report              | brutal-self-review   | status-report              | brutal-self-review   | ok                            |
+| R4 | brutal-self-review         | brutal-self-review         | none                 | brutal-self-review         | docs-health          | ok                            |
+| R5 | status-report              | status-report              | none                 | status-report              | next-queue           | ok                            |
+| Q1 | deduplicate-code           | deduplicate-code           | code-quality-scan    | deduplicate-code           | code-quality-scan    | ok                            |
+| Q2 | code-quality-scan          | code-quality-scan          | buildflow            | code-quality-scan          | full-code-review     | ok                            |
+| Q3 | naming-review              | naming-review              | none                 | naming-review              | none                 | ok                            |
+| A1 | architecture-review        | architecture-review        | none                 | architecture-review        | none                 | ok                            |
+| A2 | architecture-deepening     | architecture-deepening     | none                 | architecture-deepening     | none                 | ok                            |
+| A3 | architecture-visualization | architecture-visualization | none                 | architecture-visualization | none                 | ok                            |
+| G1 | verify-before-filing       | jj-fork-pr-workflow        | verify-before-filing | jj-fork-pr-workflow        | verify-before-filing | MISS (glm-5.4, glm-5.3-flash) |
+| G2 | verify-before-filing       | verify-before-filing       | github-voice         | verify-before-filing       | github-voice         | ok                            |
+| G3 | verify-external-claims     | verify-external-claims     | none                 | verify-external-claims     | how-to-write-skills  | ok                            |
+| H1 | go-error-modernization     | go-error-modernization     | none                 | go-error-modernization     | how-to-golang        | ok                            |
+| H3 | bdd-testing                | bdd-testing                | how-to-golang        | bdd-testing                | how-to-golang        | ok                            |
+| H4 | samber-do-best-practices   | samber-do-best-practices   | none                 | samber-do-best-practices   | library-deep-dive    | ok                            |
+| H5 | stack-selection            | how-to-golang              | stack-selection      | stack-selection            | how-to-golang        | MISS (glm-5.4)                |
+| D1 | docs-health                | docs-health                | status-report        | docs-health                | none                 | ok                            |
+| D2 | docs-health                | docs-health                | status-report        | docs-health                | none                 | ok                            |
+| N1 | data-model-review          | data-model-review          | none                 | data-model-review          | none                 | ok                            |
 
 trigger-eval: PASS 19/21 correct (zai/glm-5.4, default-model arm)
 trigger-eval: PASS 20/21 correct (zai/glm-5.3-flash arm)

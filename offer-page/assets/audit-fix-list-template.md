@@ -21,24 +21,24 @@
 
 ## Findings — audit order, each stating what is true
 
-| # | Check                                        | Finding (what is true + the evidence on the page)                                                                                                   | Class: hurts / wastes / trust | Fix # |
-| - | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----- |
-| 1 | 5-second test: what is it / who for / next   |                                                                                                                                                     |                              |       |
-| 2 | Headline vs the traffic's awareness stage    | Headline leads with the mechanism, but the only traffic is problem-aware search ("why is my X broken") — the pain is never named (hero, line 1)   | hurts                        | 1     |
-| 3 | Section gaps vs the 9-section arc            |                                                                                                                                                     |                              |       |
-| 4 | Proof claimed vs proof legitimately available|                                                                                                                                                     |                              |       |
-| 5 | Offer sharpness: stack, anchor, guarantee    |                                                                                                                                                     |                              |       |
-| 6 | Friction and leaks vs the cut list           |                                                                                                                                                     |                              |       |
-| 7 | Voice gates 1-10 (with measured values)      |                                                                                                                                                     |                              |       |
-| 8 | FAQ: researched or invented                  |                                                                                                                                                     |                              |       |
+| # | Check                                         | Finding (what is true + the evidence on the page)                                                                                               | Class: hurts / wastes / trust | Fix # |
+| - | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----- |
+| 1 | 5-second test: what is it / who for / next    |                                                                                                                                                 |                               |       |
+| 2 | Headline vs the traffic's awareness stage     | Headline leads with the mechanism, but the only traffic is problem-aware search ("why is my X broken") — the pain is never named (hero, line 1) | hurts                         | 1     |
+| 3 | Section gaps vs the 9-section arc             |                                                                                                                                                 |                               |       |
+| 4 | Proof claimed vs proof legitimately available |                                                                                                                                                 |                               |       |
+| 5 | Offer sharpness: stack, anchor, guarantee     |                                                                                                                                                 |                               |       |
+| 6 | Friction and leaks vs the cut list            |                                                                                                                                                 |                               |       |
+| 7 | Voice gates 1-10 (with measured values)       |                                                                                                                                                 |                               |       |
+| 8 | FAQ: researched or invented                   |                                                                                                                                                 |                               |       |
 
 Row 2 is a filled example; delete it before saving.
 
 ## Fix list — ranked by expected impact, one fix per line
 
-| Rank | Fix (one sentence)                                    | Finding that motivates it | Effort |
-| ---- | ----------------------------------------------------- | ------------------------- | ------ |
-| 1    | Rewrite the headline around the pain, in mined words  | #2                        | S      |
+| Rank | Fix (one sentence)                                   | Finding that motivates it | Effort |
+| ---- | ---------------------------------------------------- | ------------------------- | ------ |
+| 1    | Rewrite the headline around the pain, in mined words | #2                        | S      |
 
 ## Cut on sight
 

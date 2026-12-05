@@ -296,21 +296,27 @@ and fill in. Follow the [Keep a Changelog](https://keepachangelog.com/) format:
 ## [version] - date
 
 ### Added
+
 - New features
 
 ### Changed
+
 - Changes in existing functionality
 
 ### Deprecated
+
 - Soon-to-be removed features
 
 ### Removed
+
 - Removed features
 
 ### Fixed
+
 - Bug fixes
 
 ### Security
+
 - Vulnerability fixes
 ```
 

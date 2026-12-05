@@ -187,6 +187,7 @@ after 6 retries.
 Firewalls or DNS policies may block it.
 
 **Fix:** Verify reachability before deploying:
+
 ```bash
 node -e "require('https').get('https://upload-firebasehosting.googleapis.com', r => console.log(r.statusCode))"
 ```

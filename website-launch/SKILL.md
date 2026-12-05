@@ -265,12 +265,12 @@ security headers/CSP, and the DNS/Terraform pipeline in Phases 5–7. For a
 project that needs none of that, **GitHub Pages** is a zero-infra
 alternative (this is how the SP8D docs ship, for example).
 
-| Criterion              | Firebase Hosting (default)           | GitHub Pages (alternative)                |
-| ---------------------- | ------------------------------------ | ----------------------------------------- |
-| Custom domain + SSL    | Yes (Phases 5–6)                     | Yes (repo Settings → Pages; slower cert)  |
+| Criterion              | Firebase Hosting (default)                    | GitHub Pages (alternative)                |
+| ---------------------- | --------------------------------------------- | ----------------------------------------- |
+| Custom domain + SSL    | Yes (Phases 5–6)                              | Yes (repo Settings → Pages; slower cert)  |
 | Security headers / CSP | Yes (firebase.json headers + hash-pinned CSP) | Limited (needs GH Actions to inject)      |
-| Cost / infra           | GCP project                          | None                                      |
-| Skill phases used      | All                                  | Skip Phase 5 (DNS/Terraform) + Phase 7 SA |
+| Cost / infra           | GCP project                                   | None                                      |
+| Skill phases used      | All                                           | Skip Phase 5 (DNS/Terraform) + Phase 7 SA |
 
 **Pick Firebase unless the project explicitly asks for GitHub Pages.** If
 GitHub Pages is chosen: the build is still `bash build.sh`; deploy `dist/`

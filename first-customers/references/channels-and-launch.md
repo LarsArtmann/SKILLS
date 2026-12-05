@@ -17,12 +17,12 @@ Walling's stair-step), not this dataset. Paid ads and SEO pay later, not at
 
 ## Channel decision (audience you already have?)
 
-| Situation                                           | First channel                                                     | Second                             |
-| --------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------- |
+| Situation                                           | First channel                                                                                   | Second                             |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------- |
 | You have an audience/followers/list                 | Launch post to them (email is the highest-converting channel, 19.3% on average — Unbounce 2024) | Product Hunt after the soft launch |
-| No audience, niche community exists for the problem | Participate (weeks), then share as a member                       | Directories                        |
-| No audience, no community, B2B                      | Founder cold outreach (personalized, tiny volume)                 | Communities of your ICP            |
-| Developer tool                                      | Show HN + relevant subreddits                                     | Open source a piece                |
+| No audience, niche community exists for the problem | Participate (weeks), then share as a member                                                     | Directories                        |
+| No audience, no community, B2B                      | Founder cold outreach (personalized, tiny volume)                                               | Communities of your ICP            |
+| Developer tool                                      | Show HN + relevant subreddits                                                                   | Open source a piece                |
 
 One channel at a time — Rob Walling's stair-step rule: grow the first channel
 until it plateaus, then add the next ("focus on figuring out one way of

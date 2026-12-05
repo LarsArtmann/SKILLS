@@ -16,33 +16,38 @@ Print an inline summary table to the conversation (do NOT write to a file):
 
 _Accuracy measures whether claims in existing docs are true. Fitness measures whether the docs serve their jobs. They are independent — a doc can be 100% accurate and 100% useless._
 
-| Doc                  | Exists | Critical | Med-High | Medium | Low |
-|----------------------|--------|----------|----------|--------|-----|
-| README.md            | Yes    | 0        | 0        | 0      | 1   |
-| AGENTS.md            | Yes    | 0        | 0        | 0      | 0   |
-| FEATURES.md          | Yes    | 0        | 0        | 2      | 0   |
-| TODO_LIST.md         | Yes    | 1        | 2        | 0      | 0   |
-| DOMAIN_LANGUAGE.md   | No     | —        | —        | —      | —   |
-| ROADMAP.md           | No     | —        | —        | —      | —   |
-| CHANGELOG.md         | Yes    | 0        | 0        | 0      | 0   |
+| Doc                | Exists | Critical | Med-High | Medium | Low |
+| ------------------ | ------ | -------- | -------- | ------ | --- |
+| README.md          | Yes    | 0        | 0        | 0      | 1   |
+| AGENTS.md          | Yes    | 0        | 0        | 0      | 0   |
+| FEATURES.md        | Yes    | 0        | 0        | 2      | 0   |
+| TODO_LIST.md       | Yes    | 1        | 2        | 0      | 0   |
+| DOMAIN_LANGUAGE.md | No     | —        | —        | —      | —   |
+| ROADMAP.md         | No     | —        | —        | —      | —   |
+| CHANGELOG.md       | Yes    | 0        | 0        | 0      | 0   |
 
 ### Findings by severity
 
 #### Critical (1) — affects Accuracy
+
 - TODO_LIST.md:15 references deleted file `auth/old.go` (ghost)
 
 #### Medium-High (2) — affects Fitness
+
 - TODO_LIST.md:8 already done (session revocation fixed in commit abc123) — completed item belongs in CHANGELOG, not TODO_LIST
 - TODO_LIST.md has "Previously Completed" section (20 lines duplicating CHANGELOG `[Unreleased]`)
 
 #### Medium (2) — affects Accuracy
+
 - FEATURES.md:12 says FULLY_FUNCTIONAL but tests fail for password reset
 - FEATURES.md:18 missing OAuth feature that shipped in v1.2
 
 #### Low (1) — affects Accuracy
+
 - README.md:25 typo: "instalation" should be "installation"
 
 #### Missing must-have (1) — affects Fitness
+
 - docs/DOMAIN_LANGUAGE.md does not exist
 ```
 

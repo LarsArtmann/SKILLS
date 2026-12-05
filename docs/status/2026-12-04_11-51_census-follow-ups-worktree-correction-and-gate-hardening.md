@@ -60,28 +60,28 @@ that execution uncovered.
 
 **Verified this session (command → result):**
 
-| Claim | Evidence |
-| --- | --- |
-| Five "duplicate pairs" are worktrees | `git -C <dir> rev-parse --path-format=absolute --git-common-dir` for each member → one `.git` per group; printed in `census-digest/evals/duplicates-delta-2026-12-04.txt` |
-| Repository attribution works | `census.sh stats` → `files=254 projects=239 repos=232` (11:48; 231 at 04:39 — the fleet is live) |
-| Script self-test | `bash census-digest/scripts/census.sh selftest` → `PASS 26, FAIL 0` (11:48) |
-| Script lint | `shfmt -l -d` over every tracked `.sh` → no diff; `shellcheck -s bash` on the three edited scripts → clean |
-| Anti-language delta | `census.sh history` → 28 rows dated; counts derived by awk in `census-digest/evals/anti-language-delta-2026-12-04.txt` |
-| Duplicate delta | `census.sh duplicates --since <2026-11-21 capture>` → 7 new groups, 5 gone; 6 of the 7 are `(same repository, …)` |
-| Structural gate | `bash scripts/check-skills.sh` → exit 0 (38 skills); `--selftest` → 5/5; `--triggers` → 0 WEAK, 0 NEAR-MISS, 0 islands, 1 unreachable (`gmail-drafts`) |
-| README gate fires | `--selftest` step 5/5: the `readme-drift` fixture tree yields exactly the missing-row and residue-row FAILs |
-| Island advisory fires | `--selftest` step 4/5: the `islands` tree prints `ISLAND lone-isle`, `UNREACHABLE caller`, nothing for `sink` or `deep-sink` (named from a reference file) |
-| Escaped-pipe fixture discriminates | the old `strings.Split(m[4], "\|")` reintroduced in a scratch copy moved the verdict to ``probe `a\ **→ T176** \|b` today``; the fixed binary keeps the span |
-| Annotate tooling | `go vet` 0; `gofmt -l` empty; `self-test` all passed; `annotate-status-items_test.sh` → 56 assertions |
-| AGENTS.md size | `wc -c` → 51,891 (budget 52,000; 52,298 at 03:12, 52,643 at the previous report) |
-| HARVEST selection rule unchanged | `git diff 6bde08c -- docs-health/SKILL.md` → only the "Which mode?" routing row added |
-| Buildflow state | `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` → exit 69; 191 steps success, 0 failed; error findings `file-size-check (4), docs-gates (3)` |
-| binary-check suppression | `buildflow -s binary-check` → exit 0 after `.binary-checker.json` |
-| Kit vendoring | `sync-html-kit.sh --check` → exit 1 at 11:48 (9 consumers drifted after a canonical change at 06:14, commit `194994d`); re-sync → exit 0 |
-| Links | `link-skills-to-agents.sh --check` → 0; `--selftest` → 8/8 |
-| docs-gates battery | `nix run github:Artmann-Technologies/docs-gates -- run .` → exit 1: 7 PASS, 3 FAIL (`audit-all` 83 unharvested open items over 132 replayed reports, `routing` 1 unrouted row, `cadence` ARCHIVE-OVERDUE 31 reports, oldest 31 days); the 01-27 report: 0 unharvested §f items |
-| Eval attempts | six arm dirs with `meta.json` (`exit_code: 124` each) under `naming-review/evals/census-handoff-2026-12-04/` |
-| Provider cause of attempt 2 | Crush log 09:22:27: "zai is at its concurrency limit: ai-meter held this call for 270s without a slot (103 calls still waiting)", HTTP 429; a trivial `crush run` at 09:41 timed out at 170 s |
+| Claim                                | Evidence                                                                                                                                                                                                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Five "duplicate pairs" are worktrees | `git -C <dir> rev-parse --path-format=absolute --git-common-dir` for each member → one `.git` per group; printed in `census-digest/evals/duplicates-delta-2026-12-04.txt`                                                                                                      |
+| Repository attribution works         | `census.sh stats` → `files=254 projects=239 repos=232` (11:48; 231 at 04:39 — the fleet is live)                                                                                                                                                                               |
+| Script self-test                     | `bash census-digest/scripts/census.sh selftest` → `PASS 26, FAIL 0` (11:48)                                                                                                                                                                                                    |
+| Script lint                          | `shfmt -l -d` over every tracked `.sh` → no diff; `shellcheck -s bash` on the three edited scripts → clean                                                                                                                                                                     |
+| Anti-language delta                  | `census.sh history` → 28 rows dated; counts derived by awk in `census-digest/evals/anti-language-delta-2026-12-04.txt`                                                                                                                                                         |
+| Duplicate delta                      | `census.sh duplicates --since <2026-11-21 capture>` → 7 new groups, 5 gone; 6 of the 7 are `(same repository, …)`                                                                                                                                                              |
+| Structural gate                      | `bash scripts/check-skills.sh` → exit 0 (38 skills); `--selftest` → 5/5; `--triggers` → 0 WEAK, 0 NEAR-MISS, 0 islands, 1 unreachable (`gmail-drafts`)                                                                                                                         |
+| README gate fires                    | `--selftest` step 5/5: the `readme-drift` fixture tree yields exactly the missing-row and residue-row FAILs                                                                                                                                                                    |
+| Island advisory fires                | `--selftest` step 4/5: the `islands` tree prints `ISLAND lone-isle`, `UNREACHABLE caller`, nothing for `sink` or `deep-sink` (named from a reference file)                                                                                                                     |
+| Escaped-pipe fixture discriminates   | the old `strings.Split(m[4], "\|")` reintroduced in a scratch copy moved the verdict to ``probe `a\ **→ T176** \|b` today``; the fixed binary keeps the span                                                                                                                   |
+| Annotate tooling                     | `go vet` 0; `gofmt -l` empty; `self-test` all passed; `annotate-status-items_test.sh` → 56 assertions                                                                                                                                                                          |
+| AGENTS.md size                       | `wc -c` → 51,891 (budget 52,000; 52,298 at 03:12, 52,643 at the previous report)                                                                                                                                                                                               |
+| HARVEST selection rule unchanged     | `git diff 6bde08c -- docs-health/SKILL.md` → only the "Which mode?" routing row added                                                                                                                                                                                          |
+| Buildflow state                      | `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` → exit 69; 191 steps success, 0 failed; error findings `file-size-check (4), docs-gates (3)`                                                                                                                                           |
+| binary-check suppression             | `buildflow -s binary-check` → exit 0 after `.binary-checker.json`                                                                                                                                                                                                              |
+| Kit vendoring                        | `sync-html-kit.sh --check` → exit 1 at 11:48 (9 consumers drifted after a canonical change at 06:14, commit `194994d`); re-sync → exit 0                                                                                                                                       |
+| Links                                | `link-skills-to-agents.sh --check` → 0; `--selftest` → 8/8                                                                                                                                                                                                                     |
+| docs-gates battery                   | `nix run github:Artmann-Technologies/docs-gates -- run .` → exit 1: 7 PASS, 3 FAIL (`audit-all` 83 unharvested open items over 132 replayed reports, `routing` 1 unrouted row, `cadence` ARCHIVE-OVERDUE 31 reports, oldest 31 days); the 01-27 report: 0 unharvested §f items |
+| Eval attempts                        | six arm dirs with `meta.json` (`exit_code: 124` each) under `naming-review/evals/census-handoff-2026-12-04/`                                                                                                                                                                   |
+| Provider cause of attempt 2          | Crush log 09:22:27: "zai is at its concurrency limit: ai-meter held this call for 270s without a slot (103 calls still waiting)", HTTP 429; a trivial `crush run` at 09:41 timed out at 170 s                                                                                  |
 
 **NOT verified, and why:**
 
@@ -190,7 +190,7 @@ that execution uncovered.
    ran `terms` through the naming-review skill and quoted the row with its
    date; no arm reached `NAMING_REVIEW.md`. _Open: one sequential arm plus a
    cross-model arm, then an independent grader. Blocker: provider
-  concurrency at the time. Effort S once a slot is free._
+   concurrency at the time. Effort S once a slot is free._
 2. **Island advisory coverage.** One skill stays unreachable by design. _No
    open work._
 3. **AGENTS.md budget.** Under it by 109 bytes; the file is dprint-unstable
@@ -293,17 +293,17 @@ Most expensive first. None lost data.
 Impact: Critical / High / Medium / Low. Effort: S (<30 min) / M (30 min–2 h) /
 L (>2 h). Nine rows; four extend existing rows.
 
-| # | Task | Impact | Effort | Category |
-| --- | --- | --- | --- | --- |
-| 1 | Finish T179: run `naming-review/evals/census-handoff-2026-12-04` one arm at a time (default model, then `--model zai/glm-5.3-flash`) when the provider has slots, grade with an independent session, fill `grading.json` and the README **→ T179** | High | S | Test |
-| 2 | (repo: project-meta) Make `meta dupdocs` repository-aware the way `census.sh` is: resolve each directory to its git common dir, label a group that lives in one repository as checkouts, fail `--ci` only on cross-repository groups; then the overview tile is right without a second command (T181) **→ T181** | Medium | M | Fleet tooling |
-| 3 | (repo: projects) Scaffold glossaries (T174): decide the policy for the nine nested-module, template, example and test-fixture copies, then write real glossaries for the two plain projects `complaints-mcp` and `games/KeyCountdown`; verify with the scaffold-marker probe **→ T174** | Medium | M | Fleet docs |
-| 4 | (repo: go-structure-linter) The scaffold template renders its project name as `.` when the fixer runs inside a sub-module; render the module or repository name, and offer an explicit "no domain vocabulary" scaffold for template, example and fixture modules **→ T194** | Medium | M | Tooling |
-| 5 | `scripts/run-eval.sh`: probe the provider before the first arm (a 60 s `crush run` that must answer; exit 2 when it does not) and append the non-interactive constraint (no web search, no fetch, no questions) to prompts in doctrine-eval mode **→ T195** | Medium | S | Tooling |
-| 6 | `naming-review/SKILL.md`: mark the ecosystem-precedent step (Sourcegraph, web search) as optional and interactive-only, so a non-interactive review ends on local and fleet evidence **→ T196** | Low | S | Skill |
-| 7 | Make kit drift a structural failure: `check-skills.sh` runs `scripts/sync-html-kit.sh --check`, so a canonical kit edit without a re-vendor fails the plain gate **→ T197** | Medium | S | Tooling |
-| 8 | Archive campaign (existing T157): `audit-all` 83 unharvested items, `routing` 1 unrouted row, `cadence` 31 reports — it is now the only reason buildflow's exit 69 carries more than the four file-size findings **→ T157** | High | L | Documentation |
-| 9 | AGENTS.md headroom: move the offer-page and design-to-code history (about 600 bytes) to `docs/skill-forks.md` before the next graph entry; the file is 109 bytes under its budget **→ T198** | Low | S | Documentation |
+| # | Task                                                                                                                                                                                                                                                                                                             | Impact | Effort | Category      |
+| - | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
+| 1 | Finish T179: run `naming-review/evals/census-handoff-2026-12-04` one arm at a time (default model, then `--model zai/glm-5.3-flash`) when the provider has slots, grade with an independent session, fill `grading.json` and the README **→ T179**                                                               | High   | S      | Test          |
+| 2 | (repo: project-meta) Make `meta dupdocs` repository-aware the way `census.sh` is: resolve each directory to its git common dir, label a group that lives in one repository as checkouts, fail `--ci` only on cross-repository groups; then the overview tile is right without a second command (T181) **→ T181** | Medium | M      | Fleet tooling |
+| 3 | (repo: projects) Scaffold glossaries (T174): decide the policy for the nine nested-module, template, example and test-fixture copies, then write real glossaries for the two plain projects `complaints-mcp` and `games/KeyCountdown`; verify with the scaffold-marker probe **→ T174**                          | Medium | M      | Fleet docs    |
+| 4 | (repo: go-structure-linter) The scaffold template renders its project name as `.` when the fixer runs inside a sub-module; render the module or repository name, and offer an explicit "no domain vocabulary" scaffold for template, example and fixture modules **→ T194**                                      | Medium | M      | Tooling       |
+| 5 | `scripts/run-eval.sh`: probe the provider before the first arm (a 60 s `crush run` that must answer; exit 2 when it does not) and append the non-interactive constraint (no web search, no fetch, no questions) to prompts in doctrine-eval mode **→ T195**                                                      | Medium | S      | Tooling       |
+| 6 | `naming-review/SKILL.md`: mark the ecosystem-precedent step (Sourcegraph, web search) as optional and interactive-only, so a non-interactive review ends on local and fleet evidence **→ T196**                                                                                                                  | Low    | S      | Skill         |
+| 7 | Make kit drift a structural failure: `check-skills.sh` runs `scripts/sync-html-kit.sh --check`, so a canonical kit edit without a re-vendor fails the plain gate **→ T197**                                                                                                                                      | Medium | S      | Tooling       |
+| 8 | Archive campaign (existing T157): `audit-all` 83 unharvested items, `routing` 1 unrouted row, `cadence` 31 reports — it is now the only reason buildflow's exit 69 carries more than the four file-size findings **→ T157**                                                                                      | High   | L      | Documentation |
+| 9 | AGENTS.md headroom: move the offer-page and design-to-code history (about 600 bytes) to `docs/skill-forks.md` before the next graph entry; the file is 109 bytes under its budget **→ T198**                                                                                                                     | Low    | S      | Documentation |
 
 ## g) Questions I cannot answer myself
 
@@ -358,19 +358,19 @@ was re-checked against this session's command output.
 
 <!-- check-rows:ledger -->
 
-| Source (report §item) | Disposition | Destination / reason |
-| --- | --- | --- |
-| §f1 finish T179 | existing row | `T179`, re-scoped to the missing report artifact; premise re-checked 2026-12-04 (six arms, all exit 124) |
-| §f2 meta dupdocs | existing row | `T181`, re-scoped to project-meta and to the repository attribution; premise re-checked 2026-12-04 (`cmd_dupdocs.go` read) |
-| §f3 scaffold glossaries | existing row | `T174`, re-scoped by class; premise re-checked 2026-12-04 (`duplicates-delta-2026-12-04.txt`) |
-| §f4 scaffold generator | new row | `T194`; premise re-checked 2026-12-04 (template read, `{{.ProjectName}}` is `.` in sub-modules) |
-| §f5 eval-harness probe | new row | `T195`; premise re-checked 2026-12-04 (Crush log 09:22:27, six arms at exit 124) |
-| §f6 offline rule for reviews | new row | `T196`; premise re-checked 2026-12-04 (attempt-1 transcript, run 1) |
-| §f7 kit drift gate | new row | `T197`; premise re-checked 2026-12-04 (`--check` exit 1 at 11:48) |
-| §f8 archive campaign | existing row | `T157`; premise re-checked 2026-12-04 (docs-gates `run .` at 11:49) |
-| §f9 AGENTS.md headroom | new row | `T198`; premise re-checked 2026-12-04 (`wc -c` → 51,891) |
-| §g1–§g3 | question, not a task | put to the owner in the session's final message; not rowed |
-| §e1–§e7 | merged | e1 → `T197`, e2 → `T195`, e3 → `T196`, e4 → `T181`, e5 → `T194`, e6 → `T198`, e7 is `SESSION-START.md` E3–E4 |
+| Source (report §item)        | Disposition          | Destination / reason                                                                                                       |
+| ---------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| §f1 finish T179              | existing row         | `T179`, re-scoped to the missing report artifact; premise re-checked 2026-12-04 (six arms, all exit 124)                   |
+| §f2 meta dupdocs             | existing row         | `T181`, re-scoped to project-meta and to the repository attribution; premise re-checked 2026-12-04 (`cmd_dupdocs.go` read) |
+| §f3 scaffold glossaries      | existing row         | `T174`, re-scoped by class; premise re-checked 2026-12-04 (`duplicates-delta-2026-12-04.txt`)                              |
+| §f4 scaffold generator       | new row              | `T194`; premise re-checked 2026-12-04 (template read, `{{.ProjectName}}` is `.` in sub-modules)                            |
+| §f5 eval-harness probe       | new row              | `T195`; premise re-checked 2026-12-04 (Crush log 09:22:27, six arms at exit 124)                                           |
+| §f6 offline rule for reviews | new row              | `T196`; premise re-checked 2026-12-04 (attempt-1 transcript, run 1)                                                        |
+| §f7 kit drift gate           | new row              | `T197`; premise re-checked 2026-12-04 (`--check` exit 1 at 11:48)                                                          |
+| §f8 archive campaign         | existing row         | `T157`; premise re-checked 2026-12-04 (docs-gates `run .` at 11:49)                                                        |
+| §f9 AGENTS.md headroom       | new row              | `T198`; premise re-checked 2026-12-04 (`wc -c` → 51,891)                                                                   |
+| §g1–§g3                      | question, not a task | put to the owner in the session's final message; not rowed                                                                 |
+| §e1–§e7                      | merged               | e1 → `T197`, e2 → `T195`, e3 → `T196`, e4 → `T181`, e5 → `T194`, e6 → `T198`, e7 is `SESSION-START.md` E3–E4               |
 
 Pre-flight and landing: `docs-gates freshness . --pre-flight` on the eight
 candidate lines (three rewritten rows, five new) → UNSAFE on the first

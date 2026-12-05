@@ -156,4 +156,4 @@
 
 ---
 
-*Probes are snapshots; the offer-page probe must be re-run if its description ever changes. This report is a point-in-time artifact — bring current via docs-health → ANNOTATE.*
+_Probes are snapshots; the offer-page probe must be re-run if its description ever changes. This report is a point-in-time artifact — bring current via docs-health → ANNOTATE._

@@ -33,12 +33,12 @@ warm traffic outranks a loud objection from people who were never buyers.
 
 Litmus test per objection — route it:
 
-| It is really...                            | Route to                              |
-| ------------------------------------------ | ------------------------------------- |
-| A question about the offer/fit/risk        | FAQ entry (Part 2)                    |
-| A missing proof element ("anyone like me?") | Proof section, not FAQ               |
-| A price/positioning mismatch ("too cheap to trust") | Offer/positioning, not FAQ   |
-| A product gap ("does it do X?")            | Roadmap/TODO — never promise in FAQ   |
+| It is really...                                     | Route to                            |
+| --------------------------------------------------- | ----------------------------------- |
+| A question about the offer/fit/risk                 | FAQ entry (Part 2)                  |
+| A missing proof element ("anyone like me?")         | Proof section, not FAQ              |
+| A price/positioning mismatch ("too cheap to trust") | Offer/positioning, not FAQ          |
+| A product gap ("does it do X?")                     | Roadmap/TODO — never promise in FAQ |
 
 ## Part 2 — FAQ assembly (offer-page half)
 

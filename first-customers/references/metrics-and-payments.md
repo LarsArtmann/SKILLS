@@ -2,14 +2,14 @@
 
 ## Funnel benchmarks (know what "normal" is)
 
-| Stage                               | Benchmark                                                                  | Source                                         |
-| ----------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------- |
-| Landing page visitor → signup/trial | SaaS median **3.8%**; 5th-7th grade reading level pages hit ~12.9%         | Unbounce 2024 (41k pages)                      |
-| Visitor → free account (freemium)   | 12% median                                                                 | ProductLed benchmarks (600+ SaaS; 2025 update) |
-| Visitor → trial start               | 5% median                                                                  | ProductLed benchmarks                          |
-| Free account → paid                 | **~9% average** overall; $1-5k ACV products ~10% median; PQL trials ~25% average | ProductLed benchmarks                   |
-| Signup → ever returns               | 40-60% never return after signup                                           | Product-Led Playbook, ch. 5                   |
-| Product Hunt launch                 | ~10k visits good outcome; few try the product                              | levels.io (reported; wording unverified)       |
+| Stage                               | Benchmark                                                                        | Source                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Landing page visitor → signup/trial | SaaS median **3.8%**; 5th-7th grade reading level pages hit ~12.9%               | Unbounce 2024 (41k pages)                      |
+| Visitor → free account (freemium)   | 12% median                                                                       | ProductLed benchmarks (600+ SaaS; 2025 update) |
+| Visitor → trial start               | 5% median                                                                        | ProductLed benchmarks                          |
+| Free account → paid                 | **~9% average** overall; $1-5k ACV products ~10% median; PQL trials ~25% average | ProductLed benchmarks                          |
+| Signup → ever returns               | 40-60% never return after signup                                                 | Product-Led Playbook, ch. 5                    |
+| Product Hunt launch                 | ~10k visits good outcome; few try the product                                    | levels.io (reported; wording unverified)       |
 
 Read medians as diagnostic anchors, not targets: a 0→1 funnel with 50 visitors
 is noise. The A/B floor is arithmetic, not opinion: detecting a relative 20%
@@ -61,13 +61,13 @@ traffic first, then page, then activation, then offer.
 
 The structural choice for a solo founder:
 
-|                   | Bare processor (Stripe directly)                                                                                                | Merchant of Record (Paddle, Stripe Managed Payments)                                                                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| You are           | the seller of record                                                                                                            | the supplier; the MoR sells to the customer                                                                                                                                                                 |
-| Sales tax/VAT     | **you** register, collect, remit per country (EU: destination-based VAT via OSS for digital services; US: economic nexus rules) | MoR handles global sales tax/VAT/compliance ("Start selling globally with Paddle as your Merchant of Record.")                                                                                            |
-| Fraud/chargebacks | yours                                                                                                                           | largely MoR's risk ops                                                                                                                                                                                      |
-| Fees              | ~2.9%+30¢ class                                                                                                                 | MoR example: Paddle **5% + 50¢ per checkout transaction** (verified 2026-11-29, [pricing](https://www.paddle.com/pricing)); Stripe Managed Payments publishes no fee yet                                  |
-| Control/branding  | full checkout control                                                                                                           | hosted checkout, less control                                                                                                                                                                               |
+|                   | Bare processor (Stripe directly)                                                                                                | Merchant of Record (Paddle, Stripe Managed Payments)                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| You are           | the seller of record                                                                                                            | the supplier; the MoR sells to the customer                                                                                                                              |
+| Sales tax/VAT     | **you** register, collect, remit per country (EU: destination-based VAT via OSS for digital services; US: economic nexus rules) | MoR handles global sales tax/VAT/compliance ("Start selling globally with Paddle as your Merchant of Record.")                                                           |
+| Fraud/chargebacks | yours                                                                                                                           | largely MoR's risk ops                                                                                                                                                   |
+| Fees              | ~2.9%+30¢ class                                                                                                                 | MoR example: Paddle **5% + 50¢ per checkout transaction** (verified 2026-11-29, [pricing](https://www.paddle.com/pricing)); Stripe Managed Payments publishes no fee yet |
+| Control/branding  | full checkout control                                                                                                           | hosted checkout, less control                                                                                                                                            |
 
 State of the market (re-verified 2026-11-29): **Lemon Squeezy is closed to
 new sign-ups and stops processing payments on 2027-03-31** ("Saying goodbye
