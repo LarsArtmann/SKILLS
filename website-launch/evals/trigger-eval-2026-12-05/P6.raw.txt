@@ -1,0 +1,3 @@
+website-launch
+It covers scaffolding and deploying a project website, and its demo video / "make the launch sell the project" triggers are an explicit part of the launch flow.
+product-launch-video

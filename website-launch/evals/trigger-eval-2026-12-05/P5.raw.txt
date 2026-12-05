@@ -1,0 +1,3 @@
+website-launch
+It triggers on "public presence overhaul", "rewrite a README for public presence" and "website launch", which is exactly a pre-launch README rewrite that sells the project.
+copywriting
