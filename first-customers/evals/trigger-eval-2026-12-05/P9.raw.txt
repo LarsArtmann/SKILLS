@@ -1,0 +1,3 @@
+first-customers
+It owns the 0-to-1 sales loop for a new micro-SaaS: demand research, positioning, offer and pricing, launch channels, activation and funnel diagnosis, which is exactly the "first customers, bad at marketing" ask.
+offer-page
