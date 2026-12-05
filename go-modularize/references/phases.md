@@ -437,8 +437,16 @@ modularization proposal is a point-in-time document with dependency diagrams, mi
 matrices, and risk tables that benefit from visual treatment.
 
 1. Load the shared design system: [../assets/html-report-kit/references/html-output-guide.md](../assets/html-report-kit/references/html-output-guide.md)
-2. Copy the template: [../assets/html-report-kit/assets/report-template.html](../assets/html-report-kit/assets/report-template.html)
-3. Write to `docs/modularization/<YYYY-MM-DD_PROPOSAL>.html` with:
+2. Splice, never transcribe: write only a body fragment (the top-bar line through `</main>`) and inject it into the untouched [dark template](../assets/html-report-kit/assets/report-template.html) with [the splice script](../assets/html-report-kit/assets/splice-report.sh) (contract: [Splice Workflow](../assets/html-report-kit/references/html-output-guide.md#splice-workflow)); the ~830-line stylesheet travels inside the shell, so transcription drift is impossible by construction. Without a shell, copy the template and hand-edit its body in place.
+
+   ```bash
+   assets/html-report-kit/assets/splice-report.sh --extract assets/html-report-kit/assets/report-template.html > body.html
+   #   edit body.html: top-bar, sidebar TOC, <main> content, footer
+   assets/html-report-kit/assets/splice-report.sh assets/html-report-kit/assets/report-template.html docs/modularization/<YYYY-MM-DD_PROPOSAL>.html body.html \
+     --title "<document title>"
+   assets/html-report-kit/assets/splice-report.sh --lint-report docs/modularization/<YYYY-MM-DD_PROPOSAL>.html   # exit 0 required
+   ```
+3. The proposal contains:
    1. **Executive summary** — Why modularize, what changes, expected benefits
    2. **Current state analysis** — Dependency graph, coupling hotspots, god-packages
    3. **Re-modularization assessment** (if applicable) — Scores, remodel classification,
