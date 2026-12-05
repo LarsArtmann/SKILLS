@@ -6,12 +6,12 @@ The report is a brief for choosing one refactor, not an assessment. It renders a
 
 Default: `docs/architecture-understanding/YYYY-MM-DD_HH-mm_<slug>-deepening.html` in the repo under review. Resolve the path in this order, then stop:
 
-1. `ARCH_DEEPENING_OUT` when set; otherwise the older `ARCH_REVIEW_OUT`.
+1. `ARCH_DEEPENING_OUT` when set.
 2. A value ending in `.html` is the report file, used verbatim. Create its parent directory if missing.
 3. Any other value is the report directory; the file inside it keeps the default name.
-4. Neither variable set → the default directory above.
+4. `ARCH_DEEPENING_OUT` not set → the default directory above.
 
-If both variables are set, `ARCH_DEEPENING_OUT` wins and `ARCH_REVIEW_OUT` is ignored. Never the OS temp directory: the brief is an artifact the user keeps (that hard-coded default is why the skill was forked).
+Never the OS temp directory: the brief is an artifact the user keeps (that hard-coded default is why the skill was forked).
 
 ## Before writing
 
