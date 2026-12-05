@@ -73,11 +73,11 @@ the user must supply — never a plausible invention or an unchosen default.
    features each translated into an outcome the reader wants.
    Done when: no feature line survives without an outcome plus a number,
    timeframe, or named proof.
-4. **Proof** — only what exists. Valuable = named, ICP-matching, recent,
-   outcome-specific. Worthless = vague, anonymous, outcome-free. Zero
-   customers → founder identity + live demo + guarantee on your name.
-   Done when: each proof element has a name, a role that matches the reader,
-   and a checkable outcome — anything else is deleted, not softened.
+4. **Proof** — only what exists. Zero customers → founder identity + live
+   demo + guarantee on your name.
+   Done when: every proof element is named, ICP-matching, recent, and states
+   a checkable outcome — anything vague, anonymous or outcome-free is
+   deleted, not softened.
 5. **Offer block** — enumerate the value stack (core + named bonuses with
    values), anchor, dated unconditional guarantee adjacent to the price,
    ~3 tiers with the recommended one centered. Urgency only with a true
