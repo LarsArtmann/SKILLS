@@ -24,6 +24,12 @@
 //	                                                   mangles a formatter pass inflicts
 //	                                                   on struck table rows; exit 1 when a
 //	                                                   content-loss mangle needs hand repair)
+//	repair-partial [--dry-run] <file>...             (strike the bare cells of partially-
+//	                                                  struck rows)
+//	remove-row -repo <dir> -id <row-id> [--dry-run]  (delete the ONE TODO_LIST.md row
+//	                                                  whose first cell is the id; exit 1
+//	                                                  when the file is missing or the id
+//	                                                  is unknown or duplicated)
 //	self-test
 //
 // Marker kinds (shared vocabulary, docs-health SKILL.md ANNOTATE):
@@ -83,6 +89,8 @@ func main() {
 		err = cmdRepairMangle(os.Args[2:])
 	case "repair-partial":
 		err = cmdRepairPartial(os.Args[2:])
+	case "remove-row":
+		err = cmdRemoveRow(os.Args[2:])
 	case "self-test":
 		err = selfTest()
 	case "-h", "--help", "help":
@@ -113,6 +121,10 @@ usage: go run annotate.go <subcommand> ...
   repair [--dry-run] [--assert-aligned] <specfile>        (spec: path<TAB>lines<TAB>kind[<TAB>value])
   unwrap [--dry-run] <file>:<lines>...  (rebuild formatter-wrapped struck rows)
   repair-partial [--dry-run] <file>... (strike bare cells of partially-struck rows)
+  remove-row -repo <dir> -id <row-id> [--dry-run]  (delete the ONE TODO_LIST.md row whose
+                                                    first cell is the id; exit 1 when the
+                                                    file is missing or the id is unknown
+                                                    or duplicated)
   self-test
 kinds: h hashes | v evidence | p pass-date ('-' = today) | w wont-implement
        | n NOT-DO | r routed verdict (no strike) | s superseded-by <pointer>
