@@ -22,7 +22,7 @@
 #   scripts/ghr.sh [--tries N] [--max-wait SECS] [--backoff SECS] [--] <gh arguments...>
 #   scripts/ghr.sh -h | --help | --self-test
 #     --tries N        total attempts, default 6; 1 = never retry
-#     --max-wait SECS  give up this long after the first failure, default 180
+#     --max-wait SECS  stop waiting for a healthy probe this long after the first failure, default 180
 #     --backoff SECS   wait between probe rounds, default 10 (never below 1s)
 #     --               end of this script's options: put it before gh's flags
 #   <gh arguments> go to ONE `gh` invocation unchanged; its stdout, stderr and
@@ -164,12 +164,13 @@ EOF
 		want_rc=$want_rc want_calls=$want_calls verdict "${d##*/}" "$what" "$d"
 	}
 
+	probes='gh|dig +short api.github.com @127.0.0.1|dig +short api.github.com @1.1.1.1|openssl s_client -connect 140.82.112.6:443 -servername api.github.com|gh'
 	mode=OK check 1 "OK: exit 0, gh called once" 0 1 -- pr list
 	mode=CONN-ONCE check 2 "CONN-ONCE --backoff 0: exit 0, gh called exactly twice" 0 2 --backoff 0 -- pr create --title t
 	mode=HTTP401 want_err='gh: HTTP 401: Bad credentials' check 3 "HTTP401: exit 1, gh called exactly once" 1 1 -- pr list
 	mode=CONN-OUTPUT want_out=partial check 4 "CONN-OUTPUT: exit 1, gh called exactly once (stdout non-empty is never retried)" 1 1 --backoff 0 -- pr create
 	mode=CONN-ALWAYS want_err_has='error connecting to api.github.com' check 5 "CONN-ALWAYS --tries 2 --max-wait 1 --backoff 0: exit 3, gh called exactly twice" 3 2 --tries 2 --max-wait 1 --backoff 0 -- pr create
-	want_err_has=1.1.1.1 want_log='gh|dig +short api.github.com @127.0.0.1|dig +short api.github.com @1.1.1.1|openssl s_client -connect 140.82.112.6:443 -servername api.github.com|gh' verdict 6 "probe lines reach stderr before the retry of check 2 (1.1.1.1)" "$t/2"
+	want_err_has=1.1.1.1 want_log="$probes" verdict 6 "probe lines reach stderr before the retry of check 2 (1.1.1.1)" "$t/2"
 	mode=OK check 7 "no arguments: exit 2" 2 0
 	want_out='done' verdict 8 "stdout passthrough: check 1 printed exactly done" "$t/1"
 	[[ $failed -eq 0 ]] && tag="PASS $passed" || tag="FAIL $failed of $((passed + failed))"
@@ -204,7 +205,6 @@ run_gh "$@"
 failed_at=$SECONDS
 while pre_request_connect_error; do
 	((attempt < tries)) || give_up "--tries $tries reached"
-	((SECONDS - failed_at < max_wait)) || give_up "--max-wait ${max_wait}s passed"
 	if probe; then
 		attempt=$((attempt + 1))
 		run_gh "$@"

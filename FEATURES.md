@@ -129,16 +129,17 @@
 
 ## Verification Status (skills with unconfirmed external dependencies)
 
-Nine skills carry a `## Verification status` table (`grep -l -i '^#+ *Verification
-status' */SKILL.md`, 2026-12-05). The three below named an external dependency
-that was not publicly confirmable when the block was written. One of the three,
-`go-nix-helpers`, was confirmed public on 2026-12-05:
+Nine skills carry a `## Verification status` table (counted 2026-12-05 with
+`grep -l -i '^#+ *Verification status' */SKILL.md`). The three rows below are
+the ones this inventory lists for an external dependency that was not publicly
+confirmable. Re-checked 2026-12-05 with `gh repo view`: `go-nix-helpers` is
+public, the other two repos are still private.
 
 | Skill                    | Unverified dependency      | Status                                                                        |
 | ------------------------ | -------------------------- | ----------------------------------------------------------------------------- |
-| go-error-modernization   | `erraudit` CLI             | Not publicly findable (GitHub, Sourcegraph, pkg.go.dev)                       |
+| go-error-modernization   | `erraudit` CLI             | Not publicly findable (GitHub, Sourcegraph, pkg.go.dev); exists as a private repo (`gh repo view LarsArtmann/erraudit` → PRIVATE, 2026-12-05) |
 | nix-private-go-repos     | `go-nix-helpers` (public)  | Public repo fetched with `github:` — `gh repo view LarsArtmann/go-nix-helpers --json visibility` returned PUBLIC on 2026-12-05; option names verified against the local source (skill block dated 2026-08-12) |
-| samber-do-best-practices | `doanalyzerv2` (private)   | Private `git+ssh` repo; anti-patterns are durable principles                  |
+| samber-do-best-practices | `doanalyzerv2` (private)   | Private `git+ssh` repo (`LarsArtmann/branching-flow` → PRIVATE, 2026-12-05); anti-patterns are durable principles |
 
 Related: `github.com/larsartmann/go-error-family` v0.10.0 is verified real
 (searched and confirmed 2026-08-02). See docs/external-dependencies.md for the
@@ -147,13 +148,25 @@ full external dependencies table (pointer at AGENTS.md §10).
 ## Known Gaps (honest assessment)
 
 - **Empirical trigger testing is mostly missing.** All descriptions are reasoned
-  improvements. One measured exception: `go-release` subagent evals (74%
-  with-skill vs 30% baseline, 2026-08-12). `verify-external-claims` was
-  exercised for real on 2026-08-16.
+  improvements until a battery runs. Measured so far: `go-release` subagent
+  evals (74% with-skill vs 30% baseline, 2026-08-12) and trigger batteries
+  with a record on disk — `architecture-deepening` 20/20 (2026-11-23),
+  `census-digest` 12/12 (2026-12-03), `offer-page` 20/20 (2026-11-29),
+  `website-launch` 19/20 (2026-12-05), plus raw or JSON records for
+  `first-customers` and `stack-selection`; most skills have no eval directory.
+  `verify-external-claims` was exercised for real on 2026-08-16.
 - **Trigger collision analysis completed 2026-08-04.** Zero real collisions
   found; all high-overlap pairs disambiguated with "Distinct from" text.
 - **Legacy `how-to-golang` snippet issues fixed 2026-08-04** (gopter, json/v2,
   E2E HTTP, Rule 002). The newer `performance-tuning.md` (2026-08-16) snippets
-  are idiomatic but not compile-tested.
-- **website-launch is 835 lines** (allowlisted; 797 measured 2026-10-11, regrown
-  with the demo-video references; trim path exists — TODO T59 stage 3).
+  were compile-checked once on 2026-08-21 (all 31 Go blocks in `references/`,
+  CHANGELOG 2026-08-21 wave) and are parse-swept by
+  `scripts/check-snippets.sh` (PASS 61 OK, 0 fail, 2 skip on 2026-12-05); no
+  standing compile test.
+- **website-launch is 860 lines** (`wc -l`, 2026-12-05; allowlisted in
+  `scripts/check-skills.sh` `long_allowlist`, so the gate WARNs and still
+  exits 0). The T59 trim landed 2026-11-23 (−966 reference lines; the body
+  grew 835 → 862 because the human gates folded inline). It stays long-form
+  on purpose: a sequential launch runbook whose phases 0–7 are all executed
+  in one launch, so extraction into `references/` would add reads without
+  saving context. This records the allowlist reason TODO T207 asked for.
