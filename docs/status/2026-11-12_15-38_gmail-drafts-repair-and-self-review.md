@@ -92,9 +92,9 @@ cross-referencing its open items is deliberately out of scope here.
    quality), per §7 — needs a decision (question 1).
 4. ~~**`.gitignore` `__pycache__/` + `*.pyc`** so future conversions can't leave~~ done — c84c0dd
    ~~bytecode ghosts (this one survived 5 weeks on disk).~~
-5. **Conversion checklists should sweep consuming docs, not just code.** The
-   2026-10-11 Python→bash conversion report verified script equivalence but never
-   grepped `SKILL.md` for the dead API names — the prose drifted for a month.
+5. ~~**Conversion checklists should sweep consuming docs, not just code.** The~~ done — recorded as a lesson in how-to-write-skills/references/process-lessons.md on 2026-12-05 (a conversion checklist sweeps the consuming docs, not just the code)
+   ~~2026-10-11 Python→bash conversion report verified script equivalence but never~~
+   ~~grepped `SKILL.md` for the dead API names — the prose drifted for a month.~~
 
 ## f) Next things (session-scoped; honest count 12, not padded to 50)
 
