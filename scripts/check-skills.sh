@@ -1210,10 +1210,10 @@ fence_scan() {
 				# Column 0 and two or more "#": a lone "# " is a comment in
 				# every shell, YAML and Python block; an indented "#" line is
 				# ordinary content.
-				if (!md && ch == "#") {
-					match(body, /^#*/)
+				if (!md && substr(line, 1, 1) == "#") {
+					match(line, /^#*/)
 					n = RLENGTH
-					after = substr(body, n + 1, 1)
+					after = substr(line, n + 1, 1)
 					if (n >= 2 && n <= 6 && (after == " " || after == "\t" || after == ""))
 						report(FNR, "heading inside code block: \"" line "\" is inside the fence opened at line " oline " (" label(oinfo) ")")
 				}
@@ -1234,7 +1234,7 @@ fence_scan() {
 		}
 		END {
 			if (open)
-				report(oline, "unclosed fence: opened here with " olen " " (och == "`" ? "backticks" : "tildes") " and never closed; the " (NR - oline) " lines after it render as code")
+				report(oline, "unclosed fence: opened here with " olen " " (och == "`" ? "backticks" : "tildes") " and never closed; " (NR > oline ? "the " (NR - oline) " lines after it render as code" : "nothing follows it"))
 			if (found)
 				printf "  Fix: a fence closes only with the same character, at least as long, alone on its line. Close or delete the stray fence, or label a block whose headings are example content markdown, md, or mdx.\n"
 		}
