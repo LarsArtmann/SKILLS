@@ -92,11 +92,11 @@
 
 ## f) Next tasks (impact-ordered; 18 real items — not padded to 50)
 
-1. Pareto-triage the 49 new rows (T71–T121) against the pre-existing open
-   set (T30, T33, T57–T70) — pareto-planning skill.
+1. ~~Pareto-triage the 49 new rows (T71–T121) against the pre-existing open~~ done — verified 2026-12-06: docs/status/2026-11-23_02-36 records the TODO sweep triaging all 65 open rows into 7 planned batches (30 closed same session); the harvested rows T71-T108 were purged verified-done 2026-12-05 (CHANGELOG.md:88-90)
+   ~~set (T30, T33, T57–T70) — pareto-planning skill.~~
 2. Wire `docs-gates run .` into `.buildflow.yml` (or a pre-commit leg) so
    the battery is enforced, not just documented.
-3. Add the battery to SESSION-START.md item 5 alongside check-skills.sh.
+3. ~~Add the battery to SESSION-START.md item 5 alongside check-skills.sh.~~ done — verified 2026-12-06: SESSION-START.md item 5 (lines 37-38) runs the docs-gates battery with the exit code quoted, alongside check-skills.sh; AGENTS.md 5.13 adopts the battery repo-side
 4. Ratchet-drain campaign 1: the 23 G/uniform cell-boundary strikes in
    `docs/planning/archived/2026-08-02_*` (mechanical per-cell rewrap).
 5. Ratchet-drain campaign 2: the 20 C/path verdicts citing other repos'
@@ -104,17 +104,17 @@
 6. Ratchet-drain campaign 3 (biggest, optional): the 320 pre-canon
    A/evidence lines in May–July archives — or formally declare them
    permanent deliberate non-fix and shrink the pin only by campaigns 1–2.
-7. T72 — textstat path fix in voice-and-gates.md (highest-impact unblocked
-   skill defect from the offer-page self-review).
-8. T94 — convert how-to-write-skills.md → `how-to-write-skills/` (do T88's
-   TOC first; collision-safe name now enforced in the row).
+7. ~~T72 — textstat path fix in voice-and-gates.md (highest-impact unblocked~~ done — verified 2026-12-06: offer-page/references/voice-and-gates.md:46 marks textstat NOT installed with hand-count/Hemingway primary; T72 struck in the 2026-12-05 purge (CHANGELOG.md:106)
+   ~~skill defect from the offer-page self-review).~~
+8. ~~T94 — convert how-to-write-skills.md → `how-to-write-skills/` (do T88's~~ done — verified 2026-12-06: how-to-write-skills/ is a skill directory (SKILL.md + references, converted 2026-11-23); T94 struck in the 2026-12-05 purge (CHANGELOG.md:123)
+   ~~TOC first; collision-safe name now enforced in the row).~~
 9. Push decision — master is ~26 commits ahead of origin (see g)1). **→ routed to TODO_LIST Open items T219 row**
-10. Gmail session follow-ups: its CHANGELOG entry + T99 buildflow-coverage
-    check (that session's or the next one's work).
-11. docs-health SKILL.md: ledger-marker exact-string rule (e).
-12. docs-health SKILL.md: status-items specfile form (e).
-13. crush-config `references/lessons.md`: the ≤4-concurrent-subagent ceiling
-    - count-from-artifacts rule (merge with T83's provider lesson).
+10. ~~Gmail session follow-ups: its CHANGELOG entry + T99 buildflow-coverage~~ done — verified 2026-12-06: gmail CHANGELOG entry landed (CHANGELOG.md:389, entry late-landed 2026-11-22); T99 sits in the purged T88-T108 span (CHANGELOG.md:89) with the gmail-repair battery bullet at CHANGELOG.md:128
+    ~~check (that session's or the next one's work).~~
+11. ~~docs-health SKILL.md: ledger-marker exact-string rule (e).~~ done — verified 2026-12-06: docs-health/SKILL.md:290 pins the exact ledger marker (a check-rows:ledger line above a table exempts exactly that table; blank lines allowed, LEDGER-EXEMPT reported per table)
+12. ~~docs-health SKILL.md: status-items specfile form (e).~~ done — verified 2026-12-06: docs-health/SKILL.md:305 pins the keyed TSV specfile grammar for status-items/emit-keys/prose-items (2026-11-20 pass); SKILL.md:289 documents specs generated via emit-keys
+13. ~~crush-config `references/lessons.md`: the ≤4-concurrent-subagent ceiling~~ done — verified 2026-12-06: crush-config references/lessons.md:1832 caps concurrent subagents (three held fleet-wide, stricter than the measured 4) and :2173 lands the T83 provider lesson cross-referenced to it
+    ~~- count-from-artifacts rule (merge with T83's provider lesson).~~
 14. F/spacing tail: the github-voice draft line 21 (1-line reword; the
     stack-selection eval artifact stays untouched by design).
 15. TODO_LIST header: note the 2026-11-12 corpus harvest in the
