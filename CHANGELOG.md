@@ -47,7 +47,10 @@ _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, livi
   names the report path `docs/reviews/<YYYY-MM-DD>_code-quality-scan.html`
   and its `references/tool-guidance.md` says `-t` counts duplicated
   statements; `website-launch/SKILL.md` Phase 7 Step 2 points at the
-  shipped CI workflow.
+  shipped CI workflow; `FEATURES.md` on 2026-12-06: the first-customers
+  row cites the 2026-11-29 MoR re-verification (Paddle 5% + 50¢
+  self-serve, Lemon Squeezy closed to new sign-ups) and the offer-page row
+  counts 3 assets.
 - **AGENTS.md corrected.** The §5.11 "No Python left" bullet now names the
   two remaining `python3` heredocs (`scripts/check-skill-links.sh`,
   `scripts/site-dod-check.sh`) and the tracked `gmail_drafts_backoff.py`
@@ -62,6 +65,10 @@ _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, livi
   is routed to T157, T198, T210, T212, T213); four items that passed the
   freshness gate only by token coincidence were closed with their
   evidence so the second purge batch could land.
+- **go-modularize: two rows owed since 2026-11-18 (2026-12-06).** The
+  When NOT to Consolidate table in `SKILL.md` says that layer-shaped
+  modules are a wrong seam to reorganize, not a split to merge; the Key
+  decisions table in `references/example.md` carries the owned-types row.
 - **go-modularize: visibility tiers and the curated-facade doctrine
   (2026-11-24, `5888ad4`; entry added 2026-12-06).** `SKILL.md` gained the
   Visibility Tiers section with its four-rung ladder and three rules (the
@@ -146,6 +153,14 @@ mattpocock/skills#1012). Fixed in the sweep: `T79`, `T160`, `T162`,
 - TODO_LIST purge (2026-12-05): Add the dated-claim rule to the `how-to-write-skills` edit checklist: after correcting a dated claim in a SKILL.md, `rg` the skill references for the superseded wording (three of the seven contradictions found 2026-12-03 are a corrected SKILL.md with a reference that was not updated) — done (fixed 2026-12-04, `docs/status/2026-12-04_20-06_*` §a)
 - TODO_LIST purge (2026-12-05): `naming-review/SKILL.md`: mark the ecosystem-precedent step (Sourcegraph, web search) as optional and interactive-only, so a non-interactive review ends on local and fleet evidence — done (fixed 2026-12-04, `docs/status/2026-12-04_20-06_*` §a)
 - TODO_LIST purge (2026-12-05): Make kit drift a structural failure: `check-skills.sh` runs `scripts/sync-html-kit.sh --check`, so a canonical kit edit without a re-vendor fails the plain gate (drifted at 00:47 and 06:14 on 2026-12-04, both caught only by a hand-run check) — done (fixed 2026-12-04, `docs/status/2026-12-04_20-06_*` §a)
+
+**Purged from `TODO_LIST.md` on 2026-12-06 (T156), 24 rows.** Verified
+done on 2026-12-05 against code and working trees: `T84`, `T136`, `T156`,
+`T158`, `T159`, `T163`, `T174`, `T179`, `T181`, `T183`, `T184`, `T188`,
+`T194`, `T195`, `T198`–`T207`. Evidence sits in each bullet's verdict and
+in `docs/status/2026-12-05_18-38_*`; the four cross-repo rows (`T163`,
+`T174`, `T181`, `T194`) are complete in working trees that wait for the
+owner's review (T218). One row per bullet:
 
 - TODO_LIST purge (2026-12-06): Re-read offer-page/SKILL.md end-to-end against the condensing checklist (step 4, teaching weight) — not done since writing — done (2026-12-05: end-to-end re-read against the how-to-write-skills condensing checklist in an independent pass: 153 lines, signal report preamble=11 prose=2 filler=0 jargon=0, every remaining restatement carries a rule or the only gloss of a term; the two earlier passes that day (60604a5, 4dd8803) had removed the asset and reference restatements, and the re-read added the two missing term glosses (awareness stage, anchor))
 - TODO_LIST purge (2026-12-06): First real triggered run of `architecture-deepening` against a repo (forked 2026-11-15 from the removed third-party `improve-codebase-architecture`): verify the brief path, the kit rendering, and the grilling loop, then age FEATURES/README 🆕 per the two-stage rule — done (2026-11-23, 741051b: the first real run produced a 5-candidate brief for the templ-components demo/visualtest/tc triangle (templ-components cf725c9d) and the README and FEATURES rows were aged to 🟢; the grilling loop waits for the owner candidate pick (ROADMAP, architecture-deepening grilling))
