@@ -805,12 +805,11 @@ func cmdStatusItems(argv []string) error {
 	for key, idx := range hits {
 		stripped := strings.TrimRight(lines[idx], "\n")
 		verdict := specs.verdicts[key]
-		body := stripped
+		lead, body := "", stripped
 		if m := reOrderedMarker.FindStringSubmatch(stripped); m != nil {
-			stripped = m[1] + m[2]
-			body = m[3]
+			lead, body = m[1]+m[2], m[3]
 		}
-		new := stripped + "~~" + body + "~~ " + verdict
+		new := lead + "~~" + body + "~~ " + verdict
 		lines[idx] = withNewline(strings.TrimRight(new, " \t"), lines[idx])
 	}
 	if err := os.WriteFile(path, []byte(strings.Join(lines, "")), 0o644); err != nil {
