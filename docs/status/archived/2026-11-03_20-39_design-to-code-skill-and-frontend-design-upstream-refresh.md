@@ -1,5 +1,7 @@
 # 2026-11-03 20:39 — design-to-code skill shipped, frontend-design refreshed from upstream
 
+> **Archived 2026-12-06.** Every section-f row and question carries a verdict inline; the open remainder lives in `TODO_LIST.md` T30, T33, T68, T222, T223, T224, T225 and in `ROADMAP.md` themes 1 and 4.
+
 > Session type: single-task execution — "Improve frontend-design SKILL!" — run
 > under the READ → UNDERSTAND → RESEARCH → REFLECT → Execute → Verify loop.
 > Report follows the (a)–(g) buckets; section (f) is the primary input for

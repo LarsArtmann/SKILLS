@@ -242,10 +242,10 @@ auto-daemon committed each batch: `3c32731`, `155e911`, `9d40051`,
 **Test coverage gaps (found, untested paths — carried)**
 
 18. collect-corpus fake-`gh` e2e for the resume path (`--skip-discover`/`--skip-hydrate`). **→ routed to TODO_LIST 2026-11-10**
-19. analyze-corpus fixture test for `--since` era-split outputs. **→ routed to TODO_LIST 2026-11-10**
+19. analyze-corpus fixture test for `--since` era-split outputs. **→ routed to TODO_LIST 2026-11-10** **→ TODO_LIST T120 row**
 20. Surrogate-pair (emoji) title fixture through `pyJSONString` vs `json.dumps`. **→ routed to TODO_LIST 2026-11-10**
 21. fake-curl fixtures for gmail error paths (HTTP 403/500 → `die` message shape). **→ routed to TODO_LIST 2026-11-10**
-22. gmail `--delete` + `--spec` combined-run fixture (ordering preserved). **→ routed to TODO_LIST 2026-11-10**
+22. gmail `--delete` + `--spec` combined-run fixture (ordering preserved). **→ routed to TODO_LIST 2026-11-10** **→ TODO_LIST T120 row**
 23. Body-with-trailing-newline fixture for the gmail MIME round-trip. **→ routed to TODO_LIST 2026-11-10**
 24. `--kind` before/after-file order-independence test for check-draft. **→ routed to TODO_LIST 2026-11-10**
 25. Fuzz `pyJSONString` against Python `json.dumps` over random Unicode. **→ routed to TODO_LIST 2026-11-10**

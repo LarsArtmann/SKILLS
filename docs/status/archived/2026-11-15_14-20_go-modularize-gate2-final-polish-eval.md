@@ -1,5 +1,7 @@
 # Status — go-modularize gate-2: final polish + first behavioral eval (2026-11-15 14:20)
 
+> **Archived 2026-12-06.** Section f carries a verdict on every item; the live remainder is `TODO_LIST.md` T111 and T122 to T126.
+
 **Session:** owner instruction "last change to perfect the skill" — execute
 the owner-independent items from the 13:22 self-review
 (`2026-11-15_13-22_go-modularize-gate2-fix-self-review.md` f-list).
@@ -168,7 +170,7 @@ g1–g3 remain open.
 2. ~~Consider a `run-eval.sh` helper for the old-vs-new probe dance~~ done — verified 2026-12-06: scripts/run-eval.sh exists; --old-skill REF git-archives the old skill and pairs same-turn arms into runs/<ts>/{new,old}/ with meta.json persisted; landed e7f3882 2026-11-22 (T127/T128)
    ~~(archive old skill → spawn same-turn probes → persist outputs) —~~
    ~~repeated by hand twice now (go-release, go-modularize).~~
-3. T74-analog: render `go-modularize-workspace/iteration-1` through
+3. T74-analog: render `go-modularize-workspace/iteration-1` through **→ routed to TODO_LIST Open items T125 row (a human review pass of the eval evidence belongs to the owner-gated R16 run)**
    skill-creator's `generate_review.py --static` if a human review pass
    is ever wanted (headless this session; not blocking).
 4. **Sixth read-discipline strike prevention**: the authoring-guide's **→ routed to TODO_LIST Open items T111 row**

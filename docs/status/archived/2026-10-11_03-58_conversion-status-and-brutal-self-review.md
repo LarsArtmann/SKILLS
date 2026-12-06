@@ -203,7 +203,7 @@ process failures deserve the red card:
 
 **Test coverage gaps (found, untested paths)**
 11. collect-corpus fake-`gh` e2e for the resume path (`--skip-discover`/`--skip-hydrate`). **→ routed to TODO_LIST 2026-11-10**
-12. analyze-corpus fixture test for `--since` era-split outputs. **→ routed to TODO_LIST 2026-11-10**
+12. analyze-corpus fixture test for `--since` era-split outputs. **→ routed to TODO_LIST 2026-11-10** **→ TODO_LIST T120 row**
 13. Surrogate-pair (emoji) title fixture through `pyJSONString` vs `json.dumps`. **→ routed to TODO_LIST 2026-11-10**
 14. fake-curl fixture for gmail error paths (HTTP 403/500 → `die` message shape). **→ routed to TODO_LIST 2026-11-10**
 15. fixture for gmail `--delete` + `--spec` combined run (ordering preserved). **→ routed to TODO_LIST 2026-11-10**

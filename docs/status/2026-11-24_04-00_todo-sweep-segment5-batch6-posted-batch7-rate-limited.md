@@ -237,8 +237,8 @@ report at that point.
 2. **Finish T111** (→ T111, re-scoped at wrap-up): resume its subagent
    session; dprint-format SKILL.md; coverage audit of the 22 routed items and
    25 sweep candidates; `--signal`; FEATURES row; AGENTS §5.6 cross-ref.
-3. **T117 and T89 verification** (→ T117 row, one grep each in the main
-   session).
+3. ~~**T117 and T89 verification** (→ T117 row, one grep each in the main~~ done — verified 2026-12-06: T89 and T117 were purged as done on 2026-12-05 (CHANGELOG purge batch)
+   ~~session).~~
 4. **Batch 7, one bundle at a time:** T110 (→ T110), T118 (→ T118), T120
    (→ T120), T112 (→ T112), T113 (→ T113), T114 (→ T114), T115 (→ T115),
    T116 (→ T116), T119 (→ T119), T121 (→ T121).
@@ -285,7 +285,7 @@ report at that point.
 
 **ROADMAP fuel (not rows)**
 
-31. DNS resolver upstream fix (owner machine; §e6).
+31. DNS resolver upstream fix (owner machine; §e6). **→ routed to TODO_LIST Open items T228 row**
 32. A check-skills guard for the two-tier link canon (part of T115/T116).
 33. website-launch Phase 7 stops pointing at a template CI workflow that does
     not exist (rides T163).

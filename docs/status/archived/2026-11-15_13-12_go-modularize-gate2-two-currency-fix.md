@@ -1,5 +1,7 @@
 # Status — go-modularize gate-2 repair: two-currency payoff + dissolve symmetry (2026-11-15 13:12)
 
+> **Archived 2026-12-06.** Sections b, c, f and g carry a verdict on every open item; the live remainder is the owner ruling `TODO_LIST.md` T122.
+
 **Session:** owner reported "something broke our go-modularize skill — all agents
 claim 'next to nothing to do, nothing to extract, keep it all in a huge repo'",
 with CV as the exhibiting patient (root module ~84.7k LOC against its own

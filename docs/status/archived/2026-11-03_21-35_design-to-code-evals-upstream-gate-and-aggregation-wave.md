@@ -1,5 +1,7 @@
 # Status Report — design-to-code evals, the upstream-issue gate that fired, and the aggregation wave
 
+> **Archived 2026-12-06.** Every section-f row and question carries a verdict inline; the open remainder lives in `TODO_LIST.md` T30, T33, T68, T222 to T225 and in `ROADMAP.md` theme 1 and Open Questions.
+
 **Session:** 2026-11-03, ~20:40–21:35 CET (continuation of the 20:39 session; same working tree)
 **Author:** Crush agent session
 **Report type:** point-in-time snapshot (this file goes stale; bring current via docs-health → ANNOTATE)

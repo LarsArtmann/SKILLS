@@ -1,5 +1,7 @@
 # Status — go-modularize gate-2 fix: brutal self-review (2026-11-15 13:22)
 
+> **Archived 2026-12-06.** Section f carries a verdict on every item; the live remainder is the owner-gated go-modularize work in `TODO_LIST.md` T122 to T126.
+
 **Session:** follow-up to the 13:02–13:15 repair (companion record:
 `2026-11-15_13-12_go-modularize-gate2-two-currency-fix.md`). Owner asked:
 what was forgotten, what could have been better, what can still improve.

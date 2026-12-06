@@ -1,5 +1,7 @@
 # Status Report + Brutal Self-Review — docs-health corpus-sweep session: what shipped, what I miscounted, what to fix next
 
+> **Archived 2026-12-06.** Sections a, b, c, f and g carry a verdict on every item; the open remainder lives in `TODO_LIST.md` T109 to T121, T219, T221 and T226.
+
 **Session:** 2026-11-12 22:47 CET (continuation of the 2026-11-10→12 docs-health corpus sweep; the sweep's own report is `2026-11-12_22-18_*`)
 **Author:** Crush agent session
 **Report type:** point-in-time snapshot + self-critique (goes stale; bring current via docs-health → ANNOTATE)

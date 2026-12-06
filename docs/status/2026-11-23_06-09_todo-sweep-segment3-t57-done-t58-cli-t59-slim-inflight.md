@@ -286,7 +286,7 @@ No irreversible damage. The daemon heuristic-committed mid-work twice
 
 1. Run `scripts/check-skills.sh` (quote exit code) + `--selftest` after the slim.
 2. ~~Re-run `website-launch/evals/` battery (description changed materially).~~ done — run record `website-launch/evals/iteration-2/README.md` (commit `2b7b78b`, 2026-11-23): the iteration-1 battery, the only one `evals/` held at report time, was re-run post-slim with 3 fresh subagents, 20/20 assertions PASS; the separate 20-query `trigger-eval.json` battery (authored 2026-11-24) is still unrun under T158
-3. Fix common-pitfalls.md duplicate numbering (31/32/33 ×2).
+3. ~~Fix common-pitfalls.md duplicate numbering (31/32/33 ×2).~~ done — verified 2026-12-06: no duplicate number among the pitfall headings of website-launch/references/common-pitfalls.md (27 numbered headings, last is 38)
 4. Agent-commit the T59 tail + this report (detailed message).
 
 **Batch 5 remainder:**

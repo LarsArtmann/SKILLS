@@ -202,24 +202,24 @@ its own); this report file is written after that commit.
 8. ~~Update the first-customers FEATURES row: MoR vendors re-verified 2026-11-29.~~ done — verified 2026-12-06: the first-customers FEATURES row cites the 2026-11-29 vendor re-verification (Paddle 5% + 50¢ self-serve; Lemon Squeezy closed to new sign-ups)
 9. Purge TODO rows T71, T72, T74–T78, T79–T81, T84–T86, T91, T92 via
    `safe-strike.sh --apply --batch --purge`.
-10. Close T75 once items 1–4 are graded.
+10. Close T75 once items 1–4 are graded. **→ routed to TODO_LIST Open items T75 row**
 11. Add the CHANGELOG entry for this session under Unreleased.
 12. ~~Run `dprint fmt` on the touched files and confirm with `git diff -w`.~~ **Won't implement — session-local wrap-up step, superseded. Checked 2026-12-04: `dprint check` (exit 20) over the 12 hand-edited skill files touched by the session commits (`5d5cf05` through `b86bd4d`, 2026-11-29 10:53 to 2026-11-30 04:04) finds 4 files still not dprint-clean, all mis-aligned markdown tables: `offer-page/assets/audit-fix-list-template.md`, `first-customers/references/channels-and-launch.md`, `first-customers/references/metrics-and-payments.md`, `first-customers/evals/comparator.md` (the other 8 are clean). No formatter pass ran in the session and these 4 are untouched since, so they still need `dprint fmt`.**
-13. Run `docs-gates run .` and quote the exit code.
-14. Re-run `scripts/check-skills.sh --selftest`.
+13. ~~Run `docs-gates run .` and quote the exit code.~~ done — verified 2026-12-06: SESSION-START.md step 5 runs the docs-gates battery and the 2026-12-06 runs quote the exit code (1, two red legs)
+14. ~~Re-run `scripts/check-skills.sh --selftest`.~~ done — verified 2026-12-06: scripts/check-skills.sh --selftest exits 0 (9 of 9 legs, 2026-12-06)
 15. Add the modern-web-guidance and website-launch pointers to offer-page
     "Related skills".
-16. Add a "persist eval artifacts in-repo" rule to how-to-write-skills.
+16. ~~Add a "persist eval artifacts in-repo" rule to how-to-write-skills.~~ done — verified 2026-12-06: how-to-write-skills/SKILL.md carries the persist-every-eval-run rule
 17. Add a re-verify date line to the payments block in metrics-and-payments.
 18. Add an offer-page `evals/iteration-2/README.md` once grading lands.
 19. Verify and purge the other rows the 2026-11-23 sweep reports list as done
     (T60, T67, T69, T70, T83, T88–T90, T93, T94, T97–T99, T102, T104, T106,
     T108, T117, T148, T155) — each needs its own artifact check first.
-20. T87: the first real offer-page build (owner picks the live offer).
+20. T87: the first real offer-page build (owner picks the live offer). **→ routed to TODO_LIST Open items T87 row**
 21. T162 remainder: the assemble-then-verify rule in architecture-deepening
     and the html-report-kit output guide.
 22. Annotate this report's §f items once harvested (docs-health ANNOTATE).
-23. The one external queue item seen at session start:
+23. The one external queue item seen at session start: **→ routed to TODO_LIST Open items T230 row**
     LarsArtmann/typespec-asyncapi#295 (PR "Fix conflicts", 6 days idle).
 
 ## g) Questions I cannot figure out myself

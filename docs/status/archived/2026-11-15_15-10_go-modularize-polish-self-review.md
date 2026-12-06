@@ -1,5 +1,7 @@
 # Status — go-modularize polish session: brutal self-review (2026-11-15 15:10)
 
+> **Archived 2026-12-06.** Sections b, c, f and g carry a verdict on every open item; the live remainder is `TODO_LIST.md` T122 to T126 and T134.
+
 **Session under review:** the owner-commissioned "last change to perfect the
 skill" run, 13:50–15:10 (companion record:
 `2026-11-15_14-20_go-modularize-gate2-final-polish-eval.md`). Owner asked:
@@ -59,29 +61,29 @@ deduped in the 14-20 report), f2–f12 routed as TODO rows T127–T135
 
 ## b) PARTIALLY DONE
 
-1. **Eval rigor is thin**: one run per arm, one model (glm-5.3), graded by
-   the skill's author. The signal is strong (verbatim doctrine
-   application, stark 2/4→4/4 delta) but variance, grader independence,
-   and cross-model generality are unmeasured. The CV complaint was "ALL AI
-   agents" — one model arm does not prove the fix generalizes.
-2. **Round-4 root cause unidentified**: corrupted between a verified-clean
-   battery (14:16) and the daemon commit (15:03) with no formatter command
-   in the window. The guard catches the CLASS regardless, but the hole is
-   unexplained (f-item 6).
-3. **Incident policy calls were unilateral**: dprint excludes, buildflow
+1. ~~**Eval rigor is thin**: one run per arm, one model (glm-5.3), graded by~~ done — verified 2026-12-06: docs/doctrine-eval-protocol.md (2026-11-22) sets the bar at 3 runs per arm plus a cross-model arm
+   ~~the skill's author. The signal is strong (verbatim doctrine~~
+   ~~application, stark 2/4→4/4 delta) but variance, grader independence,~~
+   ~~and cross-model generality are unmeasured. The CV complaint was "ALL AI~~
+   ~~agents" — one model arm does not prove the fix generalizes.~~
+2. ~~**Round-4 root cause unidentified**: corrupted between a verified-clean~~ done — verified 2026-12-06: round 5 was root-caused as tailwind-build on 2026-11-22 and round 4 attributed to the same step (AGENTS.md §5.11)
+   ~~battery (14:16) and the daemon commit (15:03) with no formatter command~~
+   ~~in the window. The guard catches the CLASS regardless, but the hole is~~
+   ~~unexplained (f-item 6).~~
+3. **Incident policy calls were unilateral**: dprint excludes, buildflow **→ routed to TODO_LIST Open items T134 row (owner acceptance of the documented gate policy in AGENTS.md §5.11)**
    skip, local hook — all documented and reversible, all ratifiable by the
    owner (g2).
 
 ## c) NOT STARTED (deliberately)
 
-1. T122–T124 (CV re-adjudication, CV breadcrumb, CV metric record) —
+1. T122–T124 (CV re-adjudication, CV breadcrumb, CV metric record) — **→ routed to TODO_LIST Open items T122 to T124 rows**
    owner-gated on 13-22 g1/g2.
-2. T125 corpus shapes (library monorepo, over-modularized) + the full R16
+2. T125 corpus shapes (library monorepo, over-modularized) + the full R16 **→ routed to TODO_LIST Open items T125 row (evals 6 and 7 exist, the R16 battery is owner-gated)**
    battery — owner-gated per `evals/README.md`.
 3. `go-modularize/evals/README.md` owner-gate note — ~~one line missing
    (f-item 1)~~ done at 15:20 harvest — iteration-1 exception note added.
-4. BuildFlow-side root fix (staged copy without repo configs) — the
-   owner's repo; not touched (g1).
+4. ~~BuildFlow-side root fix (staged copy without repo configs) — the~~ done — verified 2026-12-06: BuildFlow 478945b stages the repo config files (T129), so the SKILLS-side skip was lifted on 2026-12-05
+   ~~owner's repo; not touched (g1).~~
 
 ## d) TOTALLY FUCKED UP (read these)
 
@@ -145,44 +147,44 @@ deduped in the 14-20 report), f2–f12 routed as TODO rows T127–T135
 
 ## f) NEXT (up to 50; honest count: 12)
 
-1. `evals/README.md`: one line — iteration-1 ran 2026-11-15 under owner
-   commission (f1); the R16 full battery remains owner-gated.
+1. ~~`evals/README.md`: one line — iteration-1 ran 2026-11-15 under owner~~ done — verified 2026-12-06: go-modularize/evals/README.md carries the 2026-11-15 exception note and the owner-gated R16 battery sentence
+   ~~commission (f1); the R16 full battery remains owner-gated.~~
 2. `run-eval.sh` helper (git-archive old skill → same-turn probes →
    persist + grade) — hand-rolled twice now (go-release, go-modularize).
-3. Probe variance protocol: 3 runs per arm + one cross-model arm for
-   doctrine-flip evals.
+3. ~~Probe variance protocol: 3 runs per arm + one cross-model arm for~~ done — verified 2026-12-06: docs/doctrine-eval-protocol.md requires at least 3 runs per arm and one cross-model arm
+   ~~doctrine-flip evals.~~
 4. ~~Independent-grader arm (skill-creator `agents/grader.md` pattern)
    instead of author-grading.~~ done at `e7f3882` (2026-11-22 T127/T128:
    `scripts/run-eval.sh --grade` seeds grading templates, and
    `docs/doctrine-eval-protocol.md` canonizes the independent grader per the
    skill-creator grader pattern)
-5. BuildFlow root decision + possible fix: staged-copy-without-config
-   (`format_roundtrip.go`) — owner's call (g1).
-6. Investigate the round-4 trigger via `buildflow history` / cache
-   inspection when BuildFlow work next happens.
+5. ~~BuildFlow root decision + possible fix: staged-copy-without-config~~ done — verified 2026-12-06: premise resolved, BuildFlow 478945b stages repo config files (T129) and the dprint-format skip was lifted on 2026-12-05 after a clean clone rehearsal (T205)
+   ~~(`format_roundtrip.go`) — owner's call (g1).~~
+6. ~~Investigate the round-4 trigger via `buildflow history` / cache~~ done — verified 2026-12-06: round 5 was root-caused as tailwind-build on 2026-11-22 and round 4 attributed to the same step (CHANGELOG Fixed 2026-11-22, AGENTS.md §5.11)
+   ~~inspection when BuildFlow work next happens.~~
 7. ~~Move the upstream-observation item from section e to section f of
    the 14-20 report~~ — done in the 15:20 harvest (it was duplicated in
    both; e copy removed, f copy reworded with the round-4 facts).
-8. Single home for eval assertions (`evals.json` expected_output vs
-   `eval_metadata.json` — they can drift).
-9. dprint plugin pinning (doctor warns of network-fetched plugins;
-   `plugins_dir` vendoring exists in BuildFlow).
-10. Test whether the daemon's commit path honors the failing pre-commit
-    hook (guard validated by direct invocation only).
-11. Close T69 with a deliberate-non-fix note if the owner accepts
+8. ~~Single home for eval assertions (`evals.json` expected_output vs~~ done — verified 2026-12-06: eval assertions have one home since T131 (CHANGELOG Fixed 2026-11-22)
+   ~~`eval_metadata.json` — they can drift).~~
+9. ~~dprint plugin pinning (doctor warns of network-fetched plugins;~~ done — verified 2026-12-06: the four dprint plugin files are vendored under .dprint-plugins since T132 (CHANGELOG Fixed 2026-11-22)
+   ~~`plugins_dir` vendoring exists in BuildFlow).~~
+10. ~~Test whether the daemon's commit path honors the failing pre-commit~~ done — verified 2026-12-06: the daemon hook bypass was verified by the service-unit source read (T133, CHANGELOG Fixed 2026-11-22)
+    ~~hook (guard validated by direct invocation only).~~
+11. Close T69 with a deliberate-non-fix note if the owner accepts **→ routed to TODO_LIST Open items T134 row**
     exit-69-as-green (now documented in AGENTS §5.11).
-12. Watch the next full buildflow run: artifacts must stay clean with the
-    skip + guard in place.
+12. ~~Watch the next full buildflow run: artifacts must stay clean with the~~ done — verified 2026-12-06: a plain buildflow run on a clone (binary 478945b, 2026-12-06) left the tree unchanged and exited 69 from the pinned findings only
+    ~~skip + guard in place.~~
 
 ## g) QUESTIONS ONLY THE OWNER CAN ANSWER
 
-1. **BuildFlow root cause**: the staged-copy-without-repo-configs behavior
-   (`format_roundtrip.go`) is fixable in BuildFlow itself — want me to
-   verify and fix it there, or is the SKILLS-side skip + guard the
-   permanent answer?
-2. **Ratify the incident policy calls**: dprint.json frozen-evidence
+1. ~~**BuildFlow root cause**: the staged-copy-without-repo-configs behavior~~ done — verified 2026-12-06: fixed in BuildFlow 478945b (repo config files are staged); the SKILLS-side dprint-format skip was lifted 2026-12-05
+   ~~(`format_roundtrip.go`) is fixable in BuildFlow itself — want me to~~
+   ~~verify and fix it there, or is the SKILLS-side skip + guard the~~
+   ~~permanent answer?~~
+2. **Ratify the incident policy calls**: dprint.json frozen-evidence **→ routed to TODO_LIST Open items T134 row (the dprint-format skip is lifted since 2026-12-05; the dprint excludes and the local pre-commit guard stay as documented in AGENTS.md §5.11)**
    excludes, the `dprint-format` skip in `.buildflow.yml`, and the
    local-only pre-commit frozen guard — keep as-is, or adjust?
-3. **Eval rigor bar**: today's doctrine flip shipped on n=1 per arm with
-   author grading — should future gate/doctrine changes mandate 3-run
-   variance + an independent grader + a cross-model arm before "DONE"?
+3. ~~**Eval rigor bar**: today's doctrine flip shipped on n=1 per arm with~~ done — verified 2026-12-06: codified in docs/doctrine-eval-protocol.md (2026-11-22): 3 runs per arm, an independent grader and a cross-model arm
+   ~~author grading — should future gate/doctrine changes mandate 3-run~~
+   ~~variance + an independent grader + a cross-model arm before "DONE"?~~

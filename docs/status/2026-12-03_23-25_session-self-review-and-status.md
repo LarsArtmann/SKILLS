@@ -295,9 +295,9 @@ one-way description fences; three stale references.
     existing one, tested with two fresh-session probes (T187).
 14. Hygiene bundle: `allowed-tools` semantics, the fate of `ARCH_REVIEW_OUT`,
     hand T98 to the T156 purge list (T188).
-15. SESSION-START step 5: add the full docs-gates battery next to
-    `check-skills.sh`, quoting the exit code, so a red leg is named in the
-    first report (T189).
+15. ~~SESSION-START step 5: add the full docs-gates battery next to~~ done — verified 2026-12-06: SESSION-START.md step 5 names the docs-gates battery and asks for its exit code
+    ~~`check-skills.sh`, quoting the exit code, so a red leg is named in the~~
+    ~~first report (T189).~~
 
 Fifteen, not fifty: everything else this session could think of is either
 already a row, a question (g), or an idea in (e).

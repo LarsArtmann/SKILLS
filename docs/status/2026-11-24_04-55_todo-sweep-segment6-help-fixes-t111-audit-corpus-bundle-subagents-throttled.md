@@ -221,7 +221,7 @@ location question). Step 6 did not apply (no new skill).
    of the GraphQL probe, then the 12 open T110 items and T120-6, then the
    three doc rows and the `gh` row in `docs/external-dependencies.md`.
 3. **T112 linter-building bundle** (→ T112).
-4. **T113 and T119** (→ T113, T119).
+4. **T113 and T119** (→ T113, T119). **→ routed to TODO_LIST Open items T113 and T119 rows**
 5. **T121 go-aichat** (→ T121).
 6. **T114 and the docs-health half of T116** (→ T114, T116).
 7. **T115 and the gate-infra half of T116**, `scripts/**` last (→ T115, T116).
@@ -276,7 +276,7 @@ location question). Step 6 did not apply (no new skill).
 
 **ROADMAP fuel (not rows)**
 
-36. DNS resolver upstream fix (owner machine; carried since segment 5).
+36. DNS resolver upstream fix (owner machine; carried since segment 5). **→ routed to TODO_LIST Open items T228 row**
 37. Whether the ROADMAP line 196 idea (annotation style per file type as a
     process lesson) is absorbed by T111 or stays open.
 

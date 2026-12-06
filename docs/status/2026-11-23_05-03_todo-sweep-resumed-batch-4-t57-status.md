@@ -382,8 +382,8 @@ closing report.
 38. AGENTS §1 stale cross-ref: "(added 2026-11-17 … TODO_LIST T62)"
     points at the OLD T62 numbering — re-anchor to the decision it
     actually came from.
-39. html-report-kit output guide (710+ lines) has no TOC — repo
-    convention wants one at >300 lines; cheap add.
+39. ~~html-report-kit output guide (710+ lines) has no TOC — repo~~ done — verified 2026-12-06: html-report-kit/references/html-output-guide.md carries a table of contents
+    ~~convention wants one at >300 lines; cheap add.~~
 40. ROADMAP Open Questions: fold in the starlight-drift re-verify
     trigger (T107 finding) so it is not lost.
 

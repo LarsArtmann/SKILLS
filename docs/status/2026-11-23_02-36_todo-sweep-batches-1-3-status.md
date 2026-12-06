@@ -101,15 +101,15 @@
 2. **T57** website-launch stage 1: extract the templ-components Go SSG into `website-template` (unblocks T58→T59)
 3. **T58** `websitelaunch` CLI (doctor/init/check) in the template repo
 4. **T59** website-launch skill slim + evals rerun
-5. **T62** land "install, don't wrap" rule + third-party-restatement audit
+5. ~~**T62** land "install, don't wrap" rule + third-party-restatement audit~~ done — verified 2026-12-06: T62 was purged as done (the Install, do not wrap section of how-to-write-skills/SKILL.md; CHANGELOG purge bullet)
 6. **T63** first real MWG-triggered web task (modal/dialog) + disclosure-block decision
 7. **T78** spot-fetch the 5 pinned offer-page numbers
 8. ~~**T136** first real architecture-deepening run against a repo~~ done — verified 2026-12-06: T136 was purged as done (2026-11-23, 741051b: first real run, a 5-candidate brief for templ-components; README and FEATURES rows aged)
-9. **T139** run the 20-query trigger battery (needs g1)
+9. ~~**T139** run the 20-query trigger battery (needs g1)~~ done — verified 2026-12-06: T139 was purged as done (architecture-deepening/evals/trigger-eval-2026-11-23.md, 20 of 20)
 10. **T140** post the #1437 outcome comment (needs g2)
 11. **T141** file the sibling-dependency upstream issue (needs g2)
 12. **T92** first-customers blind-compare eval (needs g1)
-13. **T94** convert how-to-write-skills.md into a skill directory
+13. ~~**T94** convert how-to-write-skills.md into a skill directory~~ done — verified 2026-12-06: T94 was purged as done (how-to-write-skills/SKILL.md is a skill directory since 2026-11-23)
 14. **T95** CSP-safe worked example in html-report-kit guide
 15. **T96** WCAG AA review of both Bauhaus templates
 16. **T100** deepen bdd-testing spec-design guidance
@@ -142,7 +142,7 @@
 43. Owner: **T150/T151** fork sync/removal policy
 44. **T126** watch first production two-currency gate-2 run (rides the next CV session)
 45. **T30** README status flip after the first real upstream PR run
-46. Add a check-skills guard for the two-tier link canon (e5-6)
+46. Add a check-skills guard for the two-tier link canon (e5-6) **→ routed to TODO_LIST Open items T229 row**
 47. Trash `/tmp/mwg-uninstall-proof` + `/tmp/agents-md-test` scratch after this report is accepted (kept as evidence until then)
 48. Commit the aggregation-repo topology if this session created none (content edits propagate via symlink — no action expected)
 49. Re-verify FEATURES counts after batch 4+ edits (drift rule from the 11-10 report)

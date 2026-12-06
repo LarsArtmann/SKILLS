@@ -1,5 +1,7 @@
 # Status Report + Self-Review — gmail-drafts skill repair session
 
+> **Archived 2026-12-06.** Sections a, b, c, e, f and g carry a verdict on every open item; the live remainder is `TODO_LIST.md` T157 (f.7) and the owner questions T210, T212, T213.
+
 **Date:** 2026-11-12 15:38 · **Session scope:** user question "What is wrong with the
 gmail-drafts skill?" → diagnosis, on-sight repair of trivial defects, then this report.
 

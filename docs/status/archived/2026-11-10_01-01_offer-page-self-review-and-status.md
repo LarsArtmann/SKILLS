@@ -1,5 +1,7 @@
 # Status Report + Brutal Self-Review — offer-page session: what shipped, what I broke, what I missed
 
+> **Archived 2026-12-06.** Sections a, b, c, f and g carry a verdict on every item; the open remainder lives in `TODO_LIST.md` T75 and T87 and in `ROADMAP.md` Open Questions.
+
 **Session:** 2026-11-10, 23:45–01:01 CET (continuation of the offer-page skill session; second report — the build report is `2026-11-10_00-46_*`)
 **Author:** Crush agent session
 **Report type:** point-in-time snapshot + self-critique (goes stale; bring current via docs-health → ANNOTATE)
