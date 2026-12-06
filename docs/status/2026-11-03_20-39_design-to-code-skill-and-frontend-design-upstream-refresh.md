@@ -309,7 +309,7 @@ flagged it). Both fixed pre-commit.
 
 ## g) Top 3 questions I cannot figure out myself
 
-1. **First-party only, or also upstream?** Should the design→code bridge
+1. **First-party only, or also upstream?** Should the design→code bridge **→ routed to TODO_LIST Open items T222 row (question 1)**
    (token encoding + verified v4 gotchas) be PR'd into `anthropics/skills`'
    frontend-design — it would benefit every consumer of the most popular
    frontend skill, but costs the full verify-before-filing + github-voice +
@@ -317,14 +317,14 @@ flagged it). Both fixed pre-commit.
    or do you deliberately keep this layer first-party? I tried to infer the
    answer from §5.5/T62 doctrine and this repo's upstream-PR history; both
    support either choice, so it's a preference call.
-2. **Freshness policy for the 13 verified claims.** Manual periodic
+2. **Freshness policy for the 13 verified claims.** Manual periodic **→ routed to TODO_LIST Open items T222 row (question 2)**
    re-verification (table dated 2026-11-03) vs. a Lombiq-style local
    docs-snapshot sync script with a staleness gate inside design-to-code.
    I couldn't decide because the right answer depends on how often you
    actually build Tailwind UIs and whether you want this skill to carry a
    sync script at all (the repo so far ships static, dated verification
    tables — but it has never had a frontend framework that moves this fast).
-3. **Frontend domain placement.** design-to-code currently sits under README
+3. **Frontend domain placement.** design-to-code currently sits under README **→ routed to TODO_LIST Open items T222 row (question 3)**
    "Architecture & Design". As frontend coverage grows (it + third-party
    frontend-design + modern-web-guidance + hyperframes suite), do you want a
    dedicated "Frontend & Web" section in the README/FEATURES, or keep the

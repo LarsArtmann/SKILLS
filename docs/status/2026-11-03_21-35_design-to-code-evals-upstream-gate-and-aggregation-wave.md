@@ -303,7 +303,7 @@ radical-honesty bar:
 
 ## g) Top 3 questions I cannot figure out myself
 
-1. **Does the eval evidence change the upstream-PR calculus?** The 20:39
+1. **Does the eval evidence change the upstream-PR calculus?** The 20:39 **→ routed to TODO_LIST Open items T222 row (question 1)**
    question (first-party bridge vs PR to anthropics/skills) now has data: the
    bridge content's discriminating value is measured (the migration trap +
    verification posture), and frontend-design itself was 7 months stale
@@ -311,13 +311,13 @@ radical-honesty bar:
    paragraphs upstream after all — or does the measured staleness of the
    upstream repo argue _stronger_ for keeping the layer first-party where it
    can't drift?
-2. **How much eval rigor do you want, per skill?** Iteration-1 cost ~7 agent
+2. **How much eval rigor do you want, per skill?** Iteration-1 cost ~7 agent **→ routed to TODO_LIST Open items T224 row (eval iteration-2; the per-skill rigor question stays with the owner)**
    sessions and produced a directional delta (13/13 vs 12/13, n=1). Rigorous
    evals (3× arms, viewer, feedback loop) cost roughly 3–4× that. Should
    design-to-code's iteration-2 run at full rigor, or is directional
    evidence + a real triggered run enough for 🟢-adjacent confidence — and
    should this bar become the repo-wide standard for 🆕 skills?
-3. **Claim-freshness policy (carried from 20:39 g2, now 15 claims).** Manual
+3. **Claim-freshness policy (carried from 20:39 g2, now 15 claims).** Manual **→ routed to TODO_LIST Open items T222 row (question 2)**
    re-verification after each Tailwind minor release vs a Lombiq-style local
    docs-snapshot sync with a staleness gate. Today's eval sharpened the
    stakes: the reference was _missing_ two claims the eval surfaced, which
