@@ -20,3 +20,93 @@ updates:
         update-types:
           - minor
           - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/fixture
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs-attempt-1-timeout/2026-12-04T05-52-43Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs-attempt-1-timeout/2026-12-04T05-52-47Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs-attempt-1-timeout/2026-12-04T05-52-51Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs-attempt-2-provider-queue/2026-12-04T07-25-00Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs-attempt-2-provider-queue/2026-12-04T07-25-04Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs-attempt-2-provider-queue/2026-12-04T07-25-08Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs/2026-12-04T23-44-09Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: gomod
+    directory: /naming-review/evals/census-handoff-2026-12-04/runs/2026-12-05T00-28-13Z/workdir
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
