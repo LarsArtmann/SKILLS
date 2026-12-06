@@ -25,7 +25,7 @@ Canonical block per `verify-external-claims/SKILL.md` §5. Rule of thumb for thi
 | `-s` does not accumulate — last flag wins                                     | ⚠️ Date-stamped | README-sourced; verify with `buildflow -s a -s b --dry-run` before scripting it                                                                  |
 | `--fix` runs detect → repair → verify                                         | ⚠️ Date-stamped | BuildFlow README; behavior consistent with observed runs but not isolation-tested                                                                |
 | gitleaks/codespell on-demand only; findings gate fails on remaining errors    | ✅ Verified    | Live `buildflow --help` capture, 2026-09-14 — [./references/commands.md](./references/commands.md)                                               |
-| A failed `repair` step reproduces only with `--fix` added                    | ✅ Verified    | Live, 478945b, 2026-12-06: `ruff-check-fix` repair fails under `--fix`; the hinted `-s ruff-check-fix --format finding` exits 0 (detect only) |
+| A failed `repair` step reproduces only with `--fix` added                     | ✅ Verified    | Live, 478945b, 2026-12-06: `ruff-check-fix` repair fails under `--fix`; the hinted `-s ruff-check-fix --format finding` exits 0 (detect only)    |
 
 ## The core rule: delegate, don't duplicate
 
@@ -100,7 +100,7 @@ A green run can still exit non-zero: by default BuildFlow **fails when findings 
 
 | Symptom                                     | First move                                                                                                         |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Step failed in summary                      | Re-run the hint the summary prints; add `--fix` when the failed phase is `repair` (else detect only, exit 0) |
+| Step failed in summary                      | Re-run the hint the summary prints; add `--fix` when the failed phase is `repair` (else detect only, exit 0)       |
 | Finding looks wrong                         | Check project AGENTS.md for a known-tool-bug entry; then suspect a stale binary (`buildflow doctor`)               |
 | `nix build` hash mismatch (`got: sha256-…`) | `buildflow -s nix-hash-fix --fix` — never paste hashes by hand                                                     |
 | Tool behaves like an old version            | `buildflow doctor` (binary-freshness check); update with `buildflow upgrade`                                       |
