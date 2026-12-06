@@ -143,16 +143,16 @@
 6. ~~Negative probe: "get my first 10 paying customers, no page yet" must load first-customers, not offer-page.~~ done — verified 2026-12-06: offer-page/evals/trigger-eval-2026-11-29.md:47 — negative probe q11 ("first 10 paying customers, no page yet" → first-customers) ran in the battery
 7. ~~Reconcile `first-customers/evals/trigger-eval.json` with the new boundary (queries 1, 4, 7 now page-build flavored).~~ done — verified 2026-12-06: first-customers/evals/trigger-eval.json — 20 queries now carry should_trigger flags; page-copy queries (q7 teardown URL :27, q11 hero :43, q12 headlines, q13 pricing buttons) marked false; re-edited 2026-11-22 (5d6740c) and batteries ran against it 2026-11-30 and 2026-12-05
 8. ~~Audit-mode probe: teardown query against an existing page URL.~~ done — verified 2026-12-06: offer-page/evals/iteration-2/eval-4-audit-page-unreachable/prompt.txt tears down deployhub.example.com/pricing with runs/ on disk; probe-2026-11-29-deployhub-redirect/README.md records the 2026-11-29/30 teardown arms
-9. Author `offer-page/evals/evals.json` task prompts (2-3, per skill-creator flow).
+9. ~~Author `offer-page/evals/evals.json` task prompts (2-3, per skill-creator flow).~~ done — verified 2026-12-06: offer-page/evals/evals.json holds 4 task prompts with assertion arrays; recorded in docs/status/2026-11-29 §a6/§a14 and the FEATURES offer-page row
 10. Two-arm eval (with/without skill) on one build prompt.
-11. Independent spot-fetch of 5 pinned numbers (Baymard 40%, NN/g 57%, DSA Art. 25, FTC rule page, J. Retailing DOI).
-12. Deduplicate the +213.16% correction (5 mentions today → 2 canonical + links).
-13. first-customers worked-example Step 4: add one line "rules live in offer-page; this is the worked instance".
+11. ~~Independent spot-fetch of 5 pinned numbers (Baymard 40%, NN/g 57%, DSA Art. 25, FTC rule page, J. Retailing DOI).~~ done — verified 2026-12-06: all five pinned numbers re-verified 2026-11-23 — cut-list.md:64 (Baymard 40%, raw HTML), :69 (DSA Art. 25, EUR-Lex), :70 (FTC 16 CFR 465, Federal Register API), page-anatomy.md:88-90 (NN/g 57%, raw article) and :165 (J. Retailing DOI, Crossref)
+12. ~~Deduplicate the +213.16% correction (5 mentions today → 2 canonical + links).~~ done — verified 2026-12-06: grep 2026-12-06 leaves exactly one +213.16% mention (offer-page/references/page-anatomy.md:124, the canonical correction)
+13. ~~first-customers worked-example Step 4: add one line "rules live in offer-page; this is the worked instance".~~ done — verified 2026-12-06: first-customers/references/worked-example.md:86-88 — Step 4 says the page rules live in the offer-page skill and this section is the worked instance
 14. Decide + document: non-SaaS worked example for offer-page (course/service), or stay lean.
-15. Add a B2B/technical voice-gates micro-example (current one is freelancer invoicing).
-16. README "counts below are live-derived, never hardcoded" vs. the hardcoded name list — derive it or soften the claim.
-17. CHANGELOG: add Unreleased line for the how-to-golang description fix (it rode a heuristic daemon commit).
-18. Cold-query probe variant ("nobody buys from my page") alongside the warm one.
+15. ~~Add a B2B/technical voice-gates micro-example (current one is freelancer invoicing).~~ done — verified 2026-12-06: offer-page/references/voice-and-gates.md:96 "### B2B / technical (on-call monitoring)" micro-example (FEATURES row dates it 2026-11-22)
+16. ~~README "counts below are live-derived, never hardcoded" vs. the hardcoded name list — derive it or soften the claim.~~ done — verified 2026-12-06: README.md:11 counts live-derived via scripts/check-skills.sh; the checker now enforces the README inventory (check-skills.sh:587 count gate, :617-628 two-directional row guard, 2026-12-04)
+17. ~~CHANGELOG: add Unreleased line for the how-to-golang description fix (it rode a heuristic daemon commit).~~ done — verified 2026-12-06: CHANGELOG.md:564 "### Fixed (2026-11-10…)" — how-to-golang description 1242→955 chars, rode daemon commit 0ef1523, recorded in CHANGELOG
+18. ~~Cold-query probe variant ("nobody buys from my page") alongside the warm one.~~ done — verified 2026-12-06: offer-page/evals/trigger-eval-2026-11-29.md:48 — cold-query probe q04 ("visitors don"t buy" → offer-page) ran in the battery
 19. Check TODO_LIST/FEATURES/README (living docs only) for stale "sales-page-anatomy" references; leave docs/status archives alone.
 20. HARVEST this report's (f) into TODO_LIST once instructed. <!-- fresh:skip — harvest executed 2026-11-10; the §f items are rowed as TODO_LIST T71-T87 + ROADMAP Open Questions; every remaining token here is generic -->
 21. Record the subagent provider lesson (stagger starts; credits deplete quarterly) — candidate for crush-config `references/lessons.md` (cross-project) vs. this repo's AGENTS (single-repo) — decide owner.
