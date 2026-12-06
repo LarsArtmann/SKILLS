@@ -135,14 +135,14 @@
 
 ## f) Next tasks (impact-ordered; 30 real items — not padded to 50, per "no unrelated research")
 
-1. Restore the live-chat guidance into `first-customers/references/proof-and-trust.md` (or activation.md) with its sources — content loss fix.
-2. Fix `voice-and-gates.md`: textstat marked not-installed-locally; hand-count + Hemingway promoted to primary local path.
-3. Add `textstat` row to `docs/external-dependencies.md` with verification note.
-4. Persist the trigger-probe transcript to `offer-page/evals/iteration-1/trigger-probe.md` (re-run if unrecoverable).
-5. Run `offer-page/evals/trigger-eval.json` (20 queries, fresh sessions).
-6. Negative probe: "get my first 10 paying customers, no page yet" must load first-customers, not offer-page.
-7. Reconcile `first-customers/evals/trigger-eval.json` with the new boundary (queries 1, 4, 7 now page-build flavored).
-8. Audit-mode probe: teardown query against an existing page URL.
+1. ~~Restore the live-chat guidance into `first-customers/references/proof-and-trust.md` (or activation.md) with its sources — content loss fix.~~ done — verified 2026-12-06: first-customers/references/proof-and-trust.md:72 "Reachability" section with the Campaign Monitor live-chat source (line 128); T71 resolution recorded in docs/status/2026-11-29 §a11
+2. ~~Fix `voice-and-gates.md`: textstat marked not-installed-locally; hand-count + Hemingway promoted to primary local path.~~ done — verified 2026-12-06: offer-page/references/voice-and-gates.md:46 "textstat (Python) is NOT installed locally"; Hemingway/hand-count primary path at :38-43 (FEATURES row dates the fix 2026-11-22)
+3. ~~Add `textstat` row to `docs/external-dependencies.md` with verification note.~~ done — verified 2026-12-06: docs/external-dependencies.md:27 textstat row carries the not-installed verification note (fixed 2026-11-22, T72)
+4. ~~Persist the trigger-probe transcript to `offer-page/evals/iteration-1/trigger-probe.md` (re-run if unrecoverable).~~ done — verified 2026-12-06: offer-page/evals/iteration-1/trigger-probe.md re-run 2026-11-22 with verbatim routing answers; points at the 2026-11-29 full battery (:41-43)
+5. ~~Run `offer-page/evals/trigger-eval.json` (20 queries, fresh sessions).~~ done — verified 2026-12-06: offer-page/evals/trigger-eval-2026-11-29.md:12 — 20-query battery ran 2026-11-29, 20 fresh sessions, 20/20
+6. ~~Negative probe: "get my first 10 paying customers, no page yet" must load first-customers, not offer-page.~~ done — verified 2026-12-06: offer-page/evals/trigger-eval-2026-11-29.md:47 — negative probe q11 ("first 10 paying customers, no page yet" → first-customers) ran in the battery
+7. ~~Reconcile `first-customers/evals/trigger-eval.json` with the new boundary (queries 1, 4, 7 now page-build flavored).~~ done — verified 2026-12-06: first-customers/evals/trigger-eval.json — 20 queries now carry should_trigger flags; page-copy queries (q7 teardown URL :27, q11 hero :43, q12 headlines, q13 pricing buttons) marked false; re-edited 2026-11-22 (5d6740c) and batteries ran against it 2026-11-30 and 2026-12-05
+8. ~~Audit-mode probe: teardown query against an existing page URL.~~ done — verified 2026-12-06: offer-page/evals/iteration-2/eval-4-audit-page-unreachable/prompt.txt tears down deployhub.example.com/pricing with runs/ on disk; probe-2026-11-29-deployhub-redirect/README.md records the 2026-11-29/30 teardown arms
 9. Author `offer-page/evals/evals.json` task prompts (2-3, per skill-creator flow).
 10. Two-arm eval (with/without skill) on one build prompt.
 11. Independent spot-fetch of 5 pinned numbers (Baymard 40%, NN/g 57%, DSA Art. 25, FTC rule page, J. Retailing DOI).
