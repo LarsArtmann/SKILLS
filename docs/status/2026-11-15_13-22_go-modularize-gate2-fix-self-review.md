@@ -109,23 +109,23 @@ Scope: this session's run only, plus verifications run at 13:20.
 
 ## f) NEXT (up to 50; the honest list is 12 — padding would manufacture noise)
 
-1. Subagent eval: fresh session, CV-shaped extraction prompt, fixed skill
-   loaded; record whether the verdict flips (High, S–M).
-2. Add policy-lapse symmetry to Gate 2: policy retired or ceiling met →
-   re-run gate 2; policy-backed boundaries lose dead justification (High, XS).
-3. Add the anti-gaming clause: a size policy authored in the same session as
-   the extraction proposal is self-ratifying evidence — owner question
-   required before it counts (High, XS).
-4. Finish the vocabulary pass: phases.md 1.5 intro + FM#8 row → two-currency
-   phrasing (Low, XS).
-5. Run the docs-gates battery + buildflow over this repo post-change; confirm
-   the annotate ratchet (≤372) is unaffected (Medium, S).
+1. ~~Subagent eval: fresh session, CV-shaped extraction prompt, fixed skill~~ done — verified 2026-12-06: go-modularize-workspace/iteration-1/README.md run record — eval 4 old_skill 2/4 vs with_skill 4/4 verdict flip, eval 5 with_skill 4/4; evals 4-5 present in go-modularize/evals/evals.json
+   ~~loaded; record whether the verdict flips (High, S–M).~~
+2. ~~Add policy-lapse symmetry to Gate 2: policy retired or ceiling met →~~ done — verified 2026-12-06: go-modularize/SKILL.md:105-108 — policy retired or ceiling met → justification dead → re-run gate 2
+   ~~re-run gate 2; policy-backed boundaries lose dead justification (High, XS).~~
+3. ~~Add the anti-gaming clause: a size policy authored in the same session as~~ done — verified 2026-12-06: go-modularize/SKILL.md:108-111 — same-session size policy is self-ratifying, counts only after an owner question ratifies it
+   ~~the extraction proposal is self-ratifying evidence — owner question~~
+   ~~required before it counts (High, XS).~~
+4. ~~Finish the vocabulary pass: phases.md 1.5 intro + FM#8 row → two-currency~~ done — verified 2026-12-06: rg over go-modularize/ finds zero stale "composability payoff"/"Pipe test"; FM#8 rows now say "payoff in either currency" (SKILL.md:184,240)
+   ~~phrasing (Low, XS).~~
+5. ~~Run the docs-gates battery + buildflow over this repo post-change; confirm~~ done — verified 2026-12-06: docs/status/2026-11-15_14-20_* a.6+b1 docs-gates PASS with annotate ratchet at pinned 372, buildflow 85/0 exit 69=T69; .docs-gates.json annotate_max 372 live 2026-12-06
+   ~~the annotate ratchet (≤372) is unaffected (Medium, S).~~
 6. CV breadcrumb (needs g2): one TODO row in CV's TODO_LIST — "go-modularize
    gate-2 doctrine changed 2026-11-15 (policy-payoff currency);
    SUBFEATURE_EXTRACTION_GATES verdicts predate it; re-adjudicate before
    trusting 'nothing to extract'" (High, XS).
-7. Land the "single-evidence-currency gates become structural biases" line in
-   how-to-write-skills.md Principle section (Medium, XS).
+7. ~~Land the "single-evidence-currency gates become structural biases" line in~~ done — verified 2026-12-06: how-to-write-skills/references/process-lessons.md:326-331 — one-payoff-currency gate is a structural bias lesson landed
+   ~~how-to-write-skills.md Principle section (Medium, XS).~~
 8. CV re-adjudication session once g1 is answered — predicted outcome: carve
    stages 2–4 and the agent carve PASS via policy currency; M108 becomes the
    only blocker (High, M).
