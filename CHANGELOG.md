@@ -62,6 +62,17 @@ _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, livi
   is routed to T157, T198, T210, T212, T213); four items that passed the
   freshness gate only by token coincidence were closed with their
   evidence so the second purge batch could land.
+- **go-modularize: visibility tiers and the curated-facade doctrine
+  (2026-11-24, `5888ad4`; entry added 2026-12-06).** `SKILL.md` gained the
+  Visibility Tiers section with its four-rung ladder and three rules (the
+  module edge is an import ban too; an import wall is not an
+  accountability wall; pin what the compiler cannot), the corrected Gate 2
+  note (a module edge buys the same ban, no new `go.mod`), the freeze-test
+  clause in Gate 4, the failure modes FM#13 God-facade and FM#14 Interior
+  accretion, and the trigger phrases for internal-versus-public questions;
+  `references/real-world-patterns.md` gained "Curated Facade over
+  internal/" with the profileagent worked example and
+  `references/example.md` the facade-instead-of-contract-module variant.
 
 **Purged from `TODO_LIST.md` on 2026-12-05 (T199), 64 rows.** Verified done
 on 2026-12-04 against code: `T57`–`T60`, `T62`, `T63`, `T67`, `T69`–`T72`,
