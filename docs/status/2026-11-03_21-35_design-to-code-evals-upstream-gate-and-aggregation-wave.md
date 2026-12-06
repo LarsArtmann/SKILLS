@@ -48,6 +48,8 @@
 
 ## TL;DR
 
+<!-- check-rows:ledger -->
+
 | Question                                    | Answer                                                                                                                                       |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Did the skill survive contact with reality? | Yes — discovery PASS, natural trigger PASS, eval 13/13 vs 12/13, clean MWG routing **RESOLVED 2026-12-06 — answered at write time**          |

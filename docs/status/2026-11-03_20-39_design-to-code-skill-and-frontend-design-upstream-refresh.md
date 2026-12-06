@@ -7,6 +7,8 @@
 
 ## TL;DR
 
+<!-- check-rows:ledger -->
+
 | Bucket                              | Count                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------- |
 | Fully done (verified)               | 7 **RESOLVED 2026-12-06 — each item of that section carries its verdict**  |
