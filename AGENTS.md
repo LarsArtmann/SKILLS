@@ -293,9 +293,9 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   Python is not gone: `scripts/check-skill-links.sh` and
   `scripts/site-dod-check.sh` embed `python3` heredocs, and
   `gmail-drafts/scripts/gmail_drafts_backoff.py` is tracked
-  (since 2026-11-12), so `ruff-check-fix` scans again (5 findings,
-  2026-12-05). The conversion was verified equivalence-style on fixtures
-  and the real corpus.
+  (since 2026-11-12; ruff-clean since 2026-12-06, fate open in T211), so
+  `ruff-check-fix` scans again. The conversion was verified
+  equivalence-style on fixtures and the real corpus.
 * linter-building eval fixtures are real Go modules under
   `linter-building/evals/*/fixture/`: keep their `go.mod` module paths
   dotted (`example.com/fixture/tiny` — gomod-check rejects dotless paths)
@@ -359,9 +359,7 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   `docs-health/assets/annotate.go`, `github-voice/scripts/*/**.go`; T69
   owns the triage, splitting them would contradict §1) and, until archive
   campaign `T157` lands, 3 `docs-gates` legs (`audit-all`, `routing`,
-  `cadence`; first seen 2026-12-04). Not yet triaged: 5 `ruff-check-fix`
-  findings in `gmail-drafts/scripts/gmail_drafts_backoff.py` (2026-12-05,
-  T211). The 4 `binary-check` hits on the
+  `cadence`; first seen 2026-12-04). The 4 `binary-check` hits on the
   vendored `.dprint-plugins/*.wasm` (T132) are suppressed with their reason
   in `.binary-checker.json`. Any other tool in the error list is new damage;
   all steps ✔ with that exit 69 = this repo's green.
