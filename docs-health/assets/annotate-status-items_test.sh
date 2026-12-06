@@ -112,8 +112,8 @@ pass=$((pass + 1))
 go run "$GO" status-items "$WORK/doc.md" "$WORK/spec.tsv" >"$WORK/strike.out" 2>&1
 expect "strike exit" "0" "$?"
 expect "strike reports 5" "OK doc.md: annotated 5 items" "$(cat "$WORK/strike.out")"
-expect "list-one 1 struck" "~~1. First item alpha~~" "$(sed -n 3p "$WORK/doc.md" | sed 's/\t.*//')"
-expect "list-two restart struck" "~~1. First item gamma~~" "$(sed -n 8p "$WORK/doc.md" | sed 's/\t.*//')"
+expect "list-one 1 struck, marker outside" "1. ~~First item alpha~~" "$(sed -n 3p "$WORK/doc.md" | sed 's/\t.*//')"
+expect "list-two restart struck, marker outside" "1. ~~First item gamma~~" "$(sed -n 8p "$WORK/doc.md" | sed 's/\t.*//')"
 expect "table row verdict" "~~| 3 | Table row three | open |~~ done — table verdict" \
 	"$(sed -n 13p "$WORK/doc.md" | sed 's/ $//')"
 expect "checkbox struck" "~~- [ ] checkbox one~~" "$(sed -n 16p "$WORK/doc.md" | sed 's/\t.*//')"
@@ -275,5 +275,24 @@ expect "rows route works beside an already struck row" "0" "$?"
 rc=0
 go run "$GO" check-rows "$WORK/pipe.md" >"$WORK/pipe.check2" 2>&1 || rc=$?
 expect "check-rows passes once every row carries a verdict" "0" "$rc"
+
+# --- ordered marker stays outside the strikes (2026-12-06 fix): striking
+# `6. text~~` makes dprint renumber the list, shifting every later number.
+# The marker must stay bare, and the following item must keep its number.
+cat >"$WORK/ordered.md" <<'EOF'
+## Inbox
+
+5. InboxClean: fix mail sync
+6. InboxClean: re-run lint
+7. InboxClean: archive sweep
+EOF
+go run "$GO" emit-keys "$WORK/ordered.md" 6 >"$WORK/ordered.keys" 2>/dev/null
+sed 's/$/\tdone 2026-12-05/' "$WORK/ordered.keys" >"$WORK/ordered.tsv"
+go run "$GO" status-items "$WORK/ordered.md" "$WORK/ordered.tsv" >"$WORK/ordered.strike" 2>&1
+expect "ordered strike exit" "0" "$?"
+expect "ordered item 6 struck, number outside" "6. ~~InboxClean: re-run lint~~ done 2026-12-05" \
+	"$(sed -n 5p "$WORK/ordered.md")"
+expect "ordered item 5 before it unchanged" "5. InboxClean: fix mail sync" "$(sed -n 4p "$WORK/ordered.md")"
+expect "ordered item 7 after it keeps its number" "7. InboxClean: archive sweep" "$(sed -n 6p "$WORK/ordered.md")"
 
 echo "annotator fixtures OK ($pass assertions)"
