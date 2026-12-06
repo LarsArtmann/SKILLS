@@ -259,13 +259,14 @@ The table above governs the _initial_ split decision. The converse — should an
 already-split project _merge_ modules or _split deeper_? — has its own
 anti-signals. Do NOT merge when:
 
-| Signal                                               | Weight | Why                                                                                                                               |
-| ---------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Some consumers import one module without the other   | High   | The boundary has pipe payoff. Merging destroys it.                                                                                |
-| A committed size/ownership policy relies on the seam | High   | The boundary has policy payoff — merging violates a ratified policy.                                                              |
-| Modules share only a cross-cutting concern           | High   | Co-change is driven by a shared dependency (timestamps, `eventtest`), not real coupling. Extract the shared concern; don't merge. |
-| Duplicated `replace` directives                      | —      | A go.mod hygiene problem, NOT a boundary problem. Fix in place; merging is the wrong cure (see FM#4).                             |
-| Test-only deps leaking into production go.mod        | —      | A hygiene problem (see FM#3). Fix in place; merging to "hide" the leak treats the symptom, not the cause.                         |
+| Signal                                                        | Weight | Why                                                                                                                                                            |
+| ------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Some consumers import one module without the other            | High   | The boundary has pipe payoff. Merging destroys it.                                                                                                             |
+| A committed size/ownership policy relies on the seam          | High   | The boundary has policy payoff — merging violates a ratified policy.                                                                                           |
+| Modules share only a cross-cutting concern                    | High   | Co-change is driven by a shared dependency (timestamps, `eventtest`), not real coupling. Extract the shared concern; don't merge.                              |
+| Modules are layer-shaped (`models/`, `handlers/`, `storage/`) | High   | A wrong seam, not a split to undo: merging the layers rebuilds the god module. Reorganize along sub-domains instead (see "Domain-shaped, never layer-shaped"). |
+| Duplicated `replace` directives                               | —      | A go.mod hygiene problem, NOT a boundary problem. Fix in place; merging is the wrong cure (see FM#4).                                                          |
+| Test-only deps leaking into production go.mod                 | —      | A hygiene problem (see FM#3). Fix in place; merging to "hide" the leak treats the symptom, not the cause.                                                      |
 
 **The hygiene trap:** Consolidation is NEVER the right fix for duplicated
 `replace` directives or test-dep leaks. Those are go.mod hygiene issues — solve
