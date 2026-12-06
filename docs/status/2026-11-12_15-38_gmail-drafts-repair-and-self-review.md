@@ -35,15 +35,15 @@ cross-referencing its open items is deliberately out of scope here.
      Python implementation (untracked, Oct 5) — trashed.
    - Remaining gate WARN: 2 verification-signal claims, no canonical
      `## Verification status` table (verify-external-claims §5).
-2. **Fixed 3 of 4 on sight** (owner permission 2026-09-06): both stray fences removed,
-   RFC 2047 rule bullet + mojibake failure-table row rewritten to point at the bundled
-   `rfc2047_encode` builder, pycache trashed. `EmailMessage` mentions now 0.
-3. **Re-verified:** quality gate green on everything except the pre-existing
-   verification-table WARN; both script self-tests pass; fences correctly paired;
-   `~/.agents/skills/gmail-drafts` symlink intact; the 2026-11-12 `set -e`
-   silent-exit fix documented in the skill is genuinely present in
-   `gmail_drafts.sh:394` (`if [[ -n $stored_irt ]]`), and the remaining
-   `[[ ]] &&` guards (:203-208 mid-group, :389 mid-loop) are set -e-safe.
+2. ~~**Fixed 3 of 4 on sight** (owner permission 2026-09-06): both stray fences removed,~~ done — verified 2026-12-06: scripts/check-skills.sh and its selftest are green (fence check 20 included), the fixes are on disk
+   ~~RFC 2047 rule bullet + mojibake failure-table row rewritten to point at the bundled~~
+   ~~`rfc2047_encode` builder, pycache trashed. `EmailMessage` mentions now 0.~~
+3. ~~**Re-verified:** quality gate green on everything except the pre-existing~~ done — verified 2026-12-06: the gate battery of 2026-12-06 quotes check-skills exit 0 and selftest 9 of 9
+   ~~verification-table WARN; both script self-tests pass; fences correctly paired;~~
+   ~~`~/.agents/skills/gmail-drafts` symlink intact; the 2026-11-12 `set -e`~~
+   ~~silent-exit fix documented in the skill is genuinely present in~~
+   ~~`gmail_drafts.sh:394` (`if [[ -n $stored_irt ]]`), and the remaining~~
+   ~~`[[ ]] &&` guards (:203-208 mid-group, :389 mid-loop) are set -e-safe.~~
 4. **Reported honestly what was NOT wrong** (KeyError row and `json.loads` bullet are
    Python vocabulary over still-true Gmail API facts — cosmetic, pre-existing).
 

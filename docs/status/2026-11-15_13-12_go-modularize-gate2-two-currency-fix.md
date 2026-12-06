@@ -65,7 +65,7 @@ shows 7 candidates adjudicated, 0 extractions, every seam dissolved at Gate 2).
 
 ## b) PARTIALLY DONE
 
-1. **CV repo itself untouched** — its owner questions (M108 module-name gate,
+1. **CV repo itself untouched** — its owner questions (M108 module-name gate, **→ routed to TODO_LIST Open items T122 row (the owner ruling on the under-20k policy; T123 and T124 carry the breadcrumb and the metric question)**
    ratify-vs-retire the <20k policy, the 11 sibling red legs) are Lars's to
    answer, and re-adjudicating CV under the fixed gate is a fresh CV session's
    job (predicted outcome: carve stages 2–4 and the agent carve now PASS gate 2
@@ -75,8 +75,8 @@ shows 7 candidates adjudicated, 0 extractions, every seam dissolved at Gate 2).
 
 ## c) NOT STARTED (deliberately)
 
-1. No eval run of the fixed skill against a fresh prompt — the natural next
-   probe is a CV-shaped sub-feature-extraction ask in a clean session.
+1. ~~No eval run of the fixed skill against a fresh prompt — the natural next~~ done — verified 2026-12-06: evals 4 and 5 ran on 2026-11-15 (go-modularize/evals/evals.json, FEATURES.md row, CV-shape flip 2/4 to 4/4)
+   ~~probe is a CV-shaped sub-feature-extraction ask in a clean session.~~
 2. No backfill of the 2026-10-30 gate lesson into `docs/feedback/` — the
    rebalance was an agent-authored change, not user feedback; the loop does not
    apply.
@@ -108,7 +108,7 @@ with a bureaucracy.)
 
 ## g) QUESTIONS ONLY THE OWNER CAN ANSWER
 
-1. The CV <20k root-slim policy is now gate-2 evidence by name — do you want
+1. The CV <20k root-slim policy is now gate-2 evidence by name — do you want **→ routed to TODO_LIST Open items T122 row**
    the (a) ratify-and-carve, (b) retire-and-rebaseline, or (c) park-with-
    loc-gate decision made first, so the re-adjudication inherits it rather
    than asking again?
