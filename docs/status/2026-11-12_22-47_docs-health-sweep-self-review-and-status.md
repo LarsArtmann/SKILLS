@@ -14,25 +14,25 @@
 
 ## b) PARTIALLY DONE
 
-1. **annotate gate** — pinned (`annotate_max: 372`), not green. Composition
+1. **annotate gate** — pinned (`annotate_max: 372`), not green. Composition **→ routed to TODO_LIST Open items T221 row**
    (measured): 320 A/evidence pre-canon May–July archives, 23 G/uniform
    cell-boundary strikes in `docs/planning/archived/2026-08-02_*`, 20 C/path
    verdicts citing other repos' paths, 8 F/spacing in point-in-time
    artifacts, 1 cross-repo hash (amended). Drainable via 2–3 targeted
    campaigns (see f)4–6).
-2. **docs-gates standing integration** — adopted as a runbook command
-   (AGENTS §5.13) but NOT wired into `.buildflow.yml` or SESSION-START as a
-   standing step; nothing enforces it next session.
-3. **The 49 harvested rows (T71–T121) are untriaged** — added with per-row
-   Impact/Effort guesses but no Pareto pass relative to the pre-existing
-   open rows (T30, T33, T57–T70).
+2. ~~**docs-gates standing integration** — adopted as a runbook command~~ done — verified 2026-12-06: buildflow 478945b runs a docs-gates step by default
+   ~~(AGENTS §5.13) but NOT wired into `.buildflow.yml` or SESSION-START as a~~
+   ~~standing step; nothing enforces it next session.~~
+3. ~~**The 49 harvested rows (T71–T121) are untriaged** — added with per-row~~ done — verified 2026-12-06: triaged in the 2026-11-23 sweep, T71 to T108 purged as done and the backlog rows T109 to T121 open
+   ~~Impact/Effort guesses but no Pareto pass relative to the pre-existing~~
+   ~~open rows (T30, T33, T57–T70).~~
 
 ## c) NOT STARTED
 
-1. Any of the harvested backlog itself (T71–T121 — next sessions' work).
-2. The gmail-repair parallel session's CHANGELOG entry + its T99
-   buildflow-run check (that session's artifacts, not mine to write).
-3. Ratchet-drain campaigns (b)1).
+1. Any of the harvested backlog itself (T71–T121 — next sessions' work). **→ routed to TODO_LIST Open items T109 to T121 rows**
+2. ~~The gmail-repair parallel session's CHANGELOG entry + its T99~~ done — verified 2026-12-06: CHANGELOG.md carries the gmail entry and T99 was purged 2026-12-05
+   ~~buildflow-run check (that session's artifacts, not mine to write).~~
+3. Ratchet-drain campaigns (b)1). **→ routed to TODO_LIST Open items T221 row**
 
 ## d) TOTALLY FUCKED UP
 
@@ -132,12 +132,12 @@ duplicate the TODO_LIST, which docs-health forbids.
 
 ## g) Questions I cannot figure out myself
 
-1. **Push to origin?** master is ~26 commits ahead of `origin/master`
+1. **Push to origin?** master is ~26 commits ahead of `origin/master` **→ routed to TODO_LIST Open items T219 row**
    (the entire corpus sweep + the offer-page session + daemon bundles).
    Repo policy is never push without an explicit ask — consider this the
    ask-triggering state report: say the word and I push, or it keeps
    accumulating.
-2. **Drain the 372-finding annotate ratchet?** Two cheap campaigns
+2. **Drain the 372-finding annotate ratchet?** Two cheap campaigns **→ routed to TODO_LIST Open items T221 row**
    (f)4–5, ~43 findings) plus one expensive one (f)6, 320 pre-canon
    lines in closed-history archives) — or accept the pin as a permanent
    documented non-fix per docs-health's own pre-canon doctrine? This is a

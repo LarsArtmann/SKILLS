@@ -57,27 +57,27 @@
 
 ## b) PARTIALLY DONE
 
-1. **Eval story** — trigger-eval.json authored (10 should / 10 should-not)
-   but unexecuted; probe passed but unpersisted; no negative probes.
-2. **textstat path in voice-and-gates.md** — instruction shipped, tool absent
-   locally; a hand-count fallback sentence exists, but the primary mechanical
-   path fails on this machine (verified ModuleNotFoundError).
-3. **docs/external-dependencies.md row** — offer-page now references external
-   tooling (textstat, Hemingway/readable as web tools); no row added per the
-   §10 convention.
-4. **first-customers evals drift** — its trigger-eval.json still contains
-   page-build queries ("my landing page converts 0.8%, something is wrong
-   with the page") that my split routes to offer-page now; fixture not
-   reconciled with the new boundary.
+1. ~~**Eval story** — trigger-eval.json authored (10 should / 10 should-not)~~ done — verified 2026-12-06: the battery ran on 2026-11-29 (offer-page/evals/trigger-eval-2026-11-29.md, 20/20)
+   ~~but unexecuted; probe passed but unpersisted; no negative probes.~~
+2. ~~**textstat path in voice-and-gates.md** — instruction shipped, tool absent~~ done — verified 2026-12-06: voice-and-gates.md marks textstat as not installed and promotes the hand count (2026-12-04)
+   ~~locally; a hand-count fallback sentence exists, but the primary mechanical~~
+   ~~path fails on this machine (verified ModuleNotFoundError).~~
+3. ~~**docs/external-dependencies.md row** — offer-page now references external~~ done — verified 2026-12-06: docs/external-dependencies.md carries the offer-page row
+   ~~tooling (textstat, Hemingway/readable as web tools); no row added per the~~
+   ~~§10 convention.~~
+4. ~~**first-customers evals drift** — its trigger-eval.json still contains~~ done — verified 2026-12-06: first-customers/evals/trigger-eval.json was reconciled with the offer-page split (CHANGELOG purge batch 2026-12-05)
+   ~~page-build queries ("my landing page converts 0.8%, something is wrong~~
+   ~~with the page") that my split routes to offer-page now; fixture not~~
+   ~~reconciled with the new boundary.~~
 
 ## c) NOT STARTED
 
-1. `evals/evals.json` task prompts for offer-page (first-customers has one).
-2. Two-arm behavioral eval (with/without skill) on a build prompt.
-3. Audit-mode probe (teardown query against an existing page).
-4. HARVEST of this report's section (f) into TODO_LIST (held per "WAIT FOR
-   INSTRUCTIONS").
-5. Independent spot-verification of the subagent-pinned numbers.
+1. ~~`evals/evals.json` task prompts for offer-page (first-customers has one).~~ done — verified 2026-12-06: offer-page/evals/evals.json holds four task prompts with assertions
+2. Two-arm behavioral eval (with/without skill) on a build prompt. **→ routed to TODO_LIST Open items T75 row**
+3. ~~Audit-mode probe (teardown query against an existing page).~~ done — verified 2026-12-06: the audit-mode probes ran on 2026-11-29 and 2026-11-30 (offer-page/evals/iteration-2 runs on disk)
+4. ~~HARVEST of this report's section (f) into TODO_LIST (held per "WAIT FOR~~ done — verified 2026-12-06: harvested 2026-11-10 as T71 to T121 (CHANGELOG purge batches)
+   ~~INSTRUCTIONS").~~
+5. ~~Independent spot-verification of the subagent-pinned numbers.~~ done — verified 2026-12-06: the five pinned numbers were re-verified 2026-11-23 (cut-list.md, page-anatomy.md)
 
 ## d) TOTALLY FUCKED UP
 
@@ -168,13 +168,13 @@
 
 ## g) Questions I cannot figure out myself
 
-1. **The live-chat deletion (d)1:** restore that guidance into first-customers,
-   or do you consider it obsolete noise that was fair to cut? I deleted
-   content I didn't author during a move — your content, your call.
-2. **Eval investment (f)4-10:** run the full battery now (trigger eval +
+1. ~~**The live-chat deletion (d)1:** restore that guidance into first-customers,~~ done — verified 2026-12-06: the live-chat guidance was restored 2026-12-04 into the first-customers references (CHANGELOG purge bullet)
+   ~~or do you consider it obsolete noise that was fair to cut? I deleted~~
+   ~~content I didn't author during a move — your content, your call.~~
+2. **Eval investment (f)4-10:** run the full battery now (trigger eval + **→ routed to TODO_LIST Open items T75 row**
    negative probes + two-arm build eval — several subagent sessions of
    spend), or age the skill on real page work first and only fix the
    transcript persistence? I cannot judge your spend appetite.
-3. **Scope of offer-page (f)14:** keep it lean and SaaS-agnostic as built, or
+3. **Scope of offer-page (f)14:** keep it lean and SaaS-agnostic as built, or **→ routed to ROADMAP Open Questions**
    grow a non-SaaS worked example (course/service page) next? That is a
    product-direction call, not a discoverable fact.
