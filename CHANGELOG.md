@@ -59,7 +59,11 @@ _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, livi
 - **Hard-won process lessons** grew from 46 to 50 entries in
   `how-to-write-skills/references/process-lessons.md`: formatter-managed
   markdown, conversion checklists sweep the docs, grep for restatements
-  before planning, never `git stash` next to a live commit daemon.
+  before planning, never `git stash` next to a live commit daemon; five
+  more on 2026-12-06 (55 entries): `audit-all` counts tokens, pre-flight
+  every living-doc line, `strike` splits at every pipe, table reports are
+  all-or-nothing for `check-rows`, a provider quota stops every running
+  subagent at once.
 - **Status reports resolved inline.** `docs/status/2026-11-12_15-38_*` and
   `2026-11-24_09-09_*` carry a verdict on every open item (the remainder
   is routed to T157, T198, T210, T212, T213); four items that passed the
