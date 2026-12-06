@@ -623,6 +623,14 @@ is recorded as unmanaged history; no link was added).
   §5.10: `skills update -g` printed "All global skills are up to date" while
   the installed copy differed from upstream HEAD (lockfile carries only a
   content hash, no ref); re-add via `skills add` fetches HEAD.
+- **Correction and completion of the two bullets above (2026-12-06).**
+  The eval gate ran on 2026-11-03/04 (`design-to-code/evals/iteration-1/`):
+  with-skill 13/13 against baseline 12/13, n=1 per arm, directional; the
+  discriminating assertion is complete static class names. No upstream
+  issue was filed for the false-green update: the skills CLI compares the
+  live upstream tree SHA per locked path and supports ref pinning, so the
+  sentence "lockfile carries only a content hash, no ref" was wrong; the
+  reproduced mechanism is in AGENTS.md §5.10 and `docs/skill-forks.md`.
 
 ### Added (2026-11-01 — docs-health annotate-gate lessons from the nix-email corridor pass)
 
