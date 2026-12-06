@@ -16,6 +16,11 @@ commits between 13:56 and 18:41) per AGENTS §5.12.
 gate). That report's (f) rows 1 to 31 map onto the T157 to T207 rows this
 segment worked through.
 
+> **Correction 2026-12-06.** The title's "a purge that is still blocked" and
+> every "blocked" wording below describe 19:10 on 2026-12-05. The purge landed
+> on 2026-12-06 with 24 rows and nine reports were archived; the continuation
+> section at the end of this file carries the current state.
+
 ## Scope line
 
 **Verified in this segment (command → result, all run in this session):**
@@ -375,7 +380,104 @@ Ranked by impact. Every row is routed to a living row of `TODO_LIST.md`.
 
 ---
 
-_Point-in-time snapshot. The agent now WAITS for instructions per the owner's
-directive. The (f) rows of this report are routed to `TODO_LIST.md` rows (T156
-to T218 and the standing rows they name); four rows (T215 to T218) were created
-for it tonight with a SAFE freshness pre-flight._
+_Point-in-time snapshot written 2026-12-05 19:10. The agent then WAITED for
+instructions per the owner's directive; the continuation below starts with
+the owner's next message._
+
+---
+
+## Continuation 2026-12-06 — the purge landed, nine reports archived, the annotate campaign started
+
+**Created:** 2026-12-06 12:55 CET · the same manager session, resumed twice on
+the owner's "resume" after the Z.ai five-hour quota stopped every running
+worker (2026-12-05 21:50, reset 06:34; 2026-12-06 09:45, reset 17:01). Between
+the resets the work ran solo in the main session. The helper scripts and the
+per-report verdict files live under `~/.cache/skills-sweep/` (not `/tmp`,
+which was wiped overnight).
+
+### What landed
+
+- **Purge (the blocked step of 2026-12-05).** The T204 row repaired, the four
+  coincidental binds annotated, T157 and T125 reworded, six would-drift items
+  resolved (rows T219 and T220 created for them), clone rehearsal SAFE, then
+  24 rows struck and purged in one script: T84, T136, T156, T158, T159, T163,
+  T174, T179, T181, T183, T184, T188, T194, T195, T198 to T207. CHANGELOG: the
+  lead-in paragraph of the second batch, the wave bullets of the evening
+  segment, the go-modularize entry of 2026-11-24 that had been missing, and a
+  dated correction of the 2026-11-03 entry (the lockfile sentence).
+- **Living-doc sync.** FEATURES.md: html-report-kit (splice title and lint),
+  offer-page (3 assets), library-deep-dive (splice), first-customers (the
+  2026-11-29 MoR re-verification). go-modularize: the layer-shaped row in the
+  When NOT to Consolidate table and the owned-types row in the example (owed
+  since 2026-11-18). website-launch §3.3 names `offer-page` as the owner of
+  the sales-page rules (still 860 lines). `scripts/sync-html-kit.sh` records
+  offer-page as a non-consumer by design. ROADMAP: three raw-idea bullets and
+  one title-based anchor. `process-lessons.md`: 50 to 56 entries.
+- **Cross-repo (still uncommitted, T218).** CHANGELOG entries written for
+  go-structure-linter and games/KeyCountdown (website-template has no
+  CHANGELOG file); the KeyCountdown glossary header no longer reads like an
+  instruction. The touched test packages pass in project-meta,
+  go-structure-linter and website-template.
+- **Rows.** New: T219, T220, T221 (annotate ratchet drain), T222 to T225
+  (design-to-code owner calls, aging, tooling, third-party freshness guard),
+  T226 (report etiquette ruling), T228 (DNS resolver fix on the owner
+  machine), T229 (gate and checklist ideas), T230 (repo: typespec-asyncapi).
+  Reworded: T125 (the owner-gated R16 battery; evals 6 and 7 exist) and T216
+  (one bare table left). `TODO_LIST.md` holds 50 rows (65 before the purge).
+
+### Archive manifest (2026-12-06)
+
+Every file passed `check-rows --strict` and `bare-rows` before its `git mv`
+and carries an archive banner under its title. Paths are relative to
+`docs/status/archived/`.
+
+| File                 | Classification     | Deciding reason                                                                                                                 |
+| -------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `2026-11-03_20-39_*` | ANNOTATE + ARCHIVE | 28 of 30 rows verified done or routed (T30, T33, T68, T222 to T225, ROADMAP themes 1 and 4); the summary table is ledger-marked |
+| `2026-11-03_21-35_*` | ANNOTATE + ARCHIVE | 30 of 30 rows resolved; its harvest ran on 2026-12-06 (rows T222 to T225)                                                       |
+| `2026-11-10_01-01_*` | ANNOTATE + ARCHIVE | sections a, b, c, f and g resolved (24 done with evidence, 3 routed to T75, T87 and the ROADMAP)                                |
+| `2026-11-12_15-38_*` | ANNOTATE + ARCHIVE | resolved 2026-12-05, gates green 2026-12-06                                                                                     |
+| `2026-11-12_22-47_*` | ANNOTATE + ARCHIVE | 8 done, 2 routed, 1 recorded NOT-DO, 6 closed by row T221 and four on-sight fixes                                               |
+| `2026-11-15_13-12_*` | ANNOTATE + ARCHIVE | both items resolved (evals 4 and 5 ran; T122)                                                                                   |
+| `2026-11-15_13-22_*` | ANNOTATE + ARCHIVE | 12 items resolved, remainder T122 to T126                                                                                       |
+| `2026-11-15_14-20_*` | ANNOTATE + ARCHIVE | 5 items resolved, remainder T111 and T122 to T126                                                                               |
+| `2026-11-15_15-10_*` | ANNOTATE + ARCHIVE | sections b, c, f and g resolved by the T129 to T133 fixes, the eval protocol and the 2026-12-06 buildflow run                   |
+
+Rows that cite these reports now point at `docs/status/archived/`.
+
+### Gates (2026-12-06, exit codes from redirected runs)
+
+- `scripts/check-skills.sh` 0 (one WARN: website-launch 860 lines, allowlisted),
+  `--selftest` 0 (9 of 9), `check-shell` 0, `sync-html-kit.sh --check` 0,
+  `check-skill-links` 0, `check-agents-md` 0, `check-snippets` 0, the census,
+  run-trigger-eval, ghr and splice self-tests 0, `dprint check` 0.
+- `docs-gates run .` exit 1: 8 PASS, 2 FAIL. `routing` turned green (its one
+  row carries an inline resolution); `audit-all` went from 55 open items at
+  06:47 to 20 at 12:53; `cadence` from 34 to 25 reports, the oldest from 33
+  to 20 days. `annotate` 368 tolerated (pin 372).
+- Plain `buildflow` 478945b on a clone: exit 69 from 6 error findings (the 4
+  pinned `file-size-check` ones and the 2 red docs-gates legs); the tree was
+  unchanged; the 5 ruff findings in `gmail_drafts_backoff.py` sit below error
+  severity.
+
+### Harvest ledger
+
+- This report's (f) rows 1, 6, 15 and 25 are closed inline; the other 26 stay
+  routed to their rows.
+- The campaign remainder is T157 and T216: 16 reports still carry open items
+  (2026-11-16_00-38, 2026-11-17_08-33, 2026-11-17_10-25, 2026-11-18_07-31,
+  2026-11-18_17-50, 2026-11-22_20-35, the four 2026-11-23 sweep reports, the
+  five 2026-11-24 reports, 2026-11-26_08-29, 2026-11-29_21-07 and
+  2026-12-03_23-25), about 330 items. The worker instructions and the
+  per-report verdict files are in `~/.cache/skills-sweep/t157/`; the next
+  batch needs the provider quota (reset 17:01:55) or a solo session.
+- Four archived-corpus items that only passed the freshness gate by token
+  coincidence were pointed at their backlog row T120.
+
+### Lessons recorded
+
+`how-to-write-skills/references/process-lessons.md` gained six entries on
+2026-12-06: `audit-all` counts tokens, not markers; pre-flight every
+living-doc line; `docs-gates strike` splits at every pipe; a table report is
+all-or-nothing for `check-rows`; a provider quota stops every running
+subagent at once; a mechanism lesson cites its source.
