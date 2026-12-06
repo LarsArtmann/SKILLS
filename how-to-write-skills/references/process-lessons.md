@@ -211,6 +211,25 @@
   calls `crush run` without `< /dev/null` runs once: the first session
   swallows the rest of the file (2026-12-03: 21 queries queued, 1 answered
   on the first attempt).
+- **`audit-all` counts tokens, not markers.** A struck item leaves the
+  unharvested set; a routed arrow does not. An open item passes only while
+  two of its distinctive tokens share one living line, so a purge (which
+  removes the TODO lines that harvested older items by coincidence) flips
+  items the purge pre-flight never saw: that pre-flight judges the
+  CHANGELOG bullets only. Re-run `docs-gates freshness . --audit-all` after
+  every purge and strike the items that flipped; they name the purged rows
+  (2026-12-06: seven items flipped after the 24-row purge).
+- **Pre-flight every living-doc line, CHANGELOG bullets included.** One
+  word can push a boundary token to generic: "exactly" in a splice-report
+  bullet flipped a 2026-11-17 item (2026-12-05). Diff the `--audit-all` list
+  before and after any hand-written CHANGELOG, FEATURES or ROADMAP edit.
+- **`docs-gates strike` splits cells at every pipe, even inside inline
+  code.** An escaped pipe in a TODO row reads as "row has 9 cells, header
+  has 8": repair the row text before the strike (2026-12-05, T204).
+- **A table report is all-or-nothing for `check-rows`.** One struck row in
+  a table that still has clean rows fails the gate. For table reports
+  collect the verdict specs first, harvest routes for the open rows, then
+  apply every row in one call (2026-12-06, T216).
 
 ## Repo and host environment
 
@@ -252,6 +271,13 @@
   Rule of thumb: to compare before/after, copy the file to a scratch path
   inside or under /tmp and diff against it, never move work out of the
   working tree.
+- **A provider quota stops every running subagent at once.** The Z.ai
+  five-hour limit ended four workers mid-task on 2026-12-05; the error
+  prints the reset time (06:34 the next day), and nothing half-written
+  survived because each worker step was tool-atomic and re-startable. Keep
+  sweep scratch under `~/.cache` (the `/tmp` sweep directories were gone by
+  morning), and treat a worker that died before its first write as not
+  started (2026-12-06, the 2026-12-05 18-38 report continuation).
 
 ## Extractions and generated artifacts
 
