@@ -163,7 +163,8 @@ GTM-adjacent skill is actually requested — that happened 2026-11-10
 moved with it (AGENTS §5.5). Remaining candidates if demand ever appears:
 a retention/churn playbook, a launch-analytics deep-dive — both
 deliberately outside first-customers' 0→1 scope. The strategy-vs-prose
-boundary with third-party `copywriting` lives under Open Questions g2 +
+boundary with third-party `copywriting` lives under Open Questions
+(`2026-11-10_01-01` offer-page entries) +
 AGENTS §5.5.
 
 ### 9. html-report-kit evolution (raw ideas, June 2026, unrouted since)

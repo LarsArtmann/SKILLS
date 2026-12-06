@@ -26,6 +26,10 @@
 #   <consumer>/assets/html-report-kit/ for a standalone skill. We exclude it so
 #   only the canonical html-report-kit/SKILL.md is ever detected as a skill.
 #
+# NON-CONSUMER BY DESIGN
+#   offer-page: its outputs are the page and the copy brief, never an HTML
+#   report, so the auto-discovery needs no entry for it (2026-12-06).
+#
 # USAGE
 #   scripts/sync-html-kit.sh [--root DIR]      # sync all consumers (default)
 #   scripts/sync-html-kit.sh --check [--root DIR] # exit 1 if any vendored copy drifted

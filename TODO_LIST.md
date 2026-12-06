@@ -3,8 +3,9 @@
 > Short-term, actionable, bounded work items. This list holds only what
 > remains verified-open. For long-term vision and unrefined ideas, see
 > `ROADMAP.md`. Historical waves: T1–T20 (2026-08-21), T21–T32
-> (2026-09-08/09), wave-3 (2026-09-09), T36–T56 execution wave (2026-09-24)
-> — all executed; see `CHANGELOG.md`.
+> (2026-09-08/09), wave-3 (2026-09-09), T36–T56 execution wave (2026-09-24),
+> the 2026-11-10 corpus harvest T71–T121 (its backlog rows T109–T121 stay
+> below) — see `CHANGELOG.md`.
 
 ## Status legend
 
