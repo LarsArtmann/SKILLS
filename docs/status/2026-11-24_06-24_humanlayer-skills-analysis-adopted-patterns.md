@@ -91,7 +91,9 @@ for this.
 - **Flagged, not mine to fix:** the `FEATURES.md` website-launch row
   claims "Slimmed … 2026-11-23 (T59)" while `website-launch/SKILL.md` is
   861 lines and TODO T59 is 🔵 BLOCKED on T58 — the owning session should
-  reconcile the row with reality.
+  reconcile the row with reality. **→ resolved 2026-12-06: T58 and T59 landed
+  (purged 2026-12-05) and the FEATURES row now records the 860-line allowlist
+  reason (T207, purged 2026-12-06)** <!-- routing:skip -->
 - **Corroborates T161:** two analysis subagents died on
   `Rate limit reached for requests` this session; both were recovered by
   moving to `zai/glm-5.3-flash` and re-prompted — session content
