@@ -252,7 +252,7 @@ report at that point.
 
 **Tooling and skill-level lines**
 
-8. **Run the website-launch trigger battery** (→ T158).
+8. ~~**Run the website-launch trigger battery** (→ T158).~~ done — verified 2026-12-06: T158 was purged as done (battery 19/20 on 2026-12-05, website-launch/evals/trigger-eval-2026-12-05.md)
 9. **Promote the gh retry helper** (→ T159).
 10. ~~**verify-before-filing expiry line** (→ T160).~~ done — T160 landed 2026-12-04 (commit `339f326`): verify-before-filing Gate 5 carries the row-expiry rule; the row was purged 2026-12-05
 11. **Crush-config: fix the concurrency-cap lesson and add the

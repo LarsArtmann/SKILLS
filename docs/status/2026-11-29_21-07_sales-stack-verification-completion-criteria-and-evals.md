@@ -197,9 +197,9 @@ its own); this report file is written after that commit.
 4. Run first-customers eval-2 paired ×3, eval-3 paired ×1, cross-model ×1.
 5. ~~Re-run the first-customers trigger battery with the final description and~~ done — re-run 2026-11-30 with the report-time final description (boundary clause last, commit `f55133a`): raw record `first-customers/evals/trigger-eval-2026-11-30-battery-1-clause-v1.raw.txt`, 20 fresh sessions, 19/20 (q14 agency cold-email over-triggers). A second full run after a clause reword: `first-customers/evals/trigger-eval-2026-11-30-battery-2-final.raw.txt`, 19/20 (q19 over-triggers). The predicted `trigger-eval-2026-11-29.md` was never written. Caveat: the clause was reworded again on 2026-11-30 (commit `2e89d7b`, the wording at HEAD); it has only targeted probes (`first-customers/evals/trigger-probes-2026-11-30-*.raw.txt`, 5 queries, 14/15) and `first-customers/evals/trigger-eval-2026-11-30-battery-3-final.raw.txt` is a header-only stub.
    ~~write `first-customers/evals/trigger-eval-2026-11-29.md` from raw outputs.~~
-6. Revert or keep the completion-criteria text per the grading verdict.
-7. Update the offer-page FEATURES row: 3 refs + 3 assets, battery result.
-8. Update the first-customers FEATURES row: MoR vendors re-verified 2026-11-29.
+6. Revert or keep the completion-criteria text per the grading verdict. **→ routed to TODO_LIST Open items T75 row (the offer-page eval battery and its grading)**
+7. ~~Update the offer-page FEATURES row: 3 refs + 3 assets, battery result.~~ done — verified 2026-12-06: the offer-page FEATURES row reads 3 refs + 3 assets and carries the 2026-11-29 battery result
+8. ~~Update the first-customers FEATURES row: MoR vendors re-verified 2026-11-29.~~ done — verified 2026-12-06: the first-customers FEATURES row cites the 2026-11-29 vendor re-verification (Paddle 5% + 50¢ self-serve; Lemon Squeezy closed to new sign-ups)
 9. Purge TODO rows T71, T72, T74–T78, T79–T81, T84–T86, T91, T92 via
    `safe-strike.sh --apply --batch --purge`.
 10. Close T75 once items 1–4 are graded.

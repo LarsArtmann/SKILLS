@@ -235,11 +235,11 @@ location question). Step 6 did not apply (no new skill).
 
 10. **ANNOTATE ritual** (→ T157): the audit-all items, then archive the
     oldest resolved reports until the cadence gate is green.
-11. **CHANGELOG for this sweep** (→ T156).
+11. ~~**CHANGELOG for this sweep** (→ T156).~~ done — verified 2026-12-06: the CHANGELOG ### Changed entry carries the wave bullets of the sweep and the two purge batches (T156, T200 purged as done)
 
 **Tooling and skill-level lines**
 
-12. **Run the website-launch trigger battery** (→ T158).
+12. ~~**Run the website-launch trigger battery** (→ T158).~~ done — verified 2026-12-06: T158 was purged as done (battery 19/20 on 2026-12-05, website-launch/evals/trigger-eval-2026-12-05.md)
 13. **Promote the gh retry helper** (→ T159).
 14. ~~**verify-before-filing expiry line** (→ T160).~~ done — T160 landed 2026-12-04 (commit `339f326`): verify-before-filing Gate 5 carries the row-expiry rule; the row was purged 2026-12-05
 15. **crush-config lessons** (→ T161): the provider table from §b4, the
