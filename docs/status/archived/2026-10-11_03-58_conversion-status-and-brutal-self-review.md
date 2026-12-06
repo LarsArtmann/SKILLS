@@ -206,7 +206,7 @@ process failures deserve the red card:
 12. analyze-corpus fixture test for `--since` era-split outputs. **→ routed to TODO_LIST 2026-11-10** **→ TODO_LIST T120 row**
 13. Surrogate-pair (emoji) title fixture through `pyJSONString` vs `json.dumps`. **→ routed to TODO_LIST 2026-11-10**
 14. fake-curl fixture for gmail error paths (HTTP 403/500 → `die` message shape). **→ routed to TODO_LIST 2026-11-10**
-15. fixture for gmail `--delete` + `--spec` combined run (ordering preserved). **→ routed to TODO_LIST 2026-11-10**
+15. fixture for gmail `--delete` + `--spec` combined run (ordering preserved). **→ routed to TODO_LIST 2026-11-10** **→ TODO_LIST T120 row**
 16. Body-with-trailing-newline fixture for gmail MIME round-trip. **→ routed to TODO_LIST 2026-11-10**
 17. `--kind` before/after-file order-independence test for check-draft. **→ routed to TODO_LIST 2026-11-10**
 18. Fuzz `pyJSONString` against Python `json.dumps` over random Unicode (100-string one-liner). **→ routed to TODO_LIST 2026-11-10**
