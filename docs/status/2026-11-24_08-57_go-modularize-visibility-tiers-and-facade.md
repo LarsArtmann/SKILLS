@@ -168,9 +168,9 @@ Nothing destructive, three honest process fumbles:
    lines with the next addition (progressive-disclosure pressure).
 7. ~~Codify the "report-then-WAIT vs HARVEST-now" precedence note in~~ done — verified 2026-12-05: status-report/SKILL.md:95-103 carries the note (after the report is written the loop is not closed; a session that continues runs HARVEST now)
    ~~status-report SKILL.md (from e5).~~
-8. CHANGELOG/README of SKILLS repo: no entry made for the go-modularize
-   doctrine addition — decide whether the repo's changelog policy wants
-   one (repo convention: no CHANGELOG for content commits? verify).
+8. ~~CHANGELOG/README of SKILLS repo: no entry made for the go-modularize~~ done — verified 2026-12-06: CHANGELOG.md ### Changed carries the go-modularize visibility-tiers and curated-facade entry for 5888ad4
+   ~~doctrine addition — decide whether the repo's changelog policy wants~~
+   ~~one (repo convention: no CHANGELOG for content commits? verify).~~
 
 **profileagent (from the census + recommendation, all unstarted):**
 
