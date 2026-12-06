@@ -120,23 +120,23 @@ Scope: this session's run only, plus verifications run at 13:20.
    ~~phrasing (Low, XS).~~
 5. ~~Run the docs-gates battery + buildflow over this repo post-change; confirm~~ done — verified 2026-12-06: docs/status/2026-11-15_14-20_* a.6+b1 docs-gates PASS with annotate ratchet at pinned 372, buildflow 85/0 exit 69=T69; .docs-gates.json annotate_max 372 live 2026-12-06
    ~~the annotate ratchet (≤372) is unaffected (Medium, S).~~
-6. CV breadcrumb (needs g2): one TODO row in CV's TODO_LIST — "go-modularize
+6. CV breadcrumb (needs g2): one TODO row in CV's TODO_LIST — "go-modularize **→ routed to TODO_LIST Open items T123 row**
    gate-2 doctrine changed 2026-11-15 (policy-payoff currency);
    SUBFEATURE_EXTRACTION_GATES verdicts predate it; re-adjudicate before
    trusting 'nothing to extract'" (High, XS).
 7. ~~Land the "single-evidence-currency gates become structural biases" line in~~ done — verified 2026-12-06: how-to-write-skills/references/process-lessons.md:326-331 — one-payoff-currency gate is a structural bias lesson landed
    ~~how-to-write-skills.md Principle section (Medium, XS).~~
-8. CV re-adjudication session once g1 is answered — predicted outcome: carve
+8. CV re-adjudication session once g1 is answered — predicted outcome: carve **→ routed to TODO_LIST Open items T122 row**
    stages 2–4 and the agent carve PASS via policy currency; M108 becomes the
    only blocker (High, M).
-9. Record in CV docs which metric the <20k policy uses (loc-gate prod-LOC vs
+9. Record in CV docs which metric the <20k policy uses (loc-gate prod-LOC vs **→ routed to TODO_LIST Open items T124 row**
    raw lines) so future sessions stop comparing mismatched numbers (Medium, S).
-10. Build a 3-shape eval corpus for go-modularize (single-app monorepo,
+10. Build a 3-shape eval corpus for go-modularize (single-app monorepo, **→ routed to TODO_LIST Open items T125 row**
     library monorepo, over-modularized) so future doctrine changes have a
     regression net (Medium, M).
 11. ~~Check whether skill fixes belong in CHANGELOG.md (convention is~~ done — yes — skill fixes are recorded as dated `### Fixed` entries; this fix is the CHANGELOG entry `### Fixed (2026-11-15 — go-modularize: gate 2 pays in two currencies; single-app monorepos unblocked)`
     ~~completed-TODO logging; if yes, add the fix row) (Low, XS).~~
-12. Watch the first production run of the fixed doctrine in a real CV session
+12. Watch the first production run of the fixed doctrine in a real CV session **→ routed to TODO_LIST Open items T126 row**
     and verify policy payoff is applied with its evidence bar, not as a
     split-license (ongoing).
 
