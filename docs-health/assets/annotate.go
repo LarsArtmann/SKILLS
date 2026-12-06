@@ -245,6 +245,7 @@ var (
 	reNumItem          = regexp.MustCompile(`^(\s*)(?:[-*]\s*)?([A-Za-z]{0,3}\d{1,3}(?:-\d{1,3})?[a-z]?|[A-Za-z]+#\d+|\d+(?:-\d{1,3})?)\.(?:\s+|[A-Za-z])`)
 	reTableRowKey      = regexp.MustCompile(`^\|\s*\*{0,2}([A-Za-z]{0,3}\d{1,3}[a-z]?)\*{0,2}\s*\|`)
 	reCheckbox         = regexp.MustCompile(`^(\s*)- \[ \] (.*)$`)
+	reOrderedMarker    = regexp.MustCompile(`^(\s*)(\d+[.)]\s+)(.*)$`)
 	reTableSepCell     = regexp.MustCompile(`^:?-+:?$`)
 	reDoubledSpanCheck = regexp.MustCompile("``[^`]+``")
 	reIndentRest       = regexp.MustCompile(`^(\s*)(.*)$`)
@@ -804,7 +805,12 @@ func cmdStatusItems(argv []string) error {
 	for key, idx := range hits {
 		stripped := strings.TrimRight(lines[idx], "\n")
 		verdict := specs.verdicts[key]
-		new := "~~" + stripped + "~~ " + verdict
+		body := stripped
+		if m := reOrderedMarker.FindStringSubmatch(stripped); m != nil {
+			stripped = m[1] + m[2]
+			body = m[3]
+		}
+		new := stripped + "~~" + body + "~~ " + verdict
 		lines[idx] = withNewline(strings.TrimRight(new, " \t"), lines[idx])
 	}
 	if err := os.WriteFile(path, []byte(strings.Join(lines, "")), 0o644); err != nil {
