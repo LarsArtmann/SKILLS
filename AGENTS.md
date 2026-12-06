@@ -401,7 +401,7 @@ consequences for agents:
    foreign one-line `buildflow/SKILL.md` lesson from a parallel session.
    Path-scoped edit discipline therefore only holds until the daemon
    wakes; scope control for bundled commits happens at push review, not
-   in the working tree.
+   in the working tree. A mode-only change is swept up too (`7786dd7`).
 3. **The daemon's commits bypass ALL git hooks** (verified 2026-11-22 by
    service-unit source read, T133): the daemon is
    `projects-management-automation` (system service,
