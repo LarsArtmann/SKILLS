@@ -2,7 +2,7 @@
 
 **Created:** 2026-12-06 18:38 CET (session 18:38 to 23:10, report written last) · Crush agent session (glm-5.4) · backlog basis: the owner's paste of the failing `buildflow --fix -s ruff-check-fix` summary (5 findings) and `TODO_LIST.md` row T211
 **Report type:** point-in-time snapshot (goes stale; bring current via docs-health → ANNOTATE). It continues `docs/status/2026-12-06_18-20_*`, whose section g, question 2, asks for the fate of the same file.
-**Pinned commit:** `755d917` — HEAD at report time, holding every edit of this session except this report. This session made no git commit of its own; the edits ride daemon commits `261870d`, `7786dd7`, `b449808`, `38d3cb5`, `cc517e6`, `c5c1904`, `e977edb`, `e10fd68` and `755d917` (AGENTS.md §5.12).
+**Pinned commit:** `755d917`, HEAD at report time, holding every edit of this session except this report. This session made no git commit of its own; the edits ride daemon commits `261870d`, `7786dd7`, `b449808`, `38d3cb5`, `cc517e6`, `c5c1904`, `e977edb`, `e10fd68` and `755d917` (AGENTS.md §5.12).
 
 ## Scope line
 
