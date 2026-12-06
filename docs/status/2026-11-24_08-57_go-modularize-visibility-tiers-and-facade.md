@@ -166,8 +166,8 @@ Nothing destructive, three honest process fumbles:
 5. Fresh-session trigger probe for the new description phrases.
 6. Consider a `rules/visibility.md` split if SKILL.md grows past ~450
    lines with the next addition (progressive-disclosure pressure).
-7. Codify the "report-then-WAIT vs HARVEST-now" precedence note in
-   status-report SKILL.md (from e5).
+7. ~~Codify the "report-then-WAIT vs HARVEST-now" precedence note in~~ done — verified 2026-12-05: status-report/SKILL.md:95-103 carries the note (after the report is written the loop is not closed; a session that continues runs HARVEST now)
+   ~~status-report SKILL.md (from e5).~~
 8. CHANGELOG/README of SKILLS repo: no entry made for the go-modularize
    doctrine addition — decide whether the repo's changelog policy wants
    one (repo convention: no CHANGELOG for content commits? verify).
@@ -181,15 +181,15 @@ Nothing destructive, three honest process fumbles:
     lines currently at package root).
 11. Package-size law in CI (BuildFlow `file-size-check` analog for
     packages; ceiling ~2–3k lines) — the anti-FM#14 interior gate.
-12. Freeze-the-internal-shape oracle (test pinning internal package
+12. Freeze-the-internal-shape oracle (test pinning internal package **→ routed to TODO_LIST Open items T220 row (repo: profileagent)**
     list) so internal restructuring is a visible decision.
-13. Push the CV cutover (M17) — the architecture's one open consumer-side
+13. Push the CV cutover (M17) — the architecture's one open consumer-side **→ routed to profileagent TODO_LIST.md P0 row (Coordinated CV-side cutover session); the handoff row here is T220**
     risk; every week waiting adds unverified facade assumptions.
-14. Post-cutover: fold `accounts/` + `signupassist/` behind the facade as
+14. Post-cutover: fold `accounts/` + `signupassist/` behind the facade as **→ routed to TODO_LIST Open items T220 row (repo: profileagent)**
     internal adapters; shrink public surface to the root package only.
-15. Delete `internal/legacyledger` once the one-shot import ships (death
+15. Delete `internal/legacyledger` once the one-shot import ships (death **→ routed to TODO_LIST Open items T220 row (repo: profileagent)**
     date already documented).
-16. God-facade watch: track facade symbol count (62 today); review
+16. God-facade watch: track facade symbol count (62 today); review **→ routed to TODO_LIST Open items T220 row (repo: profileagent)**
     grouping by BC in api.go if it passes ~100.
 17. Root-package split-brain guard: assert api.go aliases stay
     type-identical (compile-time identity assertions, tombstone-module
@@ -202,7 +202,7 @@ Nothing destructive, three honest process fumbles:
 19. Port the "import wall ≠ accountability wall" ruling into
     profileagent's AGENTS.md architecture section once the owner ratifies
     the interior-gates package (items 11–12).
-20. Consider a small ADR in profileagent for the facade + interior-gates
+20. Consider a small ADR in profileagent for the facade + interior-gates **→ routed to TODO_LIST Open items T220 row (repo: profileagent)**
     pairing (extends ADR-0001's custody seam with the visibility seam).
 21. Re-check `go-modularize-workspace/` sibling skill (seen in repo
     listing, never opened this session) for the same visibility gap.
