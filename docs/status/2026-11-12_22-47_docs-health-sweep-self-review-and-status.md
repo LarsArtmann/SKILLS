@@ -142,7 +142,7 @@ duplicate the TODO_LIST, which docs-health forbids.
    lines in closed-history archives) — or accept the pin as a permanent
    documented non-fix per docs-health's own pre-canon doctrine? This is a
    spend/effort call, not a discoverable fact.
-3. **Parallel-session report etiquette:** I edited the gmail session's
+3. **Parallel-session report etiquette:** I edited the gmail session's **→ routed to TODO_LIST Open items T226 row**
    same-day report (a `fresh:skip` marker) assuming it was finished. Rule
    going forward: hands-off on same-day reports from other sessions until
    N days pass, or markers-allowed-if-gates-require-it (as happened here —
