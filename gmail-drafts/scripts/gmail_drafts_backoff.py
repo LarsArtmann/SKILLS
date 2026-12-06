@@ -12,6 +12,7 @@ import datetime
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from email import policy
@@ -114,11 +115,16 @@ def api(path, token, data=None):
     raise RuntimeError("unreachable")
 
 
+def read_json(path):
+    with open(path) as handle:
+        return json.load(handle)
+
+
 def refresh():
     tok_path = os.path.join(DATA_DIR, "token-work.json")
     cred_path = os.path.join(DATA_DIR, "credentials-work.json")
-    tok = json.load(open(tok_path))
-    cred = json.load(open(cred_path))
+    tok = read_json(tok_path)
+    cred = read_json(cred_path)
     inst = cred.get("installed") or cred.get("web") or cred
     data = urllib.parse.urlencode(
         {
@@ -147,11 +153,13 @@ def refresh():
 
 
 def main():
-    tok = json.load(open(os.path.join(DATA_DIR, "token-work.json")))
+    tok = read_json(os.path.join(DATA_DIR, "token-work.json"))
     try:
         token = tok["access_token"]
         profile = api("profile", token)
-    except Exception:
+    except (KeyError, urllib.error.HTTPError) as err:
+        if isinstance(err, urllib.error.HTTPError) and err.code != 401:
+            raise
         token = refresh()
         profile = api("profile", token)
     account = profile.get("emailAddress")
