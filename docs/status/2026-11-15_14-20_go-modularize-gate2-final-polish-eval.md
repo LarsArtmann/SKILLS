@@ -162,25 +162,25 @@ g1–g3 remain open.
 
 ## f) NEXT (up to 50; honest count: 5 — the rest are already T-rows)
 
-1. T122–T126 in TODO_LIST (CV re-adjudication, CV breadcrumb, CV metric
+1. T122–T126 in TODO_LIST (CV re-adjudication, CV breadcrumb, CV metric **→ routed to TODO_LIST Open items T122-T126 rows**
    record, eval corpus, production-run watch) — all owner-gated or
    scheduled; nothing new to add.
-2. Consider a `run-eval.sh` helper for the old-vs-new probe dance
-   (archive old skill → spawn same-turn probes → persist outputs) —
-   repeated by hand twice now (go-release, go-modularize).
+2. ~~Consider a `run-eval.sh` helper for the old-vs-new probe dance~~ done — verified 2026-12-06: scripts/run-eval.sh exists; --old-skill REF git-archives the old skill and pairs same-turn arms into runs/<ts>/{new,old}/ with meta.json persisted; landed e7f3882 2026-11-22 (T127/T128)
+   ~~(archive old skill → spawn same-turn probes → persist outputs) —~~
+   ~~repeated by hand twice now (go-release, go-modularize).~~
 3. T74-analog: render `go-modularize-workspace/iteration-1` through
    skill-creator's `generate_review.py --static` if a human review pass
    is ever wanted (headless this session; not blocking).
-4. **Sixth read-discipline strike prevention**: the authoring-guide's
+4. **Sixth read-discipline strike prevention**: the authoring-guide's **→ routed to TODO_LIST Open items T111 row**
    "read-your-own-authoring-guide" item could gain one line — "bash
    head/cat/rg is NOT a View; the edit tool tracks View reads only"
    (candidate for T111's cluster).
-5. Upstream observation (not filed): corruption rounds 2 and 4 lack a
-   clean explanation (round 2: a fix run seconds after a dprint.json
-   edit — suspected result-cache/config race, BuildFlow#47 made dprint
-   config cache-key material; round 4: no formatter ran in the window at
-   all). Until explained, `git status` after every buildflow run, and
-   twice after ones that follow a config edit.
+5. ~~Upstream observation (not filed): corruption rounds 2 and 4 lack a~~ done — verified 2026-12-06: premise gone, AGENTS.md section 5.11 records the root cause (BuildFlow staged a config-less copy per format_roundtrip.go, seen 4x on 2026-11-15) and the fix (upstream 478945b stages the config; clone rehearsal changed 0 files; dprint-format skip lifted 2026-12-05, CHANGELOG purge line 190)
+   ~~clean explanation (round 2: a fix run seconds after a dprint.json~~
+   ~~edit — suspected result-cache/config race, BuildFlow#47 made dprint~~
+   ~~config cache-key material; round 4: no formatter ran in the window at~~
+   ~~all). Until explained, `git status` after every buildflow run, and~~
+   ~~twice after ones that follow a config edit.~~
 
 ## g) QUESTIONS ONLY THE OWNER CAN ANSWER
 
