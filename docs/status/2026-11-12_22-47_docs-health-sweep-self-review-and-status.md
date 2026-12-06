@@ -108,7 +108,7 @@
    skill defect from the offer-page self-review).
 8. T94 — convert how-to-write-skills.md → `how-to-write-skills/` (do T88's
    TOC first; collision-safe name now enforced in the row).
-9. Push decision — master is ~26 commits ahead of origin (see g)1).
+9. Push decision — master is ~26 commits ahead of origin (see g)1). **→ routed to TODO_LIST Open items T219 row**
 10. Gmail session follow-ups: its CHANGELOG entry + T99 buildflow-coverage
     check (that session's or the next one's work).
 11. docs-health SKILL.md: ledger-marker exact-string rule (e).

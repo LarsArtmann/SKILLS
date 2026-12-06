@@ -272,7 +272,7 @@ location question). Step 6 did not apply (no new skill).
 32. T150 — fork sync policy (upstream diff or freeze).
 33. T151 — third-party original stays removed.
 34. T125 — the R16 battery half.
-35. Push consent for the three repos with local commits (see §g2).
+35. Push consent for the three repos with local commits (see §g2). **→ routed to TODO_LIST Open items T219 row**
 
 **ROADMAP fuel (not rows)**
 
