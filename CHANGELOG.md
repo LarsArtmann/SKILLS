@@ -15,6 +15,22 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ### Changed
 
+_2026-12-06: ruff findings fixed in the gmail-drafts backoff one-off._
+- **`ruff-check-fix` is green again (T211, findings half).** The step's
+  repair run (`ruff check --fix`) exited 1 on 5 findings in
+  `gmail-drafts/scripts/gmail_drafts_backoff.py`; all 5 are fixed. The
+  file is now executable (git mode 100755, like its two sibling
+  scripts), the three `json.load(open(...))` reads go through one
+  `read_json` helper with a context manager, and the blind
+  `except Exception` is narrowed to a missing access token or an HTTP
+  401, so a 403, a network error or an exhausted 429 no longer refreshes
+  the token and rewrites the token file. Evidence: an offline harness
+  (8 cases, fake `urlopen`, run against the old and the new script) and
+  `buildflow --fix -s ruff-check-fix` exit 0. `gmail-drafts/SKILL.md`
+  (429 and 5xx rows) no longer names the one-off as the general
+  Retry-After backoff tool. The file's fate, delete or generalise, stays
+  the owner's call (T211).
+
 _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, living-doc sync._
 
 - **Kit drift is a structural failure (T197).** `scripts/sync-html-kit.sh`
