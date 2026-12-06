@@ -30,6 +30,13 @@ _2026-12-06: ruff findings fixed in the gmail-drafts backoff one-off._
   (429 and 5xx rows) no longer names the one-off as the general
   Retry-After backoff tool. The file's fate, delete or generalise, stays
   the owner's call (T211).
+- **buildflow skill: the triage row "Step failed in summary" no longer
+  sends the reader to a detect-only run.** A step whose `repair` phase
+  fails reproduces only with `--fix` added; the hint the summary prints
+  (`buildflow -s <tool> --format finding`) runs detect only and exits 0
+  with the findings as file-less warnings (live on `ruff-check-fix`,
+  binary 478945b). The verification table carries the dated evidence.
+  `AGENTS.md` §5.12 notes that the daemon sweeps a mode-only change.
 
 _2026-12-04/05 — TODO sweep, evening segment: gates, contradiction fixes, living-doc sync._
 
