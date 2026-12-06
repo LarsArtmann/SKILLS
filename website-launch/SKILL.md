@@ -533,8 +533,8 @@ The video shares ONE sales narrative with the README and the landing hero
 (written once in Phase 2): its hook speaks the README "Why?" pain in
 outcome language, its value claim is the one-paragraph summary compressed
 to one sentence, and its final beat is the install command. A feature tour
-that never states the value is the known failure mode — it demonstrates
-but does not sell.
+that never states the value demonstrates but does not sell (the known
+failure mode); the sales-page rules for a paid offer live in `offer-page`.
 
 Load the [demo video reference](./references/demo-video.md) for the full
 pipeline — script-before-pixels beat structure, routing through the
