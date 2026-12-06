@@ -7,14 +7,14 @@
 
 ## TL;DR
 
-| Bucket                              | Count |
-| ----------------------------------- | ----- |
-| Fully done (verified)               | 7     |
-| Partially done                      | 4     |
-| Not started                         | 6     |
-| Totally fucked up (radical honesty) | 2     |
-| Improvements to make                | 6     |
-| Ranked next tasks                   | 30    |
+| Bucket                              | Count                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| Fully done (verified)               | 7 **RESOLVED 2026-12-06 — each item of that section carries its verdict**  |
+| Partially done                      | 4 **RESOLVED 2026-12-06 — each item of that section carries its verdict**  |
+| Not started                         | 6 **RESOLVED 2026-12-06 — each item of that section carries its verdict**  |
+| Totally fucked up (radical honesty) | 2 **RESOLVED 2026-12-06 — each item of that section carries its verdict**  |
+| Improvements to make                | 6 **RESOLVED 2026-12-06 — each item of that section carries its verdict**  |
+| Ranked next tasks                   | 30 **RESOLVED 2026-12-06 — each item of that section carries its verdict** |
 
 **Net state:** the user's ask is delivered in the only two durable forms the
 repo's doctrine permits: the third-party `frontend-design` skill was refreshed

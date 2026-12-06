@@ -48,13 +48,13 @@
 
 ## TL;DR
 
-| Question                                    | Answer                                                                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Did the skill survive contact with reality? | Yes — discovery PASS, natural trigger PASS, eval 13/13 vs 12/13, clean MWG routing          |
-| Did anything break?                         | Nothing at HEAD; four honest failures caught and either fixed or documented (section d)     |
-| Biggest save                                | verify-before-filing gate **rejected the upstream issue** the 20:39 report had scheduled    |
-| Biggest miss                                | A wrong mechanism claim sat in AGENTS.md §5.10 as a "lesson" for ~2 hours before correction |
-| Repo state at write time                    | Gates green, tree carries 3 foreign hunks (noted above), 2 authored commits this session    |
+| Question                                    | Answer                                                                                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Did the skill survive contact with reality? | Yes — discovery PASS, natural trigger PASS, eval 13/13 vs 12/13, clean MWG routing **RESOLVED 2026-12-06 — answered at write time**          |
+| Did anything break?                         | Nothing at HEAD; four honest failures caught and either fixed or documented (section d) **RESOLVED 2026-12-06 — answered at write time**     |
+| Biggest save                                | verify-before-filing gate **rejected the upstream issue** the 20:39 report had scheduled **RESOLVED 2026-12-06 — answered at write time**    |
+| Biggest miss                                | A wrong mechanism claim sat in AGENTS.md §5.10 as a "lesson" for ~2 hours before correction **RESOLVED 2026-12-06 — answered at write time** |
+| Repo state at write time                    | Gates green, tree carries 3 foreign hunks (noted above), 2 authored commits this session **RESOLVED 2026-12-06 — answered at write time**    |
 
 ---
 
