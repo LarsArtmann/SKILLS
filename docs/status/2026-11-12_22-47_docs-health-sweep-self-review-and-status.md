@@ -94,14 +94,14 @@
 
 1. ~~Pareto-triage the 49 new rows (T71–T121) against the pre-existing open~~ done — verified 2026-12-06: docs/status/2026-11-23_02-36 records the TODO sweep triaging all 65 open rows into 7 planned batches (30 closed same session); the harvested rows T71-T108 were purged verified-done 2026-12-05 (CHANGELOG.md:88-90)
    ~~set (T30, T33, T57–T70) — pareto-planning skill.~~
-2. Wire `docs-gates run .` into `.buildflow.yml` (or a pre-commit leg) so
-   the battery is enforced, not just documented.
+2. ~~Wire `docs-gates run .` into `.buildflow.yml` (or a pre-commit leg) so~~ done — verified 2026-12-06: buildflow 478945b runs a docs-gates step by default (plain run on 2026-12-06 reports the docs-gates findings), so no .buildflow.yml entry is needed
+   ~~the battery is enforced, not just documented.~~
 3. ~~Add the battery to SESSION-START.md item 5 alongside check-skills.sh.~~ done — verified 2026-12-06: SESSION-START.md item 5 (lines 37-38) runs the docs-gates battery with the exit code quoted, alongside check-skills.sh; AGENTS.md 5.13 adopts the battery repo-side
-4. Ratchet-drain campaign 1: the 23 G/uniform cell-boundary strikes in
+4. Ratchet-drain campaign 1: the 23 G/uniform cell-boundary strikes in **→ routed to TODO_LIST Open items T221 row**
    `docs/planning/archived/2026-08-02_*` (mechanical per-cell rewrap).
-5. Ratchet-drain campaign 2: the 20 C/path verdicts citing other repos'
+5. Ratchet-drain campaign 2: the 20 C/path verdicts citing other repos' **→ routed to TODO_LIST Open items T221 row**
    paths (amend with repo context, like the one B/hash fix).
-6. Ratchet-drain campaign 3 (biggest, optional): the 320 pre-canon
+6. Ratchet-drain campaign 3 (biggest, optional): the 320 pre-canon **→ routed to TODO_LIST Open items T221 row**
    A/evidence lines in May–July archives — or formally declare them
    permanent deliberate non-fix and shrink the pin only by campaigns 1–2.
 7. ~~T72 — textstat path fix in voice-and-gates.md (highest-impact unblocked~~ done — verified 2026-12-06: offer-page/references/voice-and-gates.md:46 marks textstat NOT installed with hand-count/Hemingway primary; T72 struck in the 2026-12-05 purge (CHANGELOG.md:106)
@@ -117,10 +117,10 @@
     ~~- count-from-artifacts rule (merge with T83's provider lesson).~~
 14. ~~F/spacing tail: the github-voice draft line 21 (1-line reword; the~~ **NOT-DO — AGENTS.md 5.13 (updated 2026-11-22) records F/spacing lines in point-in-time artifacts must not be rewritten and the ratchet drains only via a dedicated corpus campaign; the github-voice draft (2026-11-06, untouched since) is a point-in-time artifact.**
     ~~stack-selection eval artifact stays untouched by design).~~
-15. TODO_LIST header: note the 2026-11-12 corpus harvest in the
-    "Historical waves" line.
-16. ROADMAP §8: replace report-relative anchors ("Open Questions g2")
-    with title-based anchors now that several reports share g-numbering.
+15. ~~TODO_LIST header: note the 2026-11-12 corpus harvest in the~~ done — verified 2026-12-06: the TODO_LIST.md header names the 2026-11-10 corpus harvest T71 to T121 and its remaining backlog rows
+    ~~"Historical waves" line.~~
+16. ~~ROADMAP §8: replace report-relative anchors ("Open Questions g2")~~ done — verified 2026-12-06: ROADMAP.md cites the 2026-11-10_01-01 offer-page entries by name instead of the report-relative g2 anchor
+    ~~with title-based anchors now that several reports share g-numbering.~~
 17. Calendar watch: the two 2026-11-03 reports cross the 21-day cadence **→ routed to TODO_LIST Open items T157 row**
     threshold on 2026-11-24 — annotate/archive them in a session before that.
 18. T87 — plan the first real offer-page build (the only 🆕→🟢 path for the **→ routed to TODO_LIST Open items T87 row**
