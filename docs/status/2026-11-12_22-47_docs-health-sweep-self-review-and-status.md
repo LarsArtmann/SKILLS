@@ -115,15 +115,15 @@
 12. ~~docs-health SKILL.md: status-items specfile form (e).~~ done — verified 2026-12-06: docs-health/SKILL.md:305 pins the keyed TSV specfile grammar for status-items/emit-keys/prose-items (2026-11-20 pass); SKILL.md:289 documents specs generated via emit-keys
 13. ~~crush-config `references/lessons.md`: the ≤4-concurrent-subagent ceiling~~ done — verified 2026-12-06: crush-config references/lessons.md:1832 caps concurrent subagents (three held fleet-wide, stricter than the measured 4) and :2173 lands the T83 provider lesson cross-referenced to it
     ~~- count-from-artifacts rule (merge with T83's provider lesson).~~
-14. F/spacing tail: the github-voice draft line 21 (1-line reword; the
-    stack-selection eval artifact stays untouched by design).
+14. ~~F/spacing tail: the github-voice draft line 21 (1-line reword; the~~ **NOT-DO — AGENTS.md 5.13 (updated 2026-11-22) records F/spacing lines in point-in-time artifacts must not be rewritten and the ratchet drains only via a dedicated corpus campaign; the github-voice draft (2026-11-06, untouched since) is a point-in-time artifact.**
+    ~~stack-selection eval artifact stays untouched by design).~~
 15. TODO_LIST header: note the 2026-11-12 corpus harvest in the
     "Historical waves" line.
 16. ROADMAP §8: replace report-relative anchors ("Open Questions g2")
     with title-based anchors now that several reports share g-numbering.
-17. Calendar watch: the two 2026-11-03 reports cross the 21-day cadence
+17. Calendar watch: the two 2026-11-03 reports cross the 21-day cadence **→ routed to TODO_LIST Open items T157 row**
     threshold on 2026-11-24 — annotate/archive them in a session before that.
-18. T87 — plan the first real offer-page build (the only 🆕→🟢 path for the
+18. T87 — plan the first real offer-page build (the only 🆕→🟢 path for the **→ routed to TODO_LIST Open items T87 row**
     newest skill; answers the aging rule with work, not probes).
 
 The remaining next-work IS the harvested backlog itself (T71–T121) — rowed,
