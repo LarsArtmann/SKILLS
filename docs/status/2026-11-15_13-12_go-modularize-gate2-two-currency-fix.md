@@ -102,9 +102,9 @@ with a bureaucracy.)
 
 ## f) NEXT
 
-1. Re-run a CV-shaped extraction ask under the fixed skill and record the
-   verdict flip (or its honest absence) as the eval evidence.
-2. Answer g1 before any CV re-adjudication touches owner-gated stages.
+1. ~~Re-run a CV-shaped extraction ask under the fixed skill and record the~~ done — verified 2026-12-06: go-modularize/evals/evals.json carries evals 4-5; outputs persisted at go-modularize-workspace/iteration-1/eval-4-policy-payoff-carve; FEATURES.md:71 and CHANGELOG.md:464 record the CV-shape verdict flip 2/4 to 4/4 (2026-11-15)
+   ~~verdict flip (or its honest absence) as the eval evidence.~~
+2. Answer g1 before any CV re-adjudication touches owner-gated stages. **→ routed to TODO_LIST Open items T122 row**
 
 ## g) QUESTIONS ONLY THE OWNER CAN ANSWER
 

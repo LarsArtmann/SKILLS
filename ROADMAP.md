@@ -36,6 +36,14 @@ Raw ideas:
   guide's own rule says an unmeasured rewrite is "reasoned, not measured"
 - Fixture-test the `--signal` advisory and the check-15 gate (negative
   fixture: quoting a filler phrase inside a fence must NOT fail)
+- **Design-memory convention** (`2026-11-03_20-39` §f28): a tiny shared
+  design-notes file recording what was tried (the `frontend-design` hint);
+  revisit once `design-to-code` has real runs
+- **Tailwind docs-snapshot skill** (`2026-11-03_21-35` §f30): a Lombiq-style
+  local snapshot of the Tailwind docs with a staleness gate for the verified
+  claims in `design-to-code/references/tailwind-v4-gotchas.md`; only if the
+  static claims prove insufficient, and behind the claim-freshness answer
+  (T222)
 
 ### 2. Automated quality gates beyond structural checks
 
@@ -89,6 +97,11 @@ Raw ideas:
   vocabulary
 - Detect orphaned cross-references: skill A links to skill B, but B doesn't
   acknowledge the relationship
+- **Third-party refresh order as doctrine** (`2026-11-03_20-39` §f29):
+  generalize the refresh, companion and upstream order (the frontend-design
+  refresh plus the design-to-code companion) into `how-to-write-skills` only
+  if a second third-party skill needs the full treatment; the companion leg
+  is already the "Install, don't wrap" layering rule
 
 ### 5. how-to-golang snippet discipline
 

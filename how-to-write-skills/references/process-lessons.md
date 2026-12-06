@@ -70,6 +70,12 @@
   "verified: how/date" or gets hedged.** Unverified CLI/limit/flag claims
   were written into a reference while `verify-external-claims` was loaded
   (2026-08-21) and had to be softened later.
+- **A lesson that explains why a tool fails cites the source it read.**
+  Name the file path or URL behind the mechanism, or label the sentence
+  "behavioral observation, mechanism unconfirmed": the 2026-11-03
+  false-green diagnosis ("the lockfile carries only a content hash, no
+  ref") stood for three weeks before the skills-CLI source overturned it
+  (2026-12-03 22-21 report, appendix B; `docs/skill-forks.md`).
 - **When a reference documents external tools whose behavior was checked,
   put a verification-status table in the reference** (claim / status /
   source, dated). See `how-to-golang/references/performance-tuning.md` and
