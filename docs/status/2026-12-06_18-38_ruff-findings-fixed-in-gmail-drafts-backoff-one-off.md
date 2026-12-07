@@ -1,8 +1,8 @@
 # Status: ruff-check-fix is green again; the 5 findings in the gmail-drafts backoff one-off are fixed, its SKILL.md pointer tells the truth, and T211 waits on the owner
 
-**Created:** 2026-12-06 18:38 CET (session 18:38 to 23:40, report written last, closing lines added after the closing runs) · Crush agent session (glm-5.4) · backlog basis: the owner's paste of the failing `buildflow --fix -s ruff-check-fix` summary (5 findings) and `TODO_LIST.md` row T211
+**Created:** 2026-12-06 18:38 CET (session 18:38 to 23:40, report written last, closing lines added after the closing runs; one wording fix in d8 at 2026-12-07 01:42 after a resume) · Crush agent session (glm-5.4) · backlog basis: the owner's paste of the failing `buildflow --fix -s ruff-check-fix` summary (5 findings) and `TODO_LIST.md` row T211
 **Report type:** point-in-time snapshot (goes stale; bring current via docs-health → ANNOTATE). It continues `docs/status/2026-12-06_18-20_*`, whose section g, question 2, asks for the fate of the same file.
-**Pinned commit:** `71eb70f`, HEAD at 23:25, holding every edit of this session including the first cut of this report. The closing lines of the report are edited in after the closing runs and ride the next daemon bundle. This session made no git commit of its own; its edits ride eleven daemon bundles, `261870d` to `71eb70f` (AGENTS.md §5.12).
+**Pinned commit:** `ca298b1`, HEAD at 01:35 on 2026-12-07, holding every edit of this session including the closing lines of this report; the last wording fixes in this report (d8, header, footer) wait for the next daemon bundle. This session made no git commit of its own; its edits ride twelve daemon bundles, `261870d` to `ca298b1` (AGENTS.md §5.12).
 
 ## Scope line
 
@@ -69,7 +69,7 @@ The step the owner pasted failed because its repair run, `ruff check --fix`, exi
 1. T211's decision: the owner's word.
 2. T235 (repo: BuildFlow): structured ruff findings. Not filed upstream; the row says to search open and closed issues first, and this session's title-and-body search for "ruff" found none.
 3. T236: the `art-dupl` count. BuildFlow issue 128 (open) says the `art-dupl` step has no baseline option; it was read in a listing, not in full.
-4. T212, the commit ruling. This session again committed nothing by hand; eleven daemon bundles carry its work.
+4. T212, the commit ruling. This session again committed nothing by hand; twelve daemon bundles carry its work.
 
 ## d) TOTALLY FUCKED UP
 
@@ -80,7 +80,7 @@ The step the owner pasted failed because its repair run, `ruff check --fix`, exi
 5. **`set -e` swallowed the audit comparison** after the second TODO batch: `docs-gates freshness . --audit-all` exits 1 on the pre-existing findings and aborted the chain before its own echo. Re-run without `set -e`.
 6. **One table row sat 24 padding spaces short** (SKILL.md row 5xx) until `dprint check` caught it; `dprint fmt` re-padded it.
 7. **My own AGENTS.md edit made T232's byte figures stale** (36 bytes under the budget became 132, then 84 after the §5.12 sentence). Caught while drafting this report; the row now carries a dated measurement.
-8. **The pre-fix copy under `/tmp` vanished mid-session** (not investigated; other sessions write there too). Recovered from git and sha-checked, then moved out of `/tmp` with the harness.
+8. **Scratch files of this session vanished from `/tmp` mid-session** (the pre-fix copy and three logs; not investigated, other sessions write there too). The copy was recovered from git and sha-checked, then moved out of `/tmp` with the harness; the logs were not needed again.
 
 ## Self-review (brutal-self-review questions)
 
@@ -117,8 +117,8 @@ Every row is routed to a living row of `TODO_LIST.md`; T235 and T236 were create
 ## g) Questions only the owner can answer
 
 1. **The backoff one-off (T211):** delete it from HEAD only, rewrite the history of the public repository too, or generalise it? Recommendation: delete from HEAD and leave the history alone. Nothing in the repo depends on the file any more, the lint debt that kept it visible is paid, and a history rewrite is irreversible for every clone. If a script must one day wait out a 429 by itself, that loop belongs in `gmail_drafts.sh`, the tested path, not in a second implementation. Generalising the Python file was considered and set aside: it would duplicate `gmail_drafts.sh` in a language the repo left on 2026-10-11.
-2. **Commit ruling (T212), still open:** this session committed nothing by hand and rode eleven daemon bundles, so its work again sits in unnamed commits.
+2. **Commit ruling (T212), still open:** this session committed nothing by hand and rode twelve daemon bundles, so its work again sits in unnamed commits.
 
 ---
 
-_Point-in-time snapshot written 2026-12-06 23:10, closing runs and lines added by 23:40. The agent now WAITS for instructions. Harvest ledger: the (f) rows above route to rows T211, T235 and T236 of `TODO_LIST.md`; T211 was rewritten and T235 and T236 were created for this report, each batch with a SAFE freshness pre-flight and a byte-exact landing check; no row of this report is unrouted._
+_Point-in-time snapshot written 2026-12-06 23:10, closing runs and lines added by 23:40, item d8 reworded 2026-12-07 01:42. The agent now WAITS for instructions. Harvest ledger: the (f) rows above route to rows T211, T235 and T236 of `TODO_LIST.md`; T211 was rewritten and T235 and T236 were created for this report, each batch with a SAFE freshness pre-flight and a byte-exact landing check; no row of this report is unrouted._
