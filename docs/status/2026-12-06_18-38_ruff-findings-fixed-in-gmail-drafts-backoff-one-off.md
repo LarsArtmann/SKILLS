@@ -1,8 +1,8 @@
 # Status: ruff-check-fix is green again; the 5 findings in the gmail-drafts backoff one-off are fixed, its SKILL.md pointer tells the truth, and T211 waits on the owner
 
-**Created:** 2026-12-06 18:38 CET (session 18:38 to 23:10, report written last) · Crush agent session (glm-5.4) · backlog basis: the owner's paste of the failing `buildflow --fix -s ruff-check-fix` summary (5 findings) and `TODO_LIST.md` row T211
+**Created:** 2026-12-06 18:38 CET (session 18:38 to 23:40, report written last, closing lines added after the closing runs) · Crush agent session (glm-5.4) · backlog basis: the owner's paste of the failing `buildflow --fix -s ruff-check-fix` summary (5 findings) and `TODO_LIST.md` row T211
 **Report type:** point-in-time snapshot (goes stale; bring current via docs-health → ANNOTATE). It continues `docs/status/2026-12-06_18-20_*`, whose section g, question 2, asks for the fate of the same file.
-**Pinned commit:** `755d917`, HEAD at report time, holding every edit of this session except this report. This session made no git commit of its own; the edits ride daemon commits `261870d`, `7786dd7`, `b449808`, `38d3cb5`, `cc517e6`, `c5c1904`, `e977edb`, `e10fd68` and `755d917` (AGENTS.md §5.12).
+**Pinned commit:** `71eb70f`, HEAD at 23:25, holding every edit of this session including the first cut of this report. The closing lines of the report are edited in after the closing runs and ride the next daemon bundle. This session made no git commit of its own; its edits ride eleven daemon bundles, `261870d` to `71eb70f` (AGENTS.md §5.12).
 
 ## Scope line
 
@@ -12,12 +12,14 @@
 - The same command after the edit → exit 0, `ruff> All checks passed!`. `ruff check gmail-drafts/scripts/gmail_drafts_backoff.py` → "All checks passed!" (ruff 0.17.3; the repo has no ruff config, so the tool's default rules apply).
 - An offline harness (8 cases, fake `urlopen`, temp `DATA_DIR`, no network) run against the old and the new script: the new script gives its expected result in 8 of 8 cases, the old one differs in 3 (table in a2).
 - `git ls-files -s gmail-drafts/scripts/gmail_drafts_backoff.py` → mode `100755`, was `100644`.
-- Plain `buildflow` (binary 478945b, cache bypassed) on a fresh clone of `cc517e6` → exit 69 from 6 error findings: `file-size-check` (4, pinned in AGENTS.md §5.11) and `docs-gates` (2: `audit-all`, `cadence`); 222 steps succeeded, 0 failed; `ruff-check-fix`, `ruff-check` and `ruff-format` pass; the clone's tree is unchanged after the run. The clone predates the later doc edits; the closing run is in the footer.
+- Plain `buildflow` (binary 478945b, cache bypassed) on a fresh clone of `cc517e6` → exit 69 from 6 error findings: `file-size-check` (4, pinned in AGENTS.md §5.11) and `docs-gates` (2: `audit-all`, `cadence`); 222 steps succeeded, 0 failed; `ruff-check-fix`, `ruff-check` and `ruff-format` pass; the clone's tree is unchanged after the run. That clone predates the later doc edits; the closing run is the next bullet but one.
 - `scripts/check-skills.sh` → 0 (one WARN: website-launch 860 lines, allowlisted); `--selftest` → 0 (9 of 9); `--signal` → 0 (gmail-drafts: filler 0, jargon 0); `scripts/check-agents-md.sh` → 0 (2 advisories); `scripts/check-skill-links.sh` → 0; `dprint check` on every edited file → 0.
 - `docs-gates run .` at 18:56, before any living-doc edit → exit 1: 8 PASS, 2 FAIL (`audit-all` 20 open items; `cadence` 26 unarchived reports, oldest 20 days); `routing` 0 unrouted. Both red legs predate this session.
 - `docs-gates freshness . --pre-flight` three times → SAFE (17, 3 and 7 candidate lines); `--land-parity` three times → OK; `--audit-all` before and after every batch → 20 unharvested items, identical list.
 - `wc -c AGENTS.md` → 51,964 at 18:40, 51,916 at 23:00 (budget 52,000).
 - `gh issue list -R LarsArtmann/BuildFlow --state all --search 'ruff in:title,body'` → no issue.
+- Closing runs, 23:10 to 23:24, after the last edit: `scripts/check-skills.sh` → 0 (the same single WARN); `--selftest` → 0 (9 of 9); plain `buildflow` (binary 478945b, cache bypassed) on a fresh clone of `ab30f6e` with this report → exit 69 from the same 6 pinned error findings, 222 steps succeeded, 0 failed, `ruff-check-fix` passes, the clone's tree unchanged; `docs-gates run .` → exit 1: 8 PASS, 2 FAIL (`audit-all` 20 open items; `cadence` 27 unarchived reports), `freshness` PASS with 0 unharvested open section f items in this report, `routing` 27 reports scanned, 0 unrouted.
+- The harness re-run at 23:32 against the committed file and a pre-fix copy taken from git (`git show 261870d^:...`, sha256 `9071c5f1...`, equal to the copy measured at 18:50) → 8 of 8, exit 0.
 
 **NOT verified here:**
 
@@ -37,7 +39,7 @@ The step the owner pasted failed because its repair run, `ruff check --fix`, exi
    - SIM115, three times: the `json.load(open(...))` reads (twice in `refresh()`, once in `main()`) go through one helper, `read_json(path)` at line 118, which opens the file in a context manager.
    - BLE001: `except Exception` became `except (KeyError, urllib.error.HTTPError)` at line 160, and an HTTP error other than 401 is re-raised at line 161. `import urllib.error` (line 15) is now explicit.
    - Untouched: the docstring, the hardcoded draft, the `api()` loop, the token write at line 151.
-2. **The behavior change is deliberate and measured.** Same 8 cases, old script against new (harness output, scratch under `/tmp`, not kept; this table is the evidence that survives):
+2. **The behavior change is deliberate and measured.** Same 8 cases, old script against new (the harness, its output and the pre-fix copy are kept outside the repo at `~/.cache/skills-backoff-harness/`, expendable; this table is the evidence that stays):
 
 | Case                         | Old script                                                                          | New script                                                 |
 | ---------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -67,7 +69,7 @@ The step the owner pasted failed because its repair run, `ruff check --fix`, exi
 1. T211's decision: the owner's word.
 2. T235 (repo: BuildFlow): structured ruff findings. Not filed upstream; the row says to search open and closed issues first, and this session's title-and-body search for "ruff" found none.
 3. T236: the `art-dupl` count. BuildFlow issue 128 (open) says the `art-dupl` step has no baseline option; it was read in a listing, not in full.
-4. T212, the commit ruling. This session again committed nothing by hand; nine daemon commits carry its work.
+4. T212, the commit ruling. This session again committed nothing by hand; eleven daemon bundles carry its work.
 
 ## d) TOTALLY FUCKED UP
 
@@ -78,16 +80,17 @@ The step the owner pasted failed because its repair run, `ruff check --fix`, exi
 5. **`set -e` swallowed the audit comparison** after the second TODO batch: `docs-gates freshness . --audit-all` exits 1 on the pre-existing findings and aborted the chain before its own echo. Re-run without `set -e`.
 6. **One table row sat 24 padding spaces short** (SKILL.md row 5xx) until `dprint check` caught it; `dprint fmt` re-padded it.
 7. **My own AGENTS.md edit made T232's byte figures stale** (36 bytes under the budget became 132, then 84 after the §5.12 sentence). Caught while drafting this report; the row now carries a dated measurement.
+8. **The pre-fix copy under `/tmp` vanished mid-session** (not investigated; other sessions write there too). Recovered from git and sha-checked, then moved out of `/tmp` with the harness.
 
 ## Self-review (brutal-self-review questions)
 
-1. **Forgotten:** the `FEATURES.md` re-check after the second edited `SKILL.md` (buildflow) came late; the gate re-run after the last doc edits is in the footer. The two `bandit` warnings were nearly left as prose and are rowed into T211 instead.
+1. **Forgotten:** the `FEATURES.md` re-check after the second edited `SKILL.md` (buildflow) came late; the gate re-run after the last doc edits is in the scope line (closing runs). The two `bandit` warnings were nearly left as prose and are rowed into T211 instead.
 2. **Stupid that we do anyway:** three pre-flighted living-doc batches in one session, each opened by an edit that surfaced after the previous batch landed; TODO rows that carry counts (T232) that every later edit moves.
 3. **Could have done better:** measure the table's column widths before writing candidate rows (the first scratch run re-padded 56 rows and was redone); read the summary's findings section before quoting the pinned set.
 4. **Can still improve:** T235 and T236; one helper that pre-flights, lands and verifies a living-doc line in one call.
 5. **Lied:** no factual lie found. Two overclaims were caught before they landed: "executable again" (the file never was executable in git) and "no bundled script retries" (the one-off does retry a 429).
-6. **Less stupid:** keep the harness for the next Python change in this repo, or accept that a file slated for deletion gets none.
-7. **Ghost systems:** none created. The harness is disclaimed scratch, not a promised artifact.
+6. **Less stupid:** the harness is kept, outside the repo, for the next Python change here; a file slated for deletion gets no committed test.
+7. **Ghost systems:** none created. The harness lives in an expendable cache dir and is named here, not promised.
 8. **Scope creep:** three items beyond the lint fix, each named so the owner can veto: the SKILL.md pointer (a clause of T211 itself), the buildflow triage row (misleading advice met on the way), T236 (a count growth that AGENTS.md §5.11 itself calls new damage).
 9. **Removed something useful:** the provenance "preserved 2026-11-12 from the Xcellent-reply session" left SKILL.md row 429. Git history and T211 keep it.
 10. **Split brains:** AGENTS.md §5.11 says three red docs-gates legs, the battery shows two (T232); T157's row quotes the 2026-12-05 counts (known, rowed). Neither is mine.
@@ -114,8 +117,8 @@ Every row is routed to a living row of `TODO_LIST.md`; T235 and T236 were create
 ## g) Questions only the owner can answer
 
 1. **The backoff one-off (T211):** delete it from HEAD only, rewrite the history of the public repository too, or generalise it? Recommendation: delete from HEAD and leave the history alone. Nothing in the repo depends on the file any more, the lint debt that kept it visible is paid, and a history rewrite is irreversible for every clone. If a script must one day wait out a 429 by itself, that loop belongs in `gmail_drafts.sh`, the tested path, not in a second implementation. Generalising the Python file was considered and set aside: it would duplicate `gmail_drafts.sh` in a language the repo left on 2026-10-11.
-2. **Commit ruling (T212), still open:** this session committed nothing by hand and rode nine daemon bundles, so its work again sits in unnamed commits.
+2. **Commit ruling (T212), still open:** this session committed nothing by hand and rode eleven daemon bundles, so its work again sits in unnamed commits.
 
 ---
 
-_Point-in-time snapshot written 2026-12-06 23:10. The agent now WAITS for instructions. Harvest ledger: the (f) rows above route to rows T211, T235 and T236 of `TODO_LIST.md`; T211 was rewritten and T235 and T236 were created for this report, each batch with a SAFE freshness pre-flight and a byte-exact landing check; no row of this report is unrouted._
+_Point-in-time snapshot written 2026-12-06 23:10, closing runs and lines added by 23:40. The agent now WAITS for instructions. Harvest ledger: the (f) rows above route to rows T211, T235 and T236 of `TODO_LIST.md`; T211 was rewritten and T235 and T236 were created for this report, each batch with a SAFE freshness pre-flight and a byte-exact landing check; no row of this report is unrouted._
