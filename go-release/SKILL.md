@@ -323,6 +323,15 @@ git tag --points-at HEAD
 git show "v${VERSION}:go.mod" | head -5
 ```
 
+If go.mod carries a `toolchain` directive that is part of the release story
+(e.g. a security pin), assert it in the TAGGED tree, not the working tree:
+`git show "v${VERSION}:go.mod" | grep '^toolchain'`. Minor-form
+`go get go@<minor>` silently REMOVES `toolchain` directives — go-sqlitestore's
+v0.1.2 near-miss (2026-11-22) caught the strip pre-push only because the
+tagged tree was checked; the same strip landed unnoticed post-release
+(0bf2914) and needed a standing guard. Verify the tag, then guard the pin
+outside release time too.
+
 ### 5.3 Push
 
 ```bash
