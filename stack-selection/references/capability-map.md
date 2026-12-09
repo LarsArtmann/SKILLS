@@ -6,7 +6,9 @@
 > (re-verified the same evening via `scripts/capability-map-diff.sh`: 15 new
 > rows from the meta diff, 0 stale rows found).
 > Re-verify with `meta get --project <name>` + a README skim before committing
-> a STACK.md choice — repos move.
+> a STACK.md choice — repos move. `appshell` is a module of the go-appkit
+> entry and will be listed under "mapped-but-gone-from-meta" by the diff
+> script, so that listing is expected and the row stays.
 
 ## How to use this map
 
@@ -70,6 +72,7 @@
 | Lib                   | What it is                                                                                                                                 | Skill              | When NOT to use                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------ |
 | templ-components (70) | templ + HTMX + Tailwind v4 component library                                                                                               | `templ-components` | SPA requirements — this stack is server-rendered       |
+| appshell | UI composition shell over templ-components: pages, links, sections and gates declared on a Builder are frozen by Build into a Shell that serves each page as a full document (the frame) or as a partial answer (the content region), decided per request; owns no listener, no runtime and no stylesheet | `appshell` | CQRS panels, an event-sourced app, login and user management go to `cqrs-htmx`; static sites are no shell's job; authoring or styling a component is `templ-components` |
 | cqrs-htmx (63)        | CQRS + event-sourcing wired to HTTP/HTMX, one declarative line per endpoint; usermgmt (WebAuthn/OAuth2/TOTP) + admin UI; SSE-only since v5 | `cqrs-htmx`        | Static sites (no commands/events); JSON APIs (no HTMX) |
 
 ## Event sourcing, CQRS & workflows
