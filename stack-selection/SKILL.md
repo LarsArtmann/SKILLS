@@ -110,7 +110,7 @@ a SKIP, not a gap to fill. A lib in `meta` that the map misses is a
 candidate to evaluate by hand (README + `meta get`) — the map's "Known map
 gaps" section lists known blind spots. The owning-skill column names skills
 that may live OUTSIDE this repo (cmdguard, go-cqrs-lite, cqrs-htmx,
-go-aichat, templ-components, typesafe-ai — one-offs per AGENTS §5.10); if a
+go-aichat, templ-components, appshell, typesafe-ai — one-offs per AGENTS §5.10); if a
 named skill is not in the SKILLS repo, point at the lib's README/docs
 instead of treating the map as wrong.
 

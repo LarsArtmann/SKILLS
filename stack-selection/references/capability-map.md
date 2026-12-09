@@ -25,7 +25,7 @@
   the lib is selected. "—" = no owning skill; README + pkg.go.dev are the docs.
   NOTE: some owning skills live OUTSIDE the SKILLS repo as one-offs
   (cmdguard, go-cqrs-lite, cqrs-htmx, go-aichat, templ-components,
-  typesafe-ai — per the SKILLS repo's AGENTS §5.10). If the named skill is
+  appshell, typesafe-ai — per the SKILLS repo's AGENTS §5.10). If the named skill is
   not found in the skills directory, use the lib's README + docs; the map
   row is not wrong. (Found by eval 2026-10-27: cqrs-htmx.)
 - Importance values drift; the ones shown are from 2026-10-27.
