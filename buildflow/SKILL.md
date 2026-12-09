@@ -119,6 +119,7 @@ Whatever the symptom, close the loop (step 7): a confirmed problem ends fixed, f
 - **Don't bulk-edit generated/managed configs** (`.golangci.yml`, `.oxlintrc.json`, `dprint.json`, clippy lints) without reviewing what auto-configure would produce — and never fight it by re-adding blocks it deliberately removed without checking `git log -S` first.
 - **Don't trust a green step that scanned zero files** — check the summary's file counts and the "not applicable" section; a tool with no matching inputs is a no-op, not a pass over your code.
 - **Don't assume the auto-commit daemon** (pma) committed your work — it has a known blind spot; verify with `git status` and commit critical artifacts yourself.
+- **Respect the pma commit race** in a watched repo: check `git log -1 --format=%ci` immediately before committing; pma can sweep your staged files into its own commit mid-hook (its stash-pop left a `UU CHANGELOG.md` conflict in BuildFlow, 2026-11-22). Prefer surrendering doc-only changes to pma; after any manual commit in a watched repo, verify `git status` and that HEAD is your commit.
 
 ## Extending coverage
 
