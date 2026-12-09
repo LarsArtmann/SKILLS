@@ -169,10 +169,15 @@ decorative document — the drift check is what makes it enforceable.
 The selection is not done until the wiring path is named. Per selection:
 
 - First-party lib WITH an owning skill (cmdguard, go-cqrs-lite, cqrs-htmx,
-  go-aichat, httputil, templ-components, samber-do-best-practices, buildflow,
-  linter-building, deduplicate-code, ...) → "load <skill> next" in the wiring
-  order. The owning skills contain integration contracts this skill does not
-  duplicate.
+  go-aichat, httputil, templ-components, appshell, samber-do-best-practices,
+  buildflow, linter-building, deduplicate-code, ...) → "load <skill> next" in
+  the wiring order. The owning skills contain integration contracts this skill
+  does not duplicate.
+- Browser UI on a Go service: a page, dashboard or other browser surface goes
+  to `appshell` (load the `appshell` skill next; it routes to the README
+  chapters that own the stylesheet, runtime and guard wiring); a component to
+  author or style is `templ-components`; CQRS panels, an event-sourced app,
+  login and user management are `cqrs-htmx`.
 - go-appkit preset (the service default) → start from the
   [go-service-template](https://github.com/LarsArtmann/go-service-template)
   repo (preset spine pre-wired, refresh-stamped), else follow the appkit
