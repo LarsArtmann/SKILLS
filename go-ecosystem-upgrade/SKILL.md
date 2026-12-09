@@ -124,7 +124,12 @@ For each consumer, apply the version change using the right tool:
    dependency's floor verbatim, so one dependency declaring `go 1.26.7` rewrites YOUR
    directive to a patch — normalize after dependency bumps: `go mod edit -go=1.26`.
    Need a specific toolchain? Use the separate `toolchain go1.26.7` directive or pin it
-   in flake.nix, never the `go` floor.
+   in flake.nix, never the `go` floor. Never substitute minor-form `go get go@1.27`
+   for the directive edit: it REMOVES a `toolchain` directive outright
+   ("go: removed toolchain go1.27.4" — native Go behavior, reproduced 2026-11-22 in
+   go-sqlitestore, where it silently stripped the GO-2026-6859 security pin; a second
+   occurrence landed unnoticed in that repo's 0bf2914, so pins deserve a standing
+   guard, not just release-time checks).
 
 2. **Handle `go.work` interference explicitly.** `GOWORK=off go get` does NOT fully isolate
    the workspace — it can write to `go.work.sum` instead of `go.mod`, reporting success
