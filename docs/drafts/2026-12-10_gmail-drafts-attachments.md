@@ -3,72 +3,65 @@
 >
 > - [ ] MANUALLY REVIEWED by `@Lars Artmann` at `[<date-time>]`
 
-`gmail_drafts.sh` builds every draft as one `text/plain` part and hands the JSON body to `curl` as a single argument, so a spec cannot carry a file and a CV PDF has to be attached by hand in the compose window. **Ask:** an optional `"attachments"` array in the spec, staged as `multipart/mixed` with base64 parts, plus a size guard, an attachment readback line, a self-test fixture and the SKILL.md update.
+TL;DR: `build_raw` writes exactly one `text/plain` part (`gmail-drafts/scripts/gmail_drafts.sh:212`), so a spec can stage text only and a file such as a CV PDF stays a manual step in the compose window. **Ask:** an optional `"attachments"` array that builds a `multipart/mixed` draft, plus a size guard, a self-test fixture, a readback line and the SKILL.md spec update.
 
 ## Why
 
-On 2026-12-10 the reply to a recruiter had to go out with a CV PDF. The letter says the CV is attached and a draft from this skill is text only, so the one-off wrapper written for that reply (`~/.local/share/cv-verify/<application-slug>/`, in no repo) ends with "attach the CV PDF > Send" for the owner to do in the compose window. The skill documents that as the normal remainder: "what remains for them (fill placeholders, attach evidence, choose the From alias if the letter must go out as another address, press Send)" (`gmail-drafts/SKILL.md:187-189`).
+A recruiter reply prepared on 2026-12-10 says in both of its language halves that the CV is attached. The skill can put only the text into the draft, so the file is always the human's step: the one-off wrapper built for that reply ends with `Next: Gmail > Drafts (<mailbox>) > attach the CV PDF > Send.`, and the skill's own hand-off list names it: "what remains for them (fill placeholders, attach evidence, choose the From alias if the letter must go out as another address, press Send)" (`gmail-drafts/SKILL.md:187-189`). `attach evidence` in that list is the same gap for case letters.
 
-Not verified for this filing: whether that draft was staged and sent (an agent shell cannot run as `inboxclean`).
+## Root cause (source)
 
-## Source-level cause
-
-Two seams, quoted at `b6ab50c`:
+One MIME part, hard-coded — pinned at `b6ab50c`:
 
 ```bash
-# gmail-drafts/scripts/gmail_drafts.sh:211-215 (build_raw)
-	printf 'MIME-Version: 1.0\r\n'
-	printf 'Content-Type: text/plain; charset=utf-8\r\n'
-	printf 'Content-Transfer-Encoding: base64\r\n'
-	printf '\r\n'
-	base64 -w 76 "$bodyfile"
+# gmail-drafts/scripts/gmail_drafts.sh:211-215
+printf 'MIME-Version: 1.0\r\n'
+printf 'Content-Type: text/plain; charset=utf-8\r\n'
+printf 'Content-Transfer-Encoding: base64\r\n'
+printf '\r\n'
+base64 -w 76 "$bodyfile"
 ```
 
-```bash
-# gmail-drafts/scripts/gmail_drafts.sh:151-153 (http)
-	local -a args=(curl -sS --max-time 60 -X "$method" -H "Authorization: Bearer $TOKEN")
-	if [[ -n $body ]]; then
-		args+=(-H "Content-Type: application/json" -d "$body")
-```
-
-1. `build_raw` emits exactly one MIME part, and the spec has no field for a file (`gmail-drafts/SKILL.md:70-78`, `gmail-drafts/assets/spec.example.json`).
-2. The create body reaches `curl` as one argv string (`-d "$body"`, filled at `gmail_drafts.sh:397`). Linux refuses a single argument from 131,072 bytes on; measured on this box: 131,060 bytes pass, 131,072 fail with `Argument list too long`. The body is `{"message": {"raw": "<base64url>"}}`, so a 100 KB PDF alone inflates to about 133 KB and the call dies before Gmail is reached. The body has to go in through a temp file (`-d @<file>`), whatever else the design picks.
+Nothing else is read from disk: the per-entry loop takes `to`, `subject`, `cc`, `bcc`, `from`, `headers` and `body` (`gmail_drafts.sh:368-394`), and the documented spec format is `{"to", "cc"?, "bcc"?, "subject", "body", "from"?, "headers"?}` (`gmail_drafts.sh:9-12`, `gmail-drafts/SKILL.md:70-78`, `gmail-drafts/assets/spec.example.json`).
 
 ## Design
 
-- Spec: optional `"attachments": [{"path": "/tmp/<file>", "filename": "<name>"}]` per entry. Without the key the message stays byte-identical to today's single-part shape.
-- With it: `multipart/mixed`, text part first, each file as a base64 part with `Content-Disposition: attachment; filename="..."` and a content type by extension (`application/pdf`, else `application/octet-stream`).
-- Size guard on the RFC 2822 bytes before base64. What Google documents, looked up on 2026-12-10:
+Optional `"attachments"` array on a spec entry:
 
-| Source                                                                                                                                                  | Says                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Gmail API: [`users.drafts.create`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create), [`Message.raw`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages), [Upload attachments](https://developers.google.com/workspace/gmail/api/guides/uploads) | no numeric limit for a draft's raw message                                                                                                                                                 |
-| Gmail Help: [Send attachments with your Gmail message](https://support.google.com/mail/answer/6584)                                                     | "For personal Gmail accounts, the limit is 25 MB." For work and school accounts the administrator sets the limits                                                                           |
-| Google Workspace Admin Help: [Gmail sending limits](https://support.google.com/a/answer/166852)                                                         | sending: 25 MB for Business and Education, 50 MB only for Enterprise Plus on the web; "the limits on the total size of the message content and attachments before encoding"                 |
+```json
+{"to": "...", "subject": "...", "body": "...",
+ "attachments": [{"path": "/tmp/cv.pdf", "filename": "cv.pdf"}]}
+```
 
-- Default cap 25 MB (the number both account kinds share; the pages give no byte value, so the guard refuses at the cap rather than above it), overridable by env the way `GMAIL_STATE_DIR` is (`gmail_drafts.sh:19`).
-- Out of scope: Drive links for files over the cap, HTML bodies.
+- **No `attachments`, same bytes.** Absent or empty keeps today's single-part message byte for byte, so the existing self-test fixtures `raw has To` and `raw body intact` (`gmail_drafts.sh:274-276`) stay valid.
+- **With attachments: `multipart/mixed`.** Part 1 is today's `text/plain; charset=utf-8` block; each file is one part with `Content-Type: application/pdf` (else `application/octet-stream`), `Content-Transfer-Encoding: base64`, `Content-Disposition: attachment; filename="<name>"`, `base64 -w 76`. The boundary must not occur inside any part.
+- **Readable as `inboxclean`.** An `[[ -r ]]` check per path inside the script, which runs as `inboxclean` — a path under `/home/lars` fails there (`gmail-drafts/SKILL.md:42` and the row at `:155`) — so the error names the rule: stage the file in `/tmp` next to the spec, as the spec itself must be (`gmail_drafts.sh:363`).
+- **Size guard, measured before encoding.** The REST reference for `users.drafts.create` lists no size limit (https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create); Google's product documentation does:
+  - personal accounts: "For personal Gmail accounts, the limit is 25 MB." (https://support.google.com/mail/answer/6584)
+  - Workspace: 25 MB for Business and Education, "Up to 50 MB for Enterprise Plus and 25 MB for Enterprise Standard" (web version only), and "These values are the limits on the total size of the message content and attachments before encoding." (https://support.google.com/a/answer/166852)
+
+  So: one named constant, default 25 MB, both URLs in the comment beside it, checked on the RFC 2822 message before the base64url step at `gmail_drafts.sh:217` (base64 grows the payload by 4/3, and the Workspace limit is defined before encoding). Checked for every entry before the first `drafts.create`: the loop stages entry by entry (`gmail_drafts.sh:367-397`), so a `die` at entry `i` leaves entries `0..i-1` staged. Over the limit the guard refuses and names the file; a Drive link is not something this script produces.
+- **Readback from the stored message.** The create path already re-reads what Gmail stored to print the `from:` and `in-reply-to:` lines (`gmail_drafts.sh:400-415`); add one `attachments: <n> — <name> (<bytes>)` line built from the stored `Content-Disposition` headers, so it proves what Gmail kept.
+- **Idempotency unchanged.** Still by subject (`gmail_drafts.sh:373-377`); a changed file is `--delete` then re-stage, same as a changed body (`gmail-drafts/SKILL.md:124-126`).
+- **Open:** non-ASCII file names. The skill's RFC 2047 rule covers headers (`gmail-drafts/SKILL.md:109-114`); `filename=` needs either RFC 2231 `filename*=` or a refusal with a clear message.
+
+Out of scope: HTML body alternative (`multipart/alternative`), inline images, Drive-link upload.
 
 ## Automation steps (repo)
 
-- [ ] `http()`: pass the body through a temp file for the create call, never as one argument. `curl --max-time 60` (`gmail_drafts.sh:151`) gets a larger or size-scaled budget for attachment-sized bodies (a 25 MB message is about 33 MB of JSON). Error reporting in `http()` stays with #6.
-- [ ] `build_raw`: optional attachments argument, `multipart/mixed` with a fresh boundary; output without attachments unchanged byte for byte.
-- [ ] Validation per entry, before that entry's create (`gmail_drafts.sh:378-390`, next to the `cc`/`bcc`/header checks): an unreadable path dies naming the path and the rule (`inboxclean` cannot read under `/home/lars`, `gmail-drafts/SKILL.md:42`); an over-cap total dies naming the total, the cap and the source URL; a non-ASCII `filename` is refused or RFC 2231-encoded, never raw UTF-8 (same class as the Latin-1 trap in `gmail-drafts/SKILL.md:109-114`).
-- [ ] Readback: after the `[OK]` line print `  attachments: <count>  <name> (<bytes>)`, read from the stored draft, with a WARNING when the count or a name differs. That line is what catches an attachment Gmail did not keep: its documented over-limit behavior is to remove the attachment and add a Drive link.
-- [ ] Self-test, same shape as today (`gmail_drafts.sh:238-302`: inline fixtures, `check <name> <got> <want>`, exit 1 on any mismatch): a fixture with one attachment decodes byte-exact (`cmp`) against the input file, its text part equals the no-attachment body, and the existing fixtures stay green.
-- [ ] `usage()` and the header comment name the new field (`gmail_drafts.sh:9-12`, `:28`).
-- [ ] SKILL.md: Procedure step 2 (spec format), step 4 (copy the file into `/tmp` as well), "After staging" (no "attach evidence" when the spec carries it), a failure-modes row each for the unreadable path and the over-cap total, the Verification status table.
-- [ ] Idempotency rule gets one sentence: the skip is by subject only (`gmail_drafts.sh:373-377`), it does not compare attachments, so replacing an attachment-less draft stays `--delete` + `--spec`.
-
-## Operator steps (human)
-
-- [ ] Live check on each account: stage one draft with a PDF, read the `attachments:` line, then `--delete` it.
+- [ ] `build_raw`: optional attachments argument, `multipart/mixed`; no attachments means byte-identical output; no new runtime dependency (`printf` + `base64`, requirements line `gmail_drafts.sh:20`)
+- [ ] spec reader: accept `"attachments": [{"path", "filename"}]` with the array-type check `cc`/`bcc` get (`gmail_drafts.sh:378-383`) and a readability check that carries the `/tmp` hint
+- [ ] size guard: named constant (25 MB, both doc URLs), whole-spec check before the first create; the message names entry, file and size
+- [ ] readback: `attachments:` line from the stored raw message
+- [ ] `self_test` (`gmail_drafts.sh:238-302`): one small attachment, then `multipart/mixed` and the `Content-Disposition` name are present and the attachment bytes are `cmp`-equal to the fixture; plus a refusal fixture each for the size guard and an unreadable path
+- [ ] `gmail-drafts/SKILL.md`: spec format in Procedure step 2 (`:70-78`), "After staging" (`:187-189`), a failure-modes row for the size guard; one `attachments` entry in `assets/spec.example.json`
 
 ## To verify
 
-- `gmail_drafts.sh --self-test` exits 0 with the new fixture.
-- A spec with `"attachments"` stages a draft whose compose window shows the PDF, and the readback prints the name and the byte count of the file on disk.
-- A path under `/home/lars` and a total at or over the cap both die before any create call.
-- A spec without `"attachments"` produces the same `raw` bytes as at `b6ab50c`.
+- `bash -n gmail-drafts/scripts/gmail_drafts.sh && gmail-drafts/scripts/gmail_drafts.sh --self-test` prints `gmail_drafts self-test: all passed` (state today at `b6ab50c`: passes)
+- a spec without `attachments` yields the same stored raw message as before the change
+- a staged draft opens in the compose window with the file attached, and the `attachments:` readback names it
+- an over-limit spec is refused with nothing staged: `--list` shows no new draft
+- an attachment path under `/home/lars` is refused with the `/tmp` hint, with nothing staged
 
 💘 Generated with Crush
