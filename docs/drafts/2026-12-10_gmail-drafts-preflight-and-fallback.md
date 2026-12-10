@@ -9,7 +9,7 @@ Related: #6 (transport diagnostics and the local-time rendering in `gmail_drafts
 
 ## Symptom
 
-Owner-run on 2026-12-10 at 11:48, six minutes into a ten-minute deadline. Lines as relayed from the session and not re-run for this filing (the scripts need the `inboxclean` user); the session log sits in a private repo and is not linked.
+Owner-run on 2026-12-10 at 11:48, four minutes into a ten-minute deadline. Lines as relayed from the session and not re-run for this filing (the scripts need the `inboxclean` user); the session log sits in a private repo and is not linked.
 
 | Account                      | Step                                 | Output                                                                                                                 |
 | ---------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
@@ -58,7 +58,7 @@ What the two sites print, reproduced offline at `49ab806`: each script ran with 
 | profile `429`                            | `ERROR: Gmail API 429: <body, first 300 characters>`                 | same                                                          |
 | `curl` exits 6 at the token URL          | curl's stderr line, exit 6, no `ERROR` line                           | curl's stderr line, then `ERROR: Gmail API: no HTTP status in response: ` |
 
-The run's first step is the export script, so the personal account's line is its `die` at `:186`: the token endpoint's answer carried no `access_token`, an OAuth error body or an empty one, and the answer was thrown away. #6 covers the drafter's site, where an answer of `400` or more is printed.
+The run's first step is the export script, so the personal account's line is its `die` at `:186`: the token endpoint's answer carried no `access_token`, an OAuth error body or an empty one, and the answer was thrown away. #6 covers the drafter's site, where an answer of `400` or more is printed. In the same run a `200 {}` from the token endpoint made the drafter print `token refresh returned no access_token`.
 
 Two gaps on the SKILL.md side:
 
