@@ -17,7 +17,7 @@ The documented flow for a reply into an existing conversation, at `49ab806`:
 
 What stays open on that path:
 
-- **Wrong mailbox.** The two steps take `--account` independently and nothing compares them; the check is a human reading `account mailbox:` (`:127-129`; printed at `gmail_drafts.sh:347-348` and `gmail_eml_export.sh:263-264`). The terrain table gives no reference value for `main`: the row is `| Personal account | `main` |` (`:37`), while the `work` row carries its address (`:36`). Lived on 2026-11-12: a draft was one profile check away from a mailbox that was not the intended one (CV repo status note of that day, item "Wrong-mailbox near-miss"; the repo is private, not linked).
+- **Wrong mailbox.** The two steps take `--account` independently and nothing compares them; the check is a human reading `account mailbox:` (`:127-129`; printed at `gmail_drafts.sh:347-348` and `gmail_eml_export.sh:263-264`). The terrain table gives no reference value for `main`: the `Personal account` row carries the key alone (`:37`), while the `work` row carries its address (`:36`). Lived on 2026-11-12: a draft was one profile check away from a mailbox that was not the intended one (CV repo status note of that day, item "Wrong-mailbox near-miss"; the repo is private, not linked).
 - **Send-as alias.** The skill documents the `from` field (`:136-140`), not where its value comes from.
 - **Register.** A German reply has to match the sender's Sie or Du; the body is fixed when the spec is written and no step looks at the incoming mail.
 
