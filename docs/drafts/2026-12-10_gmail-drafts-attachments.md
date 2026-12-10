@@ -7,7 +7,7 @@ TL;DR: `build_raw` writes exactly one `text/plain` part (`gmail-drafts/scripts/g
 
 ## Why
 
-A recruiter reply prepared on 2026-12-10 says in both of its language halves that the CV is attached. The skill can put only the text into the draft, so the file is always the human's step: the one-off wrapper built for that reply ends with `Next: Gmail > Drafts (<mailbox>) > attach the CV PDF > Send.`, and the skill's own hand-off list names it: "what remains for them (fill placeholders, attach evidence, choose the From alias if the letter must go out as another address, press Send)" (`gmail-drafts/SKILL.md:187-189`). `attach evidence` in that list is the same gap for case letters.
+A recruiter reply prepared on 2026-12-10 says in both of its language halves that the CV is attached. The skill can put only the text into the draft, so the file is always the human's step. The one-off wrapper built for that reply ends with `Next: Gmail > Drafts (<mailbox>) > attach the CV PDF > Send.`, and the skill's own hand-off list names the same step: "what remains for them (fill placeholders, attach evidence, choose the From alias if the letter must go out as another address, press Send)" (`gmail-drafts/SKILL.md:187-189`). `attach evidence` in that list is the same gap for case letters.
 
 ## Root cause (source)
 
@@ -41,7 +41,7 @@ Optional `"attachments"` array on a spec entry:
   - Workspace: 25 MB for Business and Education, "Up to 50 MB for Enterprise Plus and 25 MB for Enterprise Standard" (web version only), and "These values are the limits on the total size of the message content and attachments before encoding." (https://support.google.com/a/answer/166852)
 
   So: one named constant, default 25 MB, both URLs in the comment beside it, checked on the RFC 2822 message before the base64url step at `gmail_drafts.sh:217` (base64 grows the payload by 4/3, and the Workspace limit is defined before encoding). Checked for every entry before the first `drafts.create`: the loop stages entry by entry (`gmail_drafts.sh:367-397`), so a `die` at entry `i` leaves entries `0..i-1` staged. Over the limit the guard refuses and names the file; a Drive link is not something this script produces.
-- **Readback from the stored message.** The create path already re-reads what Gmail stored to print the `from:` and `in-reply-to:` lines (`gmail_drafts.sh:400-415`); add one `attachments: <n> — <name> (<bytes>)` line built from the stored `Content-Disposition` headers, so it proves what Gmail kept.
+- **Readback from the stored message.** The create path already re-reads what Gmail stored to print the `from:` and `in-reply-to:` lines (`gmail_drafts.sh:400-415`); add an `attachments: 1 (cv.pdf, 123456 bytes)` line built from the stored `Content-Disposition` headers, so it proves what Gmail kept.
 - **Idempotency unchanged.** Still by subject (`gmail_drafts.sh:373-377`); a changed file is `--delete` then re-stage, same as a changed body (`gmail-drafts/SKILL.md:124-126`).
 - **Open:** non-ASCII file names. The skill's RFC 2047 rule covers headers (`gmail-drafts/SKILL.md:109-114`); `filename=` needs either RFC 2231 `filename*=` or a refusal with a clear message.
 
