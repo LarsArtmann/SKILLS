@@ -3,97 +3,82 @@
 >
 > - [ ] MANUALLY REVIEWED by `@Lars Artmann` at `[<date-time>]`
 
-TL;DR: A threaded reply today takes two owner-run `sudo` steps and hand-copied headers (`gmail-drafts/SKILL.md:130-135`), and nothing proves the thread is in the mailbox being staged into. **Ask:** fold a one-off wrapper's design into the skill: one owner-run command that probes the API first, aborts before staging when the thread is not in the chosen mailbox, and derives the reply subject, the thread headers, the send-as alias and the Sie/Du body variant.
+A threaded reply through `gmail-drafts` costs two owner-run `sudo -u inboxclean` steps plus a `Re:` subject, `In-Reply-To` and `References` copied into the spec by hand (`gmail-drafts/SKILL.md:130-135`), and nothing checks that the thread lives in the mailbox being staged into. **Ask:** fold a one-off wrapper's design into the skill as a documented helper with offline fixtures and a SKILL.md section, and put the personal account's address into the terrain table.
 
-Related: #6 (masked transport diagnostics in `gmail_drafts.sh`). New here: the probe position, the export-script error site, the reply helper, the terrain rows.
+Related: #7 (attachments) and #9 (pre-flight probe, paste fallback, grant-state row). New here: the link between exporter and drafter, the abort on a wrong mailbox, the send-as alias, the register, the `main` row.
 
 ## Why
 
-The documented flow for a reply into an existing conversation:
+The documented flow for a reply into an existing conversation, at `49ab806`:
 
-1. the owner runs `gmail_eml_export.sh` (`gmail-drafts/SKILL.md:174-178`) — first `sudo -u inboxclean` step
-2. the agent reads the parent's `Message-ID` and types `In-Reply-To` / `References` into the spec (`gmail-drafts/SKILL.md:74-77`: "get the parent Message-ID/References via `scripts/gmail_eml_export.sh`"); the listing prints `from:`, `to:` and `msg-id:` and no `References` line (`gmail-drafts/scripts/gmail_eml_export.sh:306-310`), so that header is looked up in the `.eml` file
-3. the owner runs `gmail_drafts.sh --spec` (`gmail-drafts/SKILL.md:90-93`) — second `sudo` step
+1. the owner runs `gmail_eml_export.sh` (`gmail-drafts/SKILL.md:174-178`), the first `sudo` step
+2. the agent reads the parent's `Message-ID` and types `In-Reply-To` / `References` into the spec (`:74-77`); the listing prints `from:`, `to:` and `msg-id:` and no `References` (`gmail-drafts/scripts/gmail_eml_export.sh:307-309`), so that header is read in the `.eml`
+3. the owner runs `gmail_drafts.sh --spec` (`:90-93`), the second `sudo` step
 
 What stays open on that path:
 
-- **Wrong mailbox.** The two steps take `--account` independently and nothing compares them; the check is a human reading `account mailbox:` (`gmail-drafts/SKILL.md:127-129`; printed at `gmail_drafts.sh:347-348` and `gmail_eml_export.sh:263-264`). The terrain table gives the agent no reference value for `main`: the row carries the key only (`gmail-drafts/SKILL.md:37`), the `work` row carries an address (`:36`). Lived on 2026-11-12: a draft was one profile check away from a mailbox that was not the intended one (CV repo, private: `docs/status/2026-11-12_16-09_systemnix-devops-cv-uplift-application.md`, section d item 3).
-- **Send-as alias.** A recruiter writes to an alias; with `from` unset the compose window's From selector decides. The skill documents the field (`gmail-drafts/SKILL.md:136-140`), not where its value comes from.
+- **Wrong mailbox.** The two steps take `--account` independently and nothing compares them; the check is a human reading `account mailbox:` (`:127-129`; printed at `gmail_drafts.sh:347-348` and `gmail_eml_export.sh:263-264`). The terrain table gives no reference value for `main`: the row is `| Personal account | `main` |` (`:37`), while the `work` row carries its address (`:36`). Lived on 2026-11-12: a draft was one profile check away from a mailbox that was not the intended one (CV repo status note of that day, item "Wrong-mailbox near-miss"; the repo is private, not linked).
+- **Send-as alias.** The skill documents the `from` field (`:136-140`), not where its value comes from.
 - **Register.** A German reply has to match the sender's Sie or Du; the body is fixed when the spec is written and no step looks at the incoming mail.
-- **A blocked API path is learned late and read raw.** The export is the first networked step, and its verdict is an error line — see below.
+
+On 2026-12-10 a one-off wrapper outside this repo ran the steps as one owner-run command for a recruiter reply: a bash wrapper, a spec builder that writes `body_formal` and `body_informal` beside `body`, a stdlib-Python helper that rewrites the spec, and a fixture test. The wrapper is private (it hardcodes one correspondent); nothing of it is quoted here. Its fixture test, run offline for this filing: 21 checks over 6 scenarios, `ALL-PASS`. Not verified: a live run. The export step stopped on both accounts (#9), so the staging leg and the register detection are proven by the fixtures only.
 
 ## Source-level cause
 
-`gmail-drafts/scripts/` ships the drafter and the exporter with no glue between them: every reply-specific fact (which mailbox, which parent, which alias, which register) travels by hand from one script's output into the other's input file.
+`gmail-drafts/scripts/` ships the exporter and the drafter with no link between them: every reply-specific fact (which mailbox, which parent, which alias, which register) travels by hand from one script's output into the other's input file. Pinned at `49ab806`:
 
-The two lines the 2026-12-10 owner-run hit (output as relayed from the session; not re-run for this filing), pinned at `b6ab50c`:
+```bash
+// gmail-drafts/scripts/gmail_drafts.sh:386,392,394-395 — from, headers and one body are read from the spec, never derived
+	from=$(jq -r ".[$i].from // \"\"" "$SPEC")
+	jq -r ".[$i].headers // {} | to_entries[] | \"\(.key): \(.value | tostring)\"" "$SPEC" >"$hdrfile"
+	jq -j ".[$i].body // \"\"" "$SPEC" >"$bodyfile"
+	raw=$(build_raw "$to" "$cc" "$bcc" "$subject" "$bodyfile" "$from" "$hdrfile")
+```
 
-- `429` on the first Gmail call, the profile GET at `gmail_eml_export.sh:263`, through `http()`:
-
-  ```bash
-  # gmail-drafts/scripts/gmail_eml_export.sh:152-154
-  if ((code >= 400)); then
-      die "Gmail API $code: ${resp:0:300}"
-  fi
-  ```
-
-  Answer as relayed: `429 User-rate limit exceeded. Retry after 2026-12-10T11:04:50.638Z`, wrapped by `die` as `ERROR: Gmail API 429: <first 300 characters of the body>`. The timestamp is there, as UTC (`Z`) inside JSON. At 11:50 CET it meant a 15-minute wait.
-
-- token refresh failed on the personal account: `ERROR: token refresh returned no access_token`, from:
-
-  ```bash
-  # gmail-drafts/scripts/gmail_eml_export.sh:181-186
-  resp=$(curl -sS --max-time 60 -X POST -H "Content-Type: application/json" \
-      -d "<client id, secret, refresh token>" \
-      https://oauth2.googleapis.com/token)
-  TOKEN=$(jq -r '.access_token // empty' <<<"$resp")
-  [[ -n $TOKEN ]] || die "token refresh returned no access_token"
-  ```
-
-  `$resp` is dropped. #6 tracks the transport masking in `gmail_drafts.sh`, where `curl` runs inside `http()`. This site behaves differently: `curl` sits in a plain assignment under `set -euo pipefail` (`gmail_eml_export.sh:20`), so a transport failure exits with curl's own code before the `die` line (checked offline with a stub standing in for `curl`, bash 5.3.20). Reaching the `die` means the token endpoint answered without an `access_token`: an OAuth error body or an empty answer (one candidate is the `401 invalid_grant` row at `gmail-drafts/SKILL.md:159`). None of it is printed.
+```bash
+// gmail-drafts/scripts/gmail_eml_export.sh:307-309 — the listing stops at msg-id
+	echo "    from: $(rfc2047_decode "$(extract_header "$msgfile" From)")"
+	echo "    to:   $(rfc2047_decode "$(extract_header "$msgfile" To)")"
+	echo "    msg-id: $(extract_header "$msgfile" Message-ID)"
+```
 
 ## Design
 
-The flow exists once as a throwaway wrapper outside this repo (2026-12-10, private copy on the CV box: a bash wrapper, a stdlib-Python helper, a fixture test). To fold in, parameterized by query, sender domain and base subject instead of the hardcoded values:
+What the wrapper does, with its hardcoded sender domain and base subject turned into arguments:
 
-0. **Probe first.** One `users.getProfile` call (both scripts already make it their first Gmail call: `gmail_drafts.sh:347`, `gmail_eml_export.sh:263`), reported as one of three lines: `mailbox: <address>` (auth and quota OK), `429: retry after <local time>`, `token refresh failed: <cause>`. A blocked outcome exits non-zero before anything is exported and says that the manual path is next. The documented pre-probe `--list` (`gmail-drafts/SKILL.md:123`) works too but fetches the raw message of every existing draft (`gmail_drafts.sh:225-232`), so the profile GET is the smaller call. The local-time rendering of `Retry-After` is #6's second ask; new here is the position (before the export) and the verdict line.
-1. **Export, read-only.** `gmail_eml_export.sh --account <a> --query <q>`, as today.
-2. **Abort on a mailbox mismatch.** No exported mail from the sender, or sender mail with another subject: exit non-zero, print "Nothing was staged", leave the spec untouched.
-3. **Derive from the newest parent mail** — headers RFC 2047-decoded by the parser, re-encoded for the draft by `rfc2047_encode` (`gmail_drafts.sh:52-64`):
-   - subject: strip reply prefixes (`Re:`, `AW:`, …) iteratively, then `Re: <base>` — never `AW: Re:`
-   - `In-Reply-To` = parent `Message-ID`; `References` = parent `References` + parent `Message-ID`
-   - `from` = the single `To` address of that mail when it differs from the mailbox and the spec does not already set `from`
-   - body: a spec may carry two variants, `body_formal` and `body_informal`; count informal (`du`, `dir`, `dich`, `dein*`) against formal (`Sie`, `Ihnen`, `Ihr*`) markers in the sender's own words only (everything from the first quoted block down is ignored) and write the winner into `body`, dropping both variant keys
-4. **Stage** with `gmail_drafts.sh --spec`, as today. Idempotency stays by subject (`gmail_drafts.sh:373-377`), so a rerun of the whole step is a no-op.
+| Step    | Behavior                                                                                                                                                                                                                   |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Export  | `gmail_eml_export.sh --account <a> --query 'from:<sender domain> after:<date>' --outdir /tmp/<slug>-eml`, read-only; the `account mailbox:` line of its output is the mailbox for the steps below                            |
+| Abort   | No exported mail from the sender: exit 3, "The thread is not in this mailbox: rerun with the other account. Nothing was staged." Sender present, no mail with the base subject: exit 4                                     |
+| Parent  | The newest mail by `Date` from the sender that carries the base subject; headers RFC 2047-decoded                                                                                                                          |
+| Subject | `Re: ` + base subject, reply prefixes stripped (`Re:`, `AW:`, `WG:`, `TR:`, `FW:`, `FWD:`), so an `AW:` thread continues as `Re:`                                                                                           |
+| Headers | `In-Reply-To` = the parent's `Message-ID`; `References` = the parent's `References` + its `Message-ID`                                                                                                                      |
+| `from`  | The one address the parent was sent to, when it differs from the mailbox and the spec sets no `from`                                                                                                                       |
+| Body    | The spec carries `body_formal` and `body_informal`. Sie/Ihnen/Ihr\* markers are counted against du/dir/dich/dein\* markers in the sender's own words only (text above the first quoted mail, HTML stripped). Informal wins with 2 or more markers and the lead, otherwise formal. One body survives as `body` |
+| Re-run  | Unchanged: the drafter skips by subject (`gmail_drafts.sh:373-377`)                                                                                                                                                        |
 
-The helper itself is offline (no network, no credentials); the probe, the export and the staging call are the scripts' own, run as `inboxclean`.
-
-Open decision: language. The helper is Python 3 stdlib (`email.policy.default` does the header decoding and walks multipart and HTML bodies); the skill's scripts are deliberate bash ports of Python originals (`gmail_drafts.sh:3`, `gmail_eml_export.sh:3`) with a hand-rolled `rfc2047_decode`, and `gmail_drafts.sh:20` lists no Python.
-
-Status of the throwaway version: 21 offline fixture checks, `ALL-PASS` on 2026-12-10. Fixtures to carry over: an informal newest mail with a formal quoted reply below it and an alias recipient; an HTML-only formal mail whose quoted part carries du-text; a formal mail to the mailbox address (no `from`); no mail from the sender (exit 3); sender mail with another subject (exit 4); empty export directory (exit 3); rerun leaves the spec unchanged. The 2026-12-10 live run stopped inside step 1 on both accounts (the two lines above), so its staging leg is proven by the fixtures only.
-
-## Operator steps (human)
-
-- [ ] one command instead of two: `bash /tmp/<case-slug>-stage-reply.sh <main|work>`, one `sudo` prompt; the probe line comes first
-- [ ] open the draft: it sits inside the original conversation, From shows the alias the sender used, the German half uses the sender's register; then Send — drafts only, as ever
+The helper is offline and tokenless: it runs as the normal user and only rewrites the spec (mode 644, which `inboxclean` has to read). The probe (#9), the export and the staging stay the scripts' own calls under `sudo -u inboxclean`, inside one owner-run wrapper.
 
 ## Automation steps (repo)
 
-- [ ] `gmail-drafts/scripts/`: a documented helper for steps 0-3 (parameters: account, query, sender domain, base subject, spec path)
-- [ ] probe line: mailbox address, or `429` with the local retry time, or the token-refresh cause; non-zero exit before any export
-- [ ] export-script token refresh: print the response body on failure instead of dropping it — sibling of #6's ask on the drafts script
-- [ ] distinct exit codes for "no mail from the sender" and "sender mail, other subject"; both say "Nothing was staged"
-- [ ] spec contract: optional `body_formal` / `body_informal` keys resolved into `body` by the helper; `gmail_drafts.sh` keeps reading `body` only (`gmail_drafts.sh:394`)
-- [ ] offline fixture tests for the helper next to the two `--self-test`s (the fixtures listed under Design)
-- [ ] `gmail-drafts/SKILL.md`: a "Threaded reply in one step" section; the rule at `:130-135` points at it
-- [ ] `gmail-drafts/SKILL.md` terrain table: the `main` row (`:37`) gets the account's address (public repo; the value is deliberately not in this issue), plus a dated grant-status note for 2026-12-10: `work` refreshes and answers with `429` on the first call; `main` fails at the refresh with the masked message, cause not shown (#6)
+- [ ] a documented helper in `gmail-drafts/scripts/`, `<eml-dir> <spec> <mailbox> --from-domain <d> --subject <s>`: rewrites the spec to `to`, `from`, `subject`, `headers`, `body` and prints what it derived (reply subject, `in-reply-to`, number of `References` ids, the address the sender wrote to against the mailbox, the alias chosen, the register with both marker counts)
+- [ ] exit 3 for "no mail from the sender" and exit 4 for "sender mail, other subject"; both print "Nothing was staged" and leave the spec untouched
+- [ ] a wrapper that chains probe (#9), export, helper and stage, so the owner runs one command with one account argument
+- [ ] offline fixture tests next to the two `--self-test`s, with synthetic specs (the one-off's tests copy a private one): the newest thread mail wins over a newer unrelated one; `AW:` subject; a multipart mail with informal text above a formal quote gives Du; an HTML-only formal mail whose quote carries du-text gives Sie; recipient equals mailbox gives no `from`; a single-id `References`; an RFC 2047-encoded subject and display name (the one-off's fixtures carry none); no mail from the sender exits 3; the sender with another subject only exits 4; an empty export exits 3; a rerun leaves the spec unchanged
+- [ ] `gmail-drafts/SKILL.md`: a "Threaded reply in one step" section; the rule at `:130-135` points at it, "Verify the mailbox line first" (`:127-129`) names the abort as the proof, and the export section (`:174-178`) shows the one-command form
+
+## Operator steps (human)
+
+- [ ] terrain table: the personal account's address into the `main` row (`:37`), or it stays out of this public repo and the row names the place the expected address is read from instead (owner decision; the address is not in this issue)
+- [ ] decide the helper's language: Python 3 stdlib as prototyped (`email.policy.default` decodes the headers and walks multipart and HTML bodies; a new runtime next to the bash-only requirement line, `gmail_drafts.sh:20`), or a bash port that reuses `extract_header` and `rfc2047_decode`
+- [ ] one live run of the folded helper on a real thread, then `--delete` the draft
 
 ## To verify
 
-- fixture tests print `ALL-PASS`; `bash -n` and `--self-test` of both scripts still pass (state today at `b6ab50c`: both print `self-test: all passed`)
-- `--account` set to the mailbox that does not hold the thread: non-zero exit, "Nothing was staged", `--list` unchanged
-- the mailbox that holds it: the draft sits inside the original conversation in the Gmail UI; the `[OK]` line and the `in-reply-to:` readback (`gmail_drafts.sh:409-415`) show the parent's id; a second run prints `SKIP (subject exists as draft ...)`
-- a blocked probe prints the local retry time or the refresh cause and exits before anything is exported
-- sender on Sie picks `body_formal`, sender on Du picks `body_informal`, quoted opposite-register text is ignored — decided in the fixture tests, not by rewriting the spec
+- the helper's fixture tests exit 0; both `--self-test`s still pass (state at `49ab806`: they do)
+- a thread that exists only in the other mailbox stops the run before `drafts.create`, with the "Nothing was staged" line and an untouched spec
+- the mailbox that holds it: the draft sits inside the original conversation in Gmail and in an external client (headers, not subject grouping); the `[OK]` line and the `in-reply-to:` readback (`gmail_drafts.sh:409-415`) show the parent's id
+- a second run prints `SKIP (subject exists as draft <id>)` (`gmail_drafts.sh:373-376`)
+- a mail whose sender used `du` stages the informal body; quoted formal text below it does not flip it
 
 💘 Generated with Crush
