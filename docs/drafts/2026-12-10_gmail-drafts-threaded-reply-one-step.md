@@ -24,7 +24,7 @@ What stays open on that path:
 
 ## Source-level cause
 
-`gmail-drafts/scripts/` ships the drafter and the exporter with no glue between them: every reply-specific fact — which mailbox, which parent, which alias, which register — travels by hand from one script's output into the other's input file.
+`gmail-drafts/scripts/` ships the drafter and the exporter with no glue between them: every reply-specific fact (which mailbox, which parent, which alias, which register) travels by hand from one script's output into the other's input file.
 
 The two lines the 2026-12-10 owner-run hit (output as relayed from the session; not re-run for this filing), pinned at `b6ab50c`:
 
@@ -56,7 +56,7 @@ The two lines the 2026-12-10 owner-run hit (output as relayed from the session; 
 
 The flow exists once as a throwaway wrapper outside this repo (2026-12-10, private copy on the CV box: a bash wrapper, a stdlib-Python helper, a fixture test). To fold in, parameterized by query, sender domain and base subject instead of the hardcoded values:
 
-0. **Probe first.** One `users.getProfile` call (both scripts already make it their first Gmail call: `gmail_drafts.sh:347`, `gmail_eml_export.sh:263`), reported as one of three lines: `mailbox: <address>` (auth and quota OK), `429 — retry after <local time>`, `token refresh failed: <cause>`. A blocked outcome exits non-zero before anything is exported and says that the manual path is next. The documented pre-probe `--list` (`gmail-drafts/SKILL.md:123`) works too but fetches the raw message of every existing draft (`gmail_drafts.sh:225-232`), so the profile GET is the smaller call. The local-time rendering of `Retry-After` is #6's second ask; new here is the position (before the export) and the verdict line.
+0. **Probe first.** One `users.getProfile` call (both scripts already make it their first Gmail call: `gmail_drafts.sh:347`, `gmail_eml_export.sh:263`), reported as one of three lines: `mailbox: <address>` (auth and quota OK), `429: retry after <local time>`, `token refresh failed: <cause>`. A blocked outcome exits non-zero before anything is exported and says that the manual path is next. The documented pre-probe `--list` (`gmail-drafts/SKILL.md:123`) works too but fetches the raw message of every existing draft (`gmail_drafts.sh:225-232`), so the profile GET is the smaller call. The local-time rendering of `Retry-After` is #6's second ask; new here is the position (before the export) and the verdict line.
 1. **Export, read-only.** `gmail_eml_export.sh --account <a> --query <q>`, as today.
 2. **Abort on a mailbox mismatch.** No exported mail from the sender, or sender mail with another subject: exit non-zero, print "Nothing was staged", leave the spec untouched.
 3. **Derive from the newest parent mail** — headers RFC 2047-decoded by the parser, re-encoded for the draft by `rfc2047_encode` (`gmail_drafts.sh:52-64`):
@@ -66,7 +66,7 @@ The flow exists once as a throwaway wrapper outside this repo (2026-12-10, priva
    - body: a spec may carry two variants, `body_formal` and `body_informal`; count informal (`du`, `dir`, `dich`, `dein*`) against formal (`Sie`, `Ihnen`, `Ihr*`) markers in the sender's own words only (everything from the first quoted block down is ignored) and write the winner into `body`, dropping both variant keys
 4. **Stage** with `gmail_drafts.sh --spec`, as today. Idempotency stays by subject (`gmail_drafts.sh:373-377`), so a rerun of the whole step is a no-op.
 
-The helper is offline — no network, no credentials; only the probe and the export talk to the API, as `inboxclean`.
+The helper itself is offline (no network, no credentials); the probe, the export and the staging call are the scripts' own, run as `inboxclean`.
 
 Open decision: language. The helper is Python 3 stdlib (`email.policy.default` does the header decoding and walks multipart and HTML bodies); the skill's scripts are deliberate bash ports of Python originals (`gmail_drafts.sh:3`, `gmail_eml_export.sh:3`) with a hand-rolled `rfc2047_decode`, and `gmail_drafts.sh:20` lists no Python.
 
