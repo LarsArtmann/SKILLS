@@ -37,9 +37,9 @@ On 2026-12-10 a one-off wrapper outside this repo ran the steps as one owner-run
 
 ```bash
 // gmail-drafts/scripts/gmail_eml_export.sh:307-309 — the listing stops at msg-id
-	echo "    from: $(rfc2047_decode "$(extract_header "$msgfile" From)")"
-	echo "    to:   $(rfc2047_decode "$(extract_header "$msgfile" To)")"
-	echo "    msg-id: $(extract_header "$msgfile" Message-ID)"
+		echo "    from: $(rfc2047_decode "$(extract_header "$msgfile" From)")"
+		echo "    to:   $(rfc2047_decode "$(extract_header "$msgfile" To)")"
+		echo "    msg-id: $(extract_header "$msgfile" Message-ID)"
 ```
 
 ## Design
