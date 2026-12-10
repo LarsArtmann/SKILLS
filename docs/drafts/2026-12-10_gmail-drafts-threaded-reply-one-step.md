@@ -68,7 +68,7 @@ The flow exists once as a throwaway wrapper outside this repo (2026-12-10, priva
 
 The helper is offline — no network, no credentials; only the probe and the export talk to the API, as `inboxclean`.
 
-Open decision: language. The helper is Python 3 stdlib (`email.policy.default` does the header decoding and walks multipart and HTML bodies); the skill's scripts are bash with a hand-rolled `rfc2047_decode`, and `gmail_drafts.sh:20` lists no Python.
+Open decision: language. The helper is Python 3 stdlib (`email.policy.default` does the header decoding and walks multipart and HTML bodies); the skill's scripts are deliberate bash ports of Python originals (`gmail_drafts.sh:3`, `gmail_eml_export.sh:3`) with a hand-rolled `rfc2047_decode`, and `gmail_drafts.sh:20` lists no Python.
 
 Status of the throwaway version: 21 offline fixture checks, `ALL-PASS` on 2026-12-10. Fixtures to carry over: an informal newest mail with a formal quoted reply below it and an alias recipient; an HTML-only formal mail whose quoted part carries du-text; a formal mail to the mailbox address (no `from`); no mail from the sender (exit 3); sender mail with another subject (exit 4); empty export directory (exit 3); rerun leaves the spec unchanged. The 2026-12-10 live run stopped inside step 1 on both accounts (the two lines above), so its staging leg is proven by the fixtures only.
 
