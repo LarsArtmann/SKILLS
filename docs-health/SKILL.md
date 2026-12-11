@@ -153,6 +153,13 @@ them; TODO_LIST.md#179):
   plain and `<!-- fresh:skip: reason -->` suffixed forms both match the
   prefix constant `SkipMarker` (`internal/docsfreshness/check.go:18`);
   freshness skips it, margins treats it as forever-exempt;
+- routed arrows are CHECKED, not exempted (docs-gates #14, landed
+  2026-12-11): an open item whose arrow names a living doc AND quotes a
+  row title (`→ routed to TODO_LIST <section>, the "<row title>" row`,
+  bold `**→ …**` or plain) passes exactly while a living-doc line
+  carries that title — quote the title in every arrow you write; an
+  arrow without one leaves the item's OWN words to the token bar, and
+  the arrow's words never count toward the quorum;
 - `--explain-item <needle>` prints the token table for any open item — use
   it BEFORE rewriting an item to see which tokens it must keep alive.
 
@@ -304,7 +311,7 @@ Old reports contain numbered items (lists `1. 2. 3.` or table rows). **You must 
 
 **Keyed-mode spec grammar is TAB-separated (2026-11-20 profileagent corpus pass):** the keyed writer modes (`status-items`, `emit-keys`, `prose-items`) read one `key<TAB>verdict` pair per line — spaces do NOT split, and a spec pasted with space-separated columns silently annotates the wrong line or no line. ALWAYS run the keyed verify/emit mode FIRST and read the FULL output before writing: partial output reading was the root cause of two wrong-line annotations in the 2026-11-20 pass. After any `dprint fmt`, re-run `check-rows` (formatter-order canon above) — the pass needed two repair cycles because the battery was trusted from before the format step.
 
-**Routed verdicts and row renames (2026-11-20 lesson):** a routed item stays UNSTRUCK with the literal arrow `→ routed to TODO_LIST <section> <row> row` (the battery validates the shape). The arrow NAMES the row — renaming or re-titling a TODO_LIST row under live routes stales every arrow citing it (nine arrows across seven status files went stale when one row was renamed mid-sweep; the fix was a same-session pointer sweep). Re-point the arrows in the SAME change that renames the row, and grep the whole `<dir>/` (live AND archived) for the old title before declaring the rename done — archived §f files carry routes too, and they outlive the sweep that minted them.
+**Routed verdicts and row renames (2026-11-20 lesson):** a routed item stays UNSTRUCK with the literal arrow `→ routed to TODO_LIST <section> <row> row` (since docs-gates #14 the battery's audit-all checks the QUOTED row title against the living docs — an arrow without a quoted title is not checkable, so its item's own words must harvest). The arrow NAMES the row — renaming or re-titling a TODO_LIST row under live routes stales every arrow citing it (nine arrows across seven status files went stale when one row was renamed mid-sweep; the fix was a same-session pointer sweep). Re-point the arrows in the SAME change that renames the row, and grep the whole `<dir>/` (live AND archived) for the old title before declaring the rename done — archived §f files carry routes too, and they outlive the sweep that minted them.
 
 **Skipping items you didn't check is the #1 failure mode.** For the full format catalog (variants, table-row patterns, multi-item tables 5+), load [./references/resolving-items.md](./references/resolving-items.md).
 
