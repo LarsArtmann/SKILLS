@@ -37,8 +37,9 @@
 #       the spliced .html file is the artifact. Exactly 3 arguments, or exactly
 #       5 with --title as the fourth (anything else is a usage error): the text
 #       replaces the content of the output's single <title> element, with & < >
-#       HTML-escaped. Any other number of <title> elements exits 1. Without
-#       --title the output keeps the shell's title and ONE WARNING goes to
+#       HTML-escaped. Any other number of <title> elements in the shell's head
+#       exits 1; an SVG <title> in the body is a tooltip and is left alone.
+#       Without --title the output keeps the shell's title and ONE WARNING goes to
 #       stderr when that is still the placeholder — stdout and exit status are
 #       unchanged.
 #   splice-report.sh --lint-report <file.html>
@@ -55,7 +56,7 @@
 #
 # Fails loudly (exit 1) whenever an anchor is missing or non-unique, the span
 # is inverted, the fragment violates the contract, or --title meets an output
-# without exactly one <title> element — never guess spans.
+# without exactly one <title> element in its head — never guess spans.
 #
 # Implementation note: anchor validation happens in resolve_span in the CALLER
 # context, never inside a $(...) substitution — a die() inside command
@@ -112,6 +113,13 @@ count_occurrences() {
 	grep -o -E -- "$1" "$2" | wc -l | tr -d ' ' || true
 }
 
+# Count the <title> elements of a spliced document's head: the shell lines
+# above the span. An SVG <title> inside the body is a tooltip, not the
+# document's title, so the body is never counted.
+count_head_titles() {
+	count_occurrences '<title([[:space:]>])' <(head -n "$((span_start - 1))" "$1")
+}
+
 # HTML-escape & < > in stdin — enough for element text content.
 html_escape() {
 	sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
@@ -163,9 +171,9 @@ splice_titled() {
 	[[ "$title" != *$'\n'* ]] || die "--title must be a single line"
 	escaped="$(html_escape <<<"$title")"
 	emit_splice "$template" "$body" | retitle "$escaped" >"$output"
-	titles="$(count_occurrences '<title([[:space:]>])' "$output")"
+	titles="$(count_head_titles "$output")"
 	[[ "$titles" == "1" ]] ||
-		die "$output: expected exactly one <title> element, found $titles"
+		die "$output: expected exactly one <title> element in the head, found $titles"
 	grep -q -F -- "<title>$escaped</title>" "$output" ||
 		die "$output: <title> element not rewritten — it must be a single-line <title>...</title>"
 }
@@ -376,6 +384,24 @@ EOF
 		die "fixture: splice --title must fail on an output with two <title> elements"
 	fi
 
+	# --title tolerates SVG <title> tooltips in the body: only the shell's
+	# head is counted, and the tooltip stays as written.
+	local svgbody="$tmp/svgbody.html"
+	{
+		echo "$START_ANCHOR"
+		echo '      <svg viewBox="0 0 10 10"><title>a tooltip</title><circle cx="5" cy="5" r="4"/></svg>'
+		echo "$END_ANCHOR"
+	} >"$svgbody"
+	if ! (splice "$titled_tpl" "$out" "$svgbody" "A titled report") >"$stdout_log" 2>"$stderr_log"; then
+		die "fixture: an SVG <title> tooltip must not trip --title: $(cat "$stderr_log")"
+	fi
+	[[ ! -s "$stderr_log" ]] ||
+		die "fixture: an SVG <title> tooltip must not make --title warn: $(cat "$stderr_log")"
+	grep -q -F "<title>A titled report</title>" "$out" ||
+		die "fixture: --title must rewrite the document title beside an SVG <title>"
+	grep -q -F "<title>a tooltip</title>" "$out" ||
+		die "fixture: --title must leave an SVG <title> tooltip untouched"
+
 	# Argument forms: exactly 3, or exactly 5 with --title fourth.
 	if (splice_cli "$titled_tpl" "$tmp/x.html" "$body" --title "T" extra) >/dev/null 2>&1; then
 		die "fixture: a sixth argument must be a usage error"
@@ -435,7 +461,7 @@ EOF
 	[[ "$checked" -gt 0 ]] ||
 		die "no report-template*.html found in $script_dir — round-trip not verified"
 
-	echo "self-test OK: fixture splice/extract/failure paths, --title rewrite/warning/argument forms, --lint-report pass/fail + round-trip identity for $checked template(s)"
+	echo "self-test OK: fixture splice/extract/failure paths, --title rewrite/warning/argument forms/SVG-title tolerance, --lint-report pass/fail + round-trip identity for $checked template(s)"
 }
 
 case "${1:-}" in

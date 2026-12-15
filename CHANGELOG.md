@@ -15,6 +15,23 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ### Changed
 
+_2026-12-15: two report kit fixes, found while the KPI seed catalog was built
+in `LarsArtmann/crm` (plan of 2026-12-11, KS17 and KS18)._
+- **The red score tile defaults to ink text.** `.score-bad` and `.stat-bad` in
+  the editorial template, its reference example and the architecture
+  deepening sample brief took `color: var(--surface)`: paper on the kit red
+  measures 3.78:1 and fails WCAG AA at label size. Ink on red measures
+  4.53:1 (relative luminance on the palette's `#f4f4f0`, `#111111` and
+  `#e63946`). The other paper-on-red pairs of the template
+  (`.badge-critical`, `.node-problem`, `.compare-before`) are unchanged and
+  named in TODO T237.
+- **`splice-report.sh --title` tolerates an SVG `<title>`.** The check counted
+  every `<title>` in the output, so a body with one SVG tooltip was refused
+  ("expected exactly one <title> element"). It now counts the shell's head
+  only, the lines above the span. The self-test has a leg for it (it fails on
+  the old count with "found 2"); a second `<title>` in the head is still
+  refused, and that leg stays.
+
 _2026-12-06: ruff findings fixed in the gmail-drafts backoff one-off._
 - **`ruff-check-fix` is green again (T211, findings half).** The step's
   repair run (`ruff check --fix`) exited 1 on 5 findings in

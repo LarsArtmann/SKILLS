@@ -405,6 +405,10 @@ renamed:
 </div>
 ```
 
+The red tile (`.score-bad`, `.stat-bad`) takes ink text: paper on the kit red
+measures 3.78:1 and fails WCAG AA at label size, ink on red measures 4.53:1.
+Keep `color: var(--text)` on it when you restyle the scorecard.
+
 ### General Cards
 
 Dark dashboard:
@@ -710,7 +714,8 @@ assets/splice-report.sh --lint-report docs/<category>/<date>_<slug>.html
 
 The script fails loudly when an anchor is missing or non-unique, the span is inverted,
 the fragment does not end on the main close line, or `--title` meets an output without
-exactly one `<title>` element — it never guesses spans. Its `--self-test` includes a
+exactly one `<title>` element in its head — it never guesses spans. An SVG `<title>`
+inside the body is a tooltip and is not counted. Its `--self-test` includes a
 round-trip identity check against every shipped template; run it after any template
 or anchor change.
 
