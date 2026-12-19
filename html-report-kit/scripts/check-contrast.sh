@@ -21,8 +21,9 @@
 #      var(--solution), var(--warning), var(--accent) or var(--text) must set
 #      color: var(--on-<same>) in the same block. The token, not a colour
 #      that happens to pass today, is what keeps the pair correct in the
-#      other variant and in print. Selectors under .hero-shapes are exempt:
-#      the decorative shapes never carry text.
+#      other variant and in print. Two kinds of selector are exempt because
+#      they never carry text: the decorative shapes under .hero-shapes and
+#      ::before/::after bars.
 #   3. Print palette: the @media print block must remap :root, including all
 #      five --on-* inks. Without it a dark report prints as light text on
 #      white paper, and a reader who forces background graphics gets screen
@@ -61,7 +62,8 @@ die() {
 	exit 1
 }
 
-AWK_PROGRAM=$(cat <<'AWK'
+AWK_PROGRAM=$(
+	cat <<'AWK'
 function trim(s) {
 	gsub(/^[ \t\r]+|[ \t\r]+$/, "", s)
 	return s
@@ -164,9 +166,10 @@ function cmix(e, up, depth, body, a, b, pa, pb) {
 	if (a == "ERR" || b == "ERR" || pa + pb <= 0) return "ERR"
 	return mixc(a, b, pa / (pa + pb))
 }
-function val(name, up) {
-	if (up && (name in ptok)) return ptok[name]
-	if (name in tok) return tok[name]
+function val(name, up, key) {
+	key = (name ~ /^--/) ? name : "--" name
+	if (up && (key in ptok)) return ptok[key]
+	if (key in tok) return tok[key]
 	return ""
 }
 function resolve(e, up, depth, inner) {
@@ -283,7 +286,7 @@ function flush_rule(i, fill, want) {
 	}
 	fill = ""
 	for (i = 1; i <= rcount; i++) if (rprop[i] == "background" && rval[i] ~ /^var\(--(problem|solution|warning|accent|text)\)$/) fill = rval[i]
-	if (fill == "" || rsel ~ /\.hero-shapes/) return
+	if (fill == "" || rsel ~ /\.hero-shapes|::(before|after|marker)/) return
 	sub(/^var\(--/, "", fill)
 	sub(/\)$/, "", fill)
 	want = "var(--on-" fill ")"
