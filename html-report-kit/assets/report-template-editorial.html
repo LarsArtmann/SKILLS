@@ -1264,40 +1264,89 @@ type BetterAPI struct {
       </main>
     </div>
 
-    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+    <!-- Progressive enhancement; safe to drop under a strict CSP, the anchor links
+         work without it. Mirrors the scrollspy state (Chromium tracks the section
+         natively via scroll-target-group) to aria-current, and makes overflowing
+         code, tables and diagrams keyboard-focusable with an accessible name. -->
     <script>
       (function () {
-        if (!("IntersectionObserver" in window)) return;
         var nav = document.querySelector("[data-nav]");
-        if (!nav) return;
-        var links = nav.querySelectorAll('a[href^="#"]');
-        var ids = Array.from(links).map(function (l) {
-          return l.getAttribute("href").slice(1);
-        });
-        var sections = ids
-          .map(function (id) {
-            return document.getElementById(id);
-          })
-          .filter(Boolean);
-        if (!sections.length) return;
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                links.forEach(function (link) {
-                  link.classList.toggle(
-                    "active",
-                    link.getAttribute("href") === "#" + entry.target.id,
-                  );
-                });
+        if (nav) {
+          var links = Array.prototype.slice.call(
+            nav.querySelectorAll('a[href^="#"]'),
+          );
+          var setCurrent = function (link) {
+            links.forEach(function (l) {
+              var active = l === link;
+              l.classList.toggle("active", active);
+              if (active) {
+                l.setAttribute("aria-current", "true");
+              } else {
+                l.removeAttribute("aria-current");
               }
             });
-          },
-          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
-        );
-        sections.forEach(function (s) {
-          observer.observe(s);
-        });
+          };
+          if (window.CSS && CSS.supports("scroll-target-group: auto")) {
+            var sync = function () {
+              setCurrent(nav.querySelector("a:target-current"));
+            };
+            sync();
+            document.addEventListener("scrollend", sync);
+          } else if ("IntersectionObserver" in window) {
+            var targets = links
+              .map(function (link) {
+                return [
+                  document.getElementById(link.getAttribute("href").slice(1)),
+                  link,
+                ];
+              })
+              .filter(function (pair) {
+                return pair[0];
+              });
+            var update = function () {
+              var current = null;
+              var midline = window.innerHeight / 2;
+              targets.forEach(function (pair) {
+                if (pair[0].getBoundingClientRect().top <= midline) {
+                  current = pair[1];
+                }
+              });
+              setCurrent(current);
+            };
+            var observer = new IntersectionObserver(update, {
+              rootMargin: "-50% 0px -50% 0px",
+              threshold: 0,
+            });
+            targets.forEach(function (pair) {
+              observer.observe(pair[0]);
+            });
+            window.addEventListener("resize", update);
+            update();
+          }
+        }
+        var scrollers = document.querySelectorAll("pre, .table-wrap, .dep-tree");
+        var labelScrollers = function () {
+          Array.prototype.forEach.call(scrollers, function (el) {
+            var scrolls = el.scrollWidth > el.clientWidth + 1;
+            if (!scrolls || el.hasAttribute("tabindex")) {
+              return;
+            }
+            el.tabIndex = 0;
+            el.setAttribute("role", "region");
+            var named =
+              el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
+            if (!named) {
+              var kind = el.tagName === "PRE"
+                ? "Code block"
+                : el.classList.contains("dep-tree")
+                  ? "Diagram"
+                  : "Table";
+              el.setAttribute("aria-label", kind);
+            }
+          });
+        };
+        labelScrollers();
+        window.addEventListener("resize", labelScrollers);
       })();
     </script>
   </body>
