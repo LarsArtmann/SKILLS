@@ -60,8 +60,8 @@
 #       Fixture tests plus a round-trip identity check against every shipped
 #   template in this directory (extract the span, splice it back unmodified,
 #   require byte-identical output), one planted mutant per --lint-report leg,
-#       and scripts/check-contrast.sh --self-test. Run after any template,
-#   anchor or lint change; scripts/check-skills.sh check 21 runs it.
+#   and scripts/check-contrast.sh --self-test. Run after any template, anchor
+#   or lint change; scripts/check-skills.sh check 21 runs it.
 #
 # Fails loudly (exit 1) whenever an anchor is missing or non-unique, the span
 # is inverted, the fragment violates the contract, or --title meets an output
