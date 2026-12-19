@@ -299,7 +299,7 @@ lint_report() {
 	# f. Every table heading names its scope.
 	while IFS= read -r text; do
 		lint_line_finding "$text" '<th> without a scope attribute (scope="col" or scope="row")'
-	done < <(strip_style_block "$lint_file" | grep -n -o -E '<th[^>]*>' | grep -v -E 'scope=' || true)
+	done < <(strip_style_block "$lint_file" | grep -n -o -E '<th([[:space:]][^>]*)?>' | grep -v -E 'scope=' || true)
 
 	# g. Heading levels never jump by more than one: a reader navigating by
 	#    heading would never find the skipped level.
