@@ -904,13 +904,13 @@
         font-family: var(--font-mono);
       }
 
-      /* --- Responsive --- */
-      @media (min-width: 1024px) {
+      /* --- Responsive (screen only: print keeps the base layout) --- */
+      @media screen and (min-width: 1024px) {
         .sidebar {
           display: block;
         }
       }
-      @media (max-width: 768px) {
+      @media screen and (max-width: 768px) {
         .layout {
           flex-direction: column;
           padding: 1rem;
