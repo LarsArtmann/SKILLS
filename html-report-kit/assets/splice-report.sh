@@ -110,7 +110,6 @@ resolve_span() {
 	matches="$(grep -c -F -x -- "$END_ANCHOR" "$template" || true)"
 	[[ "$matches" == "1" ]] ||
 		die "end anchor not unique/missing in $template (expected 1, found ${matches:-0}): [$END_ANCHOR]"
-	span_start="$(grep -n -F -x -- "$START_ANCHOR" "$template" | cut -d: -f1)"
 	span_end="$(grep -n -F -x -- "$END_ANCHOR" "$template" | cut -d: -f1)"
 	[[ "$span_start" =~ ^[0-9]+$ && "$span_end" =~ ^[0-9]+$ ]] ||
 		die "unresolvable span in $template"
@@ -330,7 +329,7 @@ lint_report() {
 	contrast_out="$(bash "$contrast_sh" "$lint_file" 2>&1 || true)"
 	while IFS= read -r text; do
 		[[ -n "$text" ]] || continue
-		lint_fail "${text#FAIL $lint_file: }"
+		lint_fail "${text#"FAIL $lint_file": }"
 	done <<<"$contrast_out"
 
 	[[ "$lint_findings" -eq 0 ]] || return 1
