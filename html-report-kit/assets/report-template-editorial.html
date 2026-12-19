@@ -1316,9 +1316,13 @@ type BetterAPI struct {
             });
           };
           if (window.CSS && CSS.supports("scroll-target-group: auto")) {
+            /* The native state settles one frame after scrollend fires, hence
+               the second frame. */
             var sync = function () {
               window.requestAnimationFrame(function () {
-                setCurrent(nav.querySelector("a:target-current"));
+                window.requestAnimationFrame(function () {
+                  setCurrent(nav.querySelector("a:target-current"));
+                });
               });
             };
             if (document.readyState === "complete") {
