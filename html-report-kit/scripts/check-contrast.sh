@@ -135,20 +135,34 @@ function mixc(ca, cb, pa, A, B, pb, oa) {
 	if (oa <= 0) return "0,0,0,0"
 	return (pa * A[4] * A[1] + pb * B[4] * B[1]) / oa "," (pa * A[4] * A[2] + pb * B[4] * B[2]) / oa "," (pa * A[4] * A[3] + pb * B[4] * B[3]) / oa "," oa
 }
-function cmix(e, up, depth, body, a, b, pa) {
+function split_top(s, parts, i, c, d, cur, n) {
+	d = 0
+	cur = ""
+	n = 0
+	for (i = 1; i <= length(s); i++) {
+		c = substr(s, i, 1)
+		if (c == "(") d++
+		if (c == ")") d--
+		if (c == "," && d == 0) {
+			parts[++n] = cur
+			cur = ""
+		} else cur = cur c
+	}
+	if (trim(cur) != "") parts[++n] = cur
+	return n
+}
+function cmix(e, up, depth, body, a, b, pa, pb) {
 	body = trim(e)
 	sub(/^color-mix\(/, "", body)
 	sub(/\)$/, "", body)
 	sub(/^[^,]*,/, "", body)
-	sub(/,[^,]*$/, "", body)
-	a = body
-	pa = parse_part(a, b)
-	if (resolve(PEXPR, up, depth + 1) == "ERR") return "ERR"
+	if (split_top(body, PARTS) != 2) return "ERR"
+	pa = parse_part(PARTS[1])
 	a = resolve(PEXPR, up, depth + 1)
-	pa = parse_part(a == "" ? "" : b, b)
-	if (PEXPR == "") return "ERR"
-	if (resolve(PEXPR, up, depth + 1) == "ERR") return "ERR"
-	return mixc(a, resolve(PEXPR, up, depth + 1), pa)
+	pb = parse_part(PARTS[2])
+	b = resolve(PEXPR, up, depth + 1)
+	if (a == "ERR" || b == "ERR" || pa + pb <= 0) return "ERR"
+	return mixc(a, b, pa / (pa + pb))
 }
 function val(name, up) {
 	if (up && (name in ptok)) return ptok[name]
@@ -172,17 +186,18 @@ function resolve(e, up, depth, inner) {
 	if (e ~ /^color-mix\(/) return cmix(e, up, depth)
 	return "ERR"
 }
-function resolve_tok(name, up, side, v) {
+function resolve_tok(name, up, side, v, c) {
 	v = val(name, up)
 	if (v == "") {
 		fail("token --" name " is not defined (" side " palette)")
 		return "ERR"
 	}
-	if (resolve(v, up, 0) == "ERR") {
+	c = resolve(v, up, 0)
+	if (c == "ERR") {
 		fail("token --" name " cannot be resolved from [" v "] (" side " palette)")
 		return "ERR"
 	}
-	return resolve(v, up, 0)
+	return c
 }
 function code_ground(up) {
 	if (up || prebg == "") return "var(--surface)"
@@ -244,6 +259,7 @@ function record_token(text, p, v) {
 	sub(/^[^:]*:/, "", v)
 	p = trim(p)
 	v = trim(v)
+	if (p !~ /^--/) return
 	if (ctx_print) ptok[p] = v
 	else {
 		tok[p] = v
@@ -368,7 +384,7 @@ END {
 		printed = (Rtag[i] == "s") ? "-" : eval_row(i, 1)
 		if (mode == "table") print "ROW\t" Rfg[i] " on " Rbg[i] "\t" Rmin[i] "\t" Rwhere[i] "\t" screen "\t" printed
 	}
-	if (fails) exit 1
+	if (fails && mode == "check") exit 1
 }
 AWK
 )
@@ -440,22 +456,25 @@ self_test() {
 # per file.
 table() {
 	local first second
-	first="$(label="${1##*/}" measure table <"$1")"
+	label="${1##*/}"
+	first="$(measure table <"$1")"
 	second=""
-	[[ $# -ge 2 ]] && second="$(label="${2##*/}" measure table <"$2")"
+	if [[ $# -ge 2 ]]; then
+		label="${2##*/}"
+		second="$(measure table <"$2")"
+	fi
 	awk -F'\t' -v n="${1##*/}" -v m="${2##*/}" '
 		NR == FNR {
-			if (NF == 6) { s1[$1 FS $2] = $5; p1[$1 FS $2] = $6; order[++c] = $1; meta[$1] = $2 FS $3 FS $4 }
+			if (NF == 6) { s1[$2] = $5; p1[$2] = $6; order[++c] = $2; MIN[$2] = $3; WHERE[$2] = $4 }
 			next
 		}
-		{ if (NF == 6) { s2[$1 FS $2] = $5; p2[$1 FS $2] = $6 } }
+		{ if (NF == 6) { s2[$2] = $5; p2[$2] = $6 } }
 		END {
-			print "| Pair | Floor | Consumers | " n " (screen) | " n " (print) | " m " (screen) | " m " (print) |"
+			print "| Pair | Floor | Consumers | " n " screen | " n " print | " m " screen | " m " print |"
 			print "| ---- | ----- | --------- | --- | --- | --- | --- |"
 			for (i = 1; i <= c; i++) {
-				split(meta[order[i]], M, FS)
-				key = order[i] FS M[1]
-				printf "| `%s` | %s | %s | %s | %s | %s | %s |\n", order[i], M[2], M[3], s1[key], p1[key], (key in s2) ? s2[key] : "", (key in p2) ? p2[key] : ""
+				k = order[i]
+				printf "| `%s` | %s | %s | %s | %s | %s | %s |\n", k, MIN[k], WHERE[k], s1[k], p1[k], (k in s2) ? s2[k] : "", (k in p2) ? p2[k] : ""
 			}
 		}
 	' <(printf '%s\n' "$first") <(printf '%s\n' "$second")
