@@ -240,13 +240,21 @@ function ratio(fg, bg, l1, l2) {
 	l2 = lum(bg) + 0.05
 	return (l1 > l2) ? l1 / l2 : l2 / l1
 }
+function bglabel(spec, parts) {
+	if (spec == "codebg") return "the code ground"
+	if (spec ~ /^mix\(/) {
+		split(spec, parts, ",")
+		return "mix(--" parts[1] " " parts[2] "%, --" parts[3] ")"
+	}
+	return "--" spec
+}
 function eval_row(i, up, side, fgc, bgc, r) {
 	side = up ? "print" : "screen"
 	fgc = resolve_tok(Rfg[i], up, side)
 	bgc = resolve_bg(Rbg[i], up, side)
 	if (fgc == "ERR" || bgc == "ERR") return "ERR"
 	r = ratio(over(fgc, bgc), bgc)
-	if (r + 0.005 < Rmin[i]) fail(Rfg[i] " on " Rbg[i] " measures " sprintf("%.2f", r) ":1 in " side ", below the " Rmin[i] ":1 floor (" Rwhere[i] ")")
+	if (r + 0.005 < Rmin[i]) fail("--" Rfg[i] " on " bglabel(Rbg[i]) " measures " sprintf("%.2f", r) ":1 in " side ", below the " Rmin[i] ":1 floor (" Rwhere[i] ")")
 	return sprintf("%.2f", r)
 }
 
