@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
     <title>Deepening candidates: sample-project</title>
     <style>
       /* =========================================================================
@@ -13,16 +14,18 @@
          ========================================================================= */
 
       :root {
+        color-scheme: light;
+
         /* --- Primitive palette (Bauhaus Light) --- */
         --color-paper: #f4f4f0;
         --color-paper-2: #ffffff;
         --color-paper-3: #e8e8e2;
         --color-ink: #111111;
-        --color-red: #e63946;
+        --color-red: #c11f2c;
         --color-blue: #1d3557;
         --color-yellow: #f4d35e;
         --color-hairline: rgba(17, 17, 17, 0.14);
-        --color-hairline-strong: rgba(17, 17, 17, 0.3);
+        --color-hairline-strong: rgba(17, 17, 17, 0.5);
 
         /* --- Semantic layer (shared vocabulary with dark template) --- */
         --surface: var(--color-paper);
@@ -30,13 +33,35 @@
         --surface-sunken: var(--color-paper-3);
         --text: var(--color-ink);
         --text-muted: rgba(17, 17, 17, 0.72);
-        --text-faint: rgba(17, 17, 17, 0.5);
+        --text-faint: rgba(17, 17, 17, 0.62);
         --border: var(--color-hairline);
         --border-strong: var(--color-hairline-strong);
         --accent: var(--color-red);
         --problem: var(--color-red);
         --solution: var(--color-blue);
         --warning: var(--color-yellow);
+
+        /* --- Ink for saturated fills, and the ink the yellow needs as text or
+           as a line on paper. Every rule that fills with a status colour sets
+           its --on-* text colour in the same block. --- */
+        --warning-ink: #8a5a00;
+        --on-problem: var(--surface);
+        --on-solution: var(--surface);
+        --on-warning: var(--text);
+        --on-accent: var(--surface);
+        --on-text: var(--surface);
+
+        /* --- Code palette (same in both templates: both code grounds are dark) --- */
+        --code-keyword: #c79bf5;
+        --code-type: #67d7f2;
+        --code-string: #9ece6a;
+        --code-comment: rgba(244, 244, 240, 0.6);
+        --code-func: #82aaff;
+        --code-number: #ff9e64;
+        --code-generic: #f7768e;
+        --code-builtin: #7fe3c4;
+        --code-punct: rgba(244, 244, 240, 0.75);
+        --code-attr: #f4d35e;
 
         /* --- Backward-compatible aliases (do not break consumer skills) --- */
         --bg: var(--surface);
@@ -58,6 +83,7 @@
         --coral-light: color-mix(in srgb, var(--problem) 12%, transparent);
         --teal: var(--solution);
         --teal-light: color-mix(in srgb, var(--solution) 12%, transparent);
+        --hairline: var(--border);
 
         /* --- Shape --- */
         --radius: 0px;
@@ -83,6 +109,17 @@
       html {
         scroll-behavior: smooth;
       }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
       section[id],
       [id] {
         scroll-margin-top: 60px;
@@ -92,7 +129,7 @@
         background: var(--surface);
         color: var(--text);
         font-family: var(--font-body);
-        font-size: 16px;
+        font-size: 1rem;
         line-height: 1.65;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -106,11 +143,15 @@
       a:focus-visible {
         outline-offset: -1px;
       }
+      ::selection {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
 
       /* --- Full-bleed top bar --- */
       .top-bar {
         background: var(--text);
-        color: var(--surface);
+        color: var(--on-text);
         padding: 0.6rem 2rem;
         font-family: var(--font-mono);
         font-size: 0.75rem;
@@ -145,7 +186,7 @@
       }
       .sidebar .label {
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: 0.7rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.14em;
@@ -164,8 +205,12 @@
         transition: all 0.15s ease;
         line-height: 1.4;
       }
-      .sidebar a:hover,
-      .sidebar a.active {
+      /* scroll-target-group lets Chromium (140+) track the scrolled-to section;
+         .active is the state the enhancement script sets everywhere else. */
+      [data-nav] {
+        scroll-target-group: auto;
+      }
+      .sidebar a:is(:hover, :target-current, .active) {
         border-left-color: var(--accent);
         background: color-mix(in srgb, var(--accent) 8%, transparent);
         color: var(--accent);
@@ -184,6 +229,7 @@
         font-weight: 900;
         letter-spacing: -0.02em;
         color: var(--text);
+        text-wrap: balance;
       }
       h1 {
         font-size: clamp(1.9rem, 4.5vw, 2.8rem);
@@ -218,6 +264,58 @@
       }
       p {
         margin: 0 0 1rem;
+      }
+
+      /* --- Prose defaults: links, lists, quotes and images in report content.
+         Navigation rules come later and win on source order. --- */
+      .main a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      .main a:hover {
+        text-decoration-thickness: 2px;
+      }
+      /* Links inside code sit on the near-black code ground of both templates,
+         where the accent does not carry in the light variant. */
+      .main pre a {
+        color: var(--warning);
+      }
+      .main ul,
+      .main ol {
+        margin: 0 0 1rem 1.4rem;
+      }
+      .main li {
+        margin: 0.25rem 0;
+      }
+      .main li::marker {
+        color: var(--text-muted);
+      }
+      .main blockquote {
+        margin: 1rem 0;
+        padding: 0.6rem 1rem;
+        border-left: 3px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .main hr {
+        border: 0;
+        border-top: 2px solid var(--border-strong);
+        margin: 2rem 0;
+      }
+      .main img,
+      .main svg,
+      .main video {
+        max-width: 100%;
+        height: auto;
+      }
+      /* Measure cap: a text line past about 70 characters is hard to track.
+         Tables and code keep the full column. */
+      .main p,
+      .main li,
+      .main dd,
+      .main blockquote,
+      .main .callout {
+        max-width: 70ch;
       }
 
       /* --- Hero --- */
@@ -260,12 +358,12 @@
       .tag.amber {
         background: var(--warning);
         border-color: var(--warning);
-        color: var(--text);
+        color: var(--on-warning);
       }
       .tag.teal {
         background: var(--solution);
         border-color: var(--solution);
-        color: var(--surface);
+        color: var(--on-solution);
       }
 
       /* Bauhaus signature: geometric shape cluster (optional) */
@@ -342,7 +440,7 @@
       .score-card .label,
       .stat-label {
         font-family: var(--font-mono);
-        font-size: 0.62rem;
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.12em;
@@ -352,17 +450,17 @@
       .score-good,
       .stat-good {
         background: var(--solution);
-        color: var(--surface);
+        color: var(--on-solution);
       }
       .score-warn,
       .stat-warn {
         background: var(--warning);
-        color: var(--text);
+        color: var(--on-warning);
       }
       .score-bad,
       .stat-bad {
         background: var(--problem);
-        color: var(--text);
+        color: var(--on-problem);
       }
 
       /* --- General cards --- */
@@ -380,7 +478,7 @@
         border-left-color: var(--solution);
       }
       .card-warning {
-        border-left-color: var(--warning);
+        border-left-color: var(--warning-ink);
       }
 
       /* --- Issue cards --- */
@@ -395,7 +493,7 @@
         border-left-color: var(--problem);
       }
       .issue-important {
-        border-left-color: var(--warning);
+        border-left-color: var(--warning-ink);
       }
       .issue-nice {
         border-left-color: var(--solution);
@@ -417,30 +515,31 @@
       .severity {
         display: inline-block;
         font-family: var(--font-mono);
-        font-size: 0.62rem;
+        font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         padding: 0.22rem 0.6rem;
         margin-bottom: 0.6rem;
-        color: var(--surface);
       }
       .severity-critical {
         background: var(--problem);
+        color: var(--on-problem);
       }
       .severity-important {
         background: var(--warning);
-        color: var(--text);
+        color: var(--on-warning);
       }
       .severity-nice {
         background: var(--solution);
+        color: var(--on-solution);
       }
 
       /* --- Inline badges --- */
       .badge {
         display: inline-block;
         font-family: var(--font-mono);
-        font-size: 0.62rem;
+        font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
@@ -450,10 +549,11 @@
       }
       .badge-critical {
         background: var(--problem);
-        color: var(--surface);
+        color: var(--on-problem);
       }
       .badge-high {
         background: var(--warning);
+        color: var(--on-warning);
       }
       .badge-medium {
         background: var(--surface-sunken);
@@ -464,7 +564,7 @@
       }
       .badge-fixed {
         background: var(--solution);
-        color: var(--surface);
+        color: var(--on-solution);
       }
 
       /* --- Callouts --- */
@@ -491,7 +591,7 @@
       }
       .callout-amber,
       .callout-warning {
-        border-left-color: var(--warning);
+        border-left-color: var(--warning-ink);
         background: color-mix(
           in srgb,
           var(--warning) 18%,
@@ -543,9 +643,9 @@
         text-align: left;
         padding: 0.6rem 0.9rem;
         background: var(--text);
-        color: var(--surface);
+        color: var(--on-text);
         font-family: var(--font-mono);
-        font-size: 0.66rem;
+        font-size: 0.7rem;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -577,7 +677,7 @@
       /* --- Code blocks + syntax highlighting --- */
       pre {
         background: var(--text);
-        color: var(--surface);
+        color: var(--on-text);
         padding: 1rem 1.2rem;
         margin: 1rem 0;
         font-family: var(--font-mono);
@@ -597,35 +697,35 @@
         padding: 0.1rem 0.35rem;
       }
       .tok-keyword {
-        color: var(--warning);
+        color: var(--code-keyword);
       }
       .tok-type {
-        color: var(--warning);
+        color: var(--code-type);
       }
       .tok-string {
-        color: #95e1d3;
+        color: var(--code-string);
       }
       .tok-comment {
-        color: rgba(244, 244, 240, 0.45);
+        color: var(--code-comment);
         font-style: italic;
       }
       .tok-func {
-        color: #6eb5ff;
+        color: var(--code-func);
       }
       .tok-number {
-        color: var(--warning);
+        color: var(--code-number);
       }
       .tok-generic {
-        color: var(--problem);
+        color: var(--code-generic);
       }
       .tok-builtin {
-        color: #6eb5ff;
+        color: var(--code-builtin);
       }
       .tok-punct {
-        color: rgba(244, 244, 240, 0.7);
+        color: var(--code-punct);
       }
       .tok-attr {
-        color: var(--warning);
+        color: var(--code-attr);
       }
 
       /* --- Dependency tree / ASCII diagrams --- */
@@ -673,15 +773,15 @@
       }
       .node-core {
         background: var(--accent);
-        color: var(--surface);
+        color: var(--on-accent);
       }
       .node-problem {
         background: var(--problem);
-        color: var(--surface);
+        color: var(--on-problem);
       }
       .node-good {
         background: var(--solution);
-        color: var(--surface);
+        color: var(--on-solution);
       }
       .arrow {
         color: var(--text-faint);
@@ -710,11 +810,14 @@
         padding: 1rem 1.3rem;
         margin: 1rem 0 1.5rem;
       }
-      .toc h3 {
+      .toc-title {
+        font-size: 1rem;
+        font-weight: 700;
         margin-bottom: 0.5rem;
       }
       .toc ul {
         list-style: none;
+        margin: 0;
         padding: 0;
       }
       .toc li {
@@ -748,7 +851,7 @@
         color: var(--accent);
         line-height: 1;
       }
-      .migration-content h4 {
+      .migration-content :is(h3, h4) {
         margin-bottom: 0.2rem;
       }
       .migration-content p {
@@ -767,18 +870,19 @@
       .compare-before,
       .compare-after {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.1em;
         padding: 0.4rem 0.7rem;
-        color: var(--surface);
       }
       .compare-before {
         background: var(--problem);
+        color: var(--on-problem);
       }
       .compare-after {
         background: var(--solution);
+        color: var(--on-solution);
       }
       .compare-row {
         display: grid;
@@ -800,13 +904,13 @@
         font-family: var(--font-mono);
       }
 
-      /* --- Responsive --- */
-      @media (min-width: 1024px) {
+      /* --- Responsive (screen only: print keeps the base layout) --- */
+      @media screen and (min-width: 1024px) {
         .sidebar {
           display: block;
         }
       }
-      @media (max-width: 768px) {
+      @media screen and (max-width: 768px) {
         .layout {
           flex-direction: column;
           padding: 1rem;
@@ -845,21 +949,137 @@
           display: none;
         }
       }
+
+      /* --- Print: both variants print as one light report without chrome.
+         Fills are not printed, so every inverted element flips via --on-*. --- */
+      @media print {
+        :root {
+          color-scheme: light;
+          --surface: #ffffff;
+          --surface-raised: #ffffff;
+          --surface-sunken: #f4f4f0;
+          --text: #111111;
+          --text-muted: #333333;
+          --text-faint: #555555;
+          --border: #cccccc;
+          --border-strong: #111111;
+          --accent: #c11f2c;
+          --problem: #c11f2c;
+          --solution: #1d3557;
+          --warning: #8a5a00;
+          --warning-ink: #8a5a00;
+          /* Fills are dropped below, so each fill ink becomes a text colour on
+             white. */
+          --on-problem: var(--problem);
+          --on-solution: var(--solution);
+          --on-warning: var(--warning-ink);
+          --on-accent: var(--accent);
+          --on-text: var(--text);
+          --code-keyword: var(--text);
+          --code-type: var(--text);
+          --code-string: var(--text);
+          --code-comment: #555555;
+          --code-func: var(--text);
+          --code-number: var(--text);
+          --code-generic: var(--text);
+          --code-builtin: var(--text);
+          --code-punct: #333333;
+          --code-attr: var(--text);
+        }
+        .top-bar,
+        .sidebar,
+        .hero-shapes {
+          display: none !important;
+        }
+        /* A reader may force background graphics; dropping the fills here keeps
+           every --on-* ink readable either way. */
+        .hero-badge,
+        .severity,
+        .severity-critical,
+        .severity-important,
+        .severity-nice,
+        .badge-critical,
+        .badge-high,
+        .badge-fixed,
+        .tag.amber,
+        .tag.teal,
+        .node-core,
+        .node-problem,
+        .node-good,
+        .compare-before,
+        .compare-after,
+        .score-good,
+        .score-warn,
+        .score-bad,
+        .stat-good,
+        .stat-warn,
+        .stat-bad,
+        th,
+        pre {
+          background: transparent;
+        }
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .main a {
+          color: var(--text);
+        }
+        .main a[href^="http"]::after {
+          content: " (" attr(href) ")";
+          font-size: 0.85em;
+          color: var(--text-muted);
+          overflow-wrap: anywhere;
+        }
+        pre,
+        .dep-tree {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .table-wrap {
+          overflow: visible;
+        }
+        .badge,
+        .severity,
+        .tag,
+        .node,
+        .compare-before,
+        .compare-after,
+        .hero-badge {
+          border: 1px solid var(--text);
+        }
+        .card,
+        .issue,
+        .callout,
+        .stat-card,
+        .score-card,
+        .migration-step,
+        .strength,
+        tr,
+        pre {
+          break-inside: avoid;
+        }
+        h1,
+        h2,
+        h3,
+        h4 {
+          break-after: avoid;
+        }
+      }
     </style>
   </head>
   <body>
-    <!-- FIXTURE: a rendered candidate brief for architecture-deepening. It is
-         evidence that the editorial template and the candidate-card classes work
-         offline, not a template to copy — copy the editorial template instead. -->
-    <div class="top-bar">
+    <!-- Full-bleed top bar (optional — remove for quieter reports). A <header>
+         here is the page's banner landmark, so its text sits inside a landmark. -->
+    <header class="top-bar">
       <span>ARCHITECTURE DEEPENING</span>
       <span>2026-11-17</span>
       <span>SAMPLE FIXTURE</span>
-    </div>
+    </header>
 
     <div class="layout">
       <aside class="sidebar" data-nav>
-        <nav>
+        <nav aria-label="Sections">
           <div class="label">Candidates</div>
           <a href="#recommendation">Recommendation</a>
           <a href="#candidate-order-intake">Order intake</a>
@@ -869,7 +1089,7 @@
 
       <main class="main">
         <header class="hero">
-          <div class="hero-shapes">
+          <div class="hero-shapes" aria-hidden="true">
             <div class="bar"></div>
             <div class="circle"></div>
             <div class="square"></div>
@@ -890,7 +1110,7 @@
         </header>
 
         <section id="recommendation">
-          <h2><span class="num">00</span>Top recommendation</h2>
+          <h2><span class="num" aria-hidden="true">00</span>Top recommendation</h2>
           <div class="callout callout-teal">
             <strong>Collapse the Order intake pipeline</strong>
             Six call sites re-assemble the same four order facts; one deep
@@ -900,7 +1120,7 @@
         </section>
 
         <section id="candidate-order-intake">
-          <h2><span class="num">01</span>Candidate &middot; Order intake</h2>
+          <h2><span class="num" aria-hidden="true">01</span>Candidate &middot; Order intake</h2>
 
           <article class="card">
             <h3>Collapse the Order intake pipeline</h3>
@@ -959,7 +1179,7 @@
         </section>
 
         <section id="candidate-notifications">
-          <h2><span class="num">02</span>Candidate &middot; Notifications</h2>
+          <h2><span class="num" aria-hidden="true">02</span>Candidate &middot; Notifications</h2>
 
           <article class="card">
             <h3>Give Notification delivery one interface</h3>
@@ -975,9 +1195,9 @@
             <table class="compare">
               <thead>
                 <tr>
-                  <th>Axis</th>
-                  <th>Today</th>
-                  <th>After</th>
+                  <th scope="col">Axis</th>
+                  <th scope="col">Today</th>
+                  <th scope="col">After</th>
                 </tr>
               </thead>
               <tbody>
@@ -1023,40 +1243,100 @@
         </footer>
       </main>
     </div>
-    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+
+    <!-- Progressive enhancement; safe to drop under a strict CSP, the anchor links
+         work without it. Mirrors the scrollspy state (Chromium tracks the section
+         natively via scroll-target-group) to aria-current, and makes overflowing
+         code, tables and diagrams keyboard-focusable with an accessible name. -->
     <script>
       (function () {
-        if (!("IntersectionObserver" in window)) return;
         var nav = document.querySelector("[data-nav]");
-        if (!nav) return;
-        var links = nav.querySelectorAll('a[href^="#"]');
-        var ids = Array.from(links).map(function (l) {
-          return l.getAttribute("href").slice(1);
-        });
-        var sections = ids
-          .map(function (id) {
-            return document.getElementById(id);
-          })
-          .filter(Boolean);
-        if (!sections.length) return;
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                links.forEach(function (link) {
-                  link.classList.toggle(
-                    "active",
-                    link.getAttribute("href") === "#" + entry.target.id,
-                  );
-                });
+        if (nav) {
+          var links = Array.prototype.slice.call(
+            nav.querySelectorAll('a[href^="#"]'),
+          );
+          var setCurrent = function (link) {
+            links.forEach(function (l) {
+              var active = l === link;
+              l.classList.toggle("active", active);
+              if (active) {
+                l.setAttribute("aria-current", "true");
+              } else {
+                l.removeAttribute("aria-current");
               }
             });
-          },
-          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
-        );
-        sections.forEach(function (s) {
-          observer.observe(s);
-        });
+          };
+          if (window.CSS && CSS.supports("scroll-target-group: auto")) {
+            /* The native state settles one frame after scrollend fires, hence
+               the second frame. */
+            var sync = function () {
+              window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                  setCurrent(nav.querySelector("a:target-current"));
+                });
+              });
+            };
+            if (document.readyState === "complete") {
+              sync();
+            } else {
+              window.addEventListener("load", sync, { once: true });
+            }
+            document.addEventListener("scrollend", sync);
+          } else if ("IntersectionObserver" in window) {
+            var targets = links
+              .map(function (link) {
+                return [
+                  document.getElementById(link.getAttribute("href").slice(1)),
+                  link,
+                ];
+              })
+              .filter(function (pair) {
+                return pair[0];
+              });
+            var update = function () {
+              var current = null;
+              var midline = window.innerHeight / 2;
+              targets.forEach(function (pair) {
+                if (pair[0].getBoundingClientRect().top <= midline) {
+                  current = pair[1];
+                }
+              });
+              setCurrent(current);
+            };
+            var observer = new IntersectionObserver(update, {
+              rootMargin: "-50% 0px -50% 0px",
+              threshold: 0,
+            });
+            targets.forEach(function (pair) {
+              observer.observe(pair[0]);
+            });
+            window.addEventListener("resize", update);
+            update();
+          }
+        }
+        var scrollers = document.querySelectorAll("pre, .table-wrap, .dep-tree");
+        var labelScrollers = function () {
+          Array.prototype.forEach.call(scrollers, function (el) {
+            var scrolls = el.scrollWidth > el.clientWidth + 1;
+            if (!scrolls || el.hasAttribute("tabindex")) {
+              return;
+            }
+            el.tabIndex = 0;
+            el.setAttribute("role", "region");
+            var named =
+              el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
+            if (!named) {
+              var kind = el.tagName === "PRE"
+                ? "Code block"
+                : el.classList.contains("dep-tree")
+                  ? "Diagram"
+                  : "Table";
+              el.setAttribute("aria-label", kind);
+            }
+          });
+        };
+        labelScrollers();
+        window.addEventListener("resize", labelScrollers);
       })();
     </script>
   </body>
