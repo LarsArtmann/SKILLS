@@ -243,6 +243,7 @@ function ratio(fg, bg, l1, l2) {
 function bglabel(spec, parts) {
 	if (spec == "codebg") return "the code ground"
 	if (spec ~ /^mix\(/) {
+		sub(/^mix\(/, "", spec)
 		split(spec, parts, ",")
 		return "mix(--" parts[1] " " parts[2] "%, --" parts[3] ")"
 	}
@@ -460,7 +461,7 @@ self_test() {
 		label="${f##*/}"
 		measure check <"$f" >/dev/null || die "self-test: shipped template must pass: $f"
 	done
-	expect_fail "--text-faint on surface" "a lowered --text-faint" < <(sed -E 's/--text-faint: rgba\([^)]*\)/--text-faint: rgba(244, 244, 240, 0.2)/' "$dark")
+	expect_fail "--text-faint on --surface measures" "a lowered --text-faint" < <(sed -E 's/--text-faint: rgba\([^)]*\)/--text-faint: rgba(244, 244, 240, 0.2)/' "$dark")
 	expect_fail "fill without its ink" "a fill whose ink was reverted" < <(sed 's/color: var(--on-problem);/color: var(--surface);/' "$light")
 	expect_fail "no print palette" "a removed print block" < <(awk '/@media print/ { skip = 1; next } skip && /^      }$/ { skip = 0; next } !skip' "$light")
 	expect_fail "token --warning-ink is not defined" "a removed token" < <(sed '/^[[:space:]]*--warning-ink: /d' "$dark")
@@ -490,7 +491,7 @@ table() {
 			print "| ---- | ----- | --------- | --- | --- | --- | --- |"
 			for (i = 1; i <= c; i++) {
 				k = order[i]
-				printf "| `%s` | %s | %s | %s | %s | %s | %s |\n", k, MIN[k], WHERE[k], s1[k], p1[k], (k in s2) ? s2[k] : "", (k in p2) ? p2[k] : ""
+				printf "| `%s` | %s | %s | %s | %s | %s | %s |\n", k, MIN[k], WHERE[k], s1[k], p1[k], (k in s2) ? s2[k] : "-", (k in p2) ? p2[k] : "-"
 			}
 		}
 	' <(printf '%s\n' "$first") <(printf '%s\n' "$second")
