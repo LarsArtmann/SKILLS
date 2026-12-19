@@ -1281,9 +1281,15 @@
           };
           if (window.CSS && CSS.supports("scroll-target-group: auto")) {
             var sync = function () {
-              setCurrent(nav.querySelector("a:target-current"));
+              window.requestAnimationFrame(function () {
+                setCurrent(nav.querySelector("a:target-current"));
+              });
             };
-            sync();
+            if (document.readyState === "complete") {
+              sync();
+            } else {
+              window.addEventListener("load", sync, { once: true });
+            }
             document.addEventListener("scrollend", sync);
           } else if ("IntersectionObserver" in window) {
             var targets = links
