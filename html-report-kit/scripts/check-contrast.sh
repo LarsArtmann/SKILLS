@@ -72,12 +72,14 @@ function fail(msg) {
 	fails++
 	if (mode == "check") print "FAIL " label ": " msg
 }
-function add_row(fg, bg, min, tag, where) {
+# theme: "all", or the one variant that paints the pair ("dark" or "light").
+function add_row(fg, bg, min, tag, theme, where) {
 	nrow++
 	Rfg[nrow] = fg
 	Rbg[nrow] = bg
 	Rmin[nrow] = min
 	Rtag[nrow] = tag
+	Rtheme[nrow] = theme
 	Rwhere[nrow] = where
 }
 
@@ -343,46 +345,49 @@ BEGIN {
 	depth = 0
 	in_rule = 0
 	prebg = ""
-	add_row("text", "surface", 4.5, "b", "body copy, table cells")
-	add_row("text", "surface-raised", 4.5, "b", "cards, issue cards, callouts")
-	add_row("text", "surface-sunken", 4.5, "b", "inline code, neutral tags")
-	add_row("text-muted", "surface", 4.5, "b", "secondary prose, sidebar links")
-	add_row("text-muted", "surface-raised", 4.5, "b", "card prose, neutral badges")
-	add_row("text-faint", "surface", 4.5, "b", "footer, arrows, meta lines")
-	add_row("text-faint", "surface-raised", 4.5, "b", "table headings, stat labels, issue locations")
-	add_row("accent", "surface", 4.5, "b", "in-content links, section numerals, eyebrow")
-	add_row("accent", "surface-raised", 4.5, "b", "links inside cards")
-	add_row("accent", "surface-sunken", 4.5, "s", "diagram root node")
-	add_row("problem", "surface", 4.5, "b", "outlined badges, negative verdicts")
-	add_row("problem", "surface-raised", 4.5, "b", "outlined badges inside cards")
-	add_row("problem", "surface-sunken", 4.5, "s", "unwanted dependency, zebra rows")
-	add_row("solution", "surface", 4.5, "b", "strength checks, positive verdicts")
-	add_row("solution", "surface-raised", 4.5, "b", "outlined badges inside cards")
-	add_row("solution", "surface-sunken", 4.5, "s", "wanted dependency, zebra rows")
-	add_row("warning-ink", "surface", 4.5, "b", "warning stripes, warning badge text")
-	add_row("warning-ink", "surface-raised", 4.5, "b", "warning card and callout stripes")
-	add_row("border-strong", "surface", 3, "b", "heading rules, card stripes, stat bars")
-	add_row("border-strong", "surface-raised", 3, "b", "card stripes, table heading rule")
-	add_row("on-problem", "problem", 4.5, "s", "severity chips, badges, nodes, score tiles")
-	add_row("on-solution", "solution", 4.5, "s", "severity chips, badges, nodes, score tiles")
-	add_row("on-warning", "warning", 4.5, "s", "severity chips, badges, score tiles")
-	add_row("on-accent", "accent", 4.5, "s", "hero badge, core node, text selection")
-	add_row("on-text", "text", 4.5, "s", "top bar, light code blocks and table heads")
-	add_row("warning", "codebg", 4.5, "b", "links inside code blocks")
-	add_row("text-faint", "mix(problem,8,surface-raised)", 4.5, "s", "locations inside problem cards")
-	add_row("text-faint", "mix(solution,8,surface-raised)", 4.5, "s", "locations inside solution cards")
-	add_row("text-faint", "mix(warning,8,surface-raised)", 4.5, "s", "locations inside warning cards")
-	add_row("text-faint", "mix(solution,10,surface-raised)", 4.5, "s", "teal callout")
-	add_row("text-faint", "mix(warning,18,surface-raised)", 4.5, "s", "amber callout")
+	add_row("text", "surface", 4.5, "b", "all", "body copy, table cells")
+	add_row("text", "surface-raised", 4.5, "b", "all", "cards, issue cards, callouts")
+	add_row("text", "surface-sunken", 4.5, "b", "all", "inline code, neutral tags")
+	add_row("text-muted", "surface", 4.5, "b", "all", "secondary prose, sidebar links")
+	add_row("text-muted", "surface-raised", 4.5, "b", "all", "card prose, neutral badges")
+	add_row("text-faint", "surface", 4.5, "b", "all", "footer, arrows, meta lines")
+	add_row("text-faint", "surface-raised", 4.5, "b", "all", "table headings, stat labels, issue locations")
+	add_row("accent", "surface", 4.5, "b", "all", "in-content links, section numerals, eyebrow")
+	add_row("accent", "surface-raised", 4.5, "b", "all", "links inside cards")
+	add_row("accent", "surface-sunken", 4.5, "s", "all", "diagram root node")
+	add_row("problem", "surface", 4.5, "b", "all", "outlined badges, negative verdicts")
+	add_row("problem", "surface-raised", 4.5, "b", "all", "outlined badges inside cards")
+	add_row("problem", "surface-sunken", 4.5, "s", "all", "unwanted dependency, zebra rows")
+	add_row("solution", "surface", 4.5, "b", "all", "strength checks, positive verdicts")
+	add_row("solution", "surface-raised", 4.5, "b", "all", "outlined badges inside cards")
+	add_row("solution", "surface-sunken", 4.5, "s", "all", "wanted dependency, zebra rows")
+	add_row("warning-ink", "surface", 4.5, "b", "all", "warning stripes, warning badge text")
+	add_row("warning-ink", "surface-raised", 4.5, "b", "all", "warning card and callout stripes")
+	add_row("border-strong", "surface", 3, "b", "all", "heading rules, card stripes, stat bars")
+	add_row("border-strong", "surface-raised", 3, "b", "all", "card stripes, table heading rule")
+	add_row("on-problem", "problem", 4.5, "s", "all", "severity chips, badges, nodes, score tiles")
+	add_row("on-solution", "solution", 4.5, "s", "all", "severity chips, badges, nodes, score tiles")
+	add_row("on-warning", "warning", 4.5, "s", "all", "severity chips, badges, score tiles")
+	add_row("on-accent", "accent", 4.5, "s", "all", "hero badge, core node, text selection")
+	add_row("on-text", "text", 4.5, "s", "all", "top bar, light code blocks and table heads")
+	add_row("warning", "codebg", 4.5, "b", "all", "links inside code blocks")
+	add_row("text-faint", "mix(problem,8,surface-raised)", 4.5, "s", "dark", "locations inside problem cards")
+	add_row("text-faint", "mix(solution,8,surface-raised)", 4.5, "s", "dark", "locations inside solution cards")
+	add_row("text-faint", "mix(warning,8,surface-raised)", 4.5, "s", "dark", "locations inside warning cards")
+	add_row("text-faint", "mix(solution,10,surface-raised)", 4.5, "s", "all", "teal callout")
+	add_row("text-faint", "mix(warning,10,surface-raised)", 4.5, "s", "dark", "amber callout")
+	add_row("text-faint", "mix(warning,18,surface-raised)", 4.5, "s", "light", "amber callout")
 }
 END {
 	if (ntok == 0) fail("no kit tokens: the <style> block defines no :root custom properties")
 	for (i = 1; i <= nfill; i++) fail(fillmsg[i])
-	if (ntok == 0 || ("surface" in ptok) == 0) fail("no print palette: the @media print block must remap :root (a dark report would print light text on white paper)")
+	if (ntok == 0 || ("--surface" in ptok) == 0) fail("no print palette: the @media print block must remap :root (a dark report would print light text on white paper)")
 	nprint = split("surface text text-muted text-faint on-problem on-solution on-warning on-accent on-text", need_print, " ")
-	for (i = 1; i <= nprint; i++) if (ntok && (need_print[i] in ptok) == 0) fail("print palette does not remap --" need_print[i])
-	for (i = 1; i <= ntok; i++) if (order[i] ~ /^--code-/) add_row(substr(order[i], 3), "codebg", 4.5, "b", "syntax highlighting")
+	for (i = 1; i <= nprint; i++) if (ntok && ("--" need_print[i] in ptok) == 0) fail("print palette does not remap --" need_print[i])
+	for (i = 1; i <= ntok; i++) if (order[i] ~ /^--code-/) add_row(substr(order[i], 3), "codebg", 4.5, "b", "all", "syntax highlighting")
+	theme = ("--color-paper" in tok) ? "light" : "dark"
 	for (i = 1; i <= nrow; i++) {
+		if (Rtheme[i] != "all" && Rtheme[i] != theme) continue
 		screen = (Rtag[i] == "p") ? "-" : eval_row(i, 0)
 		printed = (Rtag[i] == "s") ? "-" : eval_row(i, 1)
 		if (mode == "table") print "ROW\t" Rfg[i] " on " Rbg[i] "\t" Rmin[i] "\t" Rwhere[i] "\t" screen "\t" printed
