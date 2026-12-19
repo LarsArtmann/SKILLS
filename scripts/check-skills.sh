@@ -73,6 +73,12 @@
 #        sit inside a bare (unlabeled) fence. A stray four-backtick line in
 #        website-launch rendered "## Deployment Issues" and dozens of pitfalls
 #        as code from 2026-07-14 to 2026-12-05 with every gate green.
+#    21. Kit self-test: runs html-report-kit/assets/splice-report.sh
+#        --self-test, the kit's own gate — round-trip identity of both
+#        templates, one planted mutant per --lint-report leg, and
+#        scripts/check-contrast.sh --self-test (token contrast, fill/ink
+#        pairing, print palette). Until 2026-12-19 no repo gate ran it, so a
+#        template edit could ship text below WCAG AA with every check green.
 #
 # DELIBERATE NON-FIX (recorded 2026-11-22, was TODO T93): this script does
 # NOT structurally validate `.go` script assets (gofmt/vet presence,
@@ -92,21 +98,17 @@
 #                                      # (always exit 0; prints line numbers so
 #                                      #  an editor can judge each candidate)
 #   scripts/check-skills.sh --selftest # fixture-test this gate itself against
-#                                      # scripts/fixtures/check-skills/ (pass
-#                                      # tree must exit 0 AND print the OK line;
-#                                      # fail tree must yield one check-15 FAIL
-#                                      # with remediation; --signal counters
-#                                      # must match pinned counts; the islands
-#                                      # tree must print the pinned advisory
-#                                      # lines; the readme-drift tree must
-#                                      # yield exactly the two README FAILs;
-#                                      # the kit-drift tree must yield exactly
-#                                      # the kit-drift FAIL naming the stale
-#                                      # file, and turn green after a sync; the
-#                                      # fences/fail tree must yield exactly
-#                                      # the unclosed-fence and heading-in-code
-#                                      # FAILs, and the fences/pass tree must
-#                                      # exit 0 with the OK line)
+#                                      # scripts/fixtures/check-skills/ (pass tree must exit 0 AND print the OK
+#                                      # line; fail tree must yield one check-15 FAIL with remediation;
+#                                      # --signal counters must match pinned counts; the islands tree must
+#                                      # print the pinned advisory lines; the readme-drift tree must yield
+#                                      # exactly the two README FAILs; the kit-drift tree must yield exactly
+#                                      # the kit-drift FAIL naming the stale file, and turn green after a sync;
+#                                      # the fences/fail tree must yield exactly the unclosed-fence and
+#                                      # heading-in-code FAILs; the fences/pass tree must exit 0 with the OK
+#                                      # line; a scratch tree carrying the canonical kit must print the kit
+#                                      # self-test line, and turn red with exactly that FAIL once a token is
+#                                      # lowered below the contrast floor)
 #   scripts/check-skills.sh --root DIR # run against DIR instead of the repo
 #                                      # (selftest plumbing; combinable with
 #                                      #  any mode)
@@ -165,7 +167,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$pass_out" >&2
 		exit 1
 	fi
-	echo "selftest 1/9 green: pass tree exits 0 with the OK line"
+	echo "selftest 1/10 green: pass tree exits 0 with the OK line"
 	st=0
 	fail_out="$(bash "$self_path" --root "$fix/fail" check 2>&1)" || st=1
 	n_fail="$(grep '^FAIL' <<<"$fail_out" | grep -vc '^FAIL: one or more' || true)"
@@ -174,14 +176,14 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$fail_out" >&2
 		exit 1
 	fi
-	echo "selftest 2/9 green: fail tree yields exactly one check-15 FAIL + remediation"
+	echo "selftest 2/10 green: fail tree yields exactly one check-15 FAIL + remediation"
 	sig_out="$(bash "$self_path" --root "$fix/pass" --signal 2>&1)"
 	if ! grep -Eq '^  signal-fixture +preamble=6 +prose=1 +filler=0 +jargon=1 *$' <<<"$sig_out"; then
 		echo "SELFTEST FAIL: --signal counters drifted from the signal-fixture pins (expected preamble=6 prose=1 filler=0 jargon=1)" >&2
 		printf '%s\n' "$sig_out" >&2
 		exit 1
 	fi
-	echo "selftest 3/9 green: --signal fixture counts exact"
+	echo "selftest 3/10 green: --signal fixture counts exact"
 	st=0
 	island_out="$(bash "$self_path" --root "$fix/islands" --triggers 2>&1)" || st=1
 	if [[ "$st" -ne 0 ]] || ! grep -q '^  ISLAND        lone-isle$' <<<"$island_out" || ! grep -q '^  UNREACHABLE   caller$' <<<"$island_out" || grep -qE '^  (ISLAND|UNREACHABLE) +(sink|deep-sink)$' <<<"$island_out"; then
@@ -189,7 +191,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$island_out" >&2
 		exit 1
 	fi
-	echo "selftest 4/9 green: islands tree prints the pinned island advisory lines"
+	echo "selftest 4/10 green: islands tree prints the pinned island advisory lines"
 	st=0
 	drift_out="$(bash "$self_path" --root "$fix/readme-drift" check 2>&1)" || st=1
 	drift_fails="$(grep '^FAIL' <<<"$drift_out" | grep -v '^FAIL: one or more' || true)"
@@ -198,7 +200,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$drift_out" >&2
 		exit 1
 	fi
-	echo "selftest 5/9 green: readme-drift tree yields exactly the missing-row and residue-row FAILs"
+	echo "selftest 5/10 green: readme-drift tree yields exactly the missing-row and residue-row FAILs"
 	st=0
 	kit_out="$(bash "$self_path" --root "$fix/kit-drift" check 2>&1)" || st=1
 	kit_fails="$(grep '^FAIL' <<<"$kit_out" | grep -v '^FAIL: one or more' || true)"
@@ -207,7 +209,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$kit_out" >&2
 		exit 1
 	fi
-	echo "selftest 6/9 green: kit-drift tree yields exactly the kit-drift FAIL naming the stale file"
+	echo "selftest 6/10 green: kit-drift tree yields exactly the kit-drift FAIL naming the stale file"
 	# The remediation must work too (validate the validator): on a scratch copy
 	# of the same tree, a real sync has to make the gate pass again. The
 	# committed fixture is never written to.
@@ -223,7 +225,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		exit 1
 	fi
 	rm -rf "$kit_tmp"
-	echo "selftest 7/9 green: sync-html-kit.sh repairs the drifted copy and the gate turns green"
+	echo "selftest 7/10 green: sync-html-kit.sh repairs the drifted copy and the gate turns green"
 	st=0
 	fences_out="$(bash "$self_path" --root "$fix/fences/fail" check 2>&1)" || st=1
 	fences_fails="$(grep '^FAIL' <<<"$fences_out" | grep -v '^FAIL: one or more' || true)"
@@ -232,7 +234,7 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$fences_out" >&2
 		exit 1
 	fi
-	echo "selftest 8/9 green: fences fail tree yields exactly the unclosed-fence and heading-in-code FAILs at the pinned lines"
+	echo "selftest 8/10 green: fences fail tree yields exactly the unclosed-fence and heading-in-code FAILs at the pinned lines"
 	st=0
 	fences_pass_out="$(bash "$self_path" --root "$fix/fences/pass" check 2>&1)" || st=1
 	if [[ "$st" -ne 0 ]] || ! grep -q '^OK: all 1 skills pass structural checks\.$' <<<"$fences_pass_out" || ! grep -q '^Fence structure: 2 markdown files scanned; 0 unclosed' <<<"$fences_pass_out"; then
@@ -240,8 +242,40 @@ if [[ "$selftest" -eq 1 ]]; then
 		printf '%s\n' "$fences_pass_out" >&2
 		exit 1
 	fi
-	echo "selftest 9/9 green: fences pass tree passes with its labeled example blocks and bash comment blocks intact"
-	echo "OK: check-skills.sh selftest passed (9/9)."
+	echo "selftest 9/10 green: fences pass tree passes with its labeled example blocks and bash comment blocks intact"
+	# Check 21 validates itself (validate the validator): on a scratch copy of
+	# the pass tree plus the canonical kit's assets/ and scripts/, the gate
+	# must print the kit self-test line and stay green; lowering one token
+	# below the contrast floor in that copy must turn it red with exactly
+	# the kit self-test FAIL. Only assets/ and scripts/ are copied: with
+	# references/ present, check 17 would look for the consumer skills the
+	# guide assigns, none of which exist in the pass tree.
+	real_kit="$script_dir/../html-report-kit"
+	kit_tmp="$(mktemp -d)"
+	cp -r "$fix/pass/." "$kit_tmp/"
+	mkdir -p "$kit_tmp/html-report-kit"
+	cp -r "$real_kit/assets" "$real_kit/scripts" "$kit_tmp/html-report-kit/"
+	st=0
+	kit_clean_out="$(bash "$self_path" --root "$kit_tmp" check 2>&1)" || st=1
+	if [[ "$st" -ne 0 ]] || ! grep -q '^OK: all 2 skills pass structural checks\.$' <<<"$kit_clean_out" || ! grep -q '^Kit self-test: .* green for 2 template(s)\.$' <<<"$kit_clean_out"; then
+		rm -rf "$kit_tmp"
+		echo "SELFTEST FAIL: the pass tree plus the canonical kit must exit 0 with the OK line and the kit self-test line (got exit $st)" >&2
+		printf '%s\n' "$kit_clean_out" >&2
+		exit 1
+	fi
+	sed -E -i 's/--text-faint: rgba\([^)]*\)/--text-faint: rgba(244, 244, 240, 0.2)/' "$kit_tmp/html-report-kit/assets/report-template.html"
+	st=0
+	kit_bad_out="$(bash "$self_path" --root "$kit_tmp" check 2>&1)" || st=1
+	kit_bad_fails="$(grep '^FAIL' <<<"$kit_bad_out" | grep -v '^FAIL: one or more' || true)"
+	if [[ "$st" -eq 0 ]] || [[ "$(grep -c . <<<"$kit_bad_fails")" -ne 1 ]] || ! grep -q '^FAIL: html-report-kit self-test failed' <<<"$kit_bad_fails"; then
+		rm -rf "$kit_tmp"
+		echo "SELFTEST FAIL: a lowered --text-faint in the canonical kit copy must yield exactly one FAIL, the kit self-test (got: $(grep -c . <<<"$kit_bad_fails"))" >&2
+		printf '%s\n' "$kit_bad_out" >&2
+		exit 1
+	fi
+	rm -rf "$kit_tmp"
+	echo "selftest 10/10 green: the pass tree plus the canonical kit passes check 21, and a token below the contrast floor fails it by name"
+	echo "OK: check-skills.sh selftest passed (10/10)."
 	exit 0
 fi
 
@@ -1256,6 +1290,29 @@ while IFS= read -r -d '' f; do
 	fence_headings=$((fence_headings + $(grep -c '^FAIL [^:]*:[0-9]*: heading inside code block: ' <<<"$fence_out" || true)))
 done < <(find "${skill_dirs[@]}" -name '*.md' -type f -not -path '*/assets/html-report-kit/*' -not -path '*/evals/*' -print0 | LC_ALL=C sort -z)
 echo "Fence structure: $fence_files markdown files scanned; $fence_unclosed unclosed fence(s), $fence_headings heading(s) inside code blocks."
+
+# --- Kit self-test (2026-12-19) ---------------------------------------------------
+# html-report-kit/assets/splice-report.sh --self-test is the kit's own gate:
+# byte-identical round-trip of every shipped template, a clean lint of each,
+# one planted mutant per --lint-report leg, and scripts/check-contrast.sh
+# --self-test (token contrast, fill/ink pairing, print palette). Until today
+# no repo gate ran it, so the 2026-12-19 accessibility repair of both
+# templates (on-* inks, faint text raised to 3:1, print palette) had no
+# regression guard: an edit could put text below WCAG AA back with every
+# check here green. Skipped with a NOTE where the kit's scripts are absent:
+# fixture trees that do not model the kit, and per-skill installs.
+if [[ -f html-report-kit/assets/splice-report.sh && -f html-report-kit/assets/report-template.html && -f html-report-kit/scripts/check-contrast.sh ]]; then
+	kit_templates="$(find html-report-kit/assets -maxdepth 1 -name 'report-template*.html' -type f | wc -l | tr -d ' ')"
+	if kit_self_out="$(bash html-report-kit/assets/splice-report.sh --self-test 2>&1)"; then
+		echo "Kit self-test: splice round-trip, one lint mutant per leg and the contrast gate green for $kit_templates template(s)."
+	else
+		echo "FAIL: html-report-kit self-test failed (splice round-trip, lint mutant or contrast gate) — run bash html-report-kit/assets/splice-report.sh --self-test" >&2
+		printf '%s\n' "$kit_self_out" | grep -E '^(ERROR|FAIL)' | head -n 10 >&2 || true
+		failed=1
+	fi
+elif [[ -d html-report-kit ]]; then
+	echo "NOTE: html-report-kit self-test skipped (kit scripts not present in this tree)" >&2
+fi
 
 if [[ "$failed" -ne 0 ]]; then
 	echo
