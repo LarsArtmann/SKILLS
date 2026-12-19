@@ -949,10 +949,12 @@
           --solution: #1d3557;
           --warning: #8a5a00;
           --warning-ink: #8a5a00;
-          --on-problem: var(--text);
-          --on-solution: var(--text);
-          --on-warning: var(--text);
-          --on-accent: var(--text);
+          /* Fills are dropped below, so each fill ink becomes a text colour on
+             white. */
+          --on-problem: var(--problem);
+          --on-solution: var(--solution);
+          --on-warning: var(--warning-ink);
+          --on-accent: var(--accent);
           --on-text: var(--text);
           --code-keyword: var(--text);
           --code-type: var(--text);
@@ -969,6 +971,33 @@
         .sidebar,
         .hero-shapes {
           display: none !important;
+        }
+        /* A reader may force background graphics; dropping the fills here keeps
+           every --on-* ink readable either way. */
+        .hero-badge,
+        .severity,
+        .severity-critical,
+        .severity-important,
+        .severity-nice,
+        .badge-critical,
+        .badge-high,
+        .badge-fixed,
+        .tag.amber,
+        .tag.teal,
+        .node-core,
+        .node-problem,
+        .node-good,
+        .compare-before,
+        .compare-after,
+        .score-good,
+        .score-warn,
+        .score-bad,
+        .stat-good,
+        .stat-warn,
+        .stat-bad,
+        th,
+        pre {
+          background: transparent;
         }
         .layout {
           display: block;
