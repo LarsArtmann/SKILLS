@@ -87,6 +87,14 @@ fixed instead._
   docs-gates legs (`audit-all`, `cadence`; `routing` passes) and §5.13 quotes
   the annotate count measured on 2026-12-20 (371 of the 372 pin). The row
   stays open for the third item, the byte ceiling: 51,994 of 52,000.
+- **Living-doc gate, two lessons (T239).** `docs-health/references/harvest-guide.md` gained two
+  procedure consequences: read the `binds:` line of a pre-flight, not only its SAFE line,
+  and treat a matched verdict as possibly coincidental. The first wording of this entry had
+  pushed 8 old report items to unmatched (three of its words each crossed the generic
+  boundary, and the stripped text of one phrase matched a one-word token of an unrelated
+  item); the lines are reworded and the replay over all reports lists the same 38 items as before this
+  session. The stripped-text match is rowed as T239 (repo: docs-gates); it had hidden two
+  open items of the 2026-11-26 diagram-design report behind the old T232 and T237 rows.
 - **`go-release/SKILL.md` is back under the 500-line gate (482 lines).** It had
   failed the structural gate since 2026-12-09 at 508 lines. Phase 9 repeated the
   recovery procedures `references/failure-modes.md` already owns (Procedures A to
