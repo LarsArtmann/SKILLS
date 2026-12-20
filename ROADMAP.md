@@ -188,6 +188,7 @@ corpus archive; none is scheduled:
 - Minimal slim template variant (single-purpose, no sidebar)
 - Per-skill example reports demonstrating each template
 - Template enhancements: dark-mode toggle, container-query layout, copy-code buttons (the print stylesheet shipped 2026-12-19: both variants print as one light report)
+- Browser checks as an optional host step: axe-core over a rendered report (the 2026-12-19 evidence run is a documented manual step in `html-report-kit/references/wcag-review.md`; the repo carries no browser dependency by design) and a screen-reader pass by a person
 - Conventions: report slug format, date format, SVG icon set
 - `architecture-visualization` HTML report wrap (D2 → styled HTML)
 
