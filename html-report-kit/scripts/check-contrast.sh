@@ -480,18 +480,25 @@ table() {
 		label="${2##*/}"
 		second="$(measure table <"$2")"
 	fi
-	awk -F'\t' -v n="${1##*/}" -v m="${2##*/}" '
+	# The second screen/print pair of columns appears only with a second file.
+	awk -F'\t' -v n="${1##*/}" -v m="${2:-one file}" -v two="$([[ $# -ge 2 ]] && echo 1 || echo 0)" '
 		NR == FNR {
 			if (NF == 6) { s1[$2] = $5; p1[$2] = $6; order[++c] = $2; MIN[$2] = $3; WHERE[$2] = $4 }
 			next
 		}
 		{ if (NF == 6) { s2[$2] = $5; p2[$2] = $6 } }
 		END {
-			print "| Pair | Floor | Consumers | " n " screen | " n " print | " m " screen | " m " print |"
-			print "| ---- | ----- | --------- | --- | --- | --- | --- |"
+			line = "| Pair | Floor | Consumers | " n " screen | " n " print |"
+			if (two) line = line " " m " screen | " m " print |"
+			print line
+			line = "| ---- | ----- | --------- | --- | --- |"
+			if (two) line = line " --- | --- |"
+			print line
 			for (i = 1; i <= c; i++) {
 				k = order[i]
-				printf "| `%s` | %s | %s | %s | %s | %s | %s |\n", k, MIN[k], WHERE[k], s1[k], p1[k], (k in s2) ? s2[k] : "-", (k in p2) ? p2[k] : "-"
+				line = "| `" k "` | " MIN[k] " | " WHERE[k] " | " s1[k] " | " p1[k] " |"
+				if (two) line = line " " ((k in s2) ? s2[k] : "-") " | " ((k in p2) ? p2[k] : "-") " |"
+				print line
 			}
 		}
 	' <(printf '%s\n' "$first") <(printf '%s\n' "$second")
