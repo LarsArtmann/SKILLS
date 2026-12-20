@@ -27,18 +27,19 @@ fixed instead._
   (`.badge-critical`, `.node-problem`, `.compare-before`).
 - **Ink tokens.** A status fill sets its text colour with `--on-problem`,
   `--on-solution`, `--on-warning`, `--on-accent` or `--on-text` in the same
-  CSS rule. Three light-template fills had carried paper-coloured text that
-  read at 1.3:1 to 3.3:1. `--warning-ink` (`#8a5a00`, 5.38:1) gives the
-  warning meaning a colour that passes as text on paper; the yellow stays a
-  fill.
+  CSS rule. The ink follows the variant (paper on the light red, graphite on
+  the dark red, ink on the yellow) and flips again in print.
+  `--warning-ink` (`#8a5a00`, 5.38:1) gives the warning meaning a colour that
+  passes as text on paper; the yellow stays a fill.
 - **Faint text raised to 4.5:1 or better on every surface** (`--text-faint`
   4.24:1 → 5.26:1 dark, 3.49:1 → 5.12:1 light), `--border-strong` to 3:1 or
   better, the ten syntax colours became `--code-*` tokens that each pass
   4.5:1 on the code ground.
 - **Both variants print as one light report.** The print block remaps the
   semantic layer and the inks, drops the top bar, sidebar and shape cluster,
-  and prints external link URLs. A dark report used to print light text on
-  white paper.
+  and prints external link URLs. Neither template had a print block; a dark
+  report printed without background graphics put bone-coloured text on white
+  paper (1.10:1).
 - **Structure.** The top bar is a `<header>` landmark, each `<nav>` is
   labelled, every `<th>` has `scope`, card and step titles are `h3`,
   decorative glyphs are `aria-hidden`, the scrollspy sets `aria-current`, a
