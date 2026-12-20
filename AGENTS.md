@@ -210,7 +210,7 @@ Skills that produce point-in-time reports write self-contained HTML files instea
 
 **`color-mix()` replaces glow tokens:** instead of paired `--rose` + `--rose-glow` tokens (8 redundant, drift-prone values), translucent variants derive on demand via `color-mix(in srgb, var(--problem) 15%, transparent)`.
 
-**Optional scrollspy:** one inline script per template (about 90 lines) marks the active sidebar item with `aria-current`; plain `<a href="#section">` links work without JS, and overflowing code and tables are keyboard-scrollable.
+**Optional scrollspy:** one inline script per template (about 90 lines) marks the active sidebar item with `aria-current`; plain `<a href="#section">` links work without JS; overflowing code and tables are keyboard-scrollable.
 
 **Sharp corners:** `--radius: 0` is the Bauhaus default. Override per-report if needed.
 
@@ -241,7 +241,7 @@ When a new skill needs HTML reports: (1) reference `./assets/html-report-kit/...
 
 **Splice workflow (2026-11-24):** report authors write body fragments only and inject them into the untouched template shell via `html-report-kit/assets/splice-report.sh` (`--extract`, `--self-test`); the ~1,050-line stylesheet is never agent-authored, so token drift is structurally impossible (manual template-copy remains the shell-less fallback). Span contract: the script header and the guide's Splice Workflow section — consumers link it, never restate it. The 2026-11-22 `splice_report.py` prototype was removed, restoring the no-Python state (§5.11).
 
-**Contrast and print are gated (2026-12-19, T237).** `splice-report.sh --lint-report` runs `html-report-kit/scripts/check-contrast.sh` (WCAG 2.1 AA on screen and in print, fill/ink pairing) and `check-skills.sh` check 21 runs the kit self-test. Record and procedure: `html-report-kit/references/wcag-review.md`.
+**Contrast and print are gated (2026-12-19).** `splice-report.sh --lint-report` runs `html-report-kit/scripts/check-contrast.sh` (WCAG 2.1 AA on screen and in print, fill/ink pairing) and `check-skills.sh` check 21 runs the kit self-test. Record and procedure: `html-report-kit/references/wcag-review.md`.
 
 ### 5.10 Runtime Sync Model — Symlinks, Not Copies
 
