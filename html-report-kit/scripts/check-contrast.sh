@@ -466,7 +466,18 @@ self_test() {
 	expect_fail "no print palette" "a removed print block" < <(awk '/@media print/ { skip = 1; next } skip && /^      }$/ { skip = 0; next } !skip' "$light")
 	expect_fail "token --warning-ink is not defined" "a removed token" < <(sed '/^[[:space:]]*--warning-ink: /d' "$dark")
 	expect_fail "token --surface-sunken cannot be resolved" "an unresolvable colour" < <(sed 's/--color-graphite-3: #16161a;/--color-graphite-3: hsl(240, 10%, 8%);/' "$dark")
-	echo "self-test OK: both shipped templates pass; lowered --text-faint, reverted fill ink, missing print palette, missing token and unresolvable colour each fail by name"
+	# --table: the second screen/print column pair appears only with a second
+	# file, and both files report the same pairs. A single file crashed on an
+	# unbound variable until 2026-12-19.
+	table_one="$(table "$dark")" || die "self-test: --table with one file must exit 0"
+	[[ "$(awk -F'|' 'NR == 1 { print NF - 2 }' <<<"$table_one")" == "5" ]] ||
+		die "self-test: --table with one file must print five columns"
+	table_two="$(table "$dark" "$light")" || die "self-test: --table with two files must exit 0"
+	[[ "$(awk -F'|' 'NR == 1 { print NF - 2 }' <<<"$table_two")" == "7" ]] ||
+		die "self-test: --table with two files must print seven columns"
+	[[ "$(grep -c '^| `' <<<"$table_one")" -gt 0 && "$(grep -c '^| `' <<<"$table_one")" -eq "$(grep -c '^| `' <<<"$table_two")" ]] ||
+		die "self-test: --table must print the same number of pairs for one and two files"
+	echo "self-test OK: both shipped templates pass; lowered --text-faint, reverted fill ink, missing print palette, missing token and unresolvable colour each fail by name; --table prints five columns for one file and seven for two"
 }
 
 # table FILE... — one row per matrix line, one screen and one print column
