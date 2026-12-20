@@ -345,6 +345,9 @@ vendored deps should be sufficient without re-running `go mod tidy`.
    retract v1.2.4 // Wrong commit published — use v1.2.5
    ```
    Or: `go mod edit -retract=v1.2.4`
+   The directive is advisory: `go get` skips the retracted version by default,
+   an explicit `@v1.2.4` still resolves with a warning, and nothing is deleted
+   from the proxy.
 
 5. Tag, push, and verify the new version (follow the standard release process).
 
@@ -370,6 +373,8 @@ vendored deps should be sufficient without re-running `go mod tidy`.
 
 - Replace directive in go.mod (R3)
 - Proxy propagation delay (R9) — wait 10 minutes
+- Tag format the proxy does not index (must be `vX.Y.Z`: the `v` prefix and
+  exactly three numeric components)
 - Wrong commit tagged (R6)
 - Private dependency that consumers can't access (R11)
 

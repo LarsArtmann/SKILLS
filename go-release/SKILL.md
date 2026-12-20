@@ -90,7 +90,7 @@ This immutability is enforced at three layers:
    a hard `SECURITY ERROR`
 
 If you publish a broken release, the fix is **always** a new version number (patch
-or minor), never a re-tag. See Phase 7 (Recovery) and
+or minor), never a re-tag. See Phase 9 (Recovery) and
 [./references/failure-modes.md](./references/failure-modes.md).
 
 ---
@@ -449,38 +449,12 @@ After a successful release, consumers need to bump their dependencies. Use the
 
 ## Phase 9: Recovery — when a release goes wrong
 
-### The release is broken (wrong commit, missing files, bug)
-
-**NEVER delete and re-create the tag.** See the immutability rule above. Instead:
-
-1. Cut a new version (`v1.2.4` → `v1.2.5` for fixes, `v1.3.0` for significant)
-2. Add a `retract` directive for the broken version in the new release's go.mod:
-
-```go
-// go.mod
-retract v1.2.4 // Wrong commit published — use v1.2.5
-```
-
-Or via command: `go mod edit -retract=v1.2.4`
-
-3. The `retract` directive causes `go get` to skip the broken version by default
-   (explicit `@v1.2.4` still works but shows a warning). It does NOT delete the
-   version from the proxy — that's permanent. It's advisory deprecation.
-
-### Checksum mismatch in consumers
-
-The most common cause on the publisher side is a moved tag — the proxy serves old
-content forever, so cut a new version. As a consumer, you can work around it temporarily
-with `GONOSUMDB` but should report it upstream. A checksum mismatch has three causes in
-total, though — the `go-ecosystem-upgrade` skill's F15 owns the consumer-side diagnosis.
-
-### go get fails with "unknown revision"
-
-The tag hasn't propagated to the proxy yet (2-10 min delay), or the tag format is
-wrong (must be `vX.Y.Z` with the `v` prefix and exactly three numeric components).
-
-For the full failure-mode catalog and recovery procedures, load
-[./references/failure-modes.md](./references/failure-modes.md).
+Never delete or move the tag (the immutability rule above): cut a new version
+and retract the broken one. The procedures — a published version is broken, `go
+get` fails after a seemingly correct release, a checksum mismatch — live in
+[./references/failure-modes.md](./references/failure-modes.md) (Recovery
+procedures A to D, with the full failure-mode catalog). The `go-ecosystem-upgrade`
+skill's F15 owns the consumer-side checksum diagnosis.
 
 ---
 
