@@ -187,8 +187,7 @@ corpus archive; none is scheduled:
 
 - Minimal slim template variant (single-purpose, no sidebar)
 - Per-skill example reports demonstrating each template
-- Template enhancements: dark-mode toggle, print stylesheet,
-  container-query layout, copy-code buttons
+- Template enhancements: dark-mode toggle, container-query layout, copy-code buttons (the print stylesheet shipped 2026-12-19: both variants print as one light report)
 - Conventions: report slug format, date format, SVG icon set
 - `architecture-visualization` HTML report wrap (D2 → styled HTML)
 
