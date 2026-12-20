@@ -83,8 +83,13 @@ fixed instead._
   enumeration and the `color-mix()` browser-support sentence now live only in
   the kit docs; what replaced them is the gate pointer and the corrected
   scrollspy and stylesheet-size facts.
-- **Residue, not fixed here:** `go-release/SKILL.md` is 508 lines and fails
-  the plain gate since 2026-12-09 (T238).
+- **`go-release/SKILL.md` is back under the 500-line gate (482 lines).** It had
+  failed the structural gate since 2026-12-09 at 508 lines. Phase 9 repeated the
+  recovery procedures `references/failure-modes.md` already owns (Procedures A to
+  C); the two sentences only SKILL.md had (a retract directive is advisory and an
+  explicit version still resolves; a malformed tag is a cause of `go get`
+  failure) moved there, Phase 9 became a pointer, and a stale "Phase 7
+  (Recovery)" cross-reference now says Phase 9.
 
 ### Changed
 
