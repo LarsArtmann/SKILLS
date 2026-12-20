@@ -83,6 +83,10 @@ fixed instead._
   enumeration and the `color-mix()` browser-support sentence now live only in
   the kit docs; what replaced them is the gate pointer and the corrected
   scrollspy and stylesheet-size facts.
+- **T232's two documentation fixes landed.** `AGENTS.md` §5.11 names the two
+  red docs-gates legs (`audit-all`, `cadence`; `routing` passes) and §5.13
+  quotes the annotate count measured on 2026-12-20 (371 of the 372 pin). The
+  row stays open for the third item, the byte ceiling: 51,994 of 52,000.
 - **`go-release/SKILL.md` is back under the 500-line gate (482 lines).** It had
   failed the structural gate since 2026-12-09 at 508 lines. Phase 9 repeated the
   recovery procedures `references/failure-modes.md` already owns (Procedures A to
