@@ -140,6 +140,21 @@ gate. Repeat it after a structural template change.
   matrix does not list; the gate sees only listed pairs.
 - Forced-colors (Windows High Contrast Mode) and dark-mode overrides by the OS.
 
+## Changing a token or painting a new pair
+
+1. Edit the value in both templates' `:root`, and in the print palette when the
+   pair is painted on paper. Keep fill and ink together: a changed fill colour
+   changes its `--on-*` pair.
+2. Measure both templates with `scripts/check-contrast.sh`. A pair that fell
+   under its floor fails by name; raise the value, never lower the floor.
+3. Run `assets/splice-report.sh --self-test` (round-trip, one mutant per lint
+   leg, contrast mutants), then look at one report of each variant on screen and
+   in print preview — a ratio says nothing about layout.
+4. Re-vendor (`scripts/sync-html-kit.sh` from the repo root, then `--check`) and
+   regenerate the table above with `--table`.
+5. A rule that paints text in a pair the matrix does not list must add that
+   pair to the script's matrix, or the gate cannot see it.
+
 ## Re-running this review
 
 ```bash
