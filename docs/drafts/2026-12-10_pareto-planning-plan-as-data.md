@@ -8,13 +8,13 @@ The repo is private, so paths stand for links. Its line numbers and line counts 
 
 A plan is a directory: `meta.json` (facts, errata, layers, owner decisions, gates, risks, the backlog sources and a ledger) and one `tasks-<workstream>.json` per workstream. A task is `{id, title, layer, importance, impact, value, sources, depends, blocked_by, when, why, done_when, steps}`; the three ratings run from 1 to 5; a step is `[what, minutes, done when]`. The plan is `docs/planning/2026-12-10_11-06_SUPERB-three-measured-numbers-decide-local-vs-hosted.md`, rendered from the directory of the same name.
 
-| File | Lines | Does |
-| --- | --- | --- |
-| `tools/plan_data.py` | 266 | model, sort order, `validate()` at `:190-266` |
-| `tools/plan_render.py` | 302 | `render`, `check`, `todo`, `stats` |
-| `tools/plan_graph.py` | 92 | three mermaid graphs from the tasks alone |
-| `tools/plan_tables.py` | 179 | the tables |
-| `tools/tests/test_plan_render.py` | 345 | 24 unittests |
+| File                              | Lines | Does                                          |
+| --------------------------------- | ----- | --------------------------------------------- |
+| `tools/plan_data.py`              | 266   | model, sort order, `validate()` at `:190-266` |
+| `tools/plan_render.py`            | 302   | `render`, `check`, `todo`, `stats`            |
+| `tools/plan_graph.py`             | 92    | three mermaid graphs from the tasks alone     |
+| `tools/plan_tables.py`            | 179   | the tables                                    |
+| `tools/tests/test_plan_render.py` | 345   | 24 unittests                                  |
 
 `validate()` refuses a render when a step is outside 1 to 12 minutes, a task outside 30 to 100 minutes as the sum of its steps, a rating outside 1 to 5, tasks depend in a cycle or on an unknown id, a task is blocked by an unknown decision, or a backlog item is in no task and in no ledger row. An item that is in both fails too (`tools/plan_data.py:246-252`).
 
@@ -51,14 +51,14 @@ The first `todo-sync` run appended 64 rows: 24 for tasks that had no row and 40 
 
 ## Where it meets the skills
 
-| The skill says | The plan does |
-| --- | --- |
-| "up to 27 tasks total" (`pareto-planning/SKILL.md:38`) | every item of the backlog gets a task or a ledger disposition; the cap does not hold |
-| "each task at most 15 minutes, up to 150 tasks total" (`:46`) | a 12-minute cap (`tools/plan_data.py:23`) |
-| "WRITE YOUR PLAN as a **self-contained styled HTML report** — not a flat Markdown file." (`:52`) | Markdown rendered from JSON |
-| a D2 graph inlined as SVG (`:58`) | three mermaid graphs |
+| The skill says                                                                                                                                                      | The plan does                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| "up to 27 tasks total" (`pareto-planning/SKILL.md:38`)                                                                                                              | every item of the backlog gets a task or a ledger disposition; the cap does not hold                             |
+| "each task at most 15 minutes, up to 150 tasks total" (`:46`)                                                                                                       | a 12-minute cap (`tools/plan_data.py:23`)                                                                        |
+| "WRITE YOUR PLAN as a **self-contained styled HTML report** — not a flat Markdown file." (`:52`)                                                                    | Markdown rendered from JSON                                                                                      |
+| a D2 graph inlined as SVG (`:58`)                                                                                                                                   | three mermaid graphs                                                                                             |
 | dispositions `new row`, `existing row`, `merged`, `declined`, `done in code`; the ledger lives in the pass report (`docs-health/references/harvest-guide.md:41-45`) | `task`, `question`, `done`, `declined`, `roadmap`, `rule`; the ledger is data, rendered as a section of the plan |
-| `premise re-checked <date>` on every ledger row (`docs-health/references/harvest-guide.md:52-59`) | one date for all rows in the prose; a ledger row has no date field (`tools/plan_data.py:235`) |
+| `premise re-checked <date>` on every ledger row (`docs-health/references/harvest-guide.md:52-59`)                                                                   | one date for all rows in the prose; a ledger row has no date field (`tools/plan_data.py:235`)                    |
 
 HTML + D2 is the decided canon (`docs/status/archived/2026-07-23_15-55_skills-assessment-and-fixes-status.md:131`, `:157`). The ten SUPERB-named plans written since then in SKILLS, docs-gates and AI-Speed-Test are all Markdown, nine with a mermaid block. Three of them say why in their first lines: `.md` per the dispatching prompt or per explicit user instruction; the explicit user path wins.
 

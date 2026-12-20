@@ -29,8 +29,12 @@ Nothing else is read from disk: the per-entry loop takes `to`, `subject`, `cc`, 
 Optional `"attachments"` array on a spec entry:
 
 ```json
-{"to": "...", "subject": "...", "body": "...",
- "attachments": [{"path": "/tmp/cv.pdf", "filename": "cv.pdf"}]}
+{
+  "to": "...",
+  "subject": "...",
+  "body": "...",
+  "attachments": [{ "path": "/tmp/cv.pdf", "filename": "cv.pdf" }]
+}
 ```
 
 - **No `attachments`, same bytes.** Absent or empty keeps today's single-part message byte for byte, so the existing self-test fixtures `raw has To` and `raw body intact` (`gmail_drafts.sh:274-276`) stay valid.
