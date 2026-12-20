@@ -11,10 +11,10 @@ Related: #6 (transport diagnostics and the local-time rendering in `gmail_drafts
 
 Owner-run on 2026-12-10 at 11:48, four minutes into a ten-minute deadline. Lines as relayed from the session and not re-run for this filing (the scripts need the `inboxclean` user); the session log sits in a private repo and is not linked.
 
-| Account                      | Step                                 | Output                                                                                                                 |
-| ---------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| personal (`main`)            | first step, the export               | `ERROR: token refresh returned no access_token`                                                                        |
-| work                         | token refresh OK, first Gmail call   | `ERROR: Gmail API 429: ...` with `User-rate limit exceeded. Retry after 2026-12-10T11:04:50.638Z`                       |
+| Account           | Step                               | Output                                                                                            |
+| ----------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| personal (`main`) | first step, the export             | `ERROR: token refresh returned no access_token`                                                   |
+| work              | token refresh OK, first Gmail call | `ERROR: Gmail API 429: ...` with `User-rate limit exceeded. Retry after 2026-12-10T11:04:50.638Z` |
 
 - The retry time is UTC inside JSON. Local it is 12:04:50 CET, a 15-minute wait, and SKILL.md leaves the conversion to the reader (`gmail-drafts/SKILL.md:123` and `:160`, both "UTC!").
 - The personal account's line names no cause.
@@ -52,11 +52,11 @@ Pinned at `49ab806`.
 
 What the two sites print, reproduced offline at `49ab806`: each script ran with a stand-in `curl` that answers from files and with a synthetic state dir (no socket, no grant file touched).
 
-| Answer given to the stand-in             | `gmail_eml_export.sh`                                                 | `gmail_drafts.sh --list`                                      |
-| ---------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------- |
-| token endpoint `401 {"error":"invalid_grant", ...}` | `ERROR: token refresh returned no access_token`; the body is dropped | `ERROR: Gmail API 401: {"error":"invalid_grant", ...}`        |
-| profile `429`                            | `ERROR: Gmail API 429: <body, first 300 characters>`                 | same                                                          |
-| `curl` exits 6 at the token URL          | curl's stderr line, exit 6, no `ERROR` line                           | curl's stderr line, then `ERROR: Gmail API: no HTTP status in response: ` |
+| Answer given to the stand-in                        | `gmail_eml_export.sh`                                                | `gmail_drafts.sh --list`                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| token endpoint `401 {"error":"invalid_grant", ...}` | `ERROR: token refresh returned no access_token`; the body is dropped | `ERROR: Gmail API 401: {"error":"invalid_grant", ...}`                   |
+| profile `429`                                       | `ERROR: Gmail API 429: <body, first 300 characters>`                 | same                                                                     |
+| `curl` exits 6 at the token URL                     | curl's stderr line, exit 6, no `ERROR` line                          | curl's stderr line, then `ERROR: Gmail API: no HTTP status in response:` |
 
 The run's first step is the export script, so the personal account's line is its `die` at `:186`: the token endpoint's answer carried no `access_token`, an OAuth error body or an empty one, and the answer was thrown away. #6 covers the drafter's site, where an answer of `400` or more is printed. In the same run a `200 {}` from the token endpoint made the drafter print `token refresh returned no access_token`.
 
