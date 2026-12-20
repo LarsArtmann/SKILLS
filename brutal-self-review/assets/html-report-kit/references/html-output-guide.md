@@ -7,7 +7,7 @@ The shared design specification for all skills that produce HTML reports.
 - [Two Template Variants](#two-template-variants) — which template a report uses, and the consumer assignments
   - [Consumer variant assignments](#consumer-variant-assignments)
 - [When to Use HTML vs Markdown](#when-to-use-html-vs-markdown)
-- [Design Requirements](#design-requirements) — typography note, optional scrollspy
+- [Design Requirements](#design-requirements) — accessibility floor, typography note, optional scrollspy
 - [CSS Design Tokens](#css-design-tokens)
   - [Unified semantic vocabulary (BOTH templates)](#unified-semantic-vocabulary-both-templates)
   - [Bauhaus Dark primitives](#bauhaus-dark-primitives)
@@ -109,13 +109,44 @@ The `Artifact` decision rule (see `how-to-write-skills/SKILL.md`):
 ## Design Requirements
 
 - **Single file**, zero external dependencies (no CDN, no build step, no external fonts)
-- **Responsive** — sidebar collapses below 1024px, grids collapse to single column on mobile
+- **Responsive** — the sidebar shows from 1024px and hides below it (use the inline `.toc`
+  there); grids collapse to one column below 768px
 - **Self-contained** — anyone can open the `.html` file in a browser with no server
 - **Manual CSS syntax highlighting** via language-agnostic `.tok-*` classes
 - **Semantic color coding** — problem/solution/warning meanings are identical in both themes
 - **Sharp corners** (`--radius: 0`) per Bauhaus aesthetic — override per-report if needed
 - **Progressive enhancement** — nav works via plain anchor links; optional scrollspy script
   highlights the active section without breaking if JS is disabled
+- **Readable text** — every colour pair the templates paint meets WCAG 2.1 AA: 4.5:1 for
+  text, 3:1 for lines that structure the page. Paragraphs, list items and callouts stop
+  at 70 characters per line; tables and code keep the full column
+- **Prints as one light report** — both variants: the top bar, sidebar and shape cluster
+  are not printed, status fills are dropped, external links show their URL
+- **Operable without a pointer** — visible focus rings, `prefers-reduced-motion` honored,
+  decorative glyphs `aria-hidden`, one `<main>` landmark and labelled `<nav>`s
+
+### Accessibility floor
+
+The stylesheet carries the colours; whoever writes the fragment carries the
+structure. Rules a fragment must follow (the ones `assets/splice-report.sh
+--lint-report` fails are marked **gate**):
+
+- Headings step down one level at a time: `h2` → `h3`, never `h2` → `h4`. A card,
+  finding or step title inside a section is an `h3` **gate**.
+- Every `<th>` carries `scope="col"` or `scope="row"` **gate**.
+- The top bar is `<header class="top-bar">`; each `<nav>` has an `aria-label` that
+  differs from the others ("Sections" for the sidebar, "Contents" for the inline TOC);
+  `id`s are unique **gate (ids)**.
+- Decorative glyphs carry `aria-hidden="true"` — the numeral before a section title,
+  the `+` of a strength, the step counter, the hero shape cluster — so the heading text
+  stands alone.
+- A filled element takes its text colour from the matching `--on-*` token, set in the
+  same CSS rule as the fill **gate**. Never put `--text` or `--surface` on a status fill.
+- No `style=` attribute and no `on*=` handler **gate** (next section).
+
+Numbers behind the colours: [`wcag-review.md`](./wcag-review.md) holds the measured
+matrix of both templates; `scripts/check-contrast.sh <report.html>` re-measures a
+finished report, including one that re-themes tokens in its own `<style>` block.
 
 ### Typography note
 
@@ -127,12 +158,15 @@ This trades the zero-dependency rule for typography — never the default.
 
 ### Optional scrollspy
 
-Both templates include a tiny IntersectionObserver script (~20 lines) that
-highlights the active sidebar item as the reader scrolls. It is **progressive
-enhancement** — if JS is disabled, the nav still works via `<a href="#section">`
-anchor jumps with `scroll-behavior: smooth`. The script auto-discovers any
-`[data-nav]` container and links it to sections by id. To disable, delete the
-`<script>` block.
+Both templates include one inline script (about 90 lines, identical in both) that
+highlights the active sidebar item as the reader scrolls and marks it
+`aria-current="true"`. It is **progressive enhancement** — if JS is disabled, the nav
+still works via `<a href="#section">` anchor jumps with `scroll-behavior: smooth`. The
+script auto-discovers any `[data-nav]` container and links it to sections by id; where
+the browser supports `:target-current` it follows that native scroll state, elsewhere an
+`IntersectionObserver` picks the last section above the middle of the viewport. The same
+script makes overflowing code blocks, tables and diagrams keyboard-scrollable. To
+disable the highlight, delete the `<script>` block.
 
 ## CSS Design Tokens
 
@@ -149,20 +183,32 @@ differ. This kills the prior split brain where dark used `--bg-elevated` /
   --surface-raised;     /* cards, elevated panels */
   --surface-sunken;     /* code blocks, inset areas */
 
-  /* Text */
+  /* Text — all three pass 4.5:1 on every surface */
   --text;               /* primary body text */
   --text-muted;         /* secondary text */
-  --text-faint;         /* labels, captions */
+  --text-faint;         /* labels, captions, table headings */
 
   /* Lines */
-  --border;             /* hairlines */
-  --border-strong;      /* emphasized borders */
+  --border;             /* hairlines: decoration only */
+  --border-strong;      /* rules that structure the page: 3:1 or better */
 
   /* Semantic status — identical in both templates */
   --accent;             /* primary brand accent (red on light, amber on dark) */
   --problem;            /* errors, critical findings */
   --solution;           /* good news, passing tests */
-  --warning;            /* cautions, warnings */
+  --warning;            /* cautions, warnings: a FILL colour */
+  --warning-ink;        /* the warning meaning as text or as a line */
+
+  /* Ink for saturated fills — set together with the fill, never --text */
+  --on-problem;         /* text on a --problem fill */
+  --on-solution;        /* text on a --solution fill */
+  --on-warning;         /* text on a --warning fill */
+  --on-accent;          /* text on an --accent fill */
+  --on-text;            /* text on a --text fill */
+
+  /* Code palette — same values in both templates */
+  --code-keyword; --code-type; --code-string; --code-comment; --code-func;
+  --code-number; --code-generic; --code-builtin; --code-punct; --code-attr;
 
   /* Shape + Type */
   --radius:    0px;     /* Bauhaus default: sharp corners */
@@ -194,6 +240,14 @@ differ. This kills the prior split brain where dark used `--bg-elevated` /
 	--problem: var(--color-red);
 	--solution: var(--color-blue);
 	--warning: var(--color-yellow);
+
+	/* Inks: graphite reads on every saturated fill; yellow reads on graphite */
+	--warning-ink: var(--warning);
+	--on-problem: var(--surface);
+	--on-solution: var(--surface);
+	--on-warning: var(--surface);
+	--on-accent: var(--surface);
+	--on-text: var(--surface);
 }
 ```
 
@@ -205,12 +259,18 @@ differ. This kills the prior split brain where dark used `--bg-elevated` /
 	--color-paper-2: #ffffff;
 	--color-paper-3: #e8e8e2;
 	--color-ink: #111111;
-	--color-red: #e63946;
+	--color-red: #c11f2c; /* darkened 2026-12-19: 5.44:1 on paper as text */
 	--color-blue: #1d3557;
 	--color-yellow: #f4d35e;
+	--color-hairline: rgba(17, 17, 17, 0.14);
+	--color-hairline-strong: rgba(17, 17, 17, 0.5);
 
 	/* Map semantic → primitive */
 	--surface: var(--color-paper);
+	--text-muted: rgba(17, 17, 17, 0.72);
+	--text-faint: rgba(17, 17, 17, 0.62);
+	--border: var(--color-hairline);
+	--border-strong: var(--color-hairline-strong);
 	--surface-raised: var(--color-paper-2);
 	--surface-sunken: var(--color-paper-3);
 	--text: var(--color-ink);
@@ -218,6 +278,15 @@ differ. This kills the prior split brain where dark used `--bg-elevated` /
 	--problem: var(--color-red);
 	--solution: var(--color-blue);
 	--warning: var(--color-yellow);
+
+	/* Inks: paper on red and navy, ink on yellow. The yellow itself never
+	   passes as text on paper, so warning text uses --warning-ink. */
+	--warning-ink: #8a5a00;
+	--on-problem: var(--surface);
+	--on-solution: var(--surface);
+	--on-warning: var(--text);
+	--on-accent: var(--surface);
+	--on-text: var(--surface);
 }
 ```
 
@@ -265,12 +334,28 @@ working unchanged:
 With the unified vocabulary, the same class names mean the same thing in both
 templates. The legacy aliases in parentheses still work.
 
-| Meaning         | Token (both)                          | Classes (both templates)                                                                                  |
-| --------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Problem / error | `--problem` (`--rose` / `--coral`)    | `.card-problem`, `.issue-critical`, `.stat-bad`, `.score-bad`, `.severity-critical`, `.badge-critical`    |
-| Solution / good | `--solution` (`--emerald` / `--teal`) | `.card-solution`, `.issue-nice`, `.stat-good`, `.score-good`, `.severity-nice`, `.callout-teal`           |
-| Warning / risky | `--warning` (`--amber`)               | `.card-warning`, `.issue-important`, `.stat-warn`, `.score-warn`, `.severity-important`, `.callout-amber` |
-| Highlight       | `--accent`                            | `.hero-badge`, `.eyebrow`, `.tag.amber`, `h2 .num`, `.toc` left border                                    |
+| Meaning         | Text or line on a surface | Fill         | Ink on the fill | Classes (both templates)                                                                                  |
+| --------------- | ------------------------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------------- |
+| Problem / error | `--problem`               | `--problem`  | `--on-problem`  | `.card-problem`, `.issue-critical`, `.stat-bad`, `.score-bad`, `.severity-critical`, `.badge-critical`    |
+| Solution / good | `--solution`              | `--solution` | `--on-solution` | `.card-solution`, `.issue-nice`, `.stat-good`, `.score-good`, `.severity-nice`, `.callout-teal`           |
+| Warning / risky | `--warning-ink`           | `--warning`  | `--on-warning`  | `.card-warning`, `.issue-important`, `.stat-warn`, `.score-warn`, `.severity-important`, `.callout-amber` |
+| Highlight       | `--accent`                | `--accent`   | `--on-accent`   | `.hero-badge`, `.eyebrow`, `.tag.amber`, `h2 .num`, `.toc` left border                                    |
+
+**Fill and ink are one decision.** A rule that fills with a status colour sets its text
+colour with the matching `--on-*` token in the same block, so the ink follows the
+variant (paper on the light red, graphite on the dark red, ink on the yellow) and flips
+again in print, where fills are not printed:
+
+```css
+.severity-critical {
+	background: var(--problem);
+	color: var(--on-problem);
+}
+```
+
+`--lint-report` fails a fill without its ink. In the light template the yellow fill
+never passes as text on paper (1.33:1), which is why warning text and stripes use
+`--warning-ink` there.
 
 ## CSP-safe authoring (no inline handlers, no style attributes)
 
@@ -317,13 +402,20 @@ rest.
 
 ### Layout with Sidebar TOC
 
-Wrap content in `.layout` with `.sidebar` + `.main`. The sidebar is sticky and
-hidden below 1100px.
+The optional full-bleed top bar is a `<header>` landmark. Content sits in `.layout`
+with `.sidebar` + `.main`. The sidebar is sticky from 1024px and hidden below it; the
+nav inside it carries `data-nav` for the scrollspy and an `aria-label`.
 
 ```html
+<header class="top-bar">
+	<span>REPORT TYPE</span>
+	<span>2026-12-19</span>
+	<span>AUTHOR / TEAM</span>
+</header>
+
 <div class="layout">
-	<aside class="sidebar">
-		<nav>
+	<aside class="sidebar" data-nav>
+		<nav aria-label="Sections">
 			<div class="label">Contents</div>
 			<a href="#summary">Summary</a>
 			<a href="#findings">Findings</a>
@@ -333,6 +425,18 @@ hidden below 1100px.
 		<!-- report body -->
 	</main>
 </div>
+```
+
+Without a sidebar, put the inline table of contents in `<main>` — its title is a
+styled `<p>`, not a heading, so it does not interrupt the heading order:
+
+```html
+<nav class="toc" aria-label="Contents">
+	<p class="toc-title">Contents</p>
+	<ul>
+		<li><a href="#summary">Summary</a></li>
+	</ul>
+</nav>
 ```
 
 ### Hero
@@ -351,6 +455,11 @@ Editorial light:
 
 ```html
 <header class="hero">
+	<div class="hero-shapes" aria-hidden="true">
+		<div class="circle"></div>
+		<div class="square"></div>
+		<div class="tri"></div>
+	</div>
 	<div class="eyebrow">REPORT TYPE &middot; YYYY-MM-DD</div>
 	<h1>Report Title</h1>
 	<p class="subtitle">One or two sentences that set the frame.</p>
@@ -405,9 +514,10 @@ renamed:
 </div>
 ```
 
-The red tile (`.score-bad`, `.stat-bad`) takes ink text: paper on the kit red
-measures 3.78:1 and fails WCAG AA at label size, ink on red measures 4.53:1.
-Keep `color: var(--text)` on it when you restyle the scorecard.
+The state tiles fill with the status colour and take their text from the matching
+ink (`--on-problem` on red, `--on-warning` on yellow): 5.44:1 and better in both
+templates. When you restyle a tile, keep fill and ink together
+([Semantic Color Coding](#semantic-color-coding)).
 
 ### General Cards
 
@@ -479,21 +589,25 @@ Editorial light:
 ### Tables
 
 Full-width, hover-highlighted. Use badges inside cells for severity. Add
-`.compare` to the `<table>` for the editorial comparison style.
+`.compare` to the `<table>` for the editorial comparison style. Every `<th>` carries a
+`scope` — the lint fails one without it. A wide table goes inside `<div
+class="table-wrap">` so it scrolls instead of overflowing.
 
 ```html
-<table>
-	<thead>
-		<tr>
-			<th>Column</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>Value</td>
-		</tr>
-	</tbody>
-</table>
+<div class="table-wrap">
+	<table>
+		<thead>
+			<tr>
+				<th scope="col">Column</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>Value</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
 ```
 
 ### Before/After Comparison
@@ -517,9 +631,9 @@ Editorial light uses a single comparison table:
 <table class="compare">
 	<thead>
 		<tr>
-			<th>Issue</th>
-			<th>Severity</th>
-			<th>Status</th>
+			<th scope="col">Issue</th>
+			<th scope="col">Severity</th>
+			<th scope="col">Status</th>
 		</tr>
 	</thead>
 	<tbody>
@@ -543,9 +657,9 @@ For migration roadmaps and execution plans.
 
 ```html
 <div class="migration-step">
-	<div class="migration-num">1</div>
+	<div class="migration-num" aria-hidden="true">1</div>
 	<div class="migration-content">
-		<h4>Step title</h4>
+		<h3>Step title</h3>
 		<p>Step description.</p>
 	</div>
 </div>
@@ -554,9 +668,14 @@ For migration roadmaps and execution plans.
 ### Numbered Section Headings
 
 ```html
-<h2><span class="num">01</span>Findings</h2>
-<h2><span class="num">&diams;</span>Strengths</h2>
+<h2 id="findings" tabindex="-1">
+	<span class="num" aria-hidden="true">01</span>Findings
+</h2>
 ```
+
+The numeral is decoration: `aria-hidden` keeps a screen reader on the title. `id`
+plus `tabindex="-1"` on every section heading makes it a link target that receives
+focus after an anchor jump.
 
 ### Strengths List
 
@@ -565,7 +684,7 @@ Use to acknowledge what already works before listing problems.
 ```html
 <div class="strengths">
 	<div class="strength">
-		<div class="check">+</div>
+		<div class="check" aria-hidden="true">+</div>
 		<div class="text">
 			<strong>Specific strength</strong>
 			<span>Explain why it matters.</span>
@@ -621,38 +740,21 @@ dependency, so consumer skills do not cite it for report blocks (decided
 Use **language-agnostic** `.tok-*` classes (not `.go-*` or `.ts-*`):
 
 ```css
-.tok-keyword {
-	color: #c678dd;
-} /* func, type, struct, if, return */
-.tok-type {
-	color: #e5c07b;
-} /* int, string, bool, error */
-.tok-string {
-	color: #98c379;
-} /* "quoted strings" */
-.tok-comment {
-	color: #5c6370;
-	font-style: italic;
-}
-.tok-func {
-	color: #61afef;
-} /* function names */
-.tok-number {
-	color: #d19a66;
-} /* 42, 3.14 */
-.tok-generic {
-	color: #e06c75;
-} /* T, ID in generics */
-.tok-builtin {
-	color: #56b6c2;
-} /* make, len, append, fmt.Println */
-.tok-punct {
-	color: #abb2bf;
-} /* { } ( ) ; = : */
-.tok-attr {
-	color: #d19a66;
-} /* Nix attribute names, struct tags */
+.tok-keyword { color: var(--code-keyword); } /* func, type, struct, if, return */
+.tok-type { color: var(--code-type); } /* int, string, bool, error */
+.tok-string { color: var(--code-string); } /* "quoted strings" */
+.tok-comment { color: var(--code-comment); font-style: italic; }
+.tok-func { color: var(--code-func); } /* function names */
+.tok-number { color: var(--code-number); } /* 42, 3.14 */
+.tok-generic { color: var(--code-generic); } /* T, ID in generics */
+.tok-builtin { color: var(--code-builtin); } /* make, len, append, fmt.Println */
+.tok-punct { color: var(--code-punct); } /* { } ( ) ; = : */
+.tok-attr { color: var(--code-attr); } /* Nix attribute names, struct tags */
 ```
+
+The classes resolve to the ten `--code-*` tokens, identical in both templates because
+both code grounds are dark; each passes 4.5:1 on that ground, and in print they all
+resolve to text colours.
 
 Apply manually by wrapping tokens in spans:
 
@@ -671,9 +773,9 @@ Apply manually by wrapping tokens in spans:
 
 ## Splice Workflow
 
-Authors write body fragments; the stylesheet travels untouched. ~830 of the ~1080
-lines in each template are one `<style>` block the report author must not modify, so
-the authorship seam sits around it:
+Authors write body fragments; the stylesheet travels untouched. About 1,050 of the
+roughly 1,370 lines in each template are one `<style>` block the report author must
+not modify, so the authorship seam sits around it:
 
 - **Shell** (template-owned, never edited): `<!doctype>`, head, the full stylesheet,
   `<body>`, the scrollspy `<script>`, document close.
@@ -682,11 +784,14 @@ the authorship seam sits around it:
 ### Span contract
 
 Both template variants share the same body scaffold, so one anchor pair covers both:
-the fragment replaces the template span from the top-bar start line (`<div class="top-bar">`,
-4-space indent) through the main close line (`</main>`, 6-space indent), inclusive of
-both — byte-exact anchor strings live in the header of `../assets/splice-report.sh`
-(run it with `--help`). The fragment therefore opens and closes its own `<main>`; the
-shell supplies the layout-closing `</div>`, the scrollspy script, and `</body></html>`.
+the fragment replaces the template span from the top-bar start line
+(`<header class="top-bar">`, 4-space indent) through the main close line (`</main>`,
+6-space indent), inclusive of both — byte-exact anchor strings live in the header of
+`../assets/splice-report.sh` (run it with `--help`). A report spliced from a shell
+older than 2026-12-19 opens with `<div class="top-bar">` instead; `--extract` still
+accepts that line, so re-splicing an old report into a current template works. The
+fragment therefore opens and closes its own `<main>`; the shell supplies the
+layout-closing `</div>`, the scrollspy script, and `</body></html>`.
 
 ### Commands
 
@@ -715,9 +820,11 @@ assets/splice-report.sh --lint-report docs/<category>/<date>_<slug>.html
 The script fails loudly when an anchor is missing or non-unique, the span is inverted,
 the fragment does not end on the main close line, or `--title` meets an output without
 exactly one `<title>` element in its head — it never guesses spans. An SVG `<title>`
-inside the body is a tooltip and is not counted. Its `--self-test` includes a
-round-trip identity check against every shipped template; run it after any template
-or anchor change.
+inside the body is a tooltip and is not counted. Its `--self-test` checks the splice,
+extract and failure paths, a byte-identical round-trip of every shipped template, a
+clean lint of each, one planted mutant per lint leg, and
+`scripts/check-contrast.sh --self-test`. `check-skills.sh` check 21 runs it in the
+SKILLS repo; anywhere else, run it by hand after any template, lint or anchor change.
 
 `--title` is part of the call, not a nicety: the body span starts below the head, so the
 shell's placeholder `<title>Report Title</title>` survives every splice and the browser
@@ -733,10 +840,21 @@ container, the `--surface` and `--accent` token names, and the scrollspy
 dropped the head or the tail — fix by re-splicing, not by patching.
 
 Step 5 is the mechanical gate: `--lint-report` exits 0 on a finished report and prints
-one `FAIL <file>: <finding>` line per finding otherwise — a placeholder string
-(`Report Title`, `YYYY`, `SUPERB_NAME`, `TODO:`) outside the `<style>` block, an
-`href="#id"` with no `id="id"`, not exactly one `<style>`/`<main>` block, or unbalanced
-`<main>`/`<aside>`/`<nav>` tags. Fix in the fragment, then re-splice and re-lint.
+one `FAIL <file>: <finding>` line per finding otherwise:
+
+- a placeholder string (`Report Title`, `YYYY`, `SUPERB_NAME`, `TODO:`) outside the
+  `<style>` block;
+- an `href="#id"` with no `id="id"`;
+- not exactly one `<style>`/`<main>` block, or unbalanced `<main>`/`<aside>`/`<nav>`
+  tags;
+- an inline `style=` attribute or an `on*=` handler (the stylesheet is the one place
+  for presentation, and a strict CSP blocks both);
+- a `<th>` without `scope`, a heading level that jumps by more than one, a duplicate
+  `id`;
+- anything `scripts/check-contrast.sh` finds: a token pair under its floor, a status
+  fill without its `--on-*` ink, a missing print palette.
+
+Fix in the fragment, then re-splice and re-lint.
 
 ### Fragment rules
 
@@ -752,11 +870,17 @@ one `FAIL <file>: <finding>` line per finding otherwise — a placeholder string
   unfinished report.
 - Build the interior from the [Component Catalog](#component-catalog) and delete the
   scaffold sections you don't need.
+- Keep the structure of the scaffold: `<header class="top-bar">`, labelled `<nav>`s,
+  `h3` for titles inside a section, `scope` on every `<th>`, `aria-hidden` on
+  decorative glyphs ([Accessibility floor](#accessibility-floor)).
+- Give a status fill its `--on-*` ink in the same CSS rule, and use `--warning-ink`
+  for warning text on a surface ([Semantic Color Coding](#semantic-color-coding)).
 - `body.html` is scratch input — delete it after splicing; the spliced report is the
   artifact.
 - Finish with `assets/splice-report.sh --lint-report <output>`: exit 0 before the report
-  is saved. Each `FAIL` line names the placeholder, dangling anchor, or unbalanced tag
-  to fix in the fragment — then re-splice, never patch the output.
+  is saved. Each `FAIL` line names the placeholder, dangling anchor, structural
+  defect or contrast finding to fix in the fragment — then re-splice, never patch the
+  output.
 - Deliberate theming (rare): splice first, then edit the output's `:root` primitives
   and document the deviation inside the report.
 
@@ -821,8 +945,13 @@ checklist before any HTML report ships:
 6. **Lint the spliced output.** Run `assets/splice-report.sh --lint-report <output>`
    ([Splice Workflow](#splice-workflow)) and require exit 0 before saving: it fails on
    a placeholder `Report Title`/`YYYY`/`SUPERB_NAME`/`TODO:` outside the stylesheet, a
-   dangling `href="#id"`, or a missing or duplicated `<style>`/`<main>` block or
-   unbalanced `<main>`/`<aside>`/`<nav>` tags.
+   dangling `href="#id"`, a missing or duplicated `<style>`/`<main>` block, unbalanced
+   `<main>`/`<aside>`/`<nav>` tags, an inline style attribute or event handler, a
+   `<th>` without `scope`, a skipped heading level, a duplicate `id`, and every
+   contrast finding of `scripts/check-contrast.sh`.
+7. **Look at it once in print preview.** Both templates print as one light report; a
+   report that re-themes tokens in its own `<style>` block must still pass the lint,
+   which measures the print palette too.
 
 Amendments to a SHIPPED report are dated, never silent rewrites.
 
@@ -847,7 +976,9 @@ Categories: `status/`, `planning/`, `architecture-understanding/`, `brainstormin
    ```bash
    assets/splice-report.sh --extract assets/report-template.html > body.html
    # edit body.html: top-bar, sidebar TOC, <main> content, footer
-   assets/splice-report.sh assets/report-template.html docs/<category>/<date>_<slug>.html body.html
+   assets/splice-report.sh assets/report-template.html docs/<category>/<date>_<slug>.html body.html \
+     --title "<document title>"
+   assets/splice-report.sh --lint-report docs/<category>/<date>_<slug>.html   # exit 0 required
    ```
 
 4. Open [`example-editorial-report.html`](./example-editorial-report.html) to see a
@@ -862,8 +993,8 @@ Categories: `status/`, `planning/`, `architecture-understanding/`, `brainstormin
 7. To theme for a different brand, override the **primitive** colors
    (`--color-red`, `--color-blue`, etc.) and the semantic layer follows.
 8. The optional `.hero-shapes` cluster (circle / square / triangle / bar) is the
-   Bauhaus signature. Remove it for a quieter hero; keep it for reports that
-   benefit from a strong visual anchor.
+   Bauhaus signature: `aria-hidden`, not printed. Remove it for a quieter hero; keep
+   it for reports that benefit from a strong visual anchor.
 
 For the full token architecture rationale, see
 [`bauhaus-tokens.md`](./bauhaus-tokens.md).
