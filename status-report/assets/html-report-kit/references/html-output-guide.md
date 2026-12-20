@@ -136,7 +136,7 @@ structure. Rules a fragment must follow (the ones `assets/splice-report.sh
 - Every `<th>` carries `scope="col"` or `scope="row"` **gate**.
 - The top bar is `<header class="top-bar">`; each `<nav>` has an `aria-label` that
   differs from the others ("Sections" for the sidebar, "Contents" for the inline TOC);
-  `id`s are unique **gate (ids)**.
+  `id` values are unique **gate (ids)**.
 - Decorative glyphs carry `aria-hidden="true"` — the numeral before a section title,
   the `+` of a strength, the step counter, the hero shape cluster — so the heading text
   stands alone.
