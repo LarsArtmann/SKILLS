@@ -82,9 +82,9 @@ Rules:
     candidate harvests an open item. A line written for one purpose can
     harvest an unrelated one by accident (2026-12-20: "documentation" beside
     `AGENTS.md` on one line harvested "add verify before trash to AGENTS
-    §5.10", which is still open; grepping the output down to the SAFE line
-    hid it twice). Reword the candidate when an item binds that the row was
-    not meant to harvest.
+    §5.10", which is still open; a grep that kept only the SAFE line of the
+    output missed it). Reword the candidate when an item binds that the row
+    was not meant to harvest.
   - A HARVEST verdict can still be a coincidence: the quorum matches raw
     substrings and hyphen/space-stripped keys, so `repo` matched "reports"
     and `re-add` matched "before adding" in one TODO row, which hid an open
