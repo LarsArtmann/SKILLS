@@ -13,6 +13,74 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
+### Changed (2026-12-19 — html-report-kit meets WCAG 2.1 AA and prints as one light report; the measurement became a gate; T237 done)
+
+_Closing T237 (three paper-on-red pairs of the editorial template) showed the
+same defect class all through both templates: colours chosen by eye and never
+measured, and no gate that looked. The 2026-11-23 review (T96) had listed
+the failures as owner-flavoured design decisions; they were measured and
+fixed instead._
+
+- **Light red darkened from `#e63946` to `#c11f2c`** (3.78:1 to 5.44:1 on
+  paper), so the accent passes as text: the eyebrow, section numerals,
+  in-content links, outlined badges, and the three T237 pairs
+  (`.badge-critical`, `.node-problem`, `.compare-before`).
+- **Ink tokens.** A status fill sets its text colour with `--on-problem`,
+  `--on-solution`, `--on-warning`, `--on-accent` or `--on-text` in the same
+  CSS rule. Three light-template fills had carried paper-coloured text that
+  read at 1.3:1 to 3.3:1. `--warning-ink` (`#8a5a00`, 5.38:1) gives the
+  warning meaning a colour that passes as text on paper; the yellow stays a
+  fill.
+- **Faint text raised to 4.5:1 or better on every surface** (`--text-faint`
+  4.24:1 → 5.26:1 dark, 3.49:1 → 5.12:1 light), `--border-strong` to 3:1 or
+  better, the ten syntax colours became `--code-*` tokens that each pass
+  4.5:1 on the code ground.
+- **Both variants print as one light report.** The print block remaps the
+  semantic layer and the inks, drops the top bar, sidebar and shape cluster,
+  and prints external link URLs. A dark report used to print light text on
+  white paper.
+- **Structure.** The top bar is a `<header>` landmark, each `<nav>` is
+  labelled, every `<th>` has `scope`, card and step titles are `h3`,
+  decorative glyphs are `aria-hidden`, the scrollspy sets `aria-current`, a
+  focus ring is always visible, overflowing code blocks and tables are
+  keyboard-scrollable regions, text stops at 70 characters per line, and
+  `color-scheme` is declared.
+- **New gate: `html-report-kit/scripts/check-contrast.sh`.** It resolves the
+  tokens of a finished report and measures a 41-pair matrix (WCAG 1.4.3 and
+  1.4.11) on screen and with the print palette, fails a status fill without
+  its ink, and fails a missing print palette. `--table` prints the matrix,
+  `--self-test` plants five mutants that must each fail by name.
+- **`splice-report.sh --lint-report` gained six legs**: inline style
+  attributes and event handlers, `<th>` without `scope`, a heading level that
+  skips, duplicate ids, a fill without its ink, and every contrast finding.
+  The kit `--self-test` plants one mutant per leg and lints a clean splice of
+  both templates; `--extract` and the splice still accept the pre-2026-12-19
+  `<div class="top-bar">` start line, so an old report re-splices.
+- **`check-skills.sh` check 21 runs the kit self-test**; its `--selftest`
+  gained leg 10 (a scratch tree with the canonical kit must print the kit
+  self-test line, and a token lowered below the floor must turn the gate red
+  with exactly that FAIL; 10/10 legs). A planted dead check 21 fails the
+  selftest ("got: 0").
+- **Kit-owned reports regenerated through the repaired shells**:
+  `html-report-kit/references/example-editorial-report.html` and
+  `architecture-deepening/assets/sample-candidate-brief.html` (lint exit 0);
+  the kit is re-vendored into all 13 consumers
+  (`sync-html-kit.sh --check` exit 0), and the self-test passes from a
+  vendored copy.
+- **Kit docs.** `references/wcag-review.md` is rewritten as the kit's
+  accessibility record (history, the regenerated matrix, structure before and
+  after, browser evidence, what is not covered); `references/bauhaus-tokens.md`
+  carries the ink tokens, the fill/ink rule, the print palette and the
+  contrast floor; the output guide has an "Accessibility floor" section and
+  CSP-safe, scoped, `aria-hidden` component snippets.
+- **Evidence.** Headless Chromium with axe-core 4.10: zero violations for a
+  synthetic report that instantiates every class of each stylesheet, at
+  1440px and 390px, and for the two regenerated kit reports. Desktop, mobile
+  and print renders were reviewed for both variants. 250 shipped HTML reports
+  across the fleet embed their template's CSS and are unchanged.
+- **Residue, not fixed here:** `go-release/SKILL.md` is 508 lines and fails
+  the plain gate since 2026-12-09 (T238).
+
 ### Changed
 
 _2026-12-15: two report kit fixes, found while the KPI seed catalog was built
