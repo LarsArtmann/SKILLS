@@ -3,7 +3,7 @@
 # splice-report.sh — write kit report bodies without ever touching template CSS.
 #
 # WHY THIS EXISTS
-#   ~830 of the ~1080 lines in each kit template are one <style> block the report
+#   roughly 1,050 of the ~1,370 lines in each kit template are one <style> block the report
 #   author must not modify. The splice workflow splits authorship at that seam:
 #   the agent writes ONLY the body fragment, this script injects it into the
 #   untouched template shell (head, CSS, scrollspy script, document close), and
@@ -12,7 +12,10 @@
 #   this repo carries no Python script assets).
 #
 # SPAN CONTRACT (both template variants share the same body scaffold)
-#   START anchor: the exact line '    <div class="top-bar">'
+#   START anchor: the exact line '    <header class="top-bar">' (templates
+#   since 2026-12-19; the earlier '    <div class="top-bar">' line is still
+#   accepted so a report spliced from an older shell extracts. Exactly one of
+#   the two may exist.)
 #   END anchor:   the exact line '      </main>'
 #   The fragment replaces the template span INCLUSIVE of both anchor lines, so
 #   the fragment must open and close its own <main> (its last non-blank line
@@ -47,12 +50,18 @@
 #       exit 1 with one "FAIL <file>: <finding>" line per finding: a placeholder
 #       string (Report Title, YYYY, SUPERB_NAME, TODO:) outside the <style>
 #       block, an href="#id" without id="id", not exactly one <style>/<main>
-#       block, or unbalanced <main>/<aside>/<nav> tags. Run it on every splice
-#       output before the report is saved.
+#       block, unbalanced <main>/<aside>/<nav> tags, an inline style attribute
+#       or event handler (the stylesheet is the one place for presentation,
+#       and a strict CSP blocks both), a <th> without scope, a heading level
+#       that jumps by more than one, a duplicate id, or any finding of
+#       scripts/check-contrast.sh (token contrast, fill/ink pairing, print
+#       palette). Run it on every splice output before the report is saved.
 #   splice-report.sh --self-test
 #       Fixture tests plus a round-trip identity check against every shipped
 #   template in this directory (extract the span, splice it back unmodified,
-#   require byte-identical output). Run after any template or anchor change.
+#   require byte-identical output), one planted mutant per --lint-report leg,
+#   and scripts/check-contrast.sh --self-test. Run after any template, anchor
+#   or lint change; scripts/check-skills.sh check 21 runs it.
 #
 # Fails loudly (exit 1) whenever an anchor is missing or non-unique, the span
 # is inverted, the fragment violates the contract, or --title meets an output
@@ -66,7 +75,9 @@
 
 set -euo pipefail
 
-START_ANCHOR='    <div class="top-bar">'
+START_ANCHOR='    <header class="top-bar">'
+LEGACY_START_ANCHOR='    <div class="top-bar">'
+START_ANCHORS=("$START_ANCHOR" "$LEGACY_START_ANCHOR")
 END_ANCHOR='      </main>'
 PLACEHOLDER_TITLE='<title>Report Title</title>'
 PLACEHOLDER_TOKENS=('Report Title' 'YYYY' 'SUPERB_NAME' 'TODO:')
@@ -85,14 +96,20 @@ require_file() {
 # Resolve the span for $1 into globals span_start/span_end, validating anchors
 # in caller context so die() terminates the script, not a subshell.
 resolve_span() {
-	local template="$1" matches
-	matches="$(grep -c -F -x -- "$START_ANCHOR" "$template" || true)"
-	[[ "$matches" == "1" ]] ||
-		die "start anchor not unique/missing in $template (expected 1, found ${matches:-0}): [$START_ANCHOR]"
+	local template="$1" anchor matches total=0
+	span_start=""
+	for anchor in "${START_ANCHORS[@]}"; do
+		matches="$(grep -c -F -x -- "$anchor" "$template" || true)"
+		total=$((total + ${matches:-0}))
+		if [[ "${matches:-0}" -eq 1 ]]; then
+			span_start="$(grep -n -F -x -- "$anchor" "$template" | cut -d: -f1)"
+		fi
+	done
+	[[ "$total" -eq 1 ]] ||
+		die "start anchor not unique/missing in $template (expected exactly one of [${START_ANCHORS[*]}], found $total)"
 	matches="$(grep -c -F -x -- "$END_ANCHOR" "$template" || true)"
 	[[ "$matches" == "1" ]] ||
 		die "end anchor not unique/missing in $template (expected 1, found ${matches:-0}): [$END_ANCHOR]"
-	span_start="$(grep -n -F -x -- "$START_ANCHOR" "$template" | cut -d: -f1)"
 	span_end="$(grep -n -F -x -- "$END_ANCHOR" "$template" | cut -d: -f1)"
 	[[ "$span_start" =~ ^[0-9]+$ && "$span_end" =~ ^[0-9]+$ ]] ||
 		die "unresolvable span in $template"
@@ -224,6 +241,13 @@ lint_fail() {
 	echo "FAIL $lint_file: $*"
 }
 
+# lint_line_finding LINE:TEXT MESSAGE — one finding for a grep -n hit, with the
+# offending text cut to 100 characters.
+lint_line_finding() {
+	local rest="${1#*:}"
+	lint_fail "line ${1%%:*}: $2: ${rest:0:100}"
+}
+
 # Mechanical checks on the finished report $1. Prints one "FAIL <file>: <finding>"
 # line per finding and returns 1; returns 0 when clean.
 lint_report() {
@@ -265,13 +289,70 @@ lint_report() {
 			lint_fail "unbalanced <$tag>: $opens opening tag(s) vs $closes closing tag(s)"
 	done
 
+	# e. No inline style attribute and no inline event handler: a strict CSP
+	#    blocks both, and the stylesheet is the one place for presentation.
+	local line_no tag level dup
+	while IFS= read -r text; do
+		lint_line_finding "$text" 'inline style attribute or event handler (move it into the <style> block)'
+	done < <(strip_style_block "$lint_file" | grep -n -E '<[a-zA-Z][^>]*[[:space:]](style|on[a-z]+)[[:space:]]*=' || true)
+
+	# f. Every table heading names its scope.
+	while IFS= read -r text; do
+		lint_line_finding "$text" '<th> without a scope attribute (scope="col" or scope="row")'
+	done < <(strip_style_block "$lint_file" | grep -n -o -E '<th([[:space:]][^>]*)?>' | grep -v -E 'scope=' || true)
+
+	# g. Heading levels never jump by more than one: a reader navigating by
+	#    heading would never find the skipped level.
+	local prev=0
+	while IFS=: read -r line_no tag; do
+		level="${tag#<h}"
+		level="${level%%[!0-9]*}"
+		if [[ "$prev" -eq 0 ]]; then
+			[[ "$level" -eq 1 ]] || lint_fail "line $line_no: the first heading must be an <h1> (found h$level)"
+		elif [[ "$level" -gt $((prev + 1)) ]]; then
+			lint_fail "line $line_no: heading level jumps from h$prev to h$level (use h$((prev + 1)))"
+		fi
+		prev="$level"
+	done < <(strip_style_block "$lint_file" | grep -n -o -E '<h[1-6]([[:space:]>])' || true)
+
+	# h. Ids are unique: every anchor, label and scroll target resolves to the
+	#    first one, so a duplicate silently points elsewhere.
+	local second_line
+	while IFS= read -r dup; do
+		second_line="$(grep -n -F -e "id=\"$dup\"" "$lint_file" | sed -n 2p | cut -d: -f1)"
+		lint_fail "line ${second_line:-?}: duplicate id=\"$dup\" (anchors and labels resolve to the first one)"
+	done < <(grep -o -E 'id="[^"]+"' "$lint_file" | sed -e 's/^id="//' -e 's/"$//' | sort | uniq -d || true)
+
+	# i. Token contrast, fill/ink pairing and the print palette.
+	local contrast_sh="$script_dir/../scripts/check-contrast.sh" contrast_out
+	[[ -f "$contrast_sh" ]] || die "missing $contrast_sh (it ships beside this script)"
+	contrast_out="$(bash "$contrast_sh" "$lint_file" 2>&1 || true)"
+	while IFS= read -r text; do
+		[[ -n "$text" ]] || continue
+		lint_fail "${text#"FAIL $lint_file": }"
+	done <<<"$contrast_out"
+
 	[[ "$lint_findings" -eq 0 ]] || return 1
+}
+
+# lint must fail on $1 with exactly one finding that carries $2, else die with
+# $3 (the self-test's planted mutants).
+expect_lint_fail() {
+	local mutant="$1" needle="$2" what="$3" log="$4"
+	if lint_report "$mutant" >"$log"; then
+		die "lint must fail on $what (${template##*/})"
+	fi
+	[[ "$(wc -l <"$log" | tr -d ' ')" -eq 1 && "$(cat "$log")" == *"$needle"* ]] ||
+		die "lint must report exactly one finding naming '$needle' on $what: $(cat "$log")"
 }
 
 self_test() {
 	local tmp fixture_tpl body out expected broken badbody stdout_log stderr_log
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' RETURN
+
+	bash "$script_dir/../scripts/check-contrast.sh" --self-test ||
+		die "scripts/check-contrast.sh --self-test failed"
 
 	fixture_tpl="$tmp/fixture.html"
 	cat >"$fixture_tpl" <<EOF
@@ -338,6 +419,20 @@ EOF
 	echo "      <p>fragment that never closes main</p>" >"$badbody"
 	if (splice "$fixture_tpl" "$tmp/x.html" "$badbody") >/dev/null 2>&1; then
 		die "fixture: splice must fail when fragment does not end on </main>"
+	fi
+
+	# The pre-2026-12-19 start anchor still extracts and splices; both forms in
+	# one file are refused.
+	local legacy_tpl="$tmp/legacy.html" legacy_body="$tmp/legacy-body.html"
+	sed "s|$START_ANCHOR|$LEGACY_START_ANCHOR|" "$fixture_tpl" >"$legacy_tpl"
+	sed "s|$START_ANCHOR|$LEGACY_START_ANCHOR|" "$body" >"$legacy_body"
+	extract "$legacy_tpl" | cmp -s - <(sed "s|$START_ANCHOR|$LEGACY_START_ANCHOR|" <(sed -n '7,9p' "$fixture_tpl")) ||
+		die "fixture: --extract must accept the legacy start anchor"
+	splice "$legacy_tpl" "$out" "$legacy_body" >/dev/null 2>&1 ||
+		die "fixture: splice must accept the legacy start anchor"
+	sed "s|$START_ANCHOR|$START_ANCHOR\\n$LEGACY_START_ANCHOR|" "$fixture_tpl" >"$broken"
+	if (splice "$broken" "$tmp/x.html" "$body") >/dev/null 2>&1; then
+		die "fixture: splice must fail when both start anchor forms are present"
 	fi
 
 	# Titled shell: the kit templates carry <title>Report Title</title> on the
@@ -413,7 +508,7 @@ EOF
 	# Round-trip identity against every shipped template: extract the span,
 	# splice it back unmodified, require byte-identical output. Guards the
 	# anchors against template drift.
-	local template roundtrip titled clean dangling lint_log checked=0
+	local template roundtrip titled clean dangling lint_log checked=0 mutant
 	for template in "$script_dir"/report-template*.html; do
 		[[ -f "$template" ]] || continue
 		roundtrip="$tmp/roundtrip.html"
@@ -456,12 +551,49 @@ EOF
 		fi
 		[[ "$(wc -l <"$lint_log" | tr -d ' ')" -eq 1 && "$(cat "$lint_log")" == *"'Report Title'"* ]] ||
 			die "lint must report exactly one placeholder finding for the title: $(cat "$lint_log")"
+
+		# One planted mutant per lint leg added 2026-12-19: each must yield
+		# exactly one finding that names its defect.
+		mutant="$tmp/inline-style.html"
+		sed "s|$END_ANCHOR|      <p style=\"color: red\" onclick=\"go()\">styled</p>\\n$END_ANCHOR|" "$clean" >"$mutant"
+		expect_lint_fail "$mutant" "inline style attribute or event handler" "an inline style attribute" "$lint_log"
+
+		if grep -q -F '<th scope="col">' "$clean"; then
+			mutant="$tmp/th-scope.html"
+			sed '0,/<th scope="col">/s//<th>/' "$clean" >"$mutant"
+			expect_lint_fail "$mutant" "<th> without a scope attribute" "a <th> without scope" "$lint_log"
+		fi
+
+		mutant="$tmp/heading-skip.html"
+		sed "s|$END_ANCHOR|      <h1>level probe</h1><h6>skipped levels</h6>\\n$END_ANCHOR|" "$clean" >"$mutant"
+		expect_lint_fail "$mutant" "heading level jumps from h1 to h6" "a heading level that skips" "$lint_log"
+
+		mutant="$tmp/duplicate-id.html"
+		sed "s|$END_ANCHOR|      <div id=\"summary\"></div>\\n$END_ANCHOR|" "$clean" >"$mutant"
+		expect_lint_fail "$mutant" 'duplicate id="summary"' "a duplicate id" "$lint_log"
+
+		mutant="$tmp/fill-without-ink.html"
+		sed -E '0,/color: var\(--on-problem\);/s//color: var(--surface);/' "$clean" >"$mutant"
+		if lint_report "$mutant" >"$lint_log"; then
+			die "lint must fail on a fill whose --on-* ink was swapped for a colour (${template##*/})"
+		fi
+		grep -q -F 'fill without its ink' "$lint_log" ||
+			die "the contrast gate must name the unpaired fill: $(cat "$lint_log")"
+
+		mutant="$tmp/low-contrast.html"
+		sed -E 's/--text-faint: rgba\([^)]*\)/--text-faint: rgba(244, 244, 240, 0.2)/' "$clean" >"$mutant"
+		if lint_report "$mutant" >"$lint_log"; then
+			die "lint must fail on a --text-faint below the contrast floor (${template##*/})"
+		fi
+		grep -q -F -- '--text-faint on --surface measures' "$lint_log" ||
+			die "the contrast gate must name the failing pair: $(cat "$lint_log")"
+
 		checked=$((checked + 1))
 	done
 	[[ "$checked" -gt 0 ]] ||
 		die "no report-template*.html found in $script_dir — round-trip not verified"
 
-	echo "self-test OK: fixture splice/extract/failure paths, --title rewrite/warning/argument forms/SVG-title tolerance, --lint-report pass/fail + round-trip identity for $checked template(s)"
+	echo "self-test OK: fixture splice/extract/failure paths incl. the legacy anchor, --title rewrite/warning/argument forms/SVG-title tolerance, --lint-report pass/fail with one mutant per leg (placeholders, anchors, structure, inline style, th scope, heading order, ids, fill ink, contrast), contrast self-test, round-trip identity for $checked template(s)"
 }
 
 case "${1:-}" in
