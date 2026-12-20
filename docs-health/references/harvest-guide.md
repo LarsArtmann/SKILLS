@@ -77,6 +77,20 @@ Rules:
     ID minted at harvest time is the reliable one.
   - Tokens must share one physical line: a wrapped table row is one line
     only because dprint keeps it on one line.
+  - Read the `binds:` line of the pre-flight output, not only its SAFE
+    line. SAFE means no old item flips to DRIFT; `binds:` says whether the
+    candidate harvests an open item. A line written for one purpose can
+    harvest an unrelated one by accident (2026-12-20: "documentation" beside
+    `AGENTS.md` on one line harvested "add verify before trash to AGENTS
+    §5.10", which is still open; grepping the output down to the SAFE line
+    hid it twice). Reword the candidate when an item binds that the row was
+    not meant to harvest.
+  - A HARVEST verdict can still be a coincidence: the quorum matches raw
+    substrings and hyphen/space-stripped keys, so `repo` matched "reports"
+    and `re-add` matched "before adding" in one TODO row, which hid an open
+    item from `--audit-all` (2026-12-20, T239). When a row rewrite makes
+    `--audit-all` count go UP, run `--explain-item` on the new item before
+    calling it new damage.
   - Questions are not tasks: they go to section g of the report and to
     ROADMAP "Open questions", never to TODO_LIST.
   - `docs-gates freshness . --pre-flight --replace="OLD LINE"` was rejected
