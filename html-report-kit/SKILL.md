@@ -81,8 +81,12 @@ The `Artifact` decision rule (see `how-to-write-skills/SKILL.md`):
 
    The fragment spans the top-bar line through `</main>` (exact contract:
    [Splice Workflow](./references/html-output-guide.md#splice-workflow) in the guide);
-   the shell carries the ~830-line stylesheet, so agent-authored token drift is
-   impossible by construction. body.html is scratch — delete it after splicing.
+   the shell carries the about 1,050-line stylesheet, so agent-authored token drift is
+   impossible by construction. body.html is scratch — delete it after splicing. The
+   lint is the gate before a report is saved: it fails a placeholder, a dangling
+   anchor, a broken landmark structure, an inline style attribute, a skipped heading
+   level, an unscoped `<th>`, and every finding of
+   [./scripts/check-contrast.sh](./scripts/check-contrast.sh).
 4. Look at [./references/example-editorial-report.html](./references/example-editorial-report.html) for a fully rendered example.
 5. Output to the skill's designated path (typically `docs/<category>/<date>_<slug>.html`).
 
@@ -96,6 +100,14 @@ the report ships:
 ./scripts/check-report-citations.sh docs/status/<date>_<slug>.html
 ```
 
+Both templates meet WCAG 2.1 AA and print as one light report. The rules a fragment
+must keep are the guide's
+[Accessibility floor](./references/html-output-guide.md#accessibility-floor); the
+measured contrast of every token pair is in
+[./references/wcag-review.md](./references/wcag-review.md). After changing a template,
+run `./assets/splice-report.sh --self-test` (round-trip, one planted mutant per lint
+leg, contrast self-test) before the re-vendor.
+
 ## Design Principles
 
 - **Web-platform behaviour is owned by the installed `modern-web-guidance`
@@ -105,4 +117,6 @@ the report ships:
 - **Two themes** — dark dashboard and warm editorial light, both using CSS custom properties
 - **Semantic color coding** — problem/solution/warning meanings are consistent across both themes
 - **Responsive** — sidebar collapses on narrow viewports, grids collapse on mobile
+- **Readable and printable** — every colour pair meets WCAG 2.1 AA on screen and on
+  paper; a status fill sets its `--on-*` ink in the same CSS rule
 - **Manual syntax highlighting** via `.tok-*` classes (language-agnostic)

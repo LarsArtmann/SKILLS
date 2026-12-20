@@ -3,7 +3,7 @@
 # splice-report.sh — write kit report bodies without ever touching template CSS.
 #
 # WHY THIS EXISTS
-#   ~830 of the ~1080 lines in each kit template are one <style> block the report
+#   roughly 1,050 of the ~1,370 lines in each kit template are one <style> block the report
 #   author must not modify. The splice workflow splits authorship at that seam:
 #   the agent writes ONLY the body fragment, this script injects it into the
 #   untouched template shell (head, CSS, scrollspy script, document close), and
