@@ -52,11 +52,11 @@ Pinned at `49ab806`.
 
 What the two sites print, reproduced offline at `49ab806`: each script ran with a stand-in `curl` that answers from files and with a synthetic state dir (no socket, no grant file touched).
 
-| Answer given to the stand-in                        | `gmail_eml_export.sh`                                                | `gmail_drafts.sh --list`                                                 |
-| --------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| token endpoint `401 {"error":"invalid_grant", ...}` | `ERROR: token refresh returned no access_token`; the body is dropped | `ERROR: Gmail API 401: {"error":"invalid_grant", ...}`                   |
-| profile `429`                                       | `ERROR: Gmail API 429: <body, first 300 characters>`                 | same                                                                     |
-| `curl` exits 6 at the token URL                     | curl's stderr line, exit 6, no `ERROR` line                          | curl's stderr line, then `ERROR: Gmail API: no HTTP status in response:` |
+| Answer given to the stand-in                        | `gmail_eml_export.sh`                                                | `gmail_drafts.sh --list`                                                                      |
+| --------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| token endpoint `401 {"error":"invalid_grant", ...}` | `ERROR: token refresh returned no access_token`; the body is dropped | `ERROR: Gmail API 401: {"error":"invalid_grant", ...}`                                        |
+| profile `429`                                       | `ERROR: Gmail API 429: <body, first 300 characters>`                 | same                                                                                          |
+| `curl` exits 6 at the token URL                     | curl's stderr line, exit 6, no `ERROR` line                          | curl's stderr line, then `ERROR: Gmail API: no HTTP status in response:` and that stderr text |
 
 The run's first step is the export script, so the personal account's line is its `die` at `:186`: the token endpoint's answer carried no `access_token`, an OAuth error body or an empty one, and the answer was thrown away. #6 covers the drafter's site, where an answer of `400` or more is printed. In the same run a `200 {}` from the token endpoint made the drafter print `token refresh returned no access_token`.
 
