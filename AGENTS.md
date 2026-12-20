@@ -360,11 +360,11 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   error findings only — 4 `file-size-check` (the single-file Go assets
   `docs-health/assets/annotate.go`, `github-voice/scripts/*/**.go`; T69
   owns the triage, splitting them would contradict §1) and, until archive
-  campaign `T157` lands, 3 `docs-gates` legs (`audit-all`, `routing`,
-  `cadence`; first seen 2026-12-04). The 4 `binary-check` hits on the
-  vendored `.dprint-plugins/*.wasm` (T132) are suppressed with their reason
-  in `.binary-checker.json`. Any other tool in the error list is new damage;
-  all steps ✔ with that exit 69 = this repo's green.
+  campaign `T157` lands, 2 `docs-gates` legs (`audit-all`, `cadence`; first
+  seen 2026-12-04; `routing` passes since 2026-12-06). The 4 `binary-check`
+  hits on the vendored `.dprint-plugins/*.wasm` (T132) are suppressed with
+  their reason in `.binary-checker.json`. Any other tool in the error list
+  is new damage; all steps ✔ with that exit 69 = this repo's green.
   T69's remaining advisory triage (2026-11-22, recorded deliberate
   non-fixes): **art-dupl (6)** — 10-14-token duplicate pairs inside
   `annotate.go` (4) and `analyze-corpus.go` (2): the threshold-sized
@@ -430,8 +430,8 @@ entirely the pre-canon archived corpus, cell-boundary strikes in
 point-in-time artifacts that should not be rewritten: a long-lived archive
 legitimately holds pre-canon files — do NOT "repair" them wholesale; drain
 the ratchet only via a dedicated corpus campaign, and treat any count ABOVE
-the pin as new damage (it fails red on regression; measured 360/372 on
-2026-11-22). The 2026-11-10 corpus sweep archived 90 reports with every item
+the pin as new damage (it fails red on regression; measured 371/372 on
+2026-12-20). The 2026-11-10 corpus sweep archived 90 reports with every item
 struck-with-verdict, won't-implement, NOT-DO, or routed (TODO_LIST T71–T121,
 ROADMAP themes 9/10). Pre-flight
 TODO/ROADMAP rows with `docs-gates freshness . --pre-flight` BEFORE
