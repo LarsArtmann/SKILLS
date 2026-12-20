@@ -15,7 +15,7 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ### Changed (2026-12-19 — html-report-kit meets WCAG 2.1 AA and prints as one light report; the measurement became a gate; T237 done)
 
-_Closing T237 (three paper-on-red pairs of the editorial template) showed the
+_Closing T237 (three paper-on-red pairs of the light template) showed the
 same defect class all through both templates: colours chosen by eye and never
 measured, and no gate that looked. The 2026-11-23 review (T96) had listed
 the failures as owner-flavoured design decisions; they were measured and
@@ -28,7 +28,7 @@ fixed instead._
 - **Ink tokens.** A status fill sets its text colour with `--on-problem`,
   `--on-solution`, `--on-warning`, `--on-accent` or `--on-text` in the same
   CSS rule. The ink follows the variant (paper on the light red, graphite on
-  the dark red, ink on the yellow) and flips again in print.
+  the dark red, ink on the yellow) and changes again in print.
   `--warning-ink` (`#8a5a00`, 5.38:1) gives the warning meaning a colour that
   passes as text on paper; the yellow stays a fill.
 - **Faint text raised to 4.5:1 or better on every surface** (`--text-faint`
@@ -57,13 +57,13 @@ fixed instead._
   The kit `--self-test` plants one mutant per leg and lints a clean splice of
   both templates; `--extract` and the splice still accept the pre-2026-12-19
   `<div class="top-bar">` start line, so an old report re-splices.
-- **`check-skills.sh` check 21 runs the kit self-test**; its `--selftest`
+- **`check-skills.sh` check 21 runs the kit's self-test**; its `--selftest`
   gained leg 10 (a scratch tree with the canonical kit must print the kit
   self-test line, and a token lowered below the floor must turn the gate red
   with exactly that FAIL; 10/10 legs). A planted dead check 21 fails the
   selftest ("got: 0").
-- **Kit-owned reports regenerated through the repaired shells**:
-  `html-report-kit/references/example-editorial-report.html` and
+- **Kit-owned reports regenerated through the repaired shells**: the kit's
+  example report under `html-report-kit/references/` and
   `architecture-deepening/assets/sample-candidate-brief.html` (lint exit 0);
   the kit is re-vendored into all 13 consumers
   (`sync-html-kit.sh --check` exit 0), and the self-test passes from a
@@ -78,7 +78,7 @@ fixed instead._
   synthetic report that instantiates every class of each stylesheet, at
   1440px and 390px, and for the two regenerated kit reports. Desktop, mobile
   and print renders were reviewed for both variants. 250 shipped HTML reports
-  across the fleet embed their template's CSS and are unchanged.
+  in the owner's other repositories embed their template's CSS and are unchanged.
 - **`AGENTS.md` §5.9 stayed under its 52,000-byte budget.** The component
   enumeration and the `color-mix()` browser-support sentence now live only in
   the kit docs; what replaced them is the gate pointer and the corrected
