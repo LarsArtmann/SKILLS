@@ -79,6 +79,10 @@ fixed instead._
   1440px and 390px, and for the two regenerated kit reports. Desktop, mobile
   and print renders were reviewed for both variants. 250 shipped HTML reports
   across the fleet embed their template's CSS and are unchanged.
+- **`AGENTS.md` §5.9 stayed under its 52,000-byte budget.** The component
+  enumeration and the `color-mix()` browser-support sentence now live only in
+  the kit docs; what replaced them is the gate pointer and the corrected
+  scrollspy and stylesheet-size facts.
 - **Residue, not fixed here:** `go-release/SKILL.md` is 508 lines and fails
   the plain gate since 2026-12-09 (T238).
 
