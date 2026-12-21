@@ -105,6 +105,7 @@ A green run can still exit non-zero: by default BuildFlow **fails when findings 
 | `nix build` hash mismatch (`got: sha256-…`) | `buildflow -s nix-hash-fix --fix` — never paste hashes by hand                                                     |
 | Tool behaves like an old version            | `buildflow doctor` (binary-freshness check); update with `buildflow upgrade`                                       |
 | Finding replays after its cause was deleted | Result cache keys cover matched files only; bypass with `BUILDFLOW_NO_RESULT_CACHE=1` (details in references)      |
+| `dprint-format` fails raw `exit status 20`, repair never runs, bare `dprint fmt` fixes it | Parser rejected the check stream (dprint `WARNING: Formatting is slow` lines or the capture's mid-line tail start); run `dprint fmt` by hand, re-run the step. Fixed upstream 2026-12-21 (BuildFlow `5ec53ba47`+`8643d29d8`), ships with the next binary bump |
 | Commit blocked by pre-commit hook           | It ran `buildflow --build-mode pre-commit --staged-only` and re-staged formatted files; fix the findings, re-stage |
 
 Deep triage (stale-binary update paths, result-cache purge, pre-commit edge cases, daemon interactions) is in [./references/failure-triage.md](./references/failure-triage.md) — read it before improvising a workaround.
