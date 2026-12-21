@@ -45,7 +45,7 @@ T237 named three pairs; the same defect class ran through both templates: colour
 6. **Kit docs**: `references/wcag-review.md` is the accessibility record (history, the 41-row matrix, structure before and after, browser evidence, what is not covered, how to re-run); `references/bauhaus-tokens.md` carries the ink tokens, the fill/ink rule, the print palette and the contrast floor; the output guide has an "Accessibility floor" section and scoped, `aria-hidden` component snippets; `SKILL.md` points at it.
 7. **`go-release/SKILL.md` is 482 lines again.** Phase 9 repeated the recovery procedures `references/failure-modes.md` owns; the two sentences only SKILL.md had moved there, Phase 9 became a pointer, and a stale "Phase 7 (Recovery)" reference says Phase 9.
 8. **Living docs.**
-   - `CHANGELOG.md`: one entry under `[Unreleased]` (the 2026-12-19 section, lines 16 to 103), with bullets for the AGENTS.md budget trim, T232's two gate facts and the living-doc gate lessons.
+   - `CHANGELOG.md`: one entry under `[Unreleased]` (the 2026-12-19 section, lines 16 to 105), with bullets for the AGENTS.md budget trim, T232's two gate facts and the living-doc gate lessons.
    - `FEATURES.md`: rows `html-report-kit`, `check-skills.sh` (21 checks), `go-release`.
    - `TODO_LIST.md`: T237 removed as done; T232 rewritten (see b1); T239 added; 57 rows.
    - `ROADMAP.md` §9: the print stylesheet is noted as shipped, and one bullet for browser checks as an optional host step.
@@ -103,11 +103,11 @@ T237 named three pairs; the same defect class ran through both templates: colour
 
 Every row is routed to a living row of `TODO_LIST.md`; T239 was created for this report.
 
-| # | Task                                                                                                                                                                                                                                                                                                                | Impact | Effort | Category |
-| - | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | -------- |
-| 1 | T157: run the archive ritual until `cadence` is green (28 unarchived reports with this one, the oldest 34 days) and triage the 38 open items the replay lists (among them item 25 of the 2026-11-17 report) plus items 10 and 20 of the 2026-11-26 report, which T239 routes here **→ T157**                                 | High   | M      | Docs     |
-| 2 | T239: file the docs-gates issue for the stripped-text match with the one-row example (repo: Artmann-Technologies/docs-gates) **→ T239**                                                                                                                                                                             | Low    | S      | Tooling  |
-| 3 | T232: move provenance out of `AGENTS.md` before the next line is added (51,994 of 52,000 bytes) **→ T232**                                                                                                                                                                                                          | Low    | S      | Hygiene  |
+| # | Task                                                                                                                                                                                                                                                                                         | Impact | Effort | Category |
+| - | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------- |
+| 1 | T157: run the archive ritual until `cadence` is green (28 unarchived reports with this one, the oldest 34 days) and triage the 38 open items the replay lists (among them item 25 of the 2026-11-17 report) plus items 10 and 20 of the 2026-11-26 report, which T239 routes here **→ T157** | High   | M      | Docs     |
+| 2 | T239: file the docs-gates issue for the stripped-text match with the one-row example (repo: Artmann-Technologies/docs-gates) **→ T239**                                                                                                                                                      | Low    | S      | Tooling  |
+| 3 | T232: move provenance out of `AGENTS.md` before the next line is added (51,994 of 52,000 bytes) **→ T232**                                                                                                                                                                                   | Low    | S      | Hygiene  |
 
 ## g) Questions only the owner can answer
 
