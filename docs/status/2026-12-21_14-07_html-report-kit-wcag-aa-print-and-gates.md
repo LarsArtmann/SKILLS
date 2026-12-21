@@ -17,7 +17,7 @@
 - `scripts/check-shell.sh` → 0; `shfmt -l` over the 69 tracked scripts → 0 unformatted; `dprint check` (whole repository) → 0; `./scripts/sync-html-kit.sh --check` → 0; `scripts/check-skill-links.sh` → 0 (284 markdown files); `scripts/check-agents-md.sh` → 0 (2 advisories: 1 dated heading, 7 inline commit hashes); `wc -c AGENTS.md` → 51,994 (budget 52,000).
 - `docs-gates run .` → exit 1: 8 PASS, 2 FAIL (`audit-all` 38 open items; `cadence` 27 unarchived reports, the oldest 34 days; this report makes 28). `annotate` passes at 371 of the 372 pin; `routing` passes. Both red legs predate this session (T157).
 - `docs-gates freshness . --audit-all` in a detached worktree at `8edacdc` and here: the same 38 items, `diff` empty.
-- Plain `buildflow` → exit 69 from 6 error findings: `file-size-check` (4) and `docs-gates` (2: `audit-all`, `cadence`), the pinned set of AGENTS.md §5.11. `annotate` had been the third red leg for one hour (385 findings against the 372 pin, see d5).
+- Plain `buildflow` → exit 69 from 6 error findings: `file-size-check` (4) and `docs-gates` (2: `audit-all`, `cadence`), the pinned set of AGENTS.md §5.11. `annotate` was the third red leg when first measured in this context (385 findings against the 372 pin, see d5) and passes after the rewording.
 - `go-release/SKILL.md` → 482 lines (was 508, over the 500-line gate since 2026-12-09).
 
 **NOT verified here:**
@@ -29,7 +29,7 @@
 
 ## TL;DR
 
-T237 named three pairs; the same defect class ran through both templates: colours chosen by eye, never measured, and no gate that looked. Both templates now carry ink tokens for every status fill, text of 4.5:1 or better on every surface, a 3:1 border token, a print palette, and the landmarks and roles axe asks for; both print as one light report where a dark one used to print bone on white at 1.10:1. The measurement is a gate three times over: `check-contrast.sh` in the kit self-test, the kit self-test in `check-skills.sh` check 21, and a selftest leg that proves check 21 can fail. One more gate finding was fixed on the way: `go-release/SKILL.md` is back under the 500-line rule. The cost was in the living docs: the first wording of the CHANGELOG entry pushed eight old report items off the harvest gate, found a day later by comparing against the pre-session commit and fixed by rewording. Two old TODO rows turned out to have been false matches for two open items of the 2026-11-26 report; both are rowed (T239 for the tool defect, T157 for the items).
+T237 named three pairs; the same defect class ran through both templates: colours chosen by eye, never measured, and no gate that looked. Both templates now carry ink tokens for every status fill, text of 4.5:1 or better on every surface, a 3:1 border token, a print palette, and the landmarks and roles axe asks for; both print as one light report where a dark one used to print bone on white at 1.10:1. The measurement is a gate three times over: `check-contrast.sh` in the kit self-test, the kit self-test in `check-skills.sh` check 21, and a selftest leg that proves check 21 can fail. One more gate finding was fixed on the way: `go-release/SKILL.md` is back under the 500-line rule. The cost was in the living docs: the first wording of the CHANGELOG entry moved eight old report items (seven lost their match on the harvest gate, one unrelated item gained one), found a day later by comparing against the pre-session commit and fixed by rewording. Two old TODO rows turned out to have been false matches for two open items of the 2026-11-26 report; both are rowed (T239 for the tool defect, T157 for the items).
 
 ## a) FULLY DONE
 
@@ -51,12 +51,12 @@ T237 named three pairs; the same defect class ran through both templates: colour
    - `ROADMAP.md` §9: the print stylesheet is noted as shipped, and one bullet for browser checks as an optional host step.
    - `AGENTS.md`: §5.9 component enumeration replaced by the catalog link, scrollspy and stylesheet-size facts corrected, one paragraph for the contrast and print gate; §5.11 and §5.13 name the gate facts measured on 2026-12-20 (two red docs-gates legs, 371 of 372). 51,994 bytes.
    - `docs-health/references/harvest-guide.md`: two procedure consequences (read the `binds:` line; a matched verdict can be a coincidence).
-   - Seven live files that `dprint-format` reported as unformatted are formatted (one `SKILL.md`, five drafts under `docs/drafts/`, `stack-selection/references/capability-map.md`); three snippets whose spaces the formatter strips were reworded so the meaning survives (`Re:` plus a space, a quoted table cell, a log prefix).
+   - Seven live files that `dprint-format` reported as unformatted are formatted (one `SKILL.md`, five drafts under `docs/drafts/`, `stack-selection/references/capability-map.md`); four snippets in three drafts whose spaces the formatter strips were reworded so the meaning survives (a `Re:` prefix plus a space, twice, a quoted table cell, a log prefix).
 
 ## b) PARTIALLY DONE
 
 1. **T232.** Its two documentation fixes are done (AGENTS.md §5.11 and §5.13). The row stays open for the third item, the byte ceiling: six bytes of headroom. It could not be closed: a historical report item binds to the row, and removing it raised `--audit-all` from 45 to 46.
-2. **The docs-gates red legs.** `annotate` was made red by this session for about one hour and is green again at 371 of 372. `audit-all` and `cadence` were red before and stay red (T157).
+2. **The docs-gates red legs.** `annotate` was made red by this session and is green again at 371 of 372. `audit-all` and `cadence` were red before and stay red (T157).
 
 ## c) NOT STARTED (deliberately, with owners)
 
@@ -67,14 +67,14 @@ T237 named three pairs; the same defect class ran through both templates: colour
 
 ## d) TOTALLY FUCKED UP
 
-1. **The CHANGELOG entry flipped eight old report items to unmatched.** Three of its words crossed the generic boundary of the harvest matcher ("flips", "fleet", "editorial": each appeared on an eighth living line, so every old item whose only distinctive token it was lost its match), and the stripped text of "kit self-test" matched the token "itself" of an unrelated item. None of this showed in `docs-gates freshness .`, which judges the newest report only. It was found a day later by diffing `--audit-all` against a detached worktree at `8edacdc`, and fixed by rewording five lines of the entry. The list is the pre-session list again.
+1. **The CHANGELOG entry moved eight old report items.** Three of its words crossed the generic boundary of the harvest matcher ("flips", "fleet", "editorial": each appeared on an eighth living line, so every old item whose only distinctive token it was lost its match; seven items), and the stripped text of "kit self-test" matched the token "itself" of an unrelated item, which then read as matched although it is open. None of this showed in `docs-gates freshness .`, which judges the newest report only. It was found a day later by diffing `--audit-all` against a detached worktree at `8edacdc`, and fixed by rewording five lines of the entry. The list is the pre-session list again.
 2. **Why it slipped:** the pre-flights of that entry were read through a grep that kept only the SAFE line, and the entry landed although its pre-flight read UNSAFE under the per-line model, on the argument that the real gate was FRESH. The pre-flight output has three lines that matter (boundary token, binds, SAFE); all three must be read.
 3. **Closing T232 raised the audit count.** The row was deleted as done; `--audit-all` went to 46. A historical item binds to that row. Restored within the hour, rewritten to its remaining truth.
 4. **The first T232 rewrite was a false match.** "documentation" beside `AGENTS.md` on one line harvested "add verify before trash to AGENTS §5.10", which is still open. The pre-flight's `binds:` line said so; the grep dropped it.
 5. **`annotate` went red from one plural.** "`id`s" in the output guide reads as stripped spacing, and the guide is vendored into 13 consumers: 14 new findings, 385 against the pin of 372. Reworded ("`id` values"), re-vendored, 371.
 6. **A pre-flight ran against a tree that already held the bullet.** The answer was "ALREADY on disk", which hides as SAFE. The pre-edit tree is a detached worktree at the commit before the edit.
 7. **My own AGENTS.md rewrap put the file 4 bytes over the budget** (52,004). Trimmed to 51,994; T232's figure was rewritten to match.
-8. **The formatter stripped meaning from three snippets** in the drafts it formatted: a `Re: ` prefix lost its space, a quoted table cell was split into two code spans, a log prefix lost its trailing space. Restored in words that dprint leaves alone.
+8. **The formatter stripped meaning from four snippets** in three drafts it formatted: a `Re:` prefix lost its space (twice), a quoted table cell was split into two code spans, a log prefix lost its trailing space. Restored in words that dprint leaves alone.
 9. **Two false matches were inherited, not made:** the old T232 row ("reports" + "before adding") and the removed T237 row ("column" + "test") had each been counted as the harvest of an open item of the 2026-11-26 report. They surfaced when the rows changed.
 
 ## Self-review (brutal-self-review questions)
@@ -105,7 +105,7 @@ Every row is routed to a living row of `TODO_LIST.md`; T239 was created for this
 
 | # | Task                                                                                                                                                                                                                                                                                                                | Impact | Effort | Category |
 | - | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | -------- |
-| 1 | T157: run the archive ritual until `cadence` is green (28 unarchived reports with this one, the oldest 34 days) and annotate the 38 open items the replay lists, among them items 10 and 20 of the 2026-11-26 diagram-design report and item 25 of the 2026-11-17 report **→ T157**                                 | High   | M      | Docs     |
+| 1 | T157: run the archive ritual until `cadence` is green (28 unarchived reports with this one, the oldest 34 days) and triage the 38 open items the replay lists (among them item 25 of the 2026-11-17 report) plus items 10 and 20 of the 2026-11-26 report, which T239 routes here **→ T157**                                 | High   | M      | Docs     |
 | 2 | T239: file the docs-gates issue for the stripped-text match with the one-row example (repo: Artmann-Technologies/docs-gates) **→ T239**                                                                                                                                                                             | Low    | S      | Tooling  |
 | 3 | T232: move provenance out of `AGENTS.md` before the next line is added (51,994 of 52,000 bytes) **→ T232**                                                                                                                                                                                                          | Low    | S      | Hygiene  |
 
