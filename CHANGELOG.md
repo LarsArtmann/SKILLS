@@ -13,6 +13,36 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
+### Fixed (2026-12-22 — docs-health writer: a table row is struck cell by cell, and an ambiguous key warns)
+
+_Found from art-dupl (plan A21c): every `status-items` strike of a table row
+was invisible to the gate that is meant to count it._
+
+- **`status-items` strikes a table row cell by cell** (`| ~~3~~ verdict | ~~cell~~ | ~~open~~ |`).
+  It wrote one span around the whole row (`~~| 3 | … |~~ verdict`). That line
+  does not start with a pipe, so `scanTables` ended the table's block there
+  and `check-rows` did not scan the table at all: a table whose other rows
+  were still open read as complete (shown on a two-row table: "1 file(s)
+  complete" with one row struck and one row bare). A formatter's re-padding
+  broke the same span into bare `~~` cells, the mangle `repair-mangle`
+  exists for. An empty cell is now struck as `~~ ~~`, the form a formatter
+  leaves alone. Rows already written in the old form are still outside the
+  scanner's view; converting them is a follow-up.
+- **A spec key that matches more than one item warns.** `resolve` took the
+  first unstruck match in silence, so a number that appears twice (a list
+  that restarts, a table beside a list) chose its item by file order. It
+  prints `WARN <file>: spec key "1" matches 2 items (lines 3, 7); line 3 is
+  struck, the others stay open.` and how to disambiguate, in write mode and
+  in `--verify`. Nothing is refused and the resolution is unchanged: a later
+  match of a resolved key still leaves its line to the next key (pinned).
+- **Tests.** `annotate.go self-test` pins the row form (plain, bold key
+  cell, empty verdict, empty cell, escaped pipe), that `classifyRow` and
+  `scanTables` see it, and that the old span takes its table out of the
+  scan; the fixture `annotate-status-items_test.sh` re-pins the two struck
+  rows, asserts `check-rows` on a struck row before and after a simulated
+  re-padding, and covers the ambiguous key in both modes (60 → 72
+  assertions).
+
 ### Changed (2026-12-19 — html-report-kit meets WCAG 2.1 AA and prints as one light report; the measurement became a gate; T237 done)
 
 _Closing T237 (three paper-on-red pairs of the light template) showed the
