@@ -37,7 +37,8 @@ cmd_check() {
 # the coverage ledger format v2 against a dossier under the fixture HOME.
 self_test_check() {
 	local fx good bad dossier
-	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
+	local bt=$'\x60'                                     # a backtick, kept out of the source so no lint takes it for code
+	local one_invalid=$'valid: 0, invalid: 1, legacy: 0' # the summary line of one invalid report
 	fx="$(mktemp -d)"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
 	SELF_TEST_LOG="$fx/run"
@@ -105,28 +106,31 @@ EOF
 	assert_exit 'check: every dossier symbol in the ledger exits 0' 0 fixture_run check "$fx/good" --report "$good/go-retry.md"
 
 	# Ledger format v2: the group line, a duplicate, an n/a row and the partial waiver.
-	sed 's/^- n\/a (3): /- n\/a (4): /' "$good/go-retry.md" >"$fx/grp.md"
-	assert_exit 'check: a group line whose count is wrong exits 1' 1 fixture_run check "$fx/good" --report "$fx/grp.md"
-	assert_eq 'check: the group line count is named at its line' "$fx/grp.md:34: n/a group line declares 4 symbols but lists 3" "$CAPTURED"
-	sed -e 's/^- n\/a (3): /- n\/a (4): /' -e 's/^exports_total: 6$/exports_total: 7/' -e "s/${bt}\$/${bt}, ${bt}retry.Do${bt}/" "$good/go-retry.md" >"$fx/twice.md"
-	assert_exit 'check: a symbol named twice exits 1' 1 fixture_run check "$fx/good" --report "$fx/twice.md"
-	assert_eq 'check: the duplicate symbol is named at its second line' "$fx/twice.md:34: symbol Do appears twice in the coverage ledger" "$CAPTURED"
-	sed 's/| no | item 1 of Ranked opportunities |/| n\/a | item 1 of Ranked opportunities |/' "$good/go-retry.md" >"$fx/na-row.md"
-	assert_exit 'check: a table row with n/a in the Used column exits 1' 1 fixture_run check "$fx/good" --report "$fx/na-row.md"
-	assert_has 'check: the n/a row is named and sent to a group line' "$CAPTURED" "$fx/na-row.md:32: row 32 of the coverage table: Used must be yes or no, n/a symbols belong on a group line (got 'n/a')"
-	sed 's/^status: "complete"$/status: "partial"/' "$good/go-retry.md" >"$fx/partial.md"
+	# Every mutant is written as $fx/mut/go-retry.md, so the slug rule holds and the
+	# captured output of each probe is one problem line and the summary.
+	mkdir -p "$fx/mut"
+	sed 's/^- n\/a (3): /- n\/a (4): /' "$good/go-retry.md" >"$fx/mut/go-retry.md"
+	assert_exit 'check: a group line whose count is wrong exits 1' 1 fixture_run check "$fx/good" --report "$fx/mut/go-retry.md"
+	assert_eq 'check: the group line count is named at its line' "$fx/mut/go-retry.md:34: n/a group line declares 4 symbols but lists 3"$'\n'"$one_invalid" "$CAPTURED"
+	sed -e 's/^- n\/a (3): /- n\/a (4): /' -e 's/^exports_total: 6$/exports_total: 7/' -e "s/${bt}\$/${bt}, ${bt}retry.Do${bt}/" "$good/go-retry.md" >"$fx/mut/go-retry.md"
+	assert_exit 'check: a symbol named twice exits 1' 1 fixture_run check "$fx/good" --report "$fx/mut/go-retry.md"
+	assert_eq 'check: the duplicate symbol is named at its second line' "$fx/mut/go-retry.md:34: symbol Do appears twice in the coverage ledger"$'\n'"$one_invalid" "$CAPTURED"
+	sed 's/| no | item 1 of Ranked opportunities |/| n\/a | item 1 of Ranked opportunities |/' "$good/go-retry.md" >"$fx/mut/go-retry.md"
+	assert_exit 'check: a table row with n/a in the Used column exits 1' 1 fixture_run check "$fx/good" --report "$fx/mut/go-retry.md"
+	assert_has 'check: the n/a row is named and sent to a group line' "$CAPTURED" "$fx/mut/go-retry.md:32: row 32 of the coverage table: Used must be yes or no, n/a symbols belong on a group line (got 'n/a')"
+	sed 's/^status: "complete"$/status: "partial"/' "$good/go-retry.md" >"$fx/mut/go-retry.md"
 	printf -- '- retry.Limit: not in the ledger\n' >>"$dossier"
-	assert_exit 'check: status partial without coverage: partial keeps the symbol set' 1 fixture_run check "$fx/good" --report "$fx/partial.md"
-	assert_eq 'check: the missing symbol is named as without the waiver' "$fx/partial.md:26: symbols missing from the coverage table: retry.Limit" "$CAPTURED"
-	sed 's/^## Capability coverage$/coverage: partial, the dossier is still being written\n\n## Capability coverage/' "$fx/partial.md" >"$fx/waived.md"
-	assert_exit 'check: status partial with coverage: partial waives the symbol set' 0 fixture_run check "$fx/good" --report "$fx/waived.md"
-	sed 's/^exports_total: 6$/exports_total: 7/' "$fx/waived.md" >"$fx/waived-count.md"
-	assert_exit 'check: coverage: partial never waives the counts' 1 fixture_run check "$fx/good" --report "$fx/waived-count.md"
-	assert_eq 'check: the count is still enforced under coverage: partial' "$fx/waived-count.md:9: exports_total must equal the rows plus group names of the coverage table: expected 6, found 7" "$CAPTURED"
+	assert_exit 'check: status partial without coverage: partial keeps the symbol set' 1 fixture_run check "$fx/good" --report "$fx/mut/go-retry.md"
+	assert_eq 'check: the missing symbol is named as without the waiver' "$fx/mut/go-retry.md:26: symbols missing from the coverage table: retry.Limit"$'\n'"$one_invalid" "$CAPTURED"
+	sed -i 's/^## Capability coverage$/coverage: partial, the dossier is still being written\n\n## Capability coverage/' "$fx/mut/go-retry.md"
+	assert_exit 'check: status partial with coverage: partial waives the symbol set' 0 fixture_run check "$fx/good" --report "$fx/mut/go-retry.md"
+	sed -i 's/^exports_total: 6$/exports_total: 7/' "$fx/mut/go-retry.md"
+	assert_exit 'check: coverage: partial never waives the counts' 1 fixture_run check "$fx/good" --report "$fx/mut/go-retry.md"
+	assert_eq 'check: the count is still enforced under coverage: partial' "$fx/mut/go-retry.md:9: exports_total must equal the rows plus group names of the coverage table: expected 6, found 7"$'\n'"$one_invalid" "$CAPTURED"
 	sed -i '/retry.Limit/d' "$dossier"
 	sed -i '/retry.HTTPTransport/d' "$dossier"
 	assert_exit 'check: a ledger name unknown to the dossier exits 1' 1 fixture_run check "$fx/good" --report "$good/go-retry.md"
-	assert_eq 'check: the unknown ledger name is listed' "$good/go-retry.md:26: symbols unknown to the dossier: retry.HTTPTransport" "$CAPTURED"
+	assert_eq 'check: the unknown ledger name is listed' "$good/go-retry.md:26: symbols unknown to the dossier: retry.HTTPTransport"$'\n'"$one_invalid" "$CAPTURED"
 	printf -- '- retry.HTTPTransport\n' >>"$dossier"
 	assert_exit 'check: the restored dossier passes again' 0 fixture_run check "$fx/good" --report "$good/go-retry.md"
 
