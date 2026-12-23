@@ -71,6 +71,8 @@ SELF_TESTS=(self_test_check self_test_triage self_test_stub self_test_brief self
 source "$LIB_DIR/check.sh"
 # shellcheck source=lib/triage.sh disable=SC1091  # linted alone, as every lib file
 source "$LIB_DIR/triage.sh"
+# shellcheck source=lib/triage_fleet.sh disable=SC1091  # linted alone, as every lib file
+source "$LIB_DIR/triage_fleet.sh"
 # shellcheck source=lib/stub.sh disable=SC1091  # linted alone, as every lib file
 source "$LIB_DIR/stub.sh"
 # shellcheck source=lib/brief.sh disable=SC1091  # linted alone, as every lib file
