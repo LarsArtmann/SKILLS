@@ -29,20 +29,13 @@ both sides: what the library offers and what the project calls.
 
 Pick the mode from the request; it fixes the output path.
 
-- **One library, named by name** ("deep dive into go-retry", "are we using GORM to the
-  max"): deep dive through Phases 0 to 8. Output:
-  `docs/research/<YYYY-MM-DD>_<library-name>-deep-dive.html` (Phase 5).
-- **A sweep** (a sweep trigger with no library named, or `/user:library-deep-dive`):
-  one Markdown report per library at `docs/review/libs/<slug>.md`; tier and template
-  come from [Triage before any report](#triage-before-any-report).
+- **One library, named by name** ("deep dive into go-retry", "are we using GORM to the max"): deep dive through Phases 0 to 8. Output: `docs/research/<YYYY-MM-DD>_<library-name>-deep-dive.html` (Phase 5).
+- **A sweep** (a sweep trigger with no library named, or `/user:library-deep-dive`): one Markdown report per library at `docs/review/libs/<slug>.md`; tier and template come from [Triage before any report](#triage-before-any-report).
 
 Rules for every sweep report:
 
-- Follow the header schema, the verdict words and the slug rule of
-  [./references/report-contract.md](./references/report-contract.md) (`libs-report/v1`):
-  the model writes the judgment keys, the script the evidence keys.
-- Point `review_of` at the deeper HTML report instead of copying its content into the
-  Markdown file.
+- Follow the header schema, the verdict words and the slug rule of [./references/report-contract.md](./references/report-contract.md) (`libs-report/v1`): the model writes the judgment keys, the script the evidence keys.
+- Point `review_of` at the deeper HTML report instead of copying its content into the Markdown file.
 
 Keep the HTML treatment for the deep dive: it is a point-in-time snapshot, read by
 humans and never edited again.
@@ -51,29 +44,20 @@ humans and never edited again.
 
 Decide the branch once per library; it fixes where the facts of Phase 2 come from.
 
-- **First-party library** (a checkout exists under `~/projects/<name>`; the module path
-  starts with `github.com/larsartmann/` or `github.com/LarsArtmann/`): read the local
-  dossier, never the web. `bash scripts/libs.sh brief` writes the dossier: the
-  `go doc -all` output, the `README.md`, the `CHANGELOG.md` and the open issues. Until
-  the script exists, collect the same facts in the checkout: `go doc -all .` (and
-  `go doc -all ./<package>` per imported package), the two files, `gh issue list`.
+- **First-party library** (a checkout exists under `~/projects/<name>`; the module path starts with `github.com/larsartmann/` or `github.com/LarsArtmann/`): read the local dossier, never the web. `bash scripts/libs.sh brief` writes the dossier: the `go doc -all` output, the `README.md`, the `CHANGELOG.md` and the open issues. Until the script exists, collect the same facts in the checkout: `go doc -all .` (and `go doc -all ./<package>` per imported package), the two files, `gh issue list`.
 - **Third-party library**: keep the web research path of Phase 2.
-- **Context7**: run its steps (Phase 2 and
-  [./references/research-methodology.md](./references/research-methodology.md)) only
-  when `crush_info` lists an MCP docs server. None is configured on this host (checked
-  2026-12-23): use the local checkout and `go doc` for a first-party library,
-  pkg.go.dev for a third-party Go library, `agentic_fetch` on the official docs for
-  any other.
+- **Context7**: run its steps (Phase 2 and [./references/research-methodology.md](./references/research-methodology.md)) only when `crush_info` lists an MCP docs server. None is configured on this host (checked 2026-12-23): use the local checkout and `go doc` for a first-party library, pkg.go.dev for a third-party Go library, `agentic_fetch` on the official docs for any other.
 
 ## Triage before any report
 
 Run `bash scripts/libs.sh triage` in the audited project (the script lives in this
 skill's directory). It prints every library of the sweep set with its tier and the
-import fact, each site as `file:line`. The sweep set: the libraries the sweep prompt
-names, every `meta`-tagged first-party library with a signal and every library that
-`STACK.md` declares; any other tagged library gets one line in the index and no file.
-The tier rule wins over the set: an imported first-party library gets its tier A file
-even when no list names it.
+import fact, each site as `file:line`.
+
+The sweep set: the libraries the sweep prompt names, every `meta`-tagged first-party
+library with a signal and every library that `STACK.md` declares; any other tagged
+library gets one line in the index and no file. The tier rule wins over the set: an
+imported first-party library gets its tier A file even when no list names it.
 
 The script assigns one of three tiers (the tier table of the contract):
 
@@ -83,28 +67,11 @@ The script assigns one of three tiers (the tier table of the contract):
 | B    | Not imported, but a signal fires or `STACK.md` declares the library.                         | Adoption case; ends in CANDIDATE, NOT-ADOPTED or NOT-APPLICABLE. |
 | C    | Not imported, no signal, not declared.                                                       | Stub with at most 40 filled lines, no verdict, no scores.        |
 
-- **A signal** is a capability the project hand-writes while the library exports it (a
-  hand-rolled retry loop is the signal for go-retry).
-  [./references/adopt-when.md](./references/adopt-when.md) lists per library its
-  concern, its `rg` signal pattern, when to adopt, when never to adopt and what covers
-  the concern instead.
-- **Never let a signal hit or a `STACK.md` entry yield a stub.** nextd serves
-  `text/event-stream` by hand and its own go-sse report calls go-sse "the strongest
-  adoption candidate"; a stub would have hidden that.
-- **Until the script exists**, the import fact is
-  `rg -n -i -F -e 'github.com/larsartmann/<lib>' --glob '*.go' --glob 'go.mod'` run in
-  the project (`-i` because consumers spell some owners in uppercase, for example
-  `github.com/LarsArtmann/go-business-rules/v2`). Read the hits by the scan scope of
-  the contract: `.go` files outside `vendor/` and outside `_test.go` files, a `go.mod`
-  at most two levels deep, and a package path belongs to the module with the longest
-  matching path (an import of `httputil/server_timing` does not make `httputil`
-  imported).
-- **Tier C**: write the stub with `bash scripts/libs.sh stub` from
-  [./assets/libs-report-stub.md](./assets/libs-report-stub.md): dry-run by default,
-  `--write` creates the files inside the named project.
-- **Tiers A and B**: sub-agents write these reports, tier A from
-  [./assets/libs-report-full.md](./assets/libs-report-full.md) and tier B from
-  [./assets/libs-report-candidate.md](./assets/libs-report-candidate.md).
+- **A signal** is a capability the project hand-writes while the library exports it (a hand-rolled retry loop is the signal for go-retry). [./references/adopt-when.md](./references/adopt-when.md) lists per library its concern, its `rg` signal pattern, when to adopt, when never to adopt and what covers the concern instead.
+- **Never let a signal hit or a `STACK.md` entry yield a stub.** nextd serves `text/event-stream` by hand and its own go-sse report calls go-sse "the strongest adoption candidate"; a stub would have hidden that.
+- **Until the script exists**, the import fact is `rg -n -i -F -e 'github.com/larsartmann/<lib>' --glob '*.go' --glob 'go.mod'` run in the project (`-i` because consumers spell some owners in uppercase, for example `github.com/LarsArtmann/go-business-rules/v2`). Read the hits by the scan scope of the contract: `.go` files outside `vendor/` and outside `_test.go` files, a `go.mod` at most two levels deep, and a package path belongs to the module with the longest matching path (an import of `httputil/server_timing` does not make `httputil` imported).
+- **Tier C**: write the stub with `bash scripts/libs.sh stub` from [./assets/libs-report-stub.md](./assets/libs-report-stub.md): dry-run by default, `--write` creates the files inside the named project.
+- **Tiers A and B**: sub-agents write these reports, tier A from [./assets/libs-report-full.md](./assets/libs-report-full.md) and tier B from [./assets/libs-report-candidate.md](./assets/libs-report-candidate.md).
 
 ## Why this matters
 
@@ -118,14 +85,9 @@ what the project _does_ against everything the library _offers_.
 
 ## Inputs
 
-1. **Identify the library** in the dependency files of the project (`go.mod`,
-   `package.json`, `requirements.txt`, `Cargo.toml`, `Gemfile`, `pom.xml`,
-   `build.gradle`). In a sweep, the triage output is the input list.
+1. **Identify the library** in the dependency files of the project (`go.mod`, `package.json`, `requirements.txt`, `Cargo.toml`, `Gemfile`, `pom.xml`, `build.gradle`). In a sweep, the triage output is the input list.
 2. **Capture the exact version** installed: version currency is part of the assessment.
-3. If no dependency file names the library, stop the deep dive and report the files
-   checked. A library that is only a candidate (a signal fires or `STACK.md` declares
-   it) gets the tier B adoption case instead; one with neither gets the stub (see
-   [Triage before any report](#triage-before-any-report)).
+3. If no dependency file names the library, stop the deep dive and report the files checked. A library that is only a candidate (a signal fires or `STACK.md` declares it) gets the tier B adoption case instead; one with neither gets the stub (see [Triage before any report](#triage-before-any-report)).
 
 ## Process
 
@@ -150,18 +112,11 @@ the index: add a row for the new report when you finish. The sweep index,
 Catalog exactly how the project uses the library today; this is the baseline of the gap
 analysis.
 
-1. Find every file that imports or references the library (`rg -n -F` with the module
-   or package name over the codebase).
-2. Enumerate the **touched API surface**: which functions, classes, methods, hooks,
-   middleware, config options, types and utilities are actually called. A tier A report
-   turns this into the coverage ledger, one row per exported top-level declaration of
-   the imported packages (`exports_total` rows, `exports_used` of them referenced);
-   `check` enforces the count.
-3. Map the **usage patterns**: How is it configured? Wrapped in an adapter, extended,
-   used raw? Are there custom layers on top?
+1. Find every file that imports or references the library (`rg -n -F` with the module or package name over the codebase).
+2. Enumerate the **touched API surface**: which functions, classes, methods, hooks, middleware, config options, types and utilities are actually called. A tier A report turns this into the coverage ledger, one row per exported top-level declaration of the imported packages (`exports_total` rows, `exports_used` of them referenced); `check` enforces the count.
+3. Map the **usage patterns**: How is it configured? Wrapped in an adapter, extended, used raw? Are there custom layers on top?
 4. Record the **configuration**: which options are set, which stay at defaults.
-5. Note any **workaround or hand-rolled code** near library usage: it often duplicates
-   functionality the library already provides, which is what the triage calls a signal.
+5. Note any **workaround or hand-rolled code** near library usage: it often duplicates functionality the library already provides, which is what the triage calls a signal.
 
 For the per-language discovery checklist, load
 [./references/research-methodology.md](./references/research-methodology.md).
@@ -171,20 +126,9 @@ For the per-language discovery checklist, load
 Build an exhaustive map of what the library _can_ do, so nothing is missed. Do not rely
 on training data alone: it is frequently outdated or incomplete.
 
-1. Take the [source branch](#source-branch): a first-party library is read from its
-   local dossier, a third-party library from the web.
-2. For a third-party library, fetch the official docs with `agentic_fetch`: the full
-   API surface and configuration options, advanced patterns and recommended usage,
-   migration guides and version-specific features. Then search for best practices and
-   anti-patterns: community guides, "tips and tricks", "advanced usage", "common
-   mistakes with <library>". Run the Context7 steps only when `crush_info` lists an MCP
-   docs server.
-3. **Check the changelog and release notes** for the installed and the newer versions:
-   which features arrived that the project may not know about, is it behind on a major
-   version? READ the dependency's LOCAL `CHANGELOG.md` and `TODO_LIST.md` in full, not
-   just the released tags: release intent, tag ETA and owner-gated blockers live in the
-   `[Unreleased]` prose (the 2026-11-19 go-compliance run found "the tag itself waits
-   for the owner's go" there, which reframed the whole adoption timeline).
+1. Take the [source branch](#source-branch): a first-party library is read from its local dossier, a third-party library from the web.
+2. For a third-party library, fetch the official docs with `agentic_fetch`: the full API surface and configuration options, advanced patterns and recommended usage, migration guides and version-specific features. Then search for best practices and anti-patterns: community guides, "tips and tricks", "advanced usage", "common mistakes with <library>". Run the Context7 steps only when `crush_info` lists an MCP docs server.
+3. **Check the changelog and release notes** for the installed and the newer versions: which features arrived that the project may not know about, is it behind on a major version? READ the dependency's LOCAL `CHANGELOG.md` and `TODO_LIST.md` in full, not just the released tags: release intent, tag ETA and owner-gated blockers live in the `[Unreleased]` prose (the 2026-11-19 go-compliance run found "the tag itself waits for the owner's go" there, which reframed the whole adoption timeline).
 4. **Enumerate these capability categories** for every library:
 
 | Category                         | What to Look For                                                                 |
@@ -220,8 +164,7 @@ Every "Partially Used", "Missed Opportunity" and "Misused" finding must include:
 
 - **What the library offers**: the capability, with a doc reference.
 - **What the project does instead**: the current code, with a `file:line` citation.
-- **The impact**: what improves by adopting it (performance, correctness, less code,
-  better DX).
+- **The impact**: what improves by adopting it (performance, correctness, less code, better DX).
 - **A concrete code example** showing the recommended usage.
 
 **"Not Applicable" is a claim, not an escape hatch.** Every N/A row carries a one-line
@@ -230,25 +173,17 @@ reason why the capability cannot apply to this project. An unexplained N/A reads
 
 ### Phase 4: Scoring & Prioritization
 
-1. **Adoption Score** (0 to 100): the share of applicable capability rows the project
-   leverages, derived from the rubric below, never judged. Impact is deliberately not
-   folded into the score; it ranks the opportunities in step 3, so a missed critical
-   feature tops the action list while the score stays re-derivable.
-2. **Version Currency**: Is the project on the latest? How many minor or major versions
-   behind? Which notable features are in the gap?
-3. **Top Opportunities**: Rank all findings by (impact × ease), the Pareto set that
-   delivers the most value for the least effort.
-4. **Risk Assessment**: Are any usages actively dangerous (deprecated APIs, known
-   security issues, footguns)?
+1. **Adoption Score** (0 to 100): the share of applicable capability rows the project leverages, derived from the rubric below, never judged. Impact is deliberately not folded into the score; it ranks the opportunities in step 3, so a missed critical feature tops the action list while the score stays re-derivable.
+2. **Version Currency**: Is the project on the latest? How many minor or major versions behind? Which notable features are in the gap?
+3. **Top Opportunities**: Rank all findings by (impact × ease), the Pareto set that delivers the most value for the least effort.
+4. **Risk Assessment**: Are any usages actively dangerous (deprecated APIs, known security issues, footguns)?
 
 **Scoring rubric.** A bare `88/100` is a judgement dressed as a measurement. Derive it
 and show the inputs:
 
 1. Count the capability-inventory rows: that is `N`.
-2. Subtract the rows graded **Not Applicable** (out of scope): that leaves the
-   applicable count `A`.
-3. Score each applicable row: Fully Leveraged = 1, Partially Used = 0.5, Missed
-   Opportunity = 0, Misused = 0 (Misused also raises a risk finding).
+2. Subtract the rows graded **Not Applicable** (out of scope): that leaves the applicable count `A`.
+3. Score each applicable row: Fully Leveraged = 1, Partially Used = 0.5, Missed Opportunity = 0, Misused = 0 (Misused also raises a risk finding).
 4. `score = round(100 × Σ row scores / A)`.
 
 Publish the score together with its inputs (`M` leveraged of `A` applicable) and a
@@ -267,56 +202,31 @@ Write a self-contained, zero-dependency HTML file (single-library mode).
 **Output path:** `docs/research/<YYYY-MM-DD>_<library-name>-deep-dive.html`. Take the
 date from the `date` command and write the library name in kebab-case.
 
-1. Load the shared design system:
-   [./assets/html-report-kit/references/html-output-guide.md](./assets/html-report-kit/references/html-output-guide.md)
-2. Start from the **editorial light** template (best for long-form research findings):
-   [./assets/html-report-kit/assets/report-template-editorial.html](./assets/html-report-kit/assets/report-template-editorial.html)
-3. For the report-specific section structure, content guidance and component mapping,
-   load [./references/output-guide.md](./references/output-guide.md)
+1. Load the shared design system: [./assets/html-report-kit/references/html-output-guide.md](./assets/html-report-kit/references/html-output-guide.md)
+2. Start from the **editorial light** template (best for long-form research findings): [./assets/html-report-kit/assets/report-template-editorial.html](./assets/html-report-kit/assets/report-template-editorial.html)
+3. For the report-specific section structure, content guidance and component mapping, load [./references/output-guide.md](./references/output-guide.md)
 4. Write the full report with real evidence: every claim cited to code or docs.
-5. **Compose the file by body-splice.** Extract the scaffold with `--extract`, edit the
-   fragment (top-bar through `</main>`), and splice it into the output with
-   [./assets/html-report-kit/assets/splice-report.sh](./assets/html-report-kit/assets/splice-report.sh):
-   anchor-based, it fails loudly when the template drifts (contract:
-   [Splice Workflow](./assets/html-report-kit/references/html-output-guide.md#splice-workflow)).
-   Never splice by line count (`head -n 849 template.html > out && cat body >> out`): a
-   later template edit shifts the boundary and corrupts the report silently.
-6. **Run the self-consistency gate before shipping.** Two self-inflicted errors are
-   common enough to be checks:
-   - **Denominator drift.** Every `X/N` in the prose must use the same `N` as the
-     capability inventory. Re-count the appendix and reconcile each number.
-   - **Unsorted tables.** Every table that claims a sort ("sorted by impact × ease",
-     "descending priority") must be sorted by that key. Re-read the column and verify
-     the order.
-   - Spot-check every `path:line` citation: a missing file or an out-of-range line
-     means the citation went stale while you were writing.
-7. Close with a **"How to verify" appendix**: the exact paths and commands a reader
-   runs to re-derive the score and the top findings (count the appendix rows,
-   `rg -n <lib> src`, `git -C <dep> describe --tags`). A report nobody can re-check
-   rots into folklore.
+5. **Compose the file by body-splice.** Extract the scaffold with `--extract`, edit the fragment (top-bar through `</main>`), and splice it into the output with [./assets/html-report-kit/assets/splice-report.sh](./assets/html-report-kit/assets/splice-report.sh): anchor-based, it fails loudly when the template drifts (contract: [Splice Workflow](./assets/html-report-kit/references/html-output-guide.md#splice-workflow)). Never splice by line count (`head -n 849 template.html > out && cat body >> out`): a later template edit shifts the boundary and corrupts the report silently.
+6. **Run the self-consistency gate before shipping.** Two self-inflicted errors are common enough to be checks:
+   - **Denominator drift.** Every `X/N` in the prose must use the same `N` as the capability inventory. Re-count the appendix and reconcile each number.
+   - **Unsorted tables.** Every table that claims a sort ("sorted by impact × ease", "descending priority") must be sorted by that key. Re-read the column and verify the order.
+   - Spot-check every `path:line` citation: a missing file or an out-of-range line means the citation went stale while you were writing.
+7. Close with a **"How to verify" appendix**: the exact paths and commands a reader runs to re-derive the score and the top findings (count the appendix rows, `rg -n <lib> src`, `git -C <dep> describe --tags`). A report nobody can re-check rots into folklore.
 
 ### Phase 6: Cross-Skill References
 
 After the report, hand off by skill name where a related skill adds value:
 
-- The library is Go and the project needs better type safety around it:
-  `data-model-review`.
-- The library is `samber/do` or the project wires it: `samber-do-best-practices`, which
-  owns the DO-1…DO-6 anti-pattern audit.
-- The project's foundation was never deliberately selected (dependencies accumulated ad
-  hoc, no `STACK.md`): `stack-selection`, the inception counterpart of this audit (it
-  selects the foundation before adoption, this skill audits utilization after).
+- The library is Go and the project needs better type safety around it: `data-model-review`.
+- The library is `samber/do` or the project wires it: `samber-do-best-practices`, which owns the DO-1…DO-6 anti-pattern audit.
+- The project's foundation was never deliberately selected (dependencies accumulated ad hoc, no `STACK.md`): `stack-selection`, the inception counterpart of this audit (it selects the foundation before adoption, this skill audits utilization after).
 - Hand-rolled code duplicates library functionality: `deduplicate-code`.
 - The codebase needs a broader quality pass: `code-quality-scan` or `full-code-review`.
 
 ### Phase 7: Git Workflow
 
 1. Run `git status` to verify what changed.
-2. Check the commit policy of the repo (its `AGENTS.md` or the user's instruction).
-   Commit the report with a detailed message (library reviewed, adoption score, key
-   findings, missed opportunities) only when that policy or the user asks the session
-   to commit; otherwise leave the report in the working tree for the user or the repo's
-   auto-commit mechanism.
+2. Check the commit policy of the repo (its `AGENTS.md` or the user's instruction). Commit the report with a detailed message (library reviewed, adoption score, key findings, missed opportunities) only when that policy or the user asks the session to commit; otherwise leave the report in the working tree for the user or the repo's auto-commit mechanism.
 3. Do not push unless the user explicitly requests it.
 
 ### Phase 8: Done Bar
