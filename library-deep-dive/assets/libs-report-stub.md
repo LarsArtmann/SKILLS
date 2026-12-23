@@ -1,16 +1,17 @@
 <!-- Template: tier C stub. Filled by: bash scripts/libs.sh stub. Placeholders in double braces. Filled length: at most 40 lines. -->
 ---
 contract: libs-report/v1
-module: {{LIB_MODULE}}
-slug: {{SLUG}}
+module: { { LIB_MODULE } }
+slug: { { SLUG } }
 tier: C
-lib_tag: {{LIB_TAG}}
-reviewed_at: {{REVIEWED_AT}}
+lib_tag: { { LIB_TAG } }
+reviewed_at: { { REVIEWED_AT } }
 status: complete
 # lib_tag and reviewed_at are header keys written by the script at stamp time; libs.sh check validates every key
 # review_of: optional key, unset here, a stub summarizes no deeper report
 # supersedes: optional key, unset here, a first stub replaces nothing
 ---
+
 # {{LIB_NAME}}: not used here
 
 ## Why this project does not use it
@@ -19,10 +20,10 @@ status: complete
 
 ## Evidence
 
-| Check        | Command               | Result              |
-| ------------ | --------------------- | ------------------- |
-| Not imported | `{{ABSENCE_COMMAND}}` | {{ABSENCE_RESULT}}  |
-| No signal    | `{{SIGNAL_COMMAND}}`  | {{SIGNAL_RESULT}}   |
+| Check        | Command               | Result             |
+| ------------ | --------------------- | ------------------ |
+| Not imported | `{{ABSENCE_COMMAND}}` | {{ABSENCE_RESULT}} |
+| No signal    | `{{SIGNAL_COMMAND}}`  | {{SIGNAL_RESULT}}  |
 
 Both commands were re-run on {{REVIEWED_DATE}} by the script; a reader re-runs them from the project root.
 
