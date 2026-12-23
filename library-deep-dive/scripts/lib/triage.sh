@@ -849,11 +849,11 @@ triage_fixture_tag() {
 }
 
 # self_test_triage: a fixture fleet under the cache directory: app (a root go.mod
-# with three direct and two indirect requires, a nested module, an import with the
-# owner spelled LarsArtmann, a signal that fires, a weak signal, a STACK.md with a
-# drift and a report), cov (a library covered by an imported wildcard) and self (the
-# go-retry repository itself); a fake meta on PATH; then the facts in-process and
-# the sub-command through fixture_run.
+# with three direct and three indirect requires, a nested module, an import with the
+# owner spelled LarsArtmann, a signal that fires on an indirectly required library,
+# a weak signal, a STACK.md with a drift and a report), cov (a library covered by an
+# imported wildcard) and self (the go-retry repository itself); a fake meta on PATH;
+# then the facts in-process and the sub-command through fixture_run.
 self_test_triage() {
 	local fx app cov own i
 	mkdir -p "$HOME/.cache/libs-sweep"
@@ -893,6 +893,7 @@ require (
 	github.com/larsartmann/go-health v0.2.0
 	github.com/larsartmann/go-output v0.38.7 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
+	github.com/larsartmann/go-sse v0.7.0 // indirect
 )
 EOF
 	cat >"$app/main.go" <<'EOF'
