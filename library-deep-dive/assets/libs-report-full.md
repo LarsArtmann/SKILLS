@@ -29,7 +29,7 @@ Tier A report: <project> imports <lib>, so this file reviews how far the project
 
 ## Bottom line
 
-<!-- Four lines, no more: the verdict word computed from the coverage table (never judged) with one sentence of why, the two counts, the action that matters most and the flip trigger. -->
+<!-- Four lines, no more: the verdict word (USED or ADOPTED computed from the coverage table, never judged; UNDERUSED when a signal fires) with one sentence of why, the two counts, the action that matters most and the flip trigger. -->
 
 - Verdict: <USED, ADOPTED, UNDERUSED or NOT-ADOPTED>, <one sentence saying why this word and not another>.
 - Capabilities leveraged: <score_leveraged> of <score_applicable> applicable.
@@ -106,7 +106,7 @@ The three most important call sites:
 
 ## How to verify this report
 
-<!-- The commands a reader re-runs from the project root, each with its expected result; replay them literally as written before the stamp. -->
+<!-- The commands a reader re-runs from the project root, each with its expected result; replay them literally as written after the stamp, before the report is handed over. -->
 
 ```bash
 # import sites of the library: expected <N> lines, the sites under What the project imports
@@ -123,10 +123,10 @@ bash scripts/libs.sh fresh
 
 ## Re-review history
 
-<!-- One row per review of this file, newest first; a re-review adds a row below the header row and never rewrites an older one. -->
+<!-- One row per review of this file, newest first; Commit is the consumer_head the stamp wrote for that review (the current one for a first report); a re-review adds a row at the top and never rewrites an older one. -->
 
-| Date         | Commit   | Change                                        |
-| ------------ | -------- | --------------------------------------------- |
+| Date         | Commit   | Change                                      |
+| ------------ | -------- | ------------------------------------------- |
 | <YYYY-MM-DD> | <commit> | <first report, or what the re-review changed> |
 
 <!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
