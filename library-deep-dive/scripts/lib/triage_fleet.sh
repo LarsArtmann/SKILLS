@@ -47,8 +47,8 @@ triage_fleet_signal() {
 		triage_prefix "${BASH_REMATCH[1]}" "$TR_F_ROOT"
 		if [[ "$TR_PRE" == skip ]]; then continue; fi
 		k="$TR_PRE|$TR_ENTRY"
-		TR_SIG[$k]=$(( ${TR_SIG[$k]:-0} + n ))
-		TR_SIGF[$k]=$(( ${TR_SIGF[$k]:-0} + 1 ))
+		TR_SIG[$k]=$((${TR_SIG[$k]:-0} + n))
+		TR_SIGF[$k]=$((${TR_SIGF[$k]:-0} + 1))
 	done < <(rg -c -e "$pattern" "$@" "${RG_GO[@]}" || true)
 	return 0
 }
@@ -116,12 +116,12 @@ triage_fleet() {
 		while IFS= read -r file; do
 			triage_prefix "$file" "$root"
 			if [[ "$TR_PRE" == skip ]]; then continue; fi
-			TR_REP[$TR_PRE]=$(( ${TR_REP[$TR_PRE]:-0} + 1 ))
+			TR_REP[$TR_PRE]=$((${TR_REP[$TR_PRE]:-0} + 1))
 		done < <(rg --files "${dirs[@]}" --glob '**/docs/review/libs/*.md' || true)
 		while IFS= read -r file; do
 			triage_prefix "$file" "$root"
 			if [[ "$TR_PRE" == skip ]]; then continue; fi
-			TR_CONTRACT[$TR_PRE]=$(( ${TR_CONTRACT[$TR_PRE]:-0} + 1 ))
+			TR_CONTRACT[$TR_PRE]=$((${TR_CONTRACT[$TR_PRE]:-0} + 1))
 		done < <(rg -l -e '^contract: libs-report/' "${dirs[@]}" --glob '**/docs/review/libs/*.md' || true)
 		for p in "${!TR_PROJ[@]}"; do
 			while IFS= read -r lib; do
@@ -133,7 +133,10 @@ triage_fleet() {
 			for lib in "${KNOWN_LIBS[@]}"; do
 				key="$p|$lib"
 				if [[ -n "${TR_OWN[$key]:-}" ]]; then continue; fi
-				if [[ -n "${TR_IMP[$key]:-}" ]]; then n_imported=$((n_imported + 1)); continue; fi
+				if [[ -n "${TR_IMP[$key]:-}" ]]; then
+					n_imported=$((n_imported + 1))
+					continue
+				fi
 				if [[ -n "${TR_DECL_F[$key]:-}" ]]; then
 					n_declared=$((n_declared + 1))
 					n_drift=$((n_drift + 1))

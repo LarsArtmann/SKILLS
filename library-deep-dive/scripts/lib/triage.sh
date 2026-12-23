@@ -191,10 +191,18 @@ triage_known() {
 	local n
 	KNOWN_LIBS=("${NAMED_LIBS[@]}")
 	KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=()
-	for n in "${NAMED_LIBS[@]}"; do KNOWN_SEEN[$n]=1; KNOWN_SOURCE[$n]=prompt; NAMED_SEEN[$n]=1; done
+	for n in "${NAMED_LIBS[@]}"; do
+		KNOWN_SEEN[$n]=1
+		KNOWN_SOURCE[$n]=prompt
+		NAMED_SEEN[$n]=1
+	done
 	if ((${#META_LIBS[@]} > 0)); then
 		while IFS= read -r n; do
-			if [[ -z "${KNOWN_SEEN[$n]:-}" ]]; then KNOWN_LIBS+=("$n"); KNOWN_SEEN[$n]=1; KNOWN_SOURCE[$n]=meta; fi
+			if [[ -z "${KNOWN_SEEN[$n]:-}" ]]; then
+				KNOWN_LIBS+=("$n")
+				KNOWN_SEEN[$n]=1
+				KNOWN_SOURCE[$n]=meta
+			fi
 		done < <(printf '%s\n' "${!META_LIBS[@]}" | sort)
 	fi
 	return 0
@@ -318,8 +326,11 @@ triage_import() {
 	if [[ -z "${KNOWN_SEEN[$lib]:-}" ]]; then
 		if triage_is_own "$pre" "$lib"; then TR_OWN[$key]=1; fi
 		if [[ -z "$pre" ]]; then
-			if [[ -z "${T_SOURCE[$lib]:-}" ]]; then T_LIBS+=("$lib"); T_SOURCE[$lib]=import; fi
-		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[extra|$key]:-}" ]]; then
+			if [[ -z "${T_SOURCE[$lib]:-}" ]]; then
+				T_LIBS+=("$lib")
+				T_SOURCE[$lib]=import
+			fi
+		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[extra | $key]:-}" ]]; then
 			TR_LIST_SEEN["extra|$key"]=1
 			TR_EXTRA[$pre]=$((${TR_EXTRA[$pre]:-0} + 1))
 		fi
@@ -523,7 +534,10 @@ triage_how() {
 triage_covered() {
 	local k n found=''
 	local -a cov=()
-	if [[ -z "${AW_COVER_NAMES[$2]:-}" ]]; then printf '%s' ''; return 0; fi
+	if [[ -z "${AW_COVER_NAMES[$2]:-}" ]]; then
+		printf '%s' ''
+		return 0
+	fi
 	IFS=, read -r -a cov <<<"${AW_COVER_NAMES[$2]}"
 	for n in "${cov[@]}"; do
 		k="${1:+$1|}$n"
@@ -593,14 +607,26 @@ triage_decide() {
 semver_lag() {
 	local i d
 	local -a pv=() nv=()
-	if [[ ! "$1" =~ $SEMVER_HEAD_RE ]]; then printf '%s\n' -; return 0; fi
+	if [[ ! "$1" =~ $SEMVER_HEAD_RE ]]; then
+		printf '%s\n' -
+		return 0
+	fi
 	pv=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
-	if [[ ! "$2" =~ $SEMVER_HEAD_RE ]]; then printf '%s\n' -; return 0; fi
+	if [[ ! "$2" =~ $SEMVER_HEAD_RE ]]; then
+		printf '%s\n' -
+		return 0
+	fi
 	nv=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
 	for i in 0 1 2; do
 		d=$((10#${pv[$i]} - 10#${nv[$i]}))
-		if ((d > 0)); then printf 'ahead\n'; return 0; fi
-		if ((d < 0)); then printf 'behind %s\n' "${LAG_NAMES[$i]}"; return 0; fi
+		if ((d > 0)); then
+			printf 'ahead\n'
+			return 0
+		fi
+		if ((d < 0)); then
+			printf 'behind %s\n' "${LAG_NAMES[$i]}"
+			return 0
+		fi
 	done
 	printf 'current\n'
 	return 0
@@ -634,7 +660,10 @@ lib_newest_tag() {
 			if [[ ! "$tag" =~ $TAG_RE ]]; then continue; fi
 			tag="${BASH_REMATCH[2]}"
 			if [[ -z "$first" ]]; then first="$tag"; fi
-			if [[ "$tag" != *-* ]]; then first="$tag"; break; fi
+			if [[ "$tag" != *-* ]]; then
+				first="$tag"
+				break
+			fi
 		done <<<"$tags"
 		TR_TAG_CACHE[$cache_key]="${first:-none}"
 	fi
@@ -920,16 +949,16 @@ EOF
 
 	load_adopt_when
 	assert_eq 'load_adopt_when: the 32 rows in table order' 32 "${#AW_ORDER[@]}"
-	assert_eq 'load_adopt_when: the pattern loses its backticks, an escaped pipe is a pipe' '(?i)backoff|maxretr(y|ies)|maxatttempts?' "${AW_PATTERN[go-retry]}"
+	assert_eq 'load_adopt_when: the pattern loses its backticks, an escaped pipe is a pipe' '(?i)backoff|maxretr(y|ies)|maxatttempts?' "${AW_PATTERN[go - retry]}"
 	assert_eq 'load_adopt_when: the last row is the sub-module entry' 'go-finding/toolsdk' "${AW_ORDER[31]}"
 	triage_meta_libs
-	assert_eq 'triage_meta_libs: exactly the names tagged lib' 11 "${META_LIBS[go-retry]:-}${META_LIBS[fixture-lib]:-}"
-	assert_eq 'triage_meta_libs: lib? and docs are not lib' '' "${META_LIBS[a-tool]:-}${META_LIBS[docs]:-}"
+	assert_eq 'triage_meta_libs: exactly the names tagged lib' 11 "${META_LIBS[go - retry]:-}${META_LIBS[fixture - lib]:-}"
+	assert_eq 'triage_meta_libs: lib? and docs are not lib' '' "${META_LIBS[a - tool]:-}${META_LIBS[docs]:-}"
 	triage_known
 	assert_eq 'triage_known: the named list plus the meta names' '33 fixture-lib' "${#KNOWN_LIBS[@]} ${KNOWN_LIBS[32]}"
 	triage_cover_names
-	assert_eq 'triage_cover_names: the libraries a Covered by cell names' 'go-datastar,go-health-dashboard,go-aichat,go-appkit,cqrs-htmx' "${AW_COVER_NAMES[go-sse]}"
-	assert_eq 'triage_cover_names: a cell that starts with none names none' '' "${AW_COVER_NAMES[go-error-family]:-}"
+	assert_eq 'triage_cover_names: the libraries a Covered by cell names' 'go-datastar,go-health-dashboard,go-aichat,go-appkit,cqrs-htmx' "${AW_COVER_NAMES[go - sse]}"
+	assert_eq 'triage_cover_names: a cell that starts with none names none' '' "${AW_COVER_NAMES[go - error - family]:-}"
 	assert_eq 'semver_lag: the same version' current "$(semver_lag v0.9.0 v0.9.0)"
 	assert_eq 'semver_lag: a newer minor version' 'behind minor' "$(semver_lag v1.9.0 v1.10.2)"
 	assert_eq 'semver_lag: a newer patch version' 'behind patch' "$(semver_lag v1.9.0 v1.9.1)"
@@ -943,34 +972,34 @@ EOF
 
 	triage_project "$app"
 	assert_eq 'triage_project: the summary line' 'triage: A=6 B=2 C=26 drift=1 weak=1' "$T_SUMMARY"
-	assert_eq 'triage_project: an imported library is tier A with the reason imported' 'A imported' "${T_TIER[go-retry]} ${T_REASON[go-retry]}"
-	assert_eq 'triage_project: the owner spelled LarsArtmann is the same module' true "${T_IMPORTED[go-retry]}"
-	assert_has 'triage_project: the site of the import line is file:line' 'main.go:4' "${T_SITES[go-retry]}"
-	assert_has 'triage_project: the require line is a site too' 'go.mod:6' "${T_SITES[go-retry]}"
-	assert_eq 'triage_project: the pin comes from the require line, the lag from the tag' 'v0.9.0 v1.0.0 behind major' "${T_PINNED[go-retry]} ${T_TAG[go-retry]} ${T_LAG[go-retry]}"
-	assert_has 'triage_project: the nested module is the consumer of its import' 'github.com/LarsArtmann/app/sub' "${T_CONSUMERS[go-output]}"
-	assert_has 'triage_project: the site inside the nested module' 'sub/x.go:4' "${T_SITES[go-output]}"
+	assert_eq 'triage_project: an imported library is tier A with the reason imported' 'A imported' "${T_TIER[go - retry]} ${T_REASON[go - retry]}"
+	assert_eq 'triage_project: the owner spelled LarsArtmann is the same module' true "${T_IMPORTED[go - retry]}"
+	assert_has 'triage_project: the site of the import line is file:line' 'main.go:4' "${T_SITES[go - retry]}"
+	assert_has 'triage_project: the require line is a site too' 'go.mod:6' "${T_SITES[go - retry]}"
+	assert_eq 'triage_project: the pin comes from the require line, the lag from the tag' 'v0.9.0 v1.0.0 behind major' "${T_PINNED[go - retry]} ${T_TAG[go - retry]} ${T_LAG[go - retry]}"
+	assert_has 'triage_project: the nested module is the consumer of its import' 'github.com/LarsArtmann/app/sub' "${T_CONSUMERS[go - output]}"
+	assert_has 'triage_project: the site inside the nested module' 'sub/x.go:4' "${T_SITES[go - output]}"
 	assert_eq 'triage_project: the root and the sub-module of httputil' 'server_timing github.com/larsartmann/httputil/server_timing' "${T_SUBMODULES[httputil]} ${T_PACKAGES[httputil]#*,}"
 	assert_eq 'triage_project: the pin, the tag and the lag of the root module' 'v1.9.0 v1.9.1 behind patch' "${T_PINNED[httputil]} ${T_TAG[httputil]} ${T_LAG[httputil]}"
-	assert_eq 'triage_project: a require line without an import is imported' 'A imported (go.mod require only)' "${T_TIER[go-health]} ${T_REASON[go-health]}"
-	assert_eq 'triage_project: an indirect require line is imported and says so' 'A imported (go.mod require only, indirect)' "${T_TIER[go-idempotency]} ${T_REASON[go-idempotency]}"
-	assert_eq 'triage_project: a checkout without a tag gives the lag unknown' 'none -' "${T_TAG[go-health]} ${T_LAG[go-health]}"
-	assert_eq 'triage_project: a declared library without an import is tier B, a drift' 'B declared in STACK.md, not imported (drift)' "${T_TIER[go-health-dashboard]} ${T_REASON[go-health-dashboard]}"
-	assert_eq 'triage_project: a signal on 5 or more lines fires' 'B signal fires: 1 files, 6 lines' "${T_TIER[go-sse]} ${T_REASON[go-sse]}"
-	assert_eq 'triage_project: a weaker hit is a weak signal' 'C weak signal (1 files, 1 lines)' "${T_TIER[go-filewatcher]} ${T_REASON[go-filewatcher]}"
-	assert_eq 'triage_project: nothing at all is tier C' 'C not imported, no signal, not declared' "${T_TIER[go-etag]} ${T_REASON[go-etag]}"
-	assert_eq 'triage_project: a meta library has no pattern' 'C not imported, no signal pattern, not declared' "${T_TIER[fixture-lib]} ${T_REASON[fixture-lib]}"
-	assert_eq 'triage_project: a first-party module that no list names is tier A' 'A imported' "${T_TIER[go-widget]} ${T_REASON[go-widget]}"
-	assert_eq 'triage_project: the three sources of the sweep set' 'prompt meta import' "${T_SOURCE[go-retry]} ${T_SOURCE[fixture-lib]} ${T_SOURCE[go-widget]}"
-	assert_eq 'triage_project: a meta library named in prose is not declared' '' "${T_DECLARED[fixture-lib]:-}"
-	assert_eq 'triage_project: no signal runs for an imported library' '' "${T_SIG_FILES[go-health]:-}"
+	assert_eq 'triage_project: a require line without an import is imported' 'A imported (go.mod require only)' "${T_TIER[go - health]} ${T_REASON[go - health]}"
+	assert_eq 'triage_project: an indirect require line is imported and says so' 'A imported (go.mod require only, indirect)' "${T_TIER[go - idempotency]} ${T_REASON[go - idempotency]}"
+	assert_eq 'triage_project: a checkout without a tag gives the lag unknown' 'none -' "${T_TAG[go - health]} ${T_LAG[go - health]}"
+	assert_eq 'triage_project: a declared library without an import is tier B, a drift' 'B declared in STACK.md, not imported (drift)' "${T_TIER[go - health - dashboard]} ${T_REASON[go - health - dashboard]}"
+	assert_eq 'triage_project: a signal on 5 or more lines fires' 'B signal fires: 1 files, 6 lines' "${T_TIER[go - sse]} ${T_REASON[go - sse]}"
+	assert_eq 'triage_project: a weaker hit is a weak signal' 'C weak signal (1 files, 1 lines)' "${T_TIER[go - filewatcher]} ${T_REASON[go - filewatcher]}"
+	assert_eq 'triage_project: nothing at all is tier C' 'C not imported, no signal, not declared' "${T_TIER[go - etag]} ${T_REASON[go - etag]}"
+	assert_eq 'triage_project: a meta library has no pattern' 'C not imported, no signal pattern, not declared' "${T_TIER[fixture - lib]} ${T_REASON[fixture - lib]}"
+	assert_eq 'triage_project: a first-party module that no list names is tier A' 'A imported' "${T_TIER[go - widget]} ${T_REASON[go - widget]}"
+	assert_eq 'triage_project: the three sources of the sweep set' 'prompt meta import' "${T_SOURCE[go - retry]} ${T_SOURCE[fixture - lib]} ${T_SOURCE[go - widget]}"
+	assert_eq 'triage_project: a meta library named in prose is not declared' '' "${T_DECLARED[fixture - lib]:-}"
+	assert_eq 'triage_project: no signal runs for an imported library' '' "${T_SIG_FILES[go - health]:-}"
 
 	triage_project "$cov"
-	assert_eq 'triage_project: a library covered by an imported one is tier C' 'C covered by cqrs-htmx' "${T_TIER[go-etag]} ${T_REASON[go-etag]}"
-	assert_eq 'triage_project: the versioned path imports the wildcard root module' 'A imported v4.19.1 github.com/larsartmann/cqrs-htmx/v4' "${T_TIER[cqrs-htmx]} ${T_REASON[cqrs-htmx]} ${T_PINNED[cqrs-htmx]} ${T_PACKAGES[cqrs-htmx]}"
+	assert_eq 'triage_project: a library covered by an imported one is tier C' 'C covered by cqrs-htmx' "${T_TIER[go - etag]} ${T_REASON[go - etag]}"
+	assert_eq 'triage_project: the versioned path imports the wildcard root module' 'A imported v4.19.1 github.com/larsartmann/cqrs-htmx/v4' "${T_TIER[cqrs - htmx]} ${T_REASON[cqrs - htmx]} ${T_PINNED[cqrs - htmx]} ${T_PACKAGES[cqrs - htmx]}"
 	triage_project "$own"
-	assert_eq 'triage_project: the project that is the library is skipped' '- own repository' "${T_TIER[go-retry]} ${T_REASON[go-retry]}"
-	assert_eq 'triage_project: no signal runs for the own repository' '' "${T_SIG_FILES[go-retry]:-}"
+	assert_eq 'triage_project: the project that is the library is skipped' '- own repository' "${T_TIER[go - retry]} ${T_REASON[go - retry]}"
+	assert_eq 'triage_project: no signal runs for the own repository' '' "${T_SIG_FILES[go - retry]:-}"
 
 	triage_fleet >"$fx/fleet.txt"
 	assert_has 'triage_fleet: the first row ranks imported plus fired' '| 1 | app | 6 | 2 | 1 | 1 | 1 | 2 (1 contract) |' "$(cat "$fx/fleet.txt")"
