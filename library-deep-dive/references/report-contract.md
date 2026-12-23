@@ -51,7 +51,7 @@ Write one verdict word; the table gives its meaning and the tiers allowed to use
 | CANDIDATE      | The project does not import the library, a signal fires, and the report proposes the adoption.                                                            | B    |
 
 - Flip trigger: the condition that would change the verdict; every tier A and B report states it in the body.
-- Compute USED and ADOPTED from the coverage ledger, never judge them; UNDERUSED replaces ADOPTED when a signal fires. A `yes` row counts as leveraged, a `no` row as applicable but not leveraged, an `n/a` row as not applicable; `exports_used` equals the `yes` rows.
+- Compute USED and ADOPTED from the coverage ledger, never judge them; UNDERUSED replaces ADOPTED when a signal fires. A `yes` row counts as leveraged, a `no` row as applicable but not leveraged, an `n/a` name as not applicable; `exports_used` equals the `yes` rows.
 - Tier C reports carry no verdict and no scores: omit `verdict`, `score_leveraged` and `score_applicable`.
 - A tier B report carries `score_leveraged: 0` and counts in `score_applicable` the capability rows that would apply.
 
@@ -68,8 +68,8 @@ Write the header as the YAML frontmatter between two `---` lines at the top of `
 | `verdict`               | model      | A, B         | One word of the [verdict table](#verdicts).                                                                                                                                                                |
 | `score_leveraged`       | model      | A, B         | Integer: the applicable capability rows the project leverages.                                                                                                                                             |
 | `score_applicable`      | model      | A, B         | Integer, at least `score_leveraged`: the capability rows that apply to the project. The adoption score is `100 * score_leveraged / score_applicable` when it is above 0, derived on read and never stored. |
-| `exports_total`         | model      | A            | Integer: exported top-level declarations of the imported packages, the rows of the coverage ledger.                                                                                                        |
-| `exports_used`          | model      | A            | Integer, at most `exports_total`: the ledger rows the project references.                                                                                                                                  |
+| `exports_total`         | model      | A            | Integer: exported top-level declarations of the imported packages, the table rows plus the group names of the coverage ledger.                                                                        |
+| `exports_used`          | model      | A            | Integer, at most `exports_total`: the `yes` rows of the coverage ledger.                                                                                                                                  |
 | `lib_tag`               | script     | A, B, C      | Newest semver tag of the library repository at stamp time (`v0.9.0`); `none` when it has no tag.                                                                                                           |
 | `lib_api_hash`          | script     | A            | 64 lowercase hex characters: sha256 of the `go doc -all` output of the imported packages.                                                                                                                  |
 | `consumer_imports_hash` | script     | A            | 64 lowercase hex characters: sha256 of the sorted import lines that name the module.                                                                                                                       |
