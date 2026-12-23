@@ -61,7 +61,7 @@ declare -g -A META_LIBS=()
 declare -g -a KNOWN_LIBS=()
 declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=()
 # The fact maps, keyed by library, or by project|library in the fleet.
-declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
+declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_IND=() TR_IND_SITE=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
 # Flags and the values of the last step: project without a go.mod, cover
 # names done (the fleet mode is on when TR_F_ROOT of lib/triage_fleet.sh is set), the fleet project of the last file, the consumer module of the last import,
 # the last split path, the counts of the last signal.
@@ -221,7 +221,7 @@ triage_reset() {
 
 # triage_facts_reset: clears the private fact maps.
 triage_facts_reset() {
-	TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
+	TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_IND=() TR_IND_SITE=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
 	TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW=''
 	return 0
 }
