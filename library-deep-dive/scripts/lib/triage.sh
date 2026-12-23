@@ -314,34 +314,43 @@ triage_mark() {
 
 # triage_import PRE LIB SUB KIND PIN SITE: records one use of the first-party path
 # split last by triage_split. PRE is empty for triage_project, else the fleet
-# project. KIND is go (a Go import line), req (a require line) or ind (an indirect
-# require line); PIN is the required version, SITE the `file:line` of the project
-# mode. An own repository is skipped. A sub-module path imports a wildcard library;
-# of any other library it is a sub-module fact and the root stays not imported.
+# project. KIND is go (a Go import line), req (a direct require line) or ind (a
+# require line marked indirect: no import, only a marker with its pin and its site,
+# so the reason can name it). PIN is the required version, SITE the `file:line` of
+# the project mode. An own repository is skipped. A sub-module path imports a
+# wildcard library; of any other library it is a sub-module fact and the root stays
+# not imported.
 triage_import() {
 	local pre="$1" lib="$2" sub="$3" kind="$4" pin="${5:-}" site="${6:-}"
 	local key="${pre:+$pre|}$2" k n
 	if [[ -z "${KNOWN_SEEN[$lib]:-}" ]]; then
-		k="extra|$key"
+		if [[ "$kind" == ind ]]; then return 0; fi
 		if triage_is_own "$pre" "$lib"; then TR_OWN[$key]=1; fi
 		if [[ -z "$pre" ]]; then
 			if [[ -z "${T_SOURCE[$lib]:-}" ]]; then
 				T_LIBS+=("$lib")
 				T_SOURCE[$lib]=import
 			fi
-		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[$k]:-}" ]]; then
-			TR_LIST_SEEN[$k]=1
-			n=${TR_EXTRA[$pre]:-0}
-			TR_EXTRA["$pre"]=$((n + 1))
+		else
+			k="extra|$key"
+			if [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[$k]:-}" ]]; then
+				TR_LIST_SEEN[$k]=1
+				n=${TR_EXTRA[$pre]:-0}
+				TR_EXTRA["$pre"]=$((n + 1))
+			fi
 		fi
 	fi
 	if [[ -n "${TR_OWN[$key]:-}" ]]; then return 0; fi
+	if [[ "$kind" == ind ]]; then
+		n=${TR_IND[$key]:-0}
+		TR_IND["$key"]=$((n + 1))
+		if [[ -n "$pin" ]]; then TR_PIN[$TR_SPLIT_PATH]="$pin"; fi
+		if [[ -z "$pre" && -n "$site" ]]; then triage_list TR_IND_SITE "$key" "$site"; fi
+		return 0
+	fi
 	if [[ -z "$sub" || -n "${WILDCARD_LIBS[$lib]:-}" ]]; then
 		TR_IMP[$key]=1
-		case "$kind" in
-		go) TR_N_GO[$key]=$((${TR_N_GO[$key]:-0} + 1)) ;;
-		req) TR_N_REQ[$key]=$((${TR_N_REQ[$key]:-0} + 1)) ;;
-		esac
+		if [[ "$kind" == go ]]; then TR_N_GO[$key]=$((${TR_N_GO[$key]:-0} + 1)); fi
 		if [[ -z "$sub" ]]; then TR_N_ROOT[$key]=$((${TR_N_ROOT[$key]:-0} + 1)); fi
 	fi
 	if [[ -n "$sub" ]]; then triage_list TR_SUB "$key" "$sub"; fi
