@@ -330,8 +330,8 @@ dossier_symbols() {
 # list item (`retry.Do`, retry.Do: retries, gives Do).
 symbol_name() {
 	local s="${1//\`/}"
-	s="${s##[!A-Za-z0-9_./]*}"
-	s="${s%%[!A-Za-z0-9_./]*}"
+	s="${s#"${s%%[![:space:]]*}"}" # the leading whitespace
+	s="${s%%[!A-Za-z0-9_./]*}"     # the rest of the cell, or the description
 	printf '%s\n' "${s##*.}"
 }
 
@@ -447,7 +447,7 @@ validate_report() {
 
 # cmd_check: validates every report of the project, or only the --report files.
 cmd_check() {
-	local dir f valid=0 invalid=0 legacy
+	local dir f valid=0 invalid=0 legacy=0
 	local -a files=() every=()
 	PROBLEMS=()
 	if [[ ${#reports[@]} -gt 0 ]]; then
