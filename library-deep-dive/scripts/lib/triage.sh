@@ -264,20 +264,19 @@ triage_sub_ok() {
 triage_split() {
 	local p="${1,,}" rest
 	TR_SPLIT_RAW="$p"
-	TR_SPLIT_PATH="$p"
 	p="${p#github.com/larsartmann/}"
 	TR_SPLIT_LIB="${p%%/*}"
-	TR_SPLIT_SUB=''
-	if [[ "$p" == */* ]]; then
-		rest="$p"
-		if [[ "$p" =~ $MAJOR_RE ]]; then rest="${BASH_REMATCH[1]}"; fi
-		TR_SPLIT_PATH="$rest"
-		rest="${rest#*/}"
-		if [[ "$rest" =~ $MAJOR_SEG_RE ]]; then rest="${rest#*/}"; fi
-		if [[ -n "$rest" ]]; then
-			TR_SPLIT_SUB="${rest%%/*}"
-			if ! triage_sub_ok "$TR_SPLIT_LIB" "$TR_SPLIT_SUB"; then TR_SPLIT_SUB=''; fi
-		fi
+	TR_SPLIT_SUB='' TR_SPLIT_PATH="$p"
+	if [[ "$p" != */* ]]; then return 0; fi
+	rest="$p"
+	if [[ "$p" =~ $MAJOR_RE ]]; then rest="${BASH_REMATCH[1]}"; fi
+	TR_SPLIT_PATH="$rest"
+	if [[ "$rest" != */* ]]; then return 0; fi
+	rest="${rest#*/}"
+	if [[ "$rest" =~ $MAJOR_SEG_RE ]]; then rest="${rest#*/}"; fi
+	if [[ -n "$rest" ]]; then
+		TR_SPLIT_SUB="${rest%%/*}"
+		if ! triage_sub_ok "$TR_SPLIT_LIB" "$TR_SPLIT_SUB"; then TR_SPLIT_SUB=''; fi
 	fi
 	return 0
 }
@@ -590,8 +589,12 @@ triage_decide() {
 			else
 				reason='not imported, no signal pattern, not declared'
 			fi
-			if [[ "$tier" == C ]]; then T_COUNT_C=$((T_COUNT_C + 1)); fi
 		fi
+		case "$tier" in
+		A) T_COUNT_A=$((T_COUNT_A + 1)) ;;
+		B) T_COUNT_B=$((T_COUNT_B + 1)) ;;
+		C) T_COUNT_C=$((T_COUNT_C + 1)) ;;
+		esac
 		if [[ -z "${TR_IMP[$lib]:-}" && -n "${TR_SUB[$lib]:-}" && "$tier" != - ]]; then
 			reason+=", sub-modules imported: ${TR_SUB[$lib]}"
 		fi
