@@ -38,14 +38,14 @@ Every subcommand has the form `bash <skill-dir>/scripts/libs.sh <subcommand>` an
 
 Follow these rules for every report a sub-agent writes:
 
-- **One report per sub-agent and per prompt.** A second report is a second dispatch, or an `agent_send` to the writer that finished.
+- **One report per sub-agent and per prompt.** A task that would cover two libraries is two prompts and two sub-agents.
 - **Start with `agent_dispatch`.** It returns at once; the report arrives later.
 - **Stay alive until every report is in.** A parent that finishes cancels its running sub-agents, so do not end the turn while a writer runs; spend the wait on the citation gate for the reports already written.
 - **Continue a finished sub-agent with `agent_send`.** It keeps its context, so a correction costs one message, not a new derivation.
 - **Stop a lost one with `agent_stop`.**
 - **Pick the model per report.** Dispatch `zai/glm-5.3-flash` for reports and `glm-5.4` for hard ones.
 - **Stop and ask at the FIRST provider failure.** Never switch provider on your own. A resume is `agent_send` without a model change. A usage-limit message names the reset time: wait for it.
-- **Let the sub-agent write ONE file and never commit.** Sub-agents fire no tool hooks, so no guard covers them: the prompt carries the rules.
+- **Let the sub-agent write ONE file and never commit.** Sub-agents fire no tool hooks, so no guard covers them: the prompt carries the rules `never rm, use trash; never git commit, add, push, reset or checkout`.
 
 Build the prompt from this skeleton: its body is the brief path (the sub-agent reads the brief with the view tool), followed by the template path, the contract path, the exact verification commands and the request for a 5-line report.
 
@@ -65,7 +65,7 @@ Read the 5-line report of every writer before a group is done: a `check` exit ot
 
 ## Lessons and what enforces them now
 
-Each row carries one lesson of the `Fleet Runs` block of the old skill text (born 2026-11-17 in nextd), in its order and with its number.
+The table carries the lessons of the `Fleet Runs` block of the old skill text (born 2026-11-17 in nextd), in its order and with its numbers.
 The mechanism is the subcommand, the template section or the contract rule that enforces it now, or `manual` with the reason.
 
 | #       | Lesson                                                                                                                                                                                                  | Mechanism                                                                                                                                                                                                                                                                |
@@ -110,7 +110,7 @@ Lessons 0 and 4 share a row: both are the check before a report ships, and one m
 
 ## Fleet rules
 
-- **Rank the fleet.** Run `bash <skill-dir>/scripts/libs.sh triage --all`: it ranks every project by its imported, declared and signal counts, its reports, and its stale count when known.
+- **Rank the fleet.** Run `bash <skill-dir>/scripts/libs.sh triage --all`: it ranks every project and prints per project its imported, declared and signal counts, its reports, and its stale count when known.
 - **Sweep one project per sitting** (one session, one budget), the one with the most imported libraries first.
 - **Sweep the main workspace only.** A repository with extra workspaces (crm has four copies) is swept in its main workspace only; the copies get no reports.
 - **Retire private copies by a TODO row.** A project's private `scripts/citation-sweep.py` and index builders are retired by a TODO row in that project after the kit gate passed there; a sweep never deletes them.
