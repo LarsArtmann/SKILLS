@@ -8,7 +8,7 @@ tier: A
 verdict: <USED, ADOPTED, UNDERUSED or NOT-ADOPTED>
 score_leveraged: <integer>
 score_applicable: <integer>
-exports_total: <integer, the rows of the coverage table>
+exports_total: <integer, table rows plus group names of the coverage ledger>
 exports_used: <integer, its yes rows>
 lib_tag: SCRIPT
 lib_api_hash: SCRIPT
@@ -111,8 +111,9 @@ The three most important call sites:
 ```bash
 # import sites of the library: expected <N> lines, the sites under What the project imports
 rg -n -i -F -e '<module path>' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' --glob 'go.mod'
-# rows of the coverage table: expected <exports_total>
-rg -c '^\| .* \| (func|type|const|var) +\| ' docs/review/libs/<slug>.md
+# table rows (yes and no) plus names on the n/a group lines: expected <exports_total>
+rg -c '^\| .* \| (func|type|const|var) +\| (yes|no) +\| ' docs/review/libs/<slug>.md
+rg -o '^- n/a \([0-9]+\): .*' docs/review/libs/<slug>.md | rg -o '`[^`]+`' | wc -l
 # its yes rows: expected <exports_used>
 rg -c '\| yes +\| ' docs/review/libs/<slug>.md
 # header keys and counts: expected exit 0
