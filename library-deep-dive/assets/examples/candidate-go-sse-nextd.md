@@ -22,10 +22,10 @@ Tier B adoption case: nextd does not import go-sse, so this file decides whether
 
 ## The signal
 
-| Evidence                                             | file:line       | What the project hand-writes                                                                                                                                                                                                      |
-| ---------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Evidence                                              | file:line       | What the project hand-writes                                                                                                                                                                                                        |
+| ----------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `w.Header().Set("Content-Type", "text/event-stream")` | `daemon.go:127` | the whole producer: the fan-out hub `eventHub` (`daemon.go:60-116`), the stream loop with headers, `: connected` and `retry: 5000` banners and per-event flush (`daemon.go:119-147`), the heartbeat publisher (`daemon.go:725-736`) |
-| `req.Header.Set("Accept", "text/event-stream")`      | `watch.go:199`  | a hand-rolled client parser for nextd's own stream (`parseSSEStream`, `watch.go:37`); consumer-side, not counted by the adopt-when row (the parser half of go-sse lives in the separate `sseparse` module)                          |
+| `req.Header.Set("Accept", "text/event-stream")`       | `watch.go:199`  | a hand-rolled client parser for nextd's own stream (`parseSSEStream`, `watch.go:37`); consumer-side, not counted by the adopt-when row (the parser half of go-sse lives in the separate `sseparse` module)                          |
 
 ## What the library would replace
 
