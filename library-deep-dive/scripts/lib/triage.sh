@@ -6,28 +6,36 @@
 # line or a go.mod require line names the module. Declaration: a table row or a list
 # item of STACK.md names the library. Signal: the pattern of the adopt-when table
 # finds the concern built by hand. triage reads only; stub, brief and fresh read the
-# T_* arrays and the AW_* arrays it fills.
+# T_* arrays and the AW_* arrays it fills. The fleet mode (--all) lives in
+# lib/triage_fleet.sh, sourced right after this file.
 declare -g -- project_dir json all root_dir LIB_DIR # option state from common.sh, named so shellcheck reads this file alone
 
 ADOPT_WHEN="$(cd "$LIB_DIR/../../references" && pwd)/adopt-when.md"
 readonly ADOPT_WHEN
-declare -g FLEET_DIR="${HOME}/.cache/libs-sweep/fleet" # the fleet table goes here; the self-test redirects it
 # An import line names its path in double quotes; a comment that mentions a module
 # path is no import, so the quotes belong to the expression.
 readonly OWNER_RE='"github\.com/larsartmann/[a-z0-9_./-]+"'
 readonly -a RG_GO=(--glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go')
-readonly -a SKIP_DIRS=(forks archived .bak research reports node_modules)
 # A wildcard library is imported by any path under its name; any other library by its root path only.
 readonly -A WILDCARD_LIBS=(["go-appkit"]=1 ["go-cqrs-lite"]=1 ["cqrs-htmx"]=1 ["templ-components"]=1)
 # The 32 named libraries, in the order of the adopt-when table.
 readonly NAMED=$'go-error-family\ngo-idempotency\ngo-retry\ngo-business-rules\ngo-etag\nhttputil\ngo-codec\ngo-sse\ngo-htmx\ngo-datastar\ngo-atomic-write\ngo-filewatcher\ngo-daemon\ngo-output\ngo-health\ngo-health-dashboard\ngo-aichat\ngo-rating\ngo-birthday\ngo-credentials-store\ncmdguard\ntempl-components\ngo-appkit\ngo-cqrs-lite\ncqrs-htmx\ngo-finding\nlinter-autoconfigure-sdk\ngo-policy-dsl\ngo-dag-app\ngo-linter-sdk\ngo-compliance\ngo-finding/toolsdk'
 mapfile -t NAMED_LIBS <<<"$NAMED"
 readonly NAMED_LIBS
-# A semver tag as the lib_tag rule of the contract allows it, and the same behind the
-# `<major>/` prefix some repositories put in front of a sub-module tag.
-readonly SEMVER_RE='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
-readonly TAG_RE='^(v[0-9]+/)?(v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?)$'
+# A semver tag as the lib_tag rule of the contract allows it: its three numbers are
+# the first three capture groups. HEAD anchors it at the start of a pin; TAG is a
+# whole tag, behind the `<major>/` prefix some repositories put in front of a
+# sub-module tag. A parenthesis in a literal of [[ =~ ]] is a syntax error, so every
+# expression of a path or of an rg line is a variable too.
+readonly SEMVER_RE='v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?'
+readonly SEMVER_HEAD_RE="^${SEMVER_RE}"
+readonly TAG_RE="^(v[0-9]+/)?(${SEMVER_RE})\$"
 readonly -a LAG_NAMES=(major minor patch)
+readonly RG_LINE_RE='^(.+):([0-9]+):(.*)$'
+readonly RG_COUNT_RE='^(.+):([0-9]+)$'
+readonly MAJOR_RE='^(.*)/v[0-9]+$'
+readonly MAJOR_SEG_RE='^v[0-9]+(/|$)'
+readonly STACK_ROW_RE='^[[:space:]]*(\||([-*+]|[0-9]+\.)[[:space:]])'
 
 # The facts of the last triage_project: the state the later sub-command files read.
 declare -g -a T_LIBS=() # the sweep set: the named libraries, the meta libraries, then the other imported first-party modules
@@ -41,10 +49,10 @@ declare -g -A META_LIBS=() # the names tagged lib in the inventory of meta
 # Private state of this file.
 declare -g -a KNOWN_LIBS=()
 declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=() # the sweep set before the imports, keyed by name
-declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_IND=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=() # the fact maps, keyed by library or by project|library in the fleet
-declare -g -A TR_PROJ=() TR_EXTRA=() TR_SIG=() TR_SIGF=() TR_DECL_F=() TR_REP=() TR_CONTRACT=() # fleet only: the projects, the other imported first-party modules per project, signal lines and files, declared, report files, reports with a contract key
-declare -g -a TR_ROWS=() TR_F_TOTALS=() triage_cov=()
-declare -g -- TR_FLEET=0 TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_SIG_FILES=0 TR_SIG_LINES=0 TR_F_DATE='' TR_F_ROOT='' TR_F_COUNT=0 TR_F_SECONDS=0
+declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=() # the fact maps, keyed by library, or by project|library in the fleet
+# Fleet mode on; project without a go.mod; cover names done; the fleet project of the
+# last file; the consumer module of the last import; the last split path; the counts of the last signal.
+declare -g -- TR_FLEET=0 TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_HIT_FILES=0 TR_HIT_LINES=0
 
 # ---------- the adopt-when table and the sweep set ----------
 
@@ -193,7 +201,7 @@ triage_reset() {
 
 # triage_facts_reset: clears the private fact maps.
 triage_facts_reset() {
-	TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_IND=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
+	TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
 	TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW=''
 	return 0
 }
@@ -242,10 +250,10 @@ triage_split() {
 	TR_SPLIT_SUB=''
 	if [[ "$p" == */* ]]; then
 		rest="$p"
-		if [[ "$p" =~ ^(.*)/v[0-9]+$ ]]; then rest="${BASH_REMATCH[1]}"; fi
+		if [[ "$p" =~ $MAJOR_RE ]]; then rest="${BASH_REMATCH[1]}"; fi
 		TR_SPLIT_PATH="$rest"
 		rest="${rest#*/}"
-		if [[ "$rest" =~ ^v[0-9]+(/|$) ]]; then rest="${rest#*/}"; fi
+		if [[ "$rest" =~ $MAJOR_SEG_RE ]]; then rest="${rest#*/}"; fi
 		if [[ -n "$rest" ]]; then
 			TR_SPLIT_SUB="${rest%%/*}"
 			if ! triage_sub_ok "$TR_SPLIT_LIB" "$TR_SPLIT_SUB"; then TR_SPLIT_SUB=''; fi
@@ -307,7 +315,6 @@ triage_import() {
 		case "$kind" in
 		go) TR_N_GO[$key]=$((${TR_N_GO[$key]:-0} + 1)) ;;
 		req) TR_N_REQ[$key]=$((${TR_N_REQ[$key]:-0} + 1)) ;;
-		ind) TR_N_IND[$key]=$((${TR_N_IND[$key]:-0} + 1)) ;;
 		esac
 		if [[ -z "$sub" ]]; then TR_N_ROOT[$key]=$((${TR_N_ROOT[$key]:-0} + 1)); fi
 	fi
@@ -375,7 +382,7 @@ triage_gomods() {
 	shift
 	mapfile -t lines < <(triage_gomod_lines "$@")
 	for line in "${lines[@]}"; do
-		IFS=$'\t' read -r kind file ln path ver ind <<<"$line"
+		IFS=$'\t' read -r kind file path <<<"$line"
 		if [[ "$kind" != mod ]]; then continue; fi
 		triage_prefix "$file" "$root"
 		if [[ "$TR_PRE" == skip ]]; then continue; fi
@@ -418,7 +425,7 @@ triage_scan_imports() {
 	local root="$1" line file ln m dir
 	shift
 	while IFS= read -r line; do
-		if [[ "$line" != ^(.+):([0-9]+):(.*)$ ]]; then continue; fi
+		if [[ "$line" != $RG_LINE_RE ]]; then continue; fi
 		file="${BASH_REMATCH[1]}" ln="${BASH_REMATCH[2]}" m="${BASH_REMATCH[3]//\"/}"
 		TR_CONSUMER=''
 		if [[ "$TR_FLEET" == 1 ]]; then
@@ -449,7 +456,7 @@ triage_stack_names() {
 	local -A found=()
 	if [[ ! -f "$file" ]]; then return 0; fi
 	while IFS= read -r line; do
-		if [[ "$line" != ^[[:space:]]*(\||([-*+]|[0-9]+\.)[[:space:]]) ]]; then continue; fi
+		if [[ "$line" != $STACK_ROW_RE ]]; then continue; fi
 		line="${line//$'\x60'/}"
 		for lib in "${KNOWN_LIBS[@]}"; do
 			if [[ -n "${found[$lib]:-}" || "$line" != *"$lib"* ]]; then continue; fi
@@ -470,11 +477,11 @@ triage_stack_names() {
 # lines of DIR that match PATTERN (vendor and test files excluded).
 triage_signal() {
 	local line
-	TR_SIG_FILES=0 TR_SIG_LINES=0
+	TR_HIT_FILES=0 TR_HIT_LINES=0
 	while IFS= read -r line; do
-		if [[ "$line" != ^(.+):([0-9]+)$ ]]; then continue; fi
-		TR_SIG_FILES=$((TR_SIG_FILES + 1))
-		TR_SIG_LINES=$((TR_SIG_LINES + BASH_REMATCH[2]))
+		if [[ "$line" != $RG_COUNT_RE ]]; then continue; fi
+		TR_HIT_FILES=$((TR_HIT_FILES + 1))
+		TR_HIT_LINES=$((TR_HIT_LINES + BASH_REMATCH[2]))
 	done < <(rg -c -e "$2" "$1" "${RG_GO[@]}" || true)
 	return 0
 }
