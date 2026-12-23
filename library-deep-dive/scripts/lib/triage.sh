@@ -82,10 +82,10 @@ load_adopt_when() {
 	fi
 	while IFS=$'\t' read -r lib concern pattern adopt never covered; do
 		AW_ORDER+=("$lib")
-		AW_CONCERN[$lib]="$concern"
+		AW_CONCERN[$lib]="$concern" # shellcheck disable=SC2034  # read by the later sub-command files (stub, brief)
 		AW_PATTERN[$lib]="$pattern"
-		AW_ADOPT[$lib]="$adopt"
-		AW_NEVER[$lib]="$never"
+		AW_ADOPT[$lib]="$adopt" # shellcheck disable=SC2034  # read by the later sub-command files (stub, brief)
+		AW_NEVER[$lib]="$never" # shellcheck disable=SC2034  # read by the later sub-command files (stub, brief)
 		AW_COVERED[$lib]="$covered"
 	done < <(awk '
 		BEGIN { on = 0; mark = sprintf("%c", 1); bt = sprintf("%c", 96) }
@@ -332,7 +332,7 @@ triage_import() {
 			fi
 		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[extra | $key]:-}" ]]; then
 			TR_LIST_SEEN["extra|$key"]=1
-			TR_EXTRA[$pre]=$((${TR_EXTRA[$pre]:-0} + 1))
+			TR_EXTRA[$pre]=$(( ${TR_EXTRA[$pre]:-0} + 1 )) # shellcheck disable=SC2004  # set -u: an unset element must default to 0
 		fi
 	fi
 	if [[ -n "${TR_OWN[$key]:-}" ]]; then return 0; fi
@@ -403,7 +403,7 @@ triage_prefix() {
 # give their module path to TR_MOD_OF (keyed by directory), the own-repository
 # prefixes, and one fact per first-party require line.
 triage_gomods() {
-	local root="$1" kind file ln path ver ind mdir rest line
+	local root="$1" kind file ln path ver ind rest line
 	local -a lines=()
 	shift
 	mapfile -t lines < <(triage_gomod_lines "$@")
@@ -451,7 +451,7 @@ triage_scan_imports() {
 	local root="$1" line file ln m dir
 	shift
 	while IFS= read -r line; do
-		if [[ "$line" != $RG_LINE_RE ]]; then continue; fi
+		if [[ ! "$line" =~ $RG_LINE_RE ]]; then continue; fi
 		file="${BASH_REMATCH[1]}" ln="${BASH_REMATCH[2]}" m="${BASH_REMATCH[3]//\"/}"
 		TR_CONSUMER=''
 		if [[ "$TR_FLEET" == 1 ]]; then
@@ -482,7 +482,7 @@ triage_stack_names() {
 	local -A found=()
 	if [[ ! -f "$file" ]]; then return 0; fi
 	while IFS= read -r line; do
-		if [[ "$line" != $STACK_ROW_RE ]]; then continue; fi
+		if [[ ! "$line" =~ $STACK_ROW_RE ]]; then continue; fi
 		line="${line//$'\x60'/}"
 		for lib in "${KNOWN_LIBS[@]}"; do
 			if [[ -n "${found[$lib]:-}" || "$line" != *"$lib"* ]]; then continue; fi
@@ -505,7 +505,7 @@ triage_signal() {
 	local line
 	TR_HIT_FILES=0 TR_HIT_LINES=0
 	while IFS= read -r line; do
-		if [[ "$line" != $RG_COUNT_RE ]]; then continue; fi
+		if [[ ! "$line" =~ $RG_COUNT_RE ]]; then continue; fi
 		TR_HIT_FILES=$((TR_HIT_FILES + 1))
 		TR_HIT_LINES=$((TR_HIT_LINES + BASH_REMATCH[2]))
 	done < <(rg -c -e "$2" "$1" "${RG_GO[@]}" || true)
@@ -691,7 +691,7 @@ triage_pins() {
 			done
 		fi
 		tag="$(lib_newest_tag "$lib" "$target")"
-		T_TARGET[$lib]="${target:-root}"
+		T_TARGET[$lib]="${target:-root}" # shellcheck disable=SC2034  # read by the later sub-command files (stub, fresh)
 		T_PINNED[$lib]="${pinned:--}"
 		T_TAG[$lib]="$tag"
 		T_LAG[$lib]="$(semver_lag "${pinned:--}" "$tag")"
