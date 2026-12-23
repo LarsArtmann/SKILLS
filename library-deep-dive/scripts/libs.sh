@@ -458,7 +458,7 @@ validate_report() {
 				done < <(dossier_symbols "$dossier")
 				[[ -z "$missing" ]] || fail "$file:$found_line: symbols missing from the coverage table: ${missing%, }"
 			else
-				warn "coverage: unverified (no dossier for $(library_of "$module"))"
+				printf 'coverage: unverified (no dossier for %s)\n' "$(library_of "$module")" >&2
 			fi
 		fi
 	fi
