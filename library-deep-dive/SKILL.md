@@ -262,11 +262,12 @@ bar.
 
 ## Sweep of one project or the fleet
 
-Run a sweep in this order: triage, stubs, briefs, sub-agent groups, `check`, citation
-gate, `fresh --stamp`, `index`. [./references/fleet-run.md](./references/fleet-run.md)
+Run a sweep in this order: triage, stubs, briefs, sub-agent groups (each report stamped,
+then checked), citation gate, `index`. [./references/fleet-run.md](./references/fleet-run.md)
 holds the steps, the budget and the sub-agent protocol.
 
-Every report a sub-agent writes ends with the gates: `bash scripts/libs.sh check`, then
-`bash scripts/libs.sh fresh --stamp`. The script writes the six evidence keys of the
+Every report a sub-agent writes ends with the gates: `bash scripts/libs.sh fresh --stamp`
+(it validates the header and refuses an invalid one), then `bash scripts/libs.sh check`.
+The script writes the six evidence keys of the
 header (`lib_tag`, `lib_api_hash`, `consumer_imports_hash`, `consumer_files_hash`,
 `consumer_head`, `reviewed_at`); the model never types a hash.
