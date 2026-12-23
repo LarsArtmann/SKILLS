@@ -3,7 +3,8 @@
 # after lib/common.sh, which owns every helper used here. triage is the facts layer
 # of the sweep: it decides the tier of every library of the sweep set for one
 # project, or for the whole fleet with --all, from three facts. Import: a Go import
-# line or a go.mod require line names the module. Declaration: a table row or a list
+# line or a direct go.mod require line names the module (a require line marked indirect
+# is no import). Declaration: a table row or a list
 # item of STACK.md names the library. Signal: the pattern of the adopt-when table
 # finds the concern built by hand. triage reads only; stub, brief and fresh read the
 # T_* arrays and the AW_* arrays it fills. The fleet mode (--all) lives in
