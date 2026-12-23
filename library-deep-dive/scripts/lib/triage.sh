@@ -44,7 +44,7 @@ declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=() # the sweep set before
 declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_IND=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=() # the fact maps, keyed by library or by project|library in the fleet
 declare -g -A TR_PROJ=() TR_EXTRA=() TR_SIG=() TR_SIGF=() TR_DECL_F=() TR_REP=() TR_CONTRACT=() # fleet only: the projects, the other imported first-party modules per project, signal lines and files, declared, report files, reports with a contract key
 declare -g -a TR_ROWS=() TR_F_TOTALS=() triage_cov=()
-declare -g -- TR_FLEET=0 TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_SIG_FILES=0 TR_SIG_LINES='' TR_F_DATE='' TR_F_ROOT='' TR_F_COUNT=0 TR_F_SECONDS=0
+declare -g -- TR_FLEET=0 TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_SIG_FILES=0 TR_SIG_LINES=0 TR_F_DATE='' TR_F_ROOT='' TR_F_COUNT=0 TR_F_SECONDS=0
 
 # ---------- the adopt-when table and the sweep set ----------
 
@@ -212,17 +212,17 @@ triage_list() {
 # <lib>/<sub>/ or <lib>/<sub>/v<n>/ in the checkout under root_dir. A wildcard
 # library keeps every path, and so does a library without a checkout.
 triage_sub_ok() {
-	local lib="$1" sub="$2"
+	local lib="$1" sub="$2" f
 	if [[ -z "$sub" ]]; then return 0; fi
-	if [[ -n "${TR_SUB_OK[$lib|$sub]:-}" ]]; then
-		if [[ "${TR_SUB_OK[$lib|$sub]}" == 1 ]]; then return 0; fi
-		return 1
-	fi
-	TR_SUB_OK[$lib|$sub]=0
-	if [[ -n "${WILDCARD_LIBS[$lib]:-}" || ! -d "$root_dir/$lib" || -f "$root_dir/$lib/$sub/go.mod" ]]; then
-		TR_SUB_OK[$lib|$sub]=1
-	elif [[ -n "$(cd "$root_dir/$lib/$sub" 2>/dev/null && echo v*/go.mod)" ]]; then
-		TR_SUB_OK[$lib|$sub]=1
+	if [[ -z "${TR_SUB_OK[$lib|$sub]:-}" ]]; then
+		TR_SUB_OK[$lib|$sub]=0
+		if [[ -n "${WILDCARD_LIBS[$lib]:-}" || ! -d "$root_dir/$lib" || -f "$root_dir/$lib/$sub/go.mod" ]]; then
+			TR_SUB_OK[$lib|$sub]=1
+		else
+			for f in "$root_dir/$lib/$sub"/v*/go.mod; do
+				if [[ -f "$f" ]]; then TR_SUB_OK[$lib|$sub]=1; fi
+			done
+		fi
 	fi
 	if [[ "${TR_SUB_OK[$lib|$sub]}" == 1 ]]; then return 0; fi
 	return 1
@@ -272,17 +272,13 @@ triage_is_own() {
 	[[ -n "${TR_OWN_PRE[${1:+$1|}$2]:-}" ]]
 }
 
-# triage_mark: marks the own repository of every known library of every project.
+# triage_mark: marks the own repository of every known library (a key of TR_OWN_PRE
+# that names a known library is such a prefix).
 triage_mark() {
-	local pre lib
-	for pre in "${!TR_OWN_PRE[@]}"; do
-		lib="${pre%|*}"
-		if [[ -n "${KNOWN_SEEN[$lib]:-}" ]]; then TR_OWN["${pre%|}"]=1; fi
-	done
-	for pre in "${!TR_PROJ[@]}"; do
-		for lib in "${KNOWN_LIBS[@]}"; do
-			if triage_is_own "$pre" "$lib"; then TR_OWN["$pre|$lib"]=1; fi
-		done
+	local key lib
+	for key in "${!TR_OWN_PRE[@]}"; do
+		lib="${key#*|}"
+		if [[ -n "${KNOWN_SEEN[$lib]:-}" ]]; then TR_OWN["$key"]=1; fi
 	done
 	return 0
 }
