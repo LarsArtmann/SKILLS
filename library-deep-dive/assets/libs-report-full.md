@@ -61,8 +61,8 @@ The three most important call sites:
 
 <!-- One row per exported top-level declaration of the imported packages, in the order of the dossier; Kind is func, type, const or var; skip no symbol and invent none. -->
 
-| Symbol             | Kind                      | Used             | Evidence or reason                                                                                                                   |
-| ------------------ | ------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Symbol             | Kind                       | Used             | Evidence or reason                                                                                                                                   |
+| ------------------ | -------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `<package>.<Name>` | <func, type, const or var> | <yes, no or n/a> | `<path>:<line>` for `yes`; the number of the item in Ranked opportunities for `no`; the reason the capability cannot apply to this project for `n/a` |
 
 - `yes`: the project references the symbol; the evidence is a `file:line`.
@@ -125,8 +125,8 @@ bash scripts/libs.sh fresh
 
 <!-- One row per review of this file, newest first; a re-review adds a row below the header row and never rewrites an older one. -->
 
-| Date         | Commit   | Change                                      |
-| ------------ | -------- | ------------------------------------------- |
+| Date         | Commit   | Change                                        |
+| ------------ | -------- | --------------------------------------------- |
 | <YYYY-MM-DD> | <commit> | <first report, or what the re-review changed> |
 
 <!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
