@@ -296,10 +296,11 @@ check_value() {
 # the key, 1 for a structural error) through fail; exit 0 when the report follows
 # every rule of the contract, else 1.
 validate_report() {
-	local file="$1" parsed ln key value k tier module required allowed dossier item name pair found what
-	local found_rows=-1 found_yes=0 found_no=0 found_line=1 found_declared=0 strict=1 symbols='' missing=''
+	local file="$1" parsed ln key value k tier module required allowed dossier item name text pair found what
+	local found_rows=-1 found_yes=0 found_no=0 found_names=0 found_line=1 found_declared=0 symbols='' missing='' unknown=''
 	local re_int='^[0-9]+$'
-	local -A val=() at=()
+	local -a ledger=()
+	local -A val=() at=() exported=()
 	local before=${#PROBLEMS[@]}
 	if [[ ! -f "$file" || ! -r "$file" ]]; then
 		fail "$file:1: not a readable file"
@@ -358,32 +359,45 @@ validate_report() {
 	fi
 	# Rules 6 and 7: the coverage ledger of a tier A report.
 	if [[ "$tier" == A ]]; then
-		while IFS=$'\t' read -r k value item; do
+		while IFS=$'\t' read -r k a b c; do
 			case "$k" in
-			found) printf -v "found_$value" '%s' "$item" ;;
-			sym) symbols+="$(symbol_name "$value")"$'\n' ;;
-			bad) fail "$file:$value: row $value of the coverage table: Used must be yes, no or n/a (got '$item')" ;;
+			found) printf -v "found_$a" '%s' "$b" ;;
+			sym)
+				symbols+="$b"$'\n'
+				ledger+=("$b"$'\t'"$c")
+				;;
+			bad) fail "$file:$a: row $a of the coverage table: Used must be yes or no, n/a symbols belong on a group line (got '$b')" ;;
+			grp) fail "$file:$a: n/a group line declares $b symbols but lists $c" ;;
+			dup) fail "$file:$a: symbol $b appears twice in the coverage ledger" ;;
 			esac
 		done < <(ledger_stats "$file")
 		if [[ "$found_rows" -lt 0 ]]; then
 			fail "$file:1: tier A report has no ## Capability coverage table"
 		else
-			# A partial report may deviate only when its body declares it.
-			if [[ "$found_declared" == 1 && "${val[status]:-}" == partial ]]; then strict=0; fi
-			if [[ "$strict" -eq 1 ]]; then
-				for pair in "exports_total:$found_rows:the rows of the coverage table" "exports_used:$found_yes:its yes rows" "score_leveraged:$found_yes:its yes rows" "score_applicable:$((found_yes + found_no)):its yes plus no rows"; do
-					IFS=: read -r key found what <<<"$pair"
-					[[ "${val[$key]:-}" == "$found" ]] || fail "$file:${at[$key]:-1}: $key must equal $what: expected $found, found ${val[$key]:-}"
-				done
-			fi
-			# Rule 7: every exported symbol of the dossier is a row.
+			# Rule 6: the counts follow the ledger, whatever the status says.
+			for pair in "exports_total:$((found_rows + found_names)):the rows plus group names of the coverage table" "exports_used:$found_yes:its yes rows" "score_leveraged:$found_yes:its yes rows" "score_applicable:$((found_yes + found_no)):its yes plus no rows"; do
+				IFS=: read -r key found what <<<"$pair"
+				[[ "${val[$key]:-}" == "$found" ]] || fail "$file:${at[$key]:-1}: $key must equal $what: expected $found, found ${val[$key]:-}"
+			done
+			# Rule 7: every exported symbol of the dossier is in the ledger once and
+			# every ledger name is exported. `status: partial` with the text
+			# `coverage: partial` in the body waives this set, never the counts.
 			dossier="$DOSSIER_ROOT/$(library_of "$module")/${val[lib_tag]:-}.md"
-			if [[ -f "$dossier" ]]; then
+			if [[ "$found_declared" == 1 && "${val[status]:-}" == partial ]]; then
+				: # a partial report may deviate from the symbol set
+			elif [[ -f "$dossier" ]]; then
 				while IFS= read -r item; do
 					name="$(symbol_name "$item")"
-					[[ -z "$name" ]] || has_line "$symbols" "$name" || missing+="$item, "
+					[[ -z "$name" ]] && continue
+					exported[$name]=1
+					has_line "$symbols" "$name" || missing+="$item, "
 				done < <(dossier_symbols "$dossier")
+				for pair in "${ledger[@]}"; do
+					IFS=$'\t' read -r name text <<<"$pair"
+					[[ -n "$name" && -z "${exported[$name]:-}" ]] && unknown+="$text, "
+				done
 				[[ -z "$missing" ]] || fail "$file:$found_line: symbols missing from the coverage table: ${missing%, }"
+				[[ -z "$unknown" ]] || fail "$file:$found_line: symbols unknown to the dossier: ${unknown%, }"
 			else
 				printf 'coverage: unverified (no dossier for %s)\n' "$(library_of "$module")" >&2
 			fi
@@ -443,7 +457,8 @@ fixture_run() {
 }
 
 # fixture_report FILE TIER MODULE: a valid report of the tier, for the self-tests.
-# The tier A ledger has 4 rows (2 yes, 1 no, 1 n/a), so its counts are 4/2/2/3.
+# The tier A ledger has 3 rows (2 yes, 1 no) and one n/a group line with 3 names,
+# so its counts are exports_total 6, exports_used 2, score_leveraged 2, score_applicable 3.
 fixture_report() {
 	local file="$1" tier="$2" module="$3"
 	local h64=020188226a201959bd0c2cd73445ffc3cc784e41742d3b373ac04e9b0ff77dec
@@ -453,7 +468,7 @@ fixture_report() {
 		printf -- '---\ncontract: %s\nmodule: %s\nslug: %s\ntier: %s\n' "$CONTRACT" "$module" "$(slug_of "$module")" "$tier"
 		case "$tier" in
 		A)
-			printf 'verdict: ADOPTED\nscore_leveraged: 2\nscore_applicable: 3\nexports_total: 4\nexports_used: 2\nlib_api_hash: %s\nconsumer_imports_hash: %s\nconsumer_files_hash: %s\nconsumer_head: %s\nlib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\nmodules:\n  - github.com/example/consumer\n  - github.com/example/worker\n# a comment line\nissues: []\n' "$h64" "$h64" "$h64" "$h40"
+			printf 'verdict: ADOPTED\nscore_leveraged: 2\nscore_applicable: 3\nexports_total: 6\nexports_used: 2\nlib_api_hash: %s\nconsumer_imports_hash: %s\nconsumer_files_hash: %s\nconsumer_head: %s\nlib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\nmodules:\n  - github.com/example/consumer\n  - github.com/example/worker\n# a comment line\nissues: []\n' "$h64" "$h64" "$h64" "$h40"
 			;;
 		B) printf 'verdict: CANDIDATE\nscore_leveraged: 0\nscore_applicable: 3\nlib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\nissues: []\n' ;;
 		C) printf 'lib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\n' ;;
@@ -464,7 +479,8 @@ fixture_report() {
 		if [[ "$tier" == A ]]; then
 			printf '%s\n' '' '## Capability coverage' '' '| Symbol | Kind | Used | Evidence or reason |' '| --- | --- | --- | --- |' \
 				"| ${bt}retry.Do${bt} | func | yes | ${bt}cmd/app/main.go:12${bt} |" "| retry.Wait | func | yes | ${bt}cmd/app/main.go:40${bt} |" \
-				"| ${bt}retry.OnError${bt} | func | no | item 1 of Ranked opportunities |" "| ${bt}retry.HTTPClient${bt} | type | n/a | the project makes no HTTP calls |"
+				"| ${bt}retry.OnError${bt} | func | no | item 1 of Ranked opportunities |" '' \
+				"- n/a (3): the project makes no HTTP calls: ${bt}retry.HTTPClient${bt}, ${bt}retry.HTTPTransport${bt}, ${bt}retry.HTTPRoundTripper${bt}"
 		fi
 	} >"$file"
 }
