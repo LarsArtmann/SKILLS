@@ -16,7 +16,7 @@ The skill text, the templates, the sub-agents and `scripts/libs.sh` follow this 
 
 Decide the tier first: it fixes the report size, the verdict keys and the required header keys.
 
-- **Imported**: an import line of a `.go` file of the project names a package of the module, or a `require` line of a `go.mod` of the project names the module.
+- **Imported**: an import line of a `.go` file of the project names a package of the module, or a `require` line of a `go.mod` of the project names the module. A `require` line marked `// indirect` is graph bookkeeping, not usage: it does not make the library imported (nextd requires go-sse indirectly through cqrs-htmx and imports none of its packages).
 - **Scan scope**: `.go` files outside `vendor/` and outside `_test.go` files; every `go.mod` at most two levels deep (`<project>/go.mod`, `<project>/<dir>/go.mod`).
 - **Nested modules**: a package path belongs to the module with the longest matching path, so an import of `httputil/server_timing` does not count for `httputil`.
 - **Signal**: the project hand-writes a capability the library exports (a hand-rolled retry loop is the signal for go-retry).
