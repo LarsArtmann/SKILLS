@@ -53,11 +53,11 @@ Run `bash scripts/libs.sh triage` in the audited project (the script lives in th
 
 The script assigns one of three tiers (the tier table of the contract):
 
-| Tier | Fact | Report |
-| ---- | ---- | ------ |
-| A | Imported: an import line of a `.go` file or a `require` line of a `go.mod` names the module. | Full report with the coverage ledger. |
-| B | Not imported, but a signal fires or `STACK.md` declares the library. | Adoption case; ends in CANDIDATE, NOT-ADOPTED or NOT-APPLICABLE. |
-| C | Not imported, no signal, not declared. | Stub with at most 40 filled lines, no verdict, no scores. |
+| Tier | Fact                                                                                         | Report                                                           |
+| ---- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| A    | Imported: an import line of a `.go` file or a `require` line of a `go.mod` names the module. | Full report with the coverage ledger.                            |
+| B    | Not imported, but a signal fires or `STACK.md` declares the library.                         | Adoption case; ends in CANDIDATE, NOT-ADOPTED or NOT-APPLICABLE. |
+| C    | Not imported, no signal, not declared.                                                       | Stub with at most 40 filled lines, no verdict, no scores.        |
 
 - **A signal** is a capability the project hand-writes while the library exports it (a hand-rolled retry loop is the signal for go-retry). [./references/adopt-when.md](./references/adopt-when.md) lists per library its concern, its `rg` signal pattern, when to adopt, when never to adopt and what covers the concern instead.
 - **Never let a signal hit or a `STACK.md` entry yield a stub.** nextd serves `text/event-stream` by hand and its own go-sse report calls go-sse "the strongest adoption candidate"; a stub would have hidden that.
@@ -106,18 +106,18 @@ Build an exhaustive map of what the library _can_ do, so nothing is missed. Do n
 3. **Check the changelog and release notes** for the installed and the newer versions: which features arrived that the project may not know about, is it behind on a major version? READ the dependency's LOCAL `CHANGELOG.md` and `TODO_LIST.md` in full, not just the released tags: release intent, tag ETA and owner-gated blockers live in the `[Unreleased]` prose (the 2026-11-19 go-compliance run found "the tag itself waits for the owner's go" there, which reframed the whole adoption timeline).
 4. **Enumerate these capability categories** for every library:
 
-| Category                         | What to Look For                                                                |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| Core API                         | All public functions, classes and methods, not only the ones used               |
+| Category                         | What to Look For                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| Core API                         | All public functions, classes and methods, not only the ones used                |
 | Configuration                    | Every option, flag and tunable; many projects leave powerful options at defaults |
-| Middleware / Hooks / Plugins     | Extension points the library offers for customization                           |
-| Advanced / Lesser-Known Features | Features buried in the docs that solve real problems                            |
+| Middleware / Hooks / Plugins     | Extension points the library offers for customization                            |
+| Advanced / Lesser-Known Features | Features buried in the docs that solve real problems                             |
 | Performance Features             | Caching, batching, streaming, lazy loading, pooling, connection management       |
 | Type Safety / DX Features        | Type inference, schema validation, codegen, autocomplete enhancements            |
 | Integrations                     | Official adapters, plugins or compatibility layers for other tools               |
-| Testing Utilities                | Built-in test helpers, mocks, fakes, fixtures                                   |
-| Error Handling                   | Structured errors, error codes, recovery patterns                               |
-| Observability                    | Logging, metrics, tracing, debug modes the library supports                     |
+| Testing Utilities                | Built-in test helpers, mocks, fakes, fixtures                                    |
+| Error Handling                   | Structured errors, error codes, recovery patterns                                |
+| Observability                    | Logging, metrics, tracing, debug modes the library supports                      |
 
 For the detailed research framework with tool sequencing and search strategy, load [./references/research-methodology.md](./references/research-methodology.md).
 
@@ -125,13 +125,13 @@ For the detailed research framework with tool sequencing and search strategy, lo
 
 For every capability the library offers, determine the project's adoption status. Each finding must cite evidence: where in the codebase, or where in the docs.
 
-| Status                     | Meaning                                                 | Visual                               |
-| -------------------------- | ------------------------------------------------------- | ------------------------------------ |
-| **Fully Leveraged**        | Used correctly and optimally; nothing to improve        | 🟢 `.card-solution` / `.score-good`  |
-| **Partially Used**         | Used, but a more powerful built-in path exists          | 🟡 `.card-warning` / `.score-warn`   |
-| **Missed Opportunity**     | Powerful feature not used at all; high potential impact | 🔴 `.card-problem` / `.score-bad`    |
+| Status                     | Meaning                                                 | Visual                              |
+| -------------------------- | ------------------------------------------------------- | ----------------------------------- |
+| **Fully Leveraged**        | Used correctly and optimally; nothing to improve        | 🟢 `.card-solution` / `.score-good` |
+| **Partially Used**         | Used, but a more powerful built-in path exists          | 🟡 `.card-warning` / `.score-warn`  |
+| **Missed Opportunity**     | Powerful feature not used at all; high potential impact | 🔴 `.card-problem` / `.score-bad`   |
 | **Misused / Anti-Pattern** | Used against best practices; actively harmful           | ⚠️ `.card-problem` + warning callout |
-| **Not Applicable**         | The feature exists but does not apply to this project   | ⚪ muted / excluded from scoring     |
+| **Not Applicable**         | The feature exists but does not apply to this project   | ⚪ muted / excluded from scoring    |
 
 Every "Partially Used", "Missed Opportunity" and "Misused" finding must include:
 

@@ -1,7 +1,7 @@
 # Adopt when: the source of a justified "no"
 
 Use this table when a sweep reaches a library the project does not import; it is the source the stub cites for its "no".
-For each library it names the concern, a tested `rg` pattern (the signal) that finds the concern built by hand, the flip trigger (the condition under which an old report said it would reconsider), the module that already covers the concern, and the measured hit count.
+Each row names the concern, a tested `rg` pattern (the signal) that finds the concern built by hand, the flip trigger (when an old report said it would reconsider), the module that already covers it, and the measured hit count.
 A hit is a reason to look, not a verdict: `stub` refuses on a hit and the library gets a brief instead of a 40-line stub.
 
 ## Table of Contents
@@ -15,7 +15,8 @@ A hit is a reason to look, not a verdict: `stub` refuses on a hit and the librar
 ## Main table
 
 Run the signal with `rg -l -e '<pattern>' <project> --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go'` on a library the project does not import.
-`\|` inside a cell is the escaped table pipe: read it as `|`. Dir hits counts the project directories under `~/projects` with at least one matching file (vendor, test, fork, archived and `.bak` files excluded), measured 2026-12-23.
+`\|` inside a cell is the escaped table pipe: read it as `|`.
+Dir hits counts the project directories under `~/projects` with at least one matching file (vendor, test, fork, archived and `.bak` files excluded), measured 2026-12-23.
 
 | Library                  | Concern                                                                                                                             | Signal (rg pattern)                                                                                    | Adopt when                                                                                                                                                      | Never when                                                                                                                                                   | Covered by                                                                             | Dir hits |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | -------- |
@@ -93,10 +94,17 @@ False positives name what else the pattern matches; Exclude names the hit class 
 
 ## Provenance
 
-- Flip triggers: `~/.cache/libs-sweep-plan/v2/flip-triggers.txt`, one `rg -n -i 'flip trigger|reconsider-when'` pass over `~/projects/*/docs/review/libs` (919 lines in 573 reports; 522 of them cover the 32 rows below). The example command given for this pass escaped the pipe as `\|`, which `rg` reads as a literal pipe and matched nothing; the bare `|` is the one that works.
-- Group A, 50 or more reports each (11): go-error-family, httputil, go-sse, go-retry, go-output, go-idempotency, go-etag, go-codec, go-filewatcher, go-daemon, go-atomic-write. Adopt when is distilled from 20 to 27 flip-trigger reports per library (ai-router-implementation, crm and its snapshots, GmbH, Cyberdom, docs-gates, go-compliance, GoReleaser-Wizard, go-service-template, pim-sync, journal, CV).
-- Group B, 45 to 49 reports each (9): go-credentials-store, go-appkit, templ-components, go-health, go-health-dashboard, go-cqrs-lite, cqrs-htmx, cmdguard, go-datastar. Adopt when rests on 15 to 26 flip-trigger reports per library, same projects plus art-dupl, go-linter-sdk, library-policy, invoices.
-- Group C, 3 to 17 reports each (12): go-business-rules, go-htmx, go-rating, go-aichat, go-finding, go-finding/toolsdk, linter-autoconfigure-sdk, go-birthday, go-compliance, go-policy-dsl, go-linter-sdk, go-dag-app. Concern, Never when and Covered by lean on each README; Adopt when rests on 3 to 10 flip-trigger reports (art-dupl, go-version-auto-configure, library-policy, business-networking, touchbase).
+- Flip triggers: `~/.cache/libs-sweep-plan/v2/flip-triggers.txt`, one `rg -n -i 'flip trigger|reconsider-when'` pass over `~/projects/*/docs/review/libs`
+  (919 lines in 573 reports; 522 of them cover the 32 rows below). The example command given for this pass escaped the pipe as `\|`, which `rg` reads as a
+  literal pipe and matched nothing; the bare `|` is the one that works.
+- Group A, 50 or more reports each (11): go-error-family, httputil, go-sse, go-retry, go-output, go-idempotency, go-etag, go-codec, go-filewatcher, go-daemon,
+  go-atomic-write. Adopt when is distilled from 20 to 27 flip-trigger reports per library (ai-router-implementation, crm and its snapshots, GmbH, Cyberdom,
+  docs-gates, go-compliance, GoReleaser-Wizard, go-service-template, pim-sync, journal, CV).
+- Group B, 45 to 49 reports each (9): go-credentials-store, go-appkit, templ-components, go-health, go-health-dashboard, go-cqrs-lite, cqrs-htmx, cmdguard,
+  go-datastar. Adopt when rests on 15 to 26 flip-trigger reports per library, same projects plus art-dupl, go-linter-sdk, library-policy, invoices.
+- Group C, 3 to 17 reports each (12): go-business-rules, go-htmx, go-rating, go-aichat, go-finding, go-finding/toolsdk, linter-autoconfigure-sdk, go-birthday,
+  go-compliance, go-policy-dsl, go-linter-sdk, go-dag-app. Concern, Never when and Covered by lean on each README; Adopt when rests on 3 to 10 flip-trigger
+  reports (art-dupl, go-version-auto-configure, library-policy, business-networking, touchbase).
 - The prompt listed 31 names; the 32nd row is go-finding/toolsdk (module `github.com/larsartmann/go-finding/toolsdk`, 5 reports named `go-finding-toolsdk.md`). It has no README, so its `doc.go` package comment was read instead.
 - README versions: first 60 lines of each README at the checkout HEAD (short commit, commit date), plus the `module` line of each `go.mod`.
   go-error-family 81d5ff2 (2026-12-16), go-idempotency 23255ca (2026-11-28), go-retry af13eb6 (2026-12-16), go-business-rules 84e3d03 (2026-12-16),
@@ -108,7 +116,10 @@ False positives name what else the pattern matches; Exclude names the hit class 
   go-finding a06e19e (2026-12-16, also the toolsdk commit), linter-autoconfigure-sdk 5b8d405 (2026-12-16), go-policy-dsl faf4c90 (2026-12-20),
   go-dag-app 95abbce (2026-12-06), go-linter-sdk 657b643 (2026-12-16), go-compliance 603e78b (2026-12-19).
 - Covered by was checked against the `go.mod` `require` lines of every library on 2026-12-23 (which module ships which concern), not against the reports alone.
-- Dir hits: the crude starting counts come from 2026-12-22 (`~/.cache/libs-sweep-plan/v2/measure.sh`: `text/event-stream` 21 of 83, `fsnotify` 12 of 32, `text/tabwriter` 8 of 78, an ETag literal 11 of 91, direct cobra 47 of 101, a health route literal 51 of 81, `os.Rename(` 54 of 106, `backoff` 88 of 112, each counted without the library). The patterns in the table are calibrated from those and were run exactly as written on 2026-12-23: `~/.cache/libs-sweep-plan/v2/signals.log` (one line per pattern: library, count, pattern), `patterns.tsv`, `run-signals.sh`.
+- Dir hits: the crude starting counts come from 2026-12-22 (`~/.cache/libs-sweep-plan/v2/measure.sh`: `text/event-stream` 21 of 83, `fsnotify` 12 of 32,
+  `text/tabwriter` 8 of 78, an ETag literal 11 of 91, direct cobra 47 of 101, a health route literal 51 of 81, `os.Rename(` 54 of 106, `backoff` 88 of 112,
+  each counted without the library). The patterns in the table are calibrated from those and were run exactly as written on 2026-12-23:
+  `~/.cache/libs-sweep-plan/v2/signals.log` (one line per pattern: library, count, pattern), `patterns.tsv`, `run-signals.sh`.
 
 ## Declared but not imported
 
@@ -119,8 +130,12 @@ False positives name what else the pattern matches; Exclude names the hit class 
 
 ## Reading the counts
 
-- Dir hits is the number of project directories under `~/projects` (356 directories, 224 with a top-level `go.mod`) where `rg -l -e '<pattern>'` over `*.go` finds at least one file; vendor, test, fork, archived and `.bak` files are excluded.
+- Dir hits is the number of project directories under `~/projects` (355 directories, 223 with a top-level `go.mod`, counted 2026-12-23) where
+  `rg -l -e '<pattern>'` over `*.go` finds at least one file; vendor, test, fork, archived and `.bak` files are excluded.
+  The fleet changes daily, so a later run drifts by a few directories.
 - A hit is a reason to look, not a verdict. Open the file: the pattern shows that the concern exists in the project, not that the hand-rolled version is wrong or that the library fits.
 - The count includes directories that import the library. `stub` runs a pattern only for a library the project does not import, so the number without the library is lower (the 2026-12-22 counts above are that number).
 - No hit is not a verdict either: the concern can live in a shape the pattern cannot see (templ or HTML files, a script, a different vocabulary). Adopt when still decides.
-- Drop these classes before reading a hit: the library's own repository (it contains the literal by definition); forks; archived directories; workspace copies (`crm-snap-*`, `crm-stage-*`, `*-w3`, `*-plan`, `*.bak`, `go-cqrs-lite-issues`); libraries that implement the concern themselves (a retry library, an SSE hub, a linter that emits findings); research and report directories (`research`, `reports`, `*-research`).
+- Drop these classes before reading a hit: the library's own repository (it contains the literal by definition); forks; archived directories; workspace copies
+  (`crm-snap-*`, `crm-stage-*`, `*-w3`, `*-plan`, `*.bak`, `go-cqrs-lite-issues`); libraries that implement the concern themselves (a retry library, an SSE hub,
+  a linter that emits findings); research and report directories (`research`, `reports`, `*-research`).
