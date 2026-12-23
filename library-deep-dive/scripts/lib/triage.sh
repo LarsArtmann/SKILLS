@@ -942,7 +942,7 @@ EOF
 		for i in 1 2 3 4 5 6; do printf '// backoff step %d\n' "$i"; done
 	} >"$own/r.go"
 	printf 'module github.com/larsartmann/httputil/server_timing\n\ngo 1.22\n' >"$root_dir/httputil/server_timing/go.mod"
-	git init -q "$root_dir/go-retry" "$root_dir/httputil" "$root_dir/go-health"
+	for i in "$root_dir/go-retry" "$root_dir/httputil" "$root_dir/go-health"; do git init -q "$i"; done
 	triage_fixture_tag "$root_dir/go-retry" v1.0.0
 	triage_fixture_tag "$root_dir/go-retry" v0.9.0
 	triage_fixture_tag "$root_dir/httputil" v1.9.1
