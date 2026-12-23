@@ -499,7 +499,7 @@ validate_report() {
 			fi
 		fi
 	fi
-	(( ${#PROBLEMS[@]} == before ))
+	((${#PROBLEMS[@]} == before))
 }
 
 # cmd_check: validates every report of the project, or only the --report files.
@@ -515,7 +515,7 @@ cmd_check() {
 		mapfile -t files < <(list_reports "$project_dir")
 		every=("$dir"/*.md)
 		[[ -e "${every[0]}" ]] || every=()
-		legacy=$(( ${#every[@]} - ${#files[@]} ))
+		legacy=$((${#every[@]} - ${#files[@]}))
 	fi
 	for f in "${files[@]}"; do
 		[[ -f "$f" && -r "$f" ]] || die_usage "not a readable report file: $f"
@@ -691,7 +691,7 @@ EOF
 	assert_has 'check: the missing symbol is named at the table' "$CAPTURED" "$good/go-retry.md:27: symbols missing from the coverage table: retry.Limit"
 	sed -i '/retry.Limit/d' "$dossier"
 	assert_exit 'check: every dossier symbol in the ledger exits 0' 0 env HOME="$fx/home" bash "$self" check "$fx/good" --report "$good/go-retry.md"
-	assert_has 'check: a checked ledger prints no unverified notice' "$CAPTURED_ERR" 'x' # placeholder, replaced below
+	assert_eq 'check: a checked ledger leaves stderr empty (no unverified notice)' '' "$CAPTURED_ERR"
 
 	# The grammar.
 	assert_exit 'a later sub-command exits 2' 2 env HOME="$fx/home" bash "$self" triage "$fx/good"
