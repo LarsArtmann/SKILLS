@@ -503,15 +503,15 @@ triage_how() {
 	return 0
 }
 
-# triage_covered LIB: the imported libraries that the Covered by cell of LIB names,
-# comma separated, in the order of the cell.
+# triage_covered PRE LIB: prints the imported libraries that the Covered by cell of
+# LIB names, comma separated (PRE is empty for triage_project, else the fleet project).
 triage_covered() {
-	local lib="$1" n found=''
+	local n found=''
 	local -a cov=()
-	if [[ -z "${AW_COVER_NAMES[$lib]:-}" ]]; then printf '%s' ''; return 0; fi
-	IFS=, read -r -a cov <<<"${AW_COVER_NAMES[$lib]}"
+	if [[ -z "${AW_COVER_NAMES[$2]:-}" ]]; then printf '%s' ''; return 0; fi
+	IFS=, read -r -a cov <<<"${AW_COVER_NAMES[$2]}"
 	for n in "${cov[@]}"; do
-		if [[ -n "${TR_IMP[$n]:-}" ]]; then found="${found:+$found,}$n"; fi
+		if [[ -n "${TR_IMP[${1:+$1|}$n]:-}" ]]; then found="${found:+$found,}$n"; fi
 	done
 	printf '%s' "$found"
 	return 0
@@ -538,18 +538,20 @@ triage_decide() {
 			T_COUNT_B=$((T_COUNT_B + 1))
 			T_DRIFT=$((T_DRIFT + 1))
 		else
-			cover="$(triage_covered "$lib")"
+			cover="$(triage_covered '' "$lib")"
 			if [[ -n "$cover" ]]; then
 				reason="covered by $cover"
 			elif [[ -n "${AW_PATTERN[$lib]:-}" && "${AW_PATTERN[$lib]}" != none ]]; then
 				triage_signal "$T_PROJECT" "${AW_PATTERN[$lib]}"
-				T_SIG_FILES[$lib]=$TR_SIG_FILES
-				T_SIG_LINES[$lib]=$TR_SIG_LINES
-				if ((TR_SIG_FILES >= 2 || TR_SIG_LINES >= 5)); then
+				if ((TR_HIT_FILES > 0)); then
+					T_SIG_FILES[$lib]=$TR_HIT_FILES
+					T_SIG_LINES[$lib]=$TR_HIT_LINES
+				fi
+				if ((TR_HIT_FILES >= 2 || TR_HIT_LINES >= 5)); then
 					tier=B
-					reason="signal fires: $TR_SIG_FILES files, $TR_SIG_LINES lines"
-				elif ((TR_SIG_FILES > 0)); then
-					reason="weak signal ($TR_SIG_FILES files, $TR_SIG_LINES lines)"
+					reason="signal fires: $TR_HIT_FILES files, $TR_HIT_LINES lines"
+				elif ((TR_HIT_FILES > 0)); then
+					reason="weak signal ($TR_HIT_FILES files, $TR_HIT_LINES lines)"
 					T_WEAK=$((T_WEAK + 1))
 				else
 					reason='not imported, no signal, not declared'
@@ -573,11 +575,11 @@ triage_decide() {
 # semver_lag PINNED NEWEST: prints current, behind patch, behind minor, behind major,
 # or ahead (the pin is newer than the newest tag); `-` when either is not a semver tag.
 semver_lag() {
-	local re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)' i d
+	local i d
 	local -a pv=() nv=()
-	if [[ ! "$1" =~ $re ]]; then printf '%s\n' -; return 0; fi
+	if [[ ! "$1" =~ $SEMVER_HEAD_RE ]]; then printf '%s\n' -; return 0; fi
 	pv=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
-	if [[ ! "$2" =~ $re ]]; then printf '%s\n' -; return 0; fi
+	if [[ ! "$2" =~ $SEMVER_HEAD_RE ]]; then printf '%s\n' -; return 0; fi
 	nv=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
 	for i in 0 1 2; do
 		d=$((10#${pv[$i]} - 10#${nv[$i]}))
@@ -636,7 +638,7 @@ triage_pins() {
 			IFS=, read -r -a pkgs <<<"${TR_PKG[$lib]}"
 			for first in "${pkgs[@]}"; do
 				first="${first#github.com/larsartmann/}"
-				if [[ "$first" =~ ^(.*)/v[0-9]+$ ]]; then first="${BASH_REMATCH[1]}"; fi
+				if [[ "$first" =~ $MAJOR_RE ]]; then first="${BASH_REMATCH[1]}"; fi
 				if [[ "$first" == "$lib" || -z "${TR_PIN[$first]:-}" ]]; then continue; fi
 				pinned="${TR_PIN[$first]}"
 				target="${first#"$lib"/}"
@@ -798,7 +800,7 @@ triage_fixture_tag() {
 # go-retry repository itself); a fake meta on PATH; then the facts in-process and
 # the sub-command through fixture_run.
 self_test_triage() {
-	local fx app cov own lib i
+	local fx app cov own i
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/triage-fixture.XXXXXX" || mktemp -d)"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
 	SELF_TEST_LOG="$fx/run"
