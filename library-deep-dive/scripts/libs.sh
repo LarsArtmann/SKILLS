@@ -49,9 +49,11 @@
 #     script through fixture_run, under mktemp -d; never rm the fixture.
 #   Dossier: ~/.cache/libs-dossier/<library>/<lib_tag>.md; its `## Exported symbols`
 #     list has one `- <package>.<Name>` item per exported declaration.
-#   Ledger: the `## Capability coverage` table, columns Symbol, Kind, Used, Evidence
-#     or reason; Used is yes, no or n/a. exports_total counts the rows, exports_used
-#     and score_leveraged the yes rows, score_applicable the yes plus no rows.
+#   Ledger: the `## Capability coverage` section: table rows (Symbol, Kind, Used,
+#     Evidence or reason) for yes and no symbols only, and group lines
+#     `- n/a (<count>): <reason>: names in backticks` for the rest. exports_total
+#     counts rows plus group names, exports_used and score_leveraged the yes rows,
+#     score_applicable the yes plus no rows.
 
 set -euo pipefail
 IFS=$'\n\t'
