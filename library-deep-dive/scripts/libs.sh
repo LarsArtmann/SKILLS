@@ -124,8 +124,7 @@ flag_ok() {
 # parse_args SUBCOMMAND [options] [project-dir]: fills the option variables.
 parse_args() {
 	local positionals=()
-	local -A target=([--report]=reports [--lib]=libs [--out]=out_file [--root]=root_dir [--json]=json [--write]=write [--all]=all [--plan]=plan [--stamp]=stamp)
-	local -n ref
+	local -A target=([--out]=out_file [--root]=root_dir [--json]=json [--write]=write [--all]=all [--plan]=plan [--stamp]=stamp)
 	mode="$1"
 	case "$mode" in
 	check | triage | stub | brief | fresh | index | rollup) ;;
@@ -137,14 +136,16 @@ parse_args() {
 		--report | --lib | --out | --root)
 			[[ $# -ge 2 ]] || die_usage "$1 needs a value"
 			flag_ok "$1"
-			ref="${target[$1]}"
-			if [[ "$1" == --report || "$1" == --lib ]]; then ref+=("$2"); else ref="$2"; fi
+			case "$1" in
+			--report) reports+=("$2") ;;
+			--lib) libs+=("$2") ;;
+			*) printf -v "${target[$1]}" '%s' "$2" ;;
+			esac
 			shift 2
 			;;
 		--json | --write | --all | --plan | --stamp)
 			flag_ok "$1"
-			ref="${target[$1]}"
-			ref=1
+			printf -v "${target[$1]}" '%s' 1
 			shift
 			;;
 		-*) die_usage "unknown option '$1'" ;;
