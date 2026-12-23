@@ -583,7 +583,8 @@ self_test_check() {
 	fixture_report "$good/go-retry.md" A github.com/larsartmann/go-retry
 	fixture_report "$good/go-business-rules.md" B github.com/LarsArtmann/go-business-rules/v2
 	fixture_report "$good/go-codec.md" C github.com/larsartmann/go-codec
-	printf '# Legacy\n\nFree text without a contract key.\n' >"$good/old-notes.md"
+	# The legacy file wraps a sentence onto a line that starts with `contract:`.
+	printf '# Legacy\n\nThe nonce has a\ncontract: 16 random bytes, as the OWASP minimum asks.\n' >"$good/old-notes.md"
 	fixture_report "$bad/go-retry.md" A github.com/larsartmann/go-retry
 	fixture_report "$bad/go-etag.md" A github.com/larsartmann/go-etag
 	fixture_report "$bad/cmdguard.md" A github.com/larsartmann/cmdguard/v5
