@@ -17,6 +17,8 @@
 #   Global: --help, --version (prints `libs.sh 1.0.0 (libs-report/v1)`), --self-test
 #   Every write is a dry run until --write. Findings and the summary line go to
 #   stdout; notices (warn:, legacy:, coverage: unverified) go to stderr.
+#   check validates every report of the project; with --report only the named
+#   files (their legacy count is 0). Problems read `FILE:LINE: message`.
 # EXIT
 #   0 ok, 1 invalid or stale, 2 usage
 #
@@ -31,6 +33,8 @@
 #     header_lines FILE (line<TAB>key<TAB>value), header_get FILE KEY,
 #     header_has FILE KEY, validate_report FILE, slug_of MODULE, library_of MODULE.
 #   JSON: json_string TEXT, json_array ELEMENT...
+#   Bash traps: quote the dashed keys of an associative array literal (["NOT-ADOPTED"]),
+#     shfmt rewrites an unquoted one into `[NOT - ADOPTED]`; never rm a fixture.
 #   Self-tests: append self_test_<name> to SELF_TESTS; assert_eq, assert_has and
 #     assert_exit print one ok line each; build reports with fixture_report, run the
 #     script through fixture_run, under mktemp -d; never rm the fixture.
