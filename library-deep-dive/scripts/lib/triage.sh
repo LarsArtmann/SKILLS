@@ -561,11 +561,9 @@ triage_decide() {
 		elif [[ -n "${TR_IMP[$lib]:-}" ]]; then
 			tier=A
 			reason="imported$(triage_how "$lib")"
-			T_COUNT_A=$((T_COUNT_A + 1))
 		elif [[ -n "${T_DECLARED[$lib]:-}" ]]; then
 			tier=B
 			reason='declared in STACK.md, not imported (drift)'
-			T_COUNT_B=$((T_COUNT_B + 1))
 			T_DRIFT=$((T_DRIFT + 1))
 		else
 			cover="$(triage_covered '' "$lib")"
