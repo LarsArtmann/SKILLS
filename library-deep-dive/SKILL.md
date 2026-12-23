@@ -290,10 +290,10 @@ date from the `date` command and write the library name in kebab-case.
      the order.
    - Spot-check every `path:line` citation: a missing file or an out-of-range line
      means the citation went stale while you were writing.
-7. Close with a **"How to verify" appendix**: the exact paths and commands a reader runs
-   to re-derive the score and the top findings (count the appendix rows, `rg -n <lib>
-   src`, `git -C <dep> describe --tags`). A report nobody can re-check rots into
-   folklore.
+7. Close with a **"How to verify" appendix**: the exact paths and commands a reader
+   runs to re-derive the score and the top findings (count the appendix rows,
+   `rg -n <lib> src`, `git -C <dep> describe --tags`). A report nobody can re-check
+   rots into folklore.
 
 ### Phase 6: Cross-Skill References
 
