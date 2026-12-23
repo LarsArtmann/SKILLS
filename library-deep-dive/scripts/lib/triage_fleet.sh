@@ -86,7 +86,6 @@ triage_fleet() {
 		printf 'triage: --root is not a directory: %s\n' "$root" >&2
 		return 1
 	fi
-	TR_FLEET=1 # shellcheck disable=SC2034  # read by lib/triage.sh (triage_prefix, triage_gomods, triage_scan_imports)
 	triage_facts_reset
 	triage_fleet_reset
 	TR_F_ROOT="$root"

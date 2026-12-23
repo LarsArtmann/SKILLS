@@ -62,10 +62,10 @@ declare -g -a KNOWN_LIBS=()
 declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=()
 # The fact maps, keyed by library, or by project|library in the fleet.
 declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
-# Flags and the values of the last step: fleet mode on, project without a go.mod, cover
-# names done, the fleet project of the last file, the consumer module of the last import,
+# Flags and the values of the last step: project without a go.mod, cover
+names done (the fleet mode is on when TR_F_ROOT of lib/triage_fleet.sh is set), the fleet project of the last file, the consumer module of the last import,
 # the last split path, the counts of the last signal.
-declare -g -- TR_FLEET=0 TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_HIT_FILES=0 TR_HIT_LINES=0
+declare -g -- TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_HIT_FILES=0 TR_HIT_LINES=0
 
 # ---------- the adopt-when table and the sweep set ----------
 
@@ -436,7 +436,7 @@ triage_gomods() {
 		TR_CONSUMER="${TR_MOD_OF[${file%/*}]:-}"
 		kind=req
 		if [[ "$ind" == i ]]; then kind=ind; fi
-		if [[ "$TR_FLEET" == 1 ]]; then
+		if [[ -n "$TR_F_ROOT" ]]; then
 			triage_import "$TR_PRE" "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" "$kind" ''
 		else
 			triage_import '' "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" "$kind" "$ver" "${file#"$root"/}:$ln"
@@ -455,7 +455,7 @@ triage_scan_imports() {
 		if [[ ! "$line" =~ $RG_LINE_RE ]]; then continue; fi
 		file="${BASH_REMATCH[1]}" ln="${BASH_REMATCH[2]}" m="${BASH_REMATCH[3]//\"/}"
 		TR_CONSUMER=''
-		if [[ "$TR_FLEET" == 1 ]]; then
+		if [[ -n "$TR_F_ROOT" ]]; then
 			triage_prefix "$file" "$root"
 			if [[ "$TR_PRE" == skip ]]; then continue; fi
 		else
@@ -466,7 +466,7 @@ triage_scan_imports() {
 		fi
 		triage_split "$m"
 		triage_entry
-		if [[ "$TR_FLEET" == 1 ]]; then
+		if [[ -n "$TR_F_ROOT" ]]; then
 			triage_import "$TR_PRE" "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" go ''
 		else
 			triage_import '' "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" go '' "${file#"$root"/}:$ln"
@@ -724,7 +724,7 @@ triage_sort_extras() {
 triage_project() {
 	local dir="$1" file lib
 	local -a mods=()
-	TR_FLEET=0
+	TR_F_ROOT=''
 	triage_reset
 	if [[ ! -d "$dir" ]]; then
 		printf '%s: not a directory, nothing to triage\n' "$dir" >&2
