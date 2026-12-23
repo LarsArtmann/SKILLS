@@ -82,10 +82,9 @@ load_adopt_when() {
 	fi
 	while IFS=$'\t' read -r lib concern pattern adopt never covered; do
 		AW_ORDER+=("$lib")
-		AW_CONCERN[$lib]="$concern" # shellcheck disable=SC2034  # read by the later sub-command files (stub, brief)
+		# shellcheck disable=SC2034  # the three text cells are read by the later sub-command files (stub, brief)
+		AW_CONCERN[$lib]="$concern" AW_ADOPT[$lib]="$adopt" AW_NEVER[$lib]="$never"
 		AW_PATTERN[$lib]="$pattern"
-		AW_ADOPT[$lib]="$adopt" # shellcheck disable=SC2034  # read by the later sub-command files (stub, brief)
-		AW_NEVER[$lib]="$never" # shellcheck disable=SC2034  # read by the later sub-command files (stub, brief)
 		AW_COVERED[$lib]="$covered"
 	done < <(awk '
 		BEGIN { on = 0; mark = sprintf("%c", 1); bt = sprintf("%c", 96) }
@@ -330,9 +329,11 @@ triage_import() {
 				T_LIBS+=("$lib")
 				T_SOURCE[$lib]=import
 			fi
-		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[extra | $key]:-}" ]]; then
-			TR_LIST_SEEN["extra|$key"]=1
-			TR_EXTRA[$pre]=$(( ${TR_EXTRA[$pre]:-0} + 1 )) # shellcheck disable=SC2004  # set -u: an unset element must default to 0
+		k="extra|$key"
+		n=${TR_EXTRA[$pre]:-0}
+		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[$k]:-}" ]]; then
+			TR_LIST_SEEN[$k]=1
+			TR_EXTRA[$pre]=$((n + 1))
 		fi
 	fi
 	if [[ -n "${TR_OWN[$key]:-}" ]]; then return 0; fi
@@ -691,7 +692,8 @@ triage_pins() {
 			done
 		fi
 		tag="$(lib_newest_tag "$lib" "$target")"
-		T_TARGET[$lib]="${target:-root}" # shellcheck disable=SC2034  # read by the later sub-command files (stub, fresh)
+		# shellcheck disable=SC2034  # read by the later sub-command files (stub, fresh)
+		T_TARGET[$lib]="${target:-root}"
 		T_PINNED[$lib]="${pinned:--}"
 		T_TAG[$lib]="$tag"
 		T_LAG[$lib]="$(semver_lag "${pinned:--}" "$tag")"
