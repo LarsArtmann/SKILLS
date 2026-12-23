@@ -333,7 +333,7 @@ triage_import() {
 		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[$k]:-}" ]]; then
 			TR_LIST_SEEN[$k]=1
 			n=${TR_EXTRA[$pre]:-0}
-			TR_EXTRA[$pre]=$((n + 1))
+			TR_EXTRA["$pre"]=$((n + 1))
 		fi
 	fi
 	if [[ -n "${TR_OWN[$key]:-}" ]]; then return 0; fi
