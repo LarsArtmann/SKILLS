@@ -526,6 +526,7 @@ fixture_report() {
 	local file="$1" tier="$2" module="$3"
 	local h64=020188226a201959bd0c2cd73445ffc3cc784e41742d3b373ac04e9b0ff77dec
 	local h40=49967dae6f8cd264dadf883d0a74014bc85bff7c
+	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	{
 		printf -- '---\ncontract: %s\nmodule: %s\nslug: %s\ntier: %s\n' "$CONTRACT" "$module" "$(slug_of "$module")" "$tier"
 		case "$tier" in
@@ -544,8 +545,8 @@ fixture_report() {
 		printf 'status: "complete"\n---\ntier: not read after the closing line\n'
 		if [[ "$tier" == A ]]; then
 			printf '%s\n' '' '## Capability coverage' '' '| Symbol | Kind | Used | Evidence or reason |' '| --- | --- | --- | --- |' \
-				'| `retry.Do` | func | yes | `cmd/app/main.go:12` |' '| retry.Wait | func | yes | `cmd/app/main.go:40` |' \
-				'| `retry.OnError` | func | no | item 1 of Ranked opportunities |' '| `retry.HTTPClient` | type | n/a | the project makes no HTTP calls |'
+				"| ${bt}retry.Do${bt} | func | yes | ${bt}cmd/app/main.go:12${bt} |" "| retry.Wait | func | yes | ${bt}cmd/app/main.go:40${bt} |" \
+				"| ${bt}retry.OnError${bt} | func | no | item 1 of Ranked opportunities |" "| ${bt}retry.HTTPClient${bt} | type | n/a | the project makes no HTTP calls |"
 		fi
 	} >"$file"
 }
