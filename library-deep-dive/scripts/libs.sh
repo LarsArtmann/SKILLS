@@ -190,7 +190,8 @@ list_reports() {
 header_lines() {
 	awk -v q="'" '
 		function clean() {
-			if (v ~ ("^" q "[^" q "]*" q "$") || v ~ /^"[^"]*"$/) v = substr(v, 2, length(v) - 2)
+			if (v ~ /^"/ && match(v, /^"[^"]*"/)) v = substr(v, 2, RLENGTH - 2)
+			else if (v ~ ("^" q) && match(v, "^" q "[^" q "]*" q)) v = substr(v, 2, RLENGTH - 2)
 			else sub(/[ \t]+#.*$/, "", v)
 			sub(/[ \t]+$/, "", v)
 		}
