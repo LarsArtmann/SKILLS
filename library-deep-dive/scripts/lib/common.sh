@@ -380,8 +380,8 @@ run_capture() {
 	STATUS=0
 	[[ -n "$SELF_TEST_LOG" ]] || SELF_TEST_LOG="$(mktemp)"
 	"$@" >"$SELF_TEST_LOG.out" 2>"$SELF_TEST_LOG.err" || STATUS=$?
-	CAPTURED="$(<"$SELF_TEST_LOG.out")"
-	CAPTURED_ERR="$(<"$SELF_TEST_LOG.err")"
+	CAPTURED="$(<"$SELF_TEST_LOG.out")" # shellcheck disable=SC2034  # read by the self-test functions, in the lib files
+	CAPTURED_ERR="$(<"$SELF_TEST_LOG.err")" # shellcheck disable=SC2034  # same
 }
 
 assert_fail() {
