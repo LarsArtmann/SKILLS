@@ -7,12 +7,16 @@
 # files over the whole root: no rg per project, the facts are grouped in memory.
 declare -g -- root_dir # the option state of common.sh, named so shellcheck reads this file alone
 
-declare -g FLEET_DIR="${HOME}/.cache/libs-sweep/fleet" # the fleet table goes here; the self-test redirects it
+declare -g FLEET_DIR="${HOME}/.cache/libs-sweep/fleet" # the self-test redirects it
 readonly -a SKIP_DIRS=(forks archived .bak research reports node_modules)
-# Private fleet state.
-declare -g -A TR_PROJ=() TR_EXTRA=() TR_SIG=() TR_SIGF=() TR_DECL_F=() TR_REP=() TR_CONTRACT=() # the projects; per project the other imported first-party modules, the signal lines and files per project and entry, the libraries STACK.md declares, the report files, the reports with a contract key
-declare -g -a TR_ROWS=() TR_F_TOTALS=() # the rows before the ranking (tab separated), the seven totals
-declare -g -- TR_ENTRY='' TR_F_DATE='' TR_F_ROOT='' TR_F_COUNT=0 TR_F_SECONDS=0 # the entry of the signal pass, the date of the table, the root, the project count, the runtime in seconds
+# Private fleet state: the projects; per project the other imported first-party
+# modules, the signal lines and files per project and entry, the libraries STACK.md
+# declares, the report files, the reports with a contract key.
+declare -g -A TR_PROJ=() TR_EXTRA=() TR_SIG=() TR_SIGF=() TR_DECL_F=() TR_REP=() TR_CONTRACT=()
+# The rows before the ranking (tab separated) and the seven totals.
+declare -g -a TR_ROWS=() TR_F_TOTALS=()
+# The entry of the signal pass, the date of the table, the root, the project count, the runtime in seconds.
+declare -g -- TR_ENTRY='' TR_F_DATE='' TR_F_ROOT='' TR_F_COUNT=0 TR_F_SECONDS=0
 
 # triage_fleet_reset: clears the private fleet state.
 triage_fleet_reset() {
@@ -35,15 +39,16 @@ triage_skip() {
 # project directories: TR_SIG sums the matching lines, TR_SIGF the matching files,
 # per fleet project and per entry TR_ENTRY.
 triage_fleet_signal() {
-	local pattern="$1" line n
+	local pattern="$1" line n k
 	shift
 	while IFS= read -r line; do
 		if [[ "$line" != $RG_COUNT_RE ]]; then continue; fi
 		n="${BASH_REMATCH[2]}"
 		triage_prefix "${BASH_REMATCH[1]}" "$TR_F_ROOT"
 		if [[ "$TR_PRE" == skip ]]; then continue; fi
-		TR_SIG[$TR_PRE|$TR_ENTRY]=$(( ${TR_SIG[$TR_PRE|$TR_ENTRY]:-0} + n ))
-		TR_SIGF[$TR_PRE|$TR_ENTRY]=$(( ${TR_SIGF[$TR_PRE|$TR_ENTRY]:-0} + 1 ))
+		k="$TR_PRE|$TR_ENTRY"
+		TR_SIG[$k]=$(( ${TR_SIG[$k]:-0} + n ))
+		TR_SIGF[$k]=$(( ${TR_SIGF[$k]:-0} + 1 ))
 	done < <(rg -c -e "$pattern" "$@" "${RG_GO[@]}" || true)
 	return 0
 }
@@ -120,7 +125,7 @@ triage_fleet() {
 		done < <(rg -l -e '^contract: libs-report/' "${dirs[@]}" --glob '**/docs/review/libs/*.md' || true)
 		for p in "${!TR_PROJ[@]}"; do
 			while IFS= read -r lib; do
-				if [[ -n "$lib" ]]; then TR_DECL_F[$p|$lib]=1; fi
+				if [[ -n "$lib" ]]; then TR_DECL_F["$p|$lib"]=1; fi
 			done < <(triage_stack_names "$root/$p/STACK.md")
 		done
 		for p in "${!TR_PROJ[@]}"; do
