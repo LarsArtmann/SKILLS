@@ -312,7 +312,8 @@ ledger_stats() {
 	' "$1"
 }
 
-# dossier_symbols FILE: one line per item of the `## Exported symbols` list.
+# dossier_symbols FILE: one `<package>.<Name>` per item of the `## Exported symbols`
+# list (a leading func, type, const or var and a trailing description are dropped).
 dossier_symbols() {
 	awk '
 		/^## Exported symbols[ \t\r]*$/ { want = 1; next }
@@ -321,6 +322,8 @@ dossier_symbols() {
 			s = $0
 			sub(/^[ \t]*[-*][ \t]+/, "", s)
 			sub(/^(func|type|const|var)[ \t]+/, "", s)
+			sub(/^[ \t`]+/, "", s)
+			sub(/[^A-Za-z0-9_.].*$/, "", s)
 			print s
 		}
 	' "$1"
@@ -434,7 +437,7 @@ validate_report() {
 			if [[ -f "$dossier" ]]; then
 				while IFS= read -r item; do
 					name="$(symbol_name "$item")"
-					[[ -z "$name" ]] || has_line "$symbols" "$name" || missing+="$name, "
+					[[ -z "$name" ]] || has_line "$symbols" "$name" || missing+="$item, "
 				done < <(dossier_symbols "$dossier")
 				[[ -z "$missing" ]] || fail "$file:$found_line: symbols missing from the coverage table: ${missing%, }"
 			else
