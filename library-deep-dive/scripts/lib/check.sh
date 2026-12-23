@@ -33,9 +33,11 @@ cmd_check() {
 }
 
 # self_test_check: the header parser and check against a fixture tree with six
-# reports, three valid and three with one defect each, plus one legacy file.
+# reports, three valid and three with one defect each, plus one legacy file; then
+# the coverage ledger format v2 against a dossier under the fixture HOME.
 self_test_check() {
 	local fx good bad dossier
+	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	fx="$(mktemp -d)"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
 	SELF_TEST_LOG="$fx/run"
@@ -55,7 +57,7 @@ self_test_check() {
 	fixture_report "$bad/cmdguard.md" A github.com/larsartmann/cmdguard/v5
 	awk '!/^verdict: /' "$good/go-retry.md" >"$bad/go-retry.md"            # no verdict
 	sed -i 's/^\(lib_api_hash: [0-9a-f]*\)[0-9a-f]$/\1/' "$bad/go-etag.md" # 63 hex characters
-	sed -i 's/^exports_total: 4$/exports_total: 5/' "$bad/cmdguard.md"     # 5 for 4 rows
+	sed -i 's/^exports_total: 6$/exports_total: 7/' "$bad/cmdguard.md"     # 7 for 3 rows and 3 group names
 
 	assert_has 'parse_header: a block list becomes item1,item2' "$(parse_header "$good/go-retry.md")" $'modules\tgithub.com/example/consumer,github.com/example/worker'
 	assert_has 'parse_header: quotes and comment lines are dropped' "$(parse_header "$good/go-codec.md")" $'status\tcomplete'
@@ -63,6 +65,7 @@ self_test_check() {
 	assert_exit 'parse_header: a file whose line 1 is not --- exits 1' 1 parse_header "$fx/plain.md"
 	assert_has 'parse_header: the error names the file and line 1' "$CAPTURED" "$fx/plain.md:1: no YAML frontmatter"
 	assert_has 'header_get: the value of one key' "$(header_get "$good/go-retry.md" lib_tag)" 'v0.9.0'
+	assert_has 'ledger_stats: 3 rows and 3 group names' "$(ledger_stats "$good/go-retry.md")" $'found\tnames\t3'
 
 	assert_exit 'check: three valid reports and one legacy file exit 0' 0 fixture_run check "$fx/good"
 	assert_eq 'check: the summary counts valid, invalid and legacy' 'valid: 3, invalid: 0, legacy: 1' "$CAPTURED"
@@ -72,9 +75,9 @@ self_test_check() {
 	assert_has 'check: the invalid summary' "$CAPTURED" 'valid: 0, invalid: 3, legacy: 0'
 	assert_has 'check: a missing required key is named' "$CAPTURED" "$bad/go-retry.md:1: missing key verdict (required for tier A)"
 	assert_has 'check: a hash of 63 characters fails' "$CAPTURED" "$bad/go-etag.md:11: lib_api_hash must be 64 lowercase hex characters"
-	assert_has 'check: exports_total must equal the ledger rows' "$CAPTURED" "$bad/cmdguard.md:9: exports_total must equal the rows of the coverage table: expected 4, found 5"
+	assert_has 'check: exports_total must equal the rows plus group names' "$CAPTURED" "$bad/cmdguard.md:9: exports_total must equal the rows plus group names of the coverage table: expected 6, found 7"
 	assert_exit 'check --json: an invalid report exits 1' 1 fixture_run check "$fx/bad" --report "$bad/cmdguard.md" --json
-	assert_eq 'check --json: one JSON object with the problems' '{"valid":0,"invalid":1,"legacy":0,"problems":["'"$bad"'/cmdguard.md:9: exports_total must equal the rows of the coverage table: expected 4, found 5"]}' "$CAPTURED"
+	assert_eq 'check --json: one JSON object with the problems' '{"valid":0,"invalid":1,"legacy":0,"problems":["'"$bad"'/cmdguard.md:9: exports_total must equal the rows plus group names of the coverage table: expected 6, found 7"]}' "$CAPTURED"
 
 	# A computed verdict must agree with the scores of its header.
 	sed 's/^verdict: ADOPTED$/verdict: USED/' "$good/go-retry.md" >"$fx/used.md"
@@ -89,15 +92,43 @@ self_test_check() {
 ## Exported symbols
 
 - retry.Do
-- \`retry.Wait\`
+- ${bt}retry.Wait${bt}
 - func retry.OnError
 - retry.HTTPClient: the project makes no HTTP calls
+- retry.HTTPTransport
+- retry.HTTPRoundTripper
 - retry.Limit: not in the ledger
 EOF
 	assert_exit 'check: a dossier symbol missing from the ledger exits 1' 1 fixture_run check "$fx/good" --report "$good/go-retry.md"
 	assert_has 'check: the missing symbol is named at the table' "$CAPTURED" "$good/go-retry.md:26: symbols missing from the coverage table: retry.Limit"
 	sed -i '/retry.Limit/d' "$dossier"
 	assert_exit 'check: every dossier symbol in the ledger exits 0' 0 fixture_run check "$fx/good" --report "$good/go-retry.md"
+
+	# Ledger format v2: the group line, a duplicate, an n/a row and the partial waiver.
+	sed 's/^- n\/a (3): /- n\/a (4): /' "$good/go-retry.md" >"$fx/grp.md"
+	assert_exit 'check: a group line whose count is wrong exits 1' 1 fixture_run check "$fx/good" --report "$fx/grp.md"
+	assert_eq 'check: the group line count is named at its line' "$fx/grp.md:34: n/a group line declares 4 symbols but lists 3" "$CAPTURED"
+	sed -e 's/^- n\/a (3): /- n\/a (4): /' -e 's/^exports_total: 6$/exports_total: 7/' -e "s/${bt}\$/${bt}, ${bt}retry.Do${bt}/" "$good/go-retry.md" >"$fx/twice.md"
+	assert_exit 'check: a symbol named twice exits 1' 1 fixture_run check "$fx/good" --report "$fx/twice.md"
+	assert_eq 'check: the duplicate symbol is named at its second line' "$fx/twice.md:34: symbol Do appears twice in the coverage ledger" "$CAPTURED"
+	sed 's/| no | item 1 of Ranked opportunities |/| n\/a | item 1 of Ranked opportunities |/' "$good/go-retry.md" >"$fx/na-row.md"
+	assert_exit 'check: a table row with n/a in the Used column exits 1' 1 fixture_run check "$fx/good" --report "$fx/na-row.md"
+	assert_has 'check: the n/a row is named and sent to a group line' "$CAPTURED" "$fx/na-row.md:32: row 32 of the coverage table: Used must be yes or no, n/a symbols belong on a group line (got 'n/a')"
+	sed 's/^status: "complete"$/status: "partial"/' "$good/go-retry.md" >"$fx/partial.md"
+	printf -- '- retry.Limit: not in the ledger\n' >>"$dossier"
+	assert_exit 'check: status partial without coverage: partial keeps the symbol set' 1 fixture_run check "$fx/good" --report "$fx/partial.md"
+	assert_eq 'check: the missing symbol is named as without the waiver' "$fx/partial.md:26: symbols missing from the coverage table: retry.Limit" "$CAPTURED"
+	sed 's/^## Capability coverage$/coverage: partial, the dossier is still being written\n\n## Capability coverage/' "$fx/partial.md" >"$fx/waived.md"
+	assert_exit 'check: status partial with coverage: partial waives the symbol set' 0 fixture_run check "$fx/good" --report "$fx/waived.md"
+	sed 's/^exports_total: 6$/exports_total: 7/' "$fx/waived.md" >"$fx/waived-count.md"
+	assert_exit 'check: coverage: partial never waives the counts' 1 fixture_run check "$fx/good" --report "$fx/waived-count.md"
+	assert_eq 'check: the count is still enforced under coverage: partial' "$fx/waived-count.md:9: exports_total must equal the rows plus group names of the coverage table: expected 6, found 7" "$CAPTURED"
+	sed -i '/retry.Limit/d' "$dossier"
+	sed -i '/retry.HTTPTransport/d' "$dossier"
+	assert_exit 'check: a ledger name unknown to the dossier exits 1' 1 fixture_run check "$fx/good" --report "$good/go-retry.md"
+	assert_eq 'check: the unknown ledger name is listed' "$good/go-retry.md:26: symbols unknown to the dossier: retry.HTTPTransport" "$CAPTURED"
+	printf -- '- retry.HTTPTransport\n' >>"$dossier"
+	assert_exit 'check: the restored dossier passes again' 0 fixture_run check "$fx/good" --report "$good/go-retry.md"
 
 	assert_exit 'a later sub-command exits 2' 2 fixture_run triage "$fx/good"
 	assert_has 'not implemented names the sub-command, on stderr' "$CAPTURED_ERR" 'not implemented yet: triage'
