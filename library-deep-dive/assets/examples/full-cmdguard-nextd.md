@@ -53,40 +53,40 @@ The three most important call sites:
 
 One row per exported top-level declaration of `pkg/cmdguard/v5` that nextd uses (`yes`, 17 rows) or could use (`no`, 15 rows, each naming its item of Ranked opportunities), in the order of `go doc -all`; methods count on the row of their type (`CLI` also lists `Describe`, which only `nextd_test.go:2418` calls). The other 297 of the 329 declarations at commit `f53ac97` (168 of them `var` re-exports of the `core` module) cannot apply and sit on a group line, one per reason: declined on purpose with the line that says so, machinery of a feature nextd does not use (config files, DI, audit, output layer, fang), or a declaration nextd reaches only through another one. nextd imports the package as `cmdguard`; the evidence cites that alias.
 
-| Symbol | Kind | Used | Evidence or reason |
-| ----- | ---- | ---- | ------------------ |
-| `v5.ArgsFromContext` | var | yes | `main.go:613` |
-| `v5.ExitCode` | var | no | item 5: `main.go:68` hardcodes `os.Exit(1)`; the cmdguard linter reports it as CG010, and `ExitCode` is the one fold it asks for |
-| `v5.NewExitError` | var | no | item 5: `errUsage` errors are plain (`main.go:126`, `watch.go:232`), so they exit 1 |
-| `v5.RegisterValidator` | var | no | item 2: `--quiet` is parsed by hand inside the handler (`watch.go:230`) |
-| `v5.WithArgs` | var | no | item 3: keys are checked inside the handler loop (`main.go:623`) |
-| `v5.WithCLILong` | var | no | item 1: the root passes a short text only (`main.go:150`) |
-| `v5.WithCLIVersion` | var | yes | `main.go:156` |
-| `v5.WithDraconianValidation` | var | no | item 1: needs an example on every leaf command (cmdguard/core/command.go:212) |
-| `v5.WithEnvPrefix` | var | yes | `main.go:151` |
-| `v5.WithExample` | var | no | item 1: none of the 10 commands sets an example; `nextd describe` carries one only for the built-in describe command (`main.go:164-211`) |
-| `v5.WithExitCodePolicy` | var | no | item 5: usage errors and failures share exit code 1 (smoke runs: `refreshh`, `done`, `done not-a-key`) |
-| `v5.WithLong` | var | no | item 1: no command sets a long description (`main.go:164-211`) |
-| `v5.WithMinimumArgs` | var | yes | `main.go:181` and `main.go:186` |
-| `v5.WithNoArgs` | var | no | item 3: `version` takes no argument but declares no contract (`main.go:194`) |
-| `v5.WithShort` | var | yes | `main.go:165` (10 calls, main.go:165-209) |
-| `v5.WithStrictPositionalArgs` | var | yes | `main.go:166` (6 calls: main.go:166, 171, 176, 200, 205, 210) |
-| `v5.WithStrictValidation` | var | no | item 1: `WithoutBatteries` leaves validation lenient (`main.go:155`; cmdguard/core/cli_options.go:144) |
-| `v5.WithoutBatteries` | var | yes | `main.go:155` |
-| `v5.WithoutGracefulShutdown` | var | yes | `main.go:154` |
-| `v5.WithoutSignalHandling` | var | yes | `main.go:153` |
-| `v5.Try` | func | yes | `main.go:167` (10 calls, main.go:167-211) |
-| `v5.Builder` | type | yes | returned by `NewBuilder` (main.go:162); method `Build` (main.go:220) |
-| `v5.NewBuilder` | func | yes | `main.go:162` |
-| `v5.CLI` | type | yes | type named at `main.go:149`; methods `ExecuteAndExit` (main.go:71), `ExecuteWithArgs` (main.go:142), `RootCommand` (main.go:218); a test calls `Describe` (nextd_test.go:2418) |
-| `v5.NewCLI` | func | yes | `main.go:150` |
-| `v5.WithFang` | func | yes | `main.go:152` |
-| `v5.DoctorCommand` | func | no | item 6: declined 2026-11-19 (AGENTS.md:173); the 2026-11-20 outage (`main.go:34-40`) is a check it would run |
-| `v5.NewCommand` | func | yes | `main.go:164` (10 calls, main.go:164-208) |
-| `v5.WithDoctorCheck` | func | no | item 6: same decision as `DoctorCommand`; the engine check is the candidate (AGENTS.md:173) |
-| `v5.ExitCodePolicy` | type | no | item 5: the type `WithExitCodePolicy` installs |
-| `v5.FlagValidator` | type | no | item 2: the type of the validator `--quiet` would register (`watch.go:108`) |
-| `v5.NoFlags` | type | yes | value at `main.go:179`, parameter type at `main.go:597` |
+| Symbol                        | Kind | Used | Evidence or reason                                                                                                                                                             |
+| ----------------------------- | ---- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v5.ArgsFromContext`          | var  | yes  | `main.go:613`                                                                                                                                                                  |
+| `v5.ExitCode`                 | var  | no   | item 5: `main.go:68` hardcodes `os.Exit(1)`; the cmdguard linter reports it as CG010, and `ExitCode` is the one fold it asks for                                               |
+| `v5.NewExitError`             | var  | no   | item 5: `errUsage` errors are plain (`main.go:126`, `watch.go:232`), so they exit 1                                                                                            |
+| `v5.RegisterValidator`        | var  | no   | item 2: `--quiet` is parsed by hand inside the handler (`watch.go:230`)                                                                                                        |
+| `v5.WithArgs`                 | var  | no   | item 3: keys are checked inside the handler loop (`main.go:623`)                                                                                                               |
+| `v5.WithCLILong`              | var  | no   | item 1: the root passes a short text only (`main.go:150`)                                                                                                                      |
+| `v5.WithCLIVersion`           | var  | yes  | `main.go:156`                                                                                                                                                                  |
+| `v5.WithDraconianValidation`  | var  | no   | item 1: needs an example on every leaf command (cmdguard/core/command.go:212)                                                                                                  |
+| `v5.WithEnvPrefix`            | var  | yes  | `main.go:151`                                                                                                                                                                  |
+| `v5.WithExample`              | var  | no   | item 1: none of the 10 commands sets an example; `nextd describe` carries one only for the built-in describe command (`main.go:164-211`)                                       |
+| `v5.WithExitCodePolicy`       | var  | no   | item 5: usage errors and failures share exit code 1 (smoke runs: `refreshh`, `done`, `done not-a-key`)                                                                         |
+| `v5.WithLong`                 | var  | no   | item 1: no command sets a long description (`main.go:164-211`)                                                                                                                 |
+| `v5.WithMinimumArgs`          | var  | yes  | `main.go:181` and `main.go:186`                                                                                                                                                |
+| `v5.WithNoArgs`               | var  | no   | item 3: `version` takes no argument but declares no contract (`main.go:194`)                                                                                                   |
+| `v5.WithShort`                | var  | yes  | `main.go:165` (10 calls, main.go:165-209)                                                                                                                                      |
+| `v5.WithStrictPositionalArgs` | var  | yes  | `main.go:166` (6 calls: main.go:166, 171, 176, 200, 205, 210)                                                                                                                  |
+| `v5.WithStrictValidation`     | var  | no   | item 1: `WithoutBatteries` leaves validation lenient (`main.go:155`; cmdguard/core/cli_options.go:144)                                                                         |
+| `v5.WithoutBatteries`         | var  | yes  | `main.go:155`                                                                                                                                                                  |
+| `v5.WithoutGracefulShutdown`  | var  | yes  | `main.go:154`                                                                                                                                                                  |
+| `v5.WithoutSignalHandling`    | var  | yes  | `main.go:153`                                                                                                                                                                  |
+| `v5.Try`                      | func | yes  | `main.go:167` (10 calls, main.go:167-211)                                                                                                                                      |
+| `v5.Builder`                  | type | yes  | returned by `NewBuilder` (main.go:162); method `Build` (main.go:220)                                                                                                           |
+| `v5.NewBuilder`               | func | yes  | `main.go:162`                                                                                                                                                                  |
+| `v5.CLI`                      | type | yes  | type named at `main.go:149`; methods `ExecuteAndExit` (main.go:71), `ExecuteWithArgs` (main.go:142), `RootCommand` (main.go:218); a test calls `Describe` (nextd_test.go:2418) |
+| `v5.NewCLI`                   | func | yes  | `main.go:150`                                                                                                                                                                  |
+| `v5.WithFang`                 | func | yes  | `main.go:152`                                                                                                                                                                  |
+| `v5.DoctorCommand`            | func | no   | item 6: declined 2026-11-19 (AGENTS.md:173); the 2026-11-20 outage (`main.go:34-40`) is a check it would run                                                                   |
+| `v5.NewCommand`               | func | yes  | `main.go:164` (10 calls, main.go:164-208)                                                                                                                                      |
+| `v5.WithDoctorCheck`          | func | no   | item 6: same decision as `DoctorCommand`; the engine check is the candidate (AGENTS.md:173)                                                                                    |
+| `v5.ExitCodePolicy`           | type | no   | item 5: the type `WithExitCodePolicy` installs                                                                                                                                 |
+| `v5.FlagValidator`            | type | no   | item 2: the type of the validator `--quiet` would register (`watch.go:108`)                                                                                                    |
+| `v5.NoFlags`                  | type | yes  | value at `main.go:179`, parameter type at `main.go:597`                                                                                                                        |
 
 - n/a (55): typed flag value with its parser and sentinel, custom flag type registration, the plugin registry for extra flag types and validators, and the building blocks and parse-time sentinels of flag handling; nextd's flag fields are plain string, int and bool (main.go:77-120), an empty --state or --ui-addr is a legal value (main.go:78, main.go:107) and every field declares a default (main.go:78-119), the constructors nextd calls run the building blocks themselves (NewCommand, main.go:164), cmdguard raises ErrInvalidEnum at parse time (smoke run, query --class nonsense exits 1 and lists the allowed values) and the parse sentinels before a handler runs (AGENTS.md:528-529), and no nextd code tests a sentinel with errors.Is (item 2 adds rules, not branches): `v5.Duration`, `v5.Email`, `v5.Enum`, `v5.ErrFlagNotFound`, `v5.ErrFlagParseFailed`, `v5.ErrInvalidDuration`, `v5.ErrInvalidEmail`, `v5.ErrInvalidEnum`, `v5.ErrInvalidFilePath`, `v5.ErrInvalidHostPort`, `v5.ErrInvalidPort`, `v5.ErrInvalidURL`, `v5.ErrLogFormat`, `v5.ErrLogLevel`, `v5.ErrRequiredFlag`, `v5.ErrValueEmpty`, `v5.ErrValueOutOfRange`, `v5.ErrValuePatternMismatch`, `v5.ErrValueTooLarge`, `v5.ErrValueTooLong`, `v5.ErrValueTooShort`, `v5.ErrValueTooSmall`, `v5.FilePath`, `v5.FilterSetFields`, `v5.FlagRegistry`, `v5.FlagTag`, `v5.FlagTypeConstraint`, `v5.FromDuration`, `v5.HostPort`, `v5.LogFormat`, `v5.LogLevel`, `v5.NewFlagRegistry`, `v5.NewHostPort`, `v5.ParseDuration`, `v5.ParseEmail`, `v5.ParseEnum`, `v5.ParseFilePath`, `v5.ParseFlagTags`, `v5.ParseHostPort`, `v5.ParseLogFormat`, `v5.ParseLogLevel`, `v5.ParsePort`, `v5.ParseURL`, `v5.Plugin`, `v5.PluginRegistrar`, `v5.Port`, `v5.PortFromInt`, `v5.RegisterGoDurationHandler`, `v5.RegisterPlugin`, `v5.RegisterTypeCodec`, `v5.SetField`, `v5.TypeCodec`, `v5.TypeCodecFunc`, `v5.URL`, `v5.WithPlugin`
 - n/a (49): dependency injection and the audit log over its services; nextd registers no service and keeps no audit trail (single-user CLI), each handler builds its own config and store (main.go:280, main.go:627, client.go:183): `v5.AuditLog`, `v5.AuditLogExportConfig`, `v5.AuditLogFailedServices`, `v5.AuditLogFormat`, `v5.AuditLogFormatCSV`, `v5.AuditLogFormatD2`, `v5.AuditLogFormatDOT`, `v5.AuditLogFormatHTML`, `v5.AuditLogFormatHTMLTree`, `v5.AuditLogFormatJSON`, `v5.AuditLogFormatMermaid`, `v5.AuditLogFormatNDJSON`, `v5.AuditLogFormatPlantUML`, `v5.AuditLogFormatTSV`, `v5.AuditLogFormatTree`, `v5.AuditLogReport`, `v5.AuditLogServiceByName`, `v5.AuditMiddleware`, `v5.CloneScope`, `v5.EnsureValid`, `v5.ErrInvalidScope`, `v5.ErrServiceConstruction`, `v5.ErrServiceNotFound`, `v5.ErrServiceRegistration`, `v5.ErrUnsupportedAuditLogFormat`, `v5.ExportAuditLog`, `v5.Invoke`, `v5.InvokeNamed`, `v5.NewScope`, `v5.NewScopeFromInjector`, `v5.NewScopeWithOpts`, `v5.Override`, `v5.OverrideValue`, `v5.Package`, `v5.ParseAuditLogFormat`, `v5.Provide`, `v5.ProvideNamed`, `v5.ProvideValue`, `v5.RecordAuditHealthCheck`, `v5.RegisterInScope`, `v5.Scope`, `v5.ScopedProvider`, `v5.ValueOrDefault`, `v5.WithAuditLog`, `v5.WithAuditMiddleware`, `v5.WithCLIScope`, `v5.WithDIExtension`, `v5.WithDILogging`, `v5.WithInjectorHooks`
@@ -115,10 +115,10 @@ One row per exported top-level declaration of `pkg/cmdguard/v5` that nextd uses 
 - Pinned `v5.1.0` in `go.mod:8`; newest tag `v5.1.0` (`git -C /home/lars/projects/cmdguard tag --sort=-v:refname | head -n 3` gives `v5.1.0`, `v5.0.0`, `v4.3.1`); lag 0 tags and 510 commits, from `git -C /home/lars/projects/cmdguard describe --tags --match 'v[0-9]*'` (`v5.1.0-510-gf53ac97`).
 - The changelog runs ahead of the tags: `cmdguard/CHANGELOG.md:22` declares `[5.2.0] - 2026-12-09`, and `git -C /home/lars/projects/cmdguard ls-remote --tags origin 'v5*'` lists `v5.0.0` and `v5.1.0` only.
 
-| Version | Type | Notable change | Relevance to this project |
-| --- | --- | --- | --- |
-| `5.2.0` (in the changelog, no tag) | feature | exit-code policy `WithExitCodePolicy` (`cmdguard/CHANGELOG.md:26`), testable exit seam (`cmdguard/CHANGELOG.md:34`), `pkg/testutil` harness (`cmdguard/CHANGELOG.md:41`) | item 5: `WithExitCodePolicy` is absent at `v5.1.0` (`git -C /home/lars/projects/cmdguard grep -F 'func WithExitCodePolicy' v5.1.0 -- pkg` prints nothing) |
-| unreleased (510 commits past `v5.1.0`) | feature | module split into `github.com/larsartmann/cmdguard/core` (`cmdguard/CHANGELOG.md:12`, `cmdguard/docs/adr/002-core-module-split.md`) | item 4: `core/` does not exist at `v5.1.0`; item 7: the `CG010` rule is absent at the tag `lint/v0.4.0` |
+| Version                                | Type    | Notable change                                                                                                                                                           | Relevance to this project                                                                                                                                 |
+| -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `5.2.0` (in the changelog, no tag)     | feature | exit-code policy `WithExitCodePolicy` (`cmdguard/CHANGELOG.md:26`), testable exit seam (`cmdguard/CHANGELOG.md:34`), `pkg/testutil` harness (`cmdguard/CHANGELOG.md:41`) | item 5: `WithExitCodePolicy` is absent at `v5.1.0` (`git -C /home/lars/projects/cmdguard grep -F 'func WithExitCodePolicy' v5.1.0 -- pkg` prints nothing) |
+| unreleased (510 commits past `v5.1.0`) | feature | module split into `github.com/larsartmann/cmdguard/core` (`cmdguard/CHANGELOG.md:12`, `cmdguard/docs/adr/002-core-module-split.md`)                                      | item 4: `core/` does not exist at `v5.1.0`; item 7: the `CG010` rule is absent at the tag `lint/v0.4.0`                                                   |
 
 ## Fleet argument
 
@@ -163,8 +163,8 @@ go run ./cmd/cmdguard-lint lint --dir /home/lars/projects/nextd
 
 ## Re-review history
 
-| Date | Commit | Change |
-| --- | --- | --- |
+| Date       | Commit                                   | Change                                                                                                                                                                                                      |
+| ---------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-23 | 73147631897d7b04a3d957753ddcf12ea5890d25 | first report in this format; it replaces the free-text report last changed in commit `fa9b8325564b09b3055c0a59869b2af821e7f698` (audit 2026-11-17, re-review 2026-11-18, deep-dive and adoption 2026-11-19) |
 
 <!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
