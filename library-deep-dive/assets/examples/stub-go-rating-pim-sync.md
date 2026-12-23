@@ -17,10 +17,10 @@ Rating algorithms behind one contract (Elo, Glicko, Glicko-2, TrueSkill, OpenSki
 
 ## Evidence
 
-| Check        | Command                                                                                                                                                  | Result                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Not imported | `rg -n -i -F -e 'github.com/larsartmann/go-rating' --glob '*.go' --glob 'go.mod' .`                                                                      | no match in 262 Go files and 1 go.mod file   |
-| No signal    | `rg -n -e '(?i)\belo\b\|glicko\|trueskill\|openskill\|bradley.terry\|plackett' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .`           | no match                                     |
+| Check        | Command                                                                                                                                       | Result                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Not imported | `rg -n -i -F -e 'github.com/larsartmann/go-rating' --glob '*.go' --glob 'go.mod' .`                                                           | no match in 262 Go files and 1 go.mod file |
+| No signal    | `rg -n -e '(?i)\belo\b\|glicko\|trueskill\|openskill\|bradley.terry\|plackett' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .` | no match                                   |
 
 Both commands were re-run on 2026-12-23 by the script; a reader re-runs them from the project root.
 

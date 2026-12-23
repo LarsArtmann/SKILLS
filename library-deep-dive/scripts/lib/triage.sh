@@ -532,7 +532,7 @@ triage_how() {
 # triage_covered PRE LIB: prints the imported libraries that the Covered by cell of
 # LIB names, comma separated (PRE is empty for triage_project, else the fleet project).
 triage_covered() {
-	local k n found=''
+	local k n hit=''
 	local -a cov=()
 	if [[ -z "${AW_COVER_NAMES[$2]:-}" ]]; then
 		printf '%s' ''
@@ -541,9 +541,9 @@ triage_covered() {
 	IFS=, read -r -a cov <<<"${AW_COVER_NAMES[$2]}"
 	for n in "${cov[@]}"; do
 		k="${1:+$1|}$n"
-		if [[ -n "${TR_IMP[$k]:-}" ]]; then found="${found:+$found,}$n"; fi
+		if [[ -n "${TR_IMP[$k]:-}" ]]; then hit="${hit:+$hit,}$n"; fi
 	done
-	printf '%s' "$found"
+	printf '%s' "$hit"
 	return 0
 }
 

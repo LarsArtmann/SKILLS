@@ -42,7 +42,7 @@ triage_fleet_signal() {
 	local pattern="$1" line n k
 	shift
 	while IFS= read -r line; do
-		if [[ "$line" != $RG_COUNT_RE ]]; then continue; fi
+		if [[ ! "$line" =~ $RG_COUNT_RE ]]; then continue; fi
 		n="${BASH_REMATCH[2]}"
 		triage_prefix "${BASH_REMATCH[1]}" "$TR_F_ROOT"
 		if [[ "$TR_PRE" == skip ]]; then continue; fi
@@ -86,7 +86,7 @@ triage_fleet() {
 		printf 'triage: --root is not a directory: %s\n' "$root" >&2
 		return 1
 	fi
-	TR_FLEET=1
+	TR_FLEET=1 # shellcheck disable=SC2034  # read by lib/triage.sh (triage_prefix, triage_gomods, triage_scan_imports)
 	triage_facts_reset
 	triage_fleet_reset
 	TR_F_ROOT="$root"
