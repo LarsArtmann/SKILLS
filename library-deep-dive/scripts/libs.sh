@@ -175,7 +175,9 @@ report_dir() {
 }
 
 # list_reports DIR: the *.md files of the report directory, sorted, that carry a
-# `contract:` key; the files without it are legacy and are counted on stderr.
+# `contract: libs-report/` line (the first key of every report); the files without
+# it are legacy and are counted on stderr. A bare `contract:` is not enough: the
+# free-text dnsblockd/docs/review/libs/go-appkit.md wraps a sentence onto such a line.
 list_reports() {
 	local dir f n=0
 	local -a files
@@ -183,7 +185,7 @@ list_reports() {
 	files=("$dir"/*.md)
 	[[ -e "${files[0]}" ]] || return 0
 	for f in "${files[@]}"; do
-		if [[ $'\n'"$(<"$f")" == *$'\ncontract:'* ]]; then printf '%s\n' "$f"; else n=$((n + 1)); fi
+		if [[ $'\n'"$(<"$f")" == *$'\ncontract: libs-report/'* ]]; then printf '%s\n' "$f"; else n=$((n + 1)); fi
 	done
 	[[ "$n" -eq 0 ]] || printf 'legacy: %d file(s) skipped\n' "$n" >&2
 }
