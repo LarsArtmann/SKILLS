@@ -411,4 +411,500 @@ triage_gomods() {
 	return 0
 }
 
-# @@PART2
+# triage_scan_imports ROOT DIR...: ONE rg pass over the directories finds every Go
+# import line that names a first-party module path (vendor and test files excluded);
+# each becomes a fact with its site `file:line` and its consumer module.
+triage_scan_imports() {
+	local root="$1" line file ln m dir
+	shift
+	while IFS= read -r line; do
+		if [[ "$line" != ^(.+):([0-9]+):(.*)$ ]]; then continue; fi
+		file="${BASH_REMATCH[1]}" ln="${BASH_REMATCH[2]}" m="${BASH_REMATCH[3]//\"/}"
+		TR_CONSUMER=''
+		if [[ "$TR_FLEET" == 1 ]]; then
+			triage_prefix "$file" "$root"
+			if [[ "$TR_PRE" == skip ]]; then continue; fi
+		else
+			TR_PRE=''
+			dir="${file%/*}"
+			while [[ "$dir" == "$root"* && "$dir" != "$root" && -z "${TR_MOD_OF[$dir]:-}" ]]; do dir="${dir%/*}"; done
+			TR_CONSUMER="${TR_MOD_OF[$dir]:-}"
+		fi
+		triage_split "$m"
+		triage_entry
+		if [[ "$TR_FLEET" == 1 ]]; then
+			triage_import "$TR_PRE" "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" go ''
+		else
+			triage_import '' "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" go '' "${file#"$root"/}:$ln"
+		fi
+	done < <(rg -n -i -o -e "$OWNER_RE" "$@" "${RG_GO[@]}" || true)
+	return 0
+}
+
+# triage_stack_names FILE: prints the known libraries that a table row or a list item
+# of a STACK.md names (the name between non-name characters). A meta library counts
+# only when the line is dependency shaped: its module path, `name v<digit>` or `name/`.
+triage_stack_names() {
+	local file="$1" line lib re low
+	local -A found=()
+	if [[ ! -f "$file" ]]; then return 0; fi
+	while IFS= read -r line; do
+		if [[ "$line" != ^[[:space:]]*(\||([-*+]|[0-9]+\.)[[:space:]]) ]]; then continue; fi
+		line="${line//$'\x60'/}"
+		for lib in "${KNOWN_LIBS[@]}"; do
+			if [[ -n "${found[$lib]:-}" || "$line" != *"$lib"* ]]; then continue; fi
+			re="(^|[^a-z0-9_/-])$lib([^a-z0-9_-]|$)"
+			if [[ ! "$line" =~ $re ]]; then continue; fi
+			if [[ -z "${NAMED_SEEN[$lib]:-}" ]]; then
+				low="${line,,}"
+				if [[ "$low" != *"github.com/larsartmann/$lib"* && "$line" != *"$lib v"[0-9]* && "$line" != *"$lib/"* ]]; then continue; fi
+			fi
+			found[$lib]=1
+			printf '%s\n' "$lib"
+		done
+	done <"$file"
+	return 0
+}
+
+# triage_signal DIR PATTERN: TR_SIG_FILES and TR_SIG_LINES count the files and the
+# lines of DIR that match PATTERN (vendor and test files excluded).
+triage_signal() {
+	local line
+	TR_SIG_FILES=0 TR_SIG_LINES=0
+	while IFS= read -r line; do
+		if [[ "$line" != ^(.+):([0-9]+)$ ]]; then continue; fi
+		TR_SIG_FILES=$((TR_SIG_FILES + 1))
+		TR_SIG_LINES=$((TR_SIG_LINES + BASH_REMATCH[2]))
+	done < <(rg -c -e "$2" "$1" "${RG_GO[@]}" || true)
+	return 0
+}
+
+# triage_how LIB: the detail of an imported library: Go imports of the root module
+# print nothing; a require line only prints `go.mod require only` (`, indirect`
+# without a direct one); sub-modules print `root and sub-modules: a, b` or `sub-modules: a, b`.
+triage_how() {
+	local lib="$1" what=''
+	if ((${TR_N_GO[$lib]:-0} == 0)); then
+		what='go.mod require only'
+		if ((${TR_N_REQ[$lib]:-0} == 0)); then what+=', indirect'; fi
+	fi
+	if [[ -n "${TR_SUB[$lib]:-}" ]]; then
+		if [[ -n "$what" ]]; then what+='; '; fi
+		if ((${TR_N_ROOT[$lib]:-0} > 0)); then what+="root and sub-modules: ${TR_SUB[$lib]}"; else what+="sub-modules: ${TR_SUB[$lib]}"; fi
+	fi
+	if [[ -n "$what" ]]; then printf ' (%s)' "$what"; fi
+	return 0
+}
+
+# triage_covered LIB: the imported libraries that the Covered by cell of LIB names,
+# comma separated, in the order of the cell.
+triage_covered() {
+	local lib="$1" n found=''
+	local -a cov=()
+	if [[ -z "${AW_COVER_NAMES[$lib]:-}" ]]; then printf '%s' ''; return 0; fi
+	IFS=, read -r -a cov <<<"${AW_COVER_NAMES[$lib]}"
+	for n in "${cov[@]}"; do
+		if [[ -n "${TR_IMP[$n]:-}" ]]; then found="${found:+$found,}$n"; fi
+	done
+	printf '%s' "$found"
+	return 0
+}
+
+# triage_decide: the tier and the reason of every library of T_LIBS, and the summary
+# line. Order: own repository; imported (A); declared in STACK.md (B, drift); covered
+# by an imported library (C); signal fires at 2 or more files or 5 or more lines (B);
+# a weaker hit is a weak signal (C, recorded); else C.
+triage_decide() {
+	local lib tier reason cover
+	T_COUNT_A=0 T_COUNT_B=0 T_COUNT_C=0 T_DRIFT=0 T_WEAK=0
+	for lib in "${T_LIBS[@]}"; do
+		tier=C
+		if [[ -n "${TR_OWN[$lib]:-}" ]]; then
+			tier='-' reason='own repository'
+		elif [[ -n "${TR_IMP[$lib]:-}" ]]; then
+			tier=A
+			reason="imported$(triage_how "$lib")"
+			T_COUNT_A=$((T_COUNT_A + 1))
+		elif [[ -n "${T_DECLARED[$lib]:-}" ]]; then
+			tier=B
+			reason='declared in STACK.md, not imported (drift)'
+			T_COUNT_B=$((T_COUNT_B + 1))
+			T_DRIFT=$((T_DRIFT + 1))
+		else
+			cover="$(triage_covered "$lib")"
+			if [[ -n "$cover" ]]; then
+				reason="covered by $cover"
+			elif [[ -n "${AW_PATTERN[$lib]:-}" && "${AW_PATTERN[$lib]}" != none ]]; then
+				triage_signal "$T_PROJECT" "${AW_PATTERN[$lib]}"
+				T_SIG_FILES[$lib]=$TR_SIG_FILES
+				T_SIG_LINES[$lib]=$TR_SIG_LINES
+				if ((TR_SIG_FILES >= 2 || TR_SIG_LINES >= 5)); then
+					tier=B
+					reason="signal fires: $TR_SIG_FILES files, $TR_SIG_LINES lines"
+				elif ((TR_SIG_FILES > 0)); then
+					reason="weak signal ($TR_SIG_FILES files, $TR_SIG_LINES lines)"
+					T_WEAK=$((T_WEAK + 1))
+				else
+					reason='not imported, no signal, not declared'
+				fi
+			else
+				reason='not imported, no signal pattern, not declared'
+			fi
+			if [[ "$tier" == C ]]; then T_COUNT_C=$((T_COUNT_C + 1)); fi
+		fi
+		if [[ -z "${TR_IMP[$lib]:-}" && -n "${TR_SUB[$lib]:-}" && "$tier" != - ]]; then
+			reason+=", sub-modules imported: ${TR_SUB[$lib]}"
+		fi
+		T_TIER[$lib]="$tier"
+		T_REASON[$lib]="$reason"
+		if [[ -n "${TR_IMP[$lib]:-}" ]]; then T_IMPORTED[$lib]=true; else T_IMPORTED[$lib]=false; fi
+	done
+	T_SUMMARY="triage: A=$T_COUNT_A B=$T_COUNT_B C=$T_COUNT_C drift=$T_DRIFT weak=$T_WEAK"
+	return 0
+}
+
+# semver_lag PINNED NEWEST: prints current, behind patch, behind minor, behind major,
+# or ahead (the pin is newer than the newest tag); `-` when either is not a semver tag.
+semver_lag() {
+	local re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)' i d
+	local -a pv=() nv=()
+	if [[ ! "$1" =~ $re ]]; then printf '%s\n' -; return 0; fi
+	pv=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
+	if [[ ! "$2" =~ $re ]]; then printf '%s\n' -; return 0; fi
+	nv=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
+	for i in 0 1 2; do
+		d=$((10#${pv[$i]} - 10#${nv[$i]}))
+		if ((d > 0)); then printf 'ahead\n'; return 0; fi
+		if ((d < 0)); then printf 'behind %s\n' "${LAG_NAMES[$i]}"; return 0; fi
+	done
+	printf 'current\n'
+	return 0
+}
+
+# lib_newest_tag LIBRARY [SUBDIR]: prints the newest semver tag of the module of the
+# library checkout under root_dir: the root module, or the sub-module SUBDIR (the
+# first tag that starts with `<subdir>/v`, the prefix stripped). A release comes
+# before a pre-release. Prints none when the checkout has no such tag, or not checked
+# out when root_dir has no such directory.
+lib_newest_tag() {
+	local name="$1" sub="${2:-}" rel='' prefix tags tag first=''
+	local cache_key="$1|$sub"
+	if [[ -n "${TR_TAG_CACHE[$cache_key]:-}" ]]; then
+		printf '%s\n' "${TR_TAG_CACHE[$cache_key]}"
+		return 0
+	fi
+	while [[ ! -e "$root_dir/$name/.git" && "$name" == */* ]]; do
+		rel="${name##*/}${rel:+/$rel}"
+		name="${name%/*}"
+	done
+	if [[ ! -d "$root_dir/$name" ]]; then
+		TR_TAG_CACHE[$cache_key]='not checked out'
+	elif [[ ! -e "$root_dir/$name/.git" ]]; then
+		TR_TAG_CACHE[$cache_key]=none
+	else
+		prefix="${rel:+$rel/}${sub:+$sub/}"
+		tags="$(git -C "$root_dir/$name" tag --list --sort=-v:refname "${prefix}v*" 2>/dev/null || true)"
+		while IFS= read -r tag; do
+			tag="${tag#"$prefix"}"
+			if [[ ! "$tag" =~ $TAG_RE ]]; then continue; fi
+			tag="${BASH_REMATCH[2]}"
+			if [[ -z "$first" ]]; then first="$tag"; fi
+			if [[ "$tag" != *-* ]]; then first="$tag"; break; fi
+		done <<<"$tags"
+		TR_TAG_CACHE[$cache_key]="${first:-none}"
+	fi
+	printf '%s\n' "${TR_TAG_CACHE[$cache_key]}"
+	return 0
+}
+
+# triage_pins: copies the fact lists into the T_* arrays and fills the pin, the
+# target module, the newest tag and the lag of every library of T_LIBS. The pin is
+# the require version of the root module, else of the first sub-module.
+triage_pins() {
+	local lib pinned target tag first
+	local -a pkgs=()
+	for lib in "${T_LIBS[@]}"; do
+		pinned="${TR_PIN[$lib]:-}" target=''
+		if [[ -z "$pinned" && -n "${TR_PKG[$lib]:-}" ]]; then
+			IFS=, read -r -a pkgs <<<"${TR_PKG[$lib]}"
+			for first in "${pkgs[@]}"; do
+				first="${first#github.com/larsartmann/}"
+				if [[ "$first" =~ ^(.*)/v[0-9]+$ ]]; then first="${BASH_REMATCH[1]}"; fi
+				if [[ "$first" == "$lib" || -z "${TR_PIN[$first]:-}" ]]; then continue; fi
+				pinned="${TR_PIN[$first]}"
+				target="${first#"$lib"/}"
+				break
+			done
+		fi
+		tag="$(lib_newest_tag "$lib" "$target")"
+		T_TARGET[$lib]="${target:-root}"
+		T_PINNED[$lib]="${pinned:--}"
+		T_TAG[$lib]="$tag"
+		T_LAG[$lib]="$(semver_lag "${pinned:--}" "$tag")"
+		T_PACKAGES[$lib]="${TR_PKG[$lib]:-}"
+		T_SITES[$lib]="${TR_SITE[$lib]:-}"
+		T_CONSUMERS[$lib]="${TR_CONS[$lib]:-}"
+		T_SUBMODULES[$lib]="${TR_SUB[$lib]:-}"
+	done
+	return 0
+}
+
+# triage_sort_extras: the other imported first-party modules (the libraries after the
+# known ones) in sorted order.
+triage_sort_extras() {
+	local -a extras=()
+	local n=${#KNOWN_LIBS[@]}
+	if ((${#T_LIBS[@]} <= n)); then return 0; fi
+	mapfile -t extras < <(printf '%s\n' "${T_LIBS[@]:n}" | sort)
+	T_LIBS=("${T_LIBS[@]:0:n}" "${extras[@]}")
+	return 0
+}
+
+# ---------- one project ----------
+
+# triage_project DIR: fills the T_* arrays with the facts of the project directory.
+# Without any go.mod at depth 0 or 1 it prints `<dir>: no Go module, nothing to
+# sweep`, sets TR_EMPTY and exits 0; a directory that does not exist exits 1.
+triage_project() {
+	local dir="$1" file lib
+	local -a mods=()
+	TR_FLEET=0
+	triage_reset
+	if [[ ! -d "$dir" ]]; then
+		printf '%s: not a directory, nothing to triage\n' "$dir" >&2
+		return 1
+	fi
+	dir="$(cd "$dir" && pwd)"
+	T_PROJECT="$dir"
+	for file in "$dir/go.mod" "$dir"/*/go.mod; do
+		if [[ -f "$file" ]]; then mods+=("$file"); fi
+	done
+	if ((${#mods[@]} == 0)); then
+		printf '%s: no Go module, nothing to sweep\n' "$dir"
+		TR_EMPTY=1
+		return 0
+	fi
+	T_LIBS=("${KNOWN_LIBS[@]}")
+	for lib in "${T_LIBS[@]}"; do T_SOURCE[$lib]="${KNOWN_SOURCE[$lib]}"; done
+	triage_gomods "$dir" "${mods[@]}"
+	triage_scan_imports "$dir" "$dir"
+	triage_sort_extras
+	while IFS= read -r lib; do
+		if [[ -n "$lib" ]]; then T_DECLARED[$lib]=1; fi
+	done < <(triage_stack_names "$dir/STACK.md")
+	triage_cover_names
+	triage_decide
+	triage_pins
+	return 0
+}
+
+# ---------- output ----------
+
+# triage_sites LIB: the first sites of the library, then `+n` for the rest.
+triage_sites() {
+	local -a s=()
+	local IFS=,
+	if [[ -n "${T_SITES[$1]:-}" ]]; then read -r -a s <<<"${T_SITES[$1]}"; fi
+	if ((${#s[@]} > 4)); then printf '%s, +%d' "${s[*]:0:4}" $((${#s[@]} - 4)); else printf '%s' "${s[*]}"; fi
+	return 0
+}
+
+# triage_signal_cell LIB: the signal counts as `files/lines`, or `-` without a run.
+triage_signal_cell() {
+	if [[ -z "${T_SIG_FILES[$1]:-}" ]]; then printf '%s' -; else printf '%s/%s' "${T_SIG_FILES[$1]}" "${T_SIG_LINES[$1]}"; fi
+	return 0
+}
+
+# triage_print: the table (own repository first, then tiers A, B, C; inside a tier
+# in the order of the sweep set) and the summary line.
+triage_print() {
+	local lib rank
+	printf '| Library | Tier | Reason | Sites | Signal | Pinned | Newest tag | Lag |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n'
+	for rank in - A B C; do
+		for lib in "${T_LIBS[@]}"; do
+			if [[ "${T_TIER[$lib]}" != "$rank" ]]; then continue; fi
+			printf '| %s | %s | %s | %s | %s | %s | %s | %s |\n' "$lib" "${T_TIER[$lib]}" "${T_REASON[$lib]}" "$(triage_sites "$lib")" "$(triage_signal_cell "$lib")" "${T_PINNED[$lib]}" "${T_TAG[$lib]}" "${T_LAG[$lib]}"
+		done
+	done
+	printf '%s\n' "$T_SUMMARY"
+	return 0
+}
+
+# triage_json_list LIST: a comma list as a JSON array of strings.
+triage_json_list() {
+	local -a items=()
+	if [[ -n "$1" ]]; then IFS=, read -r -a items <<<"$1"; fi
+	json_array "${items[@]}"
+}
+
+# triage_json: one JSON object, the libraries in the order of the sweep set.
+triage_json() {
+	local lib sep=''
+	printf '{"project":%s,"libraries":[' "$(json_string "$T_PROJECT")"
+	for lib in "${T_LIBS[@]}"; do
+		printf '%s{"library":%s,"tier":%s,"reason":%s,"imported":%s,"packages":' "$sep" "$(json_string "$lib")" "$(json_string "${T_TIER[$lib]}")" "$(json_string "${T_REASON[$lib]}")" "${T_IMPORTED[$lib]}"
+		triage_json_list "${T_PACKAGES[$lib]:-}"
+		printf ',"sites":'
+		triage_json_list "${T_SITES[$lib]:-}"
+		printf ',"pinned":%s,"tag":%s,"lag":%s,"signal_files":%s,"signal_lines":%s,"sub_modules":' "$(json_string "${T_PINNED[$lib]}")" "$(json_string "${T_TAG[$lib]}")" "$(json_string "${T_LAG[$lib]}")" "${T_SIG_FILES[$lib]:-0}" "${T_SIG_LINES[$lib]:-0}"
+		triage_json_list "${T_SUBMODULES[$lib]:-}"
+		printf '}'
+		sep=,
+	done
+	printf ']}\n'
+	return 0
+}
+
+# ---------- the fleet ----------
+
+# triage_skip NAME: exit 0 when a project directory of that name is skipped.
+triage_skip() {
+	local n
+	for n in "${SKIP_DIRS[@]}"; do
+		if [[ "$n" == "$1" ]]; then return 0; fi
+	done
+	return 1
+}
+
+# triage_fleet_signal PATTERN DIR...: ONE rg pass with per-file counts over the
+# project directories; TR_SIG sums the lines and TR_SIGF the files per project and entry.
+triage_fleet_signal() {
+	local pattern="$1" line
+	shift
+	while IFS= read -r line; do
+		if [[ "$line" != ^(.+):([0-9]+)$ ]]; then continue; fi
+		triage_prefix "${BASH_REMATCH[1]}" "$TR_F_ROOT"
+		if [[ "$TR_PRE" == skip ]]; then continue; fi
+		TR_SIG[$TR_PRE|$TR_ENTRY]=$(( ${TR_SIG[$TR_PRE|$TR_ENTRY]:-0} + BASH_REMATCH[2] ))
+		TR_SIGF[$TR_PRE|$TR_ENTRY]=$((${TR_SIGF[$TR_PRE|$TR_ENTRY]:-0} + 1))
+	done < <(rg -c -e "$pattern" "$@" "${RG_GO[@]}" || true)
+	return 0
+}
+
+# triage_covered_fleet PROJECT LIBRARY: exit 0 when the project imports a library
+# that the Covered by cell of LIBRARY names.
+triage_covered_fleet() {
+	local n
+	if [[ -z "${AW_COVER_NAMES[$2]:-}" ]]; then return 1; fi
+	IFS=, read -r -a triage_cov <<<"${AW_COVER_NAMES[$2]}"
+	for n in "${triage_cov[@]}"; do
+		if [[ -n "${TR_IMP[$1|$n]:-}" ]]; then return 0; fi
+	done
+	return 1
+}
+
+# triage_fleet_table: the fleet table as a markdown file: heading, the root line, the
+# ranked rows and the totals line.
+triage_fleet_table() {
+	local rank=0 _score p imported declared fired weak drift reports contract
+	printf '# Fleet triage %s\n\n' "$TR_F_DATE"
+	printf 'Root: %s, %d Go project(s), directories named %s are skipped, %d s.\n\n' "$TR_F_ROOT" "$TR_F_COUNT" "${SKIP_DIRS[*]}" "$TR_F_SECONDS"
+	printf '| Rank | Project | Imported | Declared | Fired | Weak | Drift | Reports |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n'
+	while IFS=$'\t' read -r _score p imported declared fired weak drift reports contract; do
+		rank=$((rank + 1))
+		printf '| %d | %s | %d | %d | %d | %d | %d | %d (%d contract) |\n' "$rank" "$p" "$imported" "$declared" "$fired" "$weak" "$drift" "$reports" "$contract"
+	done < <(printf '%s\n' "${TR_ROWS[@]}" | sort -t $'\t' -k1,1nr -k2,2)
+	printf '\nfleet: %d project(s), imported %d, declared %d, fired %d, weak %d, drift %d, reports %d (%d contract), %d s\n' "$TR_F_COUNT" "${TR_F_TOTALS[0]}" "${TR_F_TOTALS[1]}" "${TR_F_TOTALS[2]}" "${TR_F_TOTALS[3]}" "${TR_F_TOTALS[4]}" "${TR_F_TOTALS[5]}" "${TR_F_TOTALS[6]}" "$TR_F_SECONDS"
+	return 0
+}
+
+# triage_fleet: one row per Go project directory under root_dir (skipped: the names
+# of SKIP_DIRS): imported, declared, fired, weak, drift and reports, ranked by
+# imported plus fired, highest first. The table is printed and written to
+# FLEET_DIR/triage-<date>.md. ONE import pass, one pass per signal pattern, one
+# pass for the report files: no rg per project.
+triage_fleet() {
+	local root="${root_dir%/}" d p file lib entry key
+	local n_imported n_declared n_fired n_weak n_drift n_files n_contract f l
+	local -a dirs=() files=()
+	local start=$SECONDS
+	if [[ ! -d "$root" ]]; then
+		printf 'triage: --root is not a directory: %s\n' "$root" >&2
+		return 1
+	fi
+	TR_FLEET=1
+	triage_facts_reset
+	TR_PROJ=() TR_EXTRA=() TR_SIG=() TR_SIGF=() TR_DECL_F=() TR_REP=() TR_CONTRACT=() TR_ROWS=() TR_F_TOTALS=(0 0 0 0 0 0 0)
+	TR_ENTRY=''
+	for d in "$root"/*/; do
+		d="${d%/}"
+		p="${d##*/}"
+		if triage_skip "$p"; then continue; fi
+		if [[ ! -f "$d/go.mod" ]]; then continue; fi
+		TR_PROJ[$p]=1
+		dirs+=("$d")
+	done
+	TR_F_DATE="$(date +%F)"
+	TR_F_ROOT="$root"
+	TR_F_COUNT=${#TR_PROJ[@]}
+	if ((${#dirs[@]} > 0)); then
+		for file in "$root"/*/go.mod "$root"/*/*/go.mod; do
+			if [[ -f "$file" ]]; then files+=("$file"); fi
+		done
+		triage_gomods "$root" "${files[@]}"
+		triage_scan_imports "$root" "${dirs[@]}"
+		for entry in "${AW_ORDER[@]}"; do
+			TR_ENTRY="$entry"
+			if [[ -n "${AW_PATTERN[$entry]}" && "${AW_PATTERN[$entry]}" != none ]]; then triage_fleet_signal "${AW_PATTERN[$entry]}" "${dirs[@]}"; fi
+		done
+		TR_ENTRY=''
+		while IFS= read -r file; do
+			triage_prefix "$file" "$root"
+			if [[ "$TR_PRE" == skip ]]; then continue; fi
+			TR_REP[$TR_PRE]=$(( ${TR_REP[$TR_PRE]:-0} + 1 ))
+		done < <(rg --files "${dirs[@]}" --glob '**/docs/review/libs/*.md' || true)
+		while IFS= read -r file; do
+			triage_prefix "$file" "$root"
+			if [[ "$TR_PRE" == skip ]]; then continue; fi
+			TR_CONTRACT[$TR_PRE]=$(( ${TR_CONTRACT[$TR_PRE]:-0} + 1 ))
+		done < <(rg -l -e '^contract: libs-report/' "${dirs[@]}" --glob '**/docs/review/libs/*.md' || true)
+		for p in "${!TR_PROJ[@]}"; do
+			while IFS= read -r lib; do
+				if [[ -n "$lib" ]]; then TR_DECL_F[$p|$lib]=1; fi
+			done < <(triage_stack_names "$root/$p/STACK.md")
+		done
+		for p in "${!TR_PROJ[@]}"; do
+			n_imported=${TR_EXTRA[$p]:-0} n_declared=0 n_fired=0 n_weak=0 n_drift=0
+			for lib in "${KNOWN_LIBS[@]}"; do
+				key="$p|$lib"
+				if [[ -n "${TR_OWN[$key]:-}" ]]; then continue; fi
+				if [[ -n "${TR_IMP[$key]:-}" ]]; then n_imported=$((n_imported + 1)); continue; fi
+				if [[ -n "${TR_DECL_F[$key]:-}" ]]; then
+					n_declared=$((n_declared + 1))
+					n_drift=$((n_drift + 1))
+					continue
+				fi
+				if triage_covered_fleet "$p" "$lib"; then continue; fi
+				if [[ -z "${AW_PATTERN[$lib]:-}" || "${AW_PATTERN[$lib]}" == none ]]; then continue; fi
+				f=${TR_SIGF[$key]:-0} l=${TR_SIG[$key]:-0}
+				if ((f >= 2 || l >= 5)); then n_fired=$((n_fired + 1)); elif ((f > 0)); then n_weak=$((n_weak + 1)); fi
+			done
+			n_files=${TR_REP[$p]:-0} n_contract=${TR_CONTRACT[$p]:-0}
+			TR_ROWS+=("$((n_imported + n_fired))"$'\t'"$p"$'\t'"$n_imported"$'\t'"$n_declared"$'\t'"$n_fired"$'\t'"$n_weak"$'\t'"$n_drift"$'\t'"$n_files"$'\t'"$n_contract")
+			TR_F_TOTALS=("$((TR_F_TOTALS[0] + n_imported))" "$((TR_F_TOTALS[1] + n_declared))" "$((TR_F_TOTALS[2] + n_fired))" "$((TR_F_TOTALS[3] + n_weak))" "$((TR_F_TOTALS[4] + n_drift))" "$((TR_F_TOTALS[5] + n_files))" "$((TR_F_TOTALS[6] + n_contract))")
+		done
+	fi
+	TR_F_SECONDS=$((SECONDS - start))
+	mkdir -p "$FLEET_DIR"
+	triage_fleet_table | tee "$FLEET_DIR/triage-$TR_F_DATE.md"
+	return 0
+}
+
+# ---------- the sub-command ----------
+
+# cmd_triage: `triage <project-dir> [--all] [--json] [--root <dir>]`.
+cmd_triage() {
+	load_adopt_when
+	triage_meta_libs
+	triage_known
+	if [[ "$all" -eq 1 ]]; then
+		triage_fleet
+		return 0
+	fi
+	if ! triage_project "$project_dir"; then exit 1; fi
+	if [[ "$TR_EMPTY" == 1 ]]; then return 0; fi
+	if [[ "$json" -eq 1 ]]; then triage_json; else triage_print; fi
+	return 0
+}
+
+# @@PART3
