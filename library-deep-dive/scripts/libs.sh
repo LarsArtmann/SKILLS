@@ -28,13 +28,15 @@
 #   parse_args fills mode project_dir json write all plan stamp reports libs
 #     root_dir out_file; flag_ok FLAG exits 2 on a flag the sub-command does not take.
 #   Messages: die_usage MSG (exit 2, never inside $(...)), warn MSG (stderr),
-#     fail MSG (prints a problem and appends it to PROBLEMS), ok MSG.
+#     fail MSG (one problem line `FILE:LINE: message`, collected in PROBLEMS and
+#     printed unless --json), ok MSG.
 #   Reports: report_dir DIR, list_reports DIR, parse_header FILE (key<TAB>value),
 #     header_lines FILE (line<TAB>key<TAB>value), header_get FILE KEY,
 #     header_has FILE KEY, validate_report FILE, slug_of MODULE, library_of MODULE.
 #   JSON: json_string TEXT, json_array ELEMENT...
-#   Bash traps: quote the dashed keys of an associative array literal (["NOT-ADOPTED"]),
-#     shfmt rewrites an unquoted one into `[NOT - ADOPTED]`; never rm a fixture.
+#   Bash traps: IFS is newline and tab, so a space separated string does not split;
+#     quote the dashed keys of an associative array literal (["NOT-ADOPTED"]), shfmt
+#     rewrites an unquoted one into `[NOT - ADOPTED]`.
 #   Self-tests: append self_test_<name> to SELF_TESTS; assert_eq, assert_has and
 #     assert_exit print one ok line each; build reports with fixture_report, run the
 #     script through fixture_run, under mktemp -d; never rm the fixture.
