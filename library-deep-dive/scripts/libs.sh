@@ -413,6 +413,14 @@ validate_report() {
 	if [[ "$tier" == B && "${val[score_leveraged]:-}" != 0 ]]; then
 		fail "$file:${at[score_leveraged]:-1}: a tier B report carries score_leveraged: 0 (got '${val[score_leveraged]:-}')"
 	fi
+	# The computed verdicts must agree with the scores: USED leverages every
+	# applicable row, above 0; ADOPTED leaves at least one open.
+	if [[ "${val[verdict]:-}" == USED && ("${val[score_leveraged]:-}" != "${val[score_applicable]:-}" || "${val[score_leveraged]:-}" == 0) ]]; then
+		fail "$file:${at[verdict]}: verdict USED needs score_leveraged equal to score_applicable, above 0 (got ${val[score_leveraged]:-} of ${val[score_applicable]:-})"
+	fi
+	if [[ "${val[verdict]:-}" == ADOPTED && "${val[score_leveraged]:-}" == "${val[score_applicable]:-}" ]]; then
+		fail "$file:${at[verdict]}: verdict ADOPTED needs a score_leveraged below score_applicable (got ${val[score_leveraged]:-} of ${val[score_applicable]:-})"
+	fi
 	# Rules 6 and 7: the coverage ledger of a tier A report.
 	if [[ "$tier" == A ]]; then
 		while IFS=$'\t' read -r k value item; do
@@ -537,14 +545,10 @@ fixture_report() {
 		printf -- '---\ncontract: %s\nmodule: %s\nslug: %s\ntier: %s\n' "$CONTRACT" "$module" "$(slug_of "$module")" "$tier"
 		case "$tier" in
 		A)
-			printf 'verdict: ADOPTED\nscore_leveraged: 2\nscore_applicable: 3\nexports_total: 4\nexports_used: 2\nlib_api_hash: %s\nconsumer_imports_hash: %s\nconsumer_files_hash: %s\nconsumer_head: %s\n' "$h64" "$h64" "$h64" "$h40"
+			printf 'verdict: ADOPTED\nscore_leveraged: 2\nscore_applicable: 3\nexports_total: 4\nexports_used: 2\nlib_api_hash: %s\nconsumer_imports_hash: %s\nconsumer_files_hash: %s\nconsumer_head: %s\nlib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\nmodules:\n  - github.com/example/consumer\n  - github.com/example/worker\n# a comment line\nissues: []\n' "$h64" "$h64" "$h64" "$h40"
 			;;
-		B) printf 'verdict: CANDIDATE\nscore_leveraged: 0\nscore_applicable: 3\n' ;;
-		esac
-		printf 'lib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\n'
-		case "$tier" in
-		A) printf 'modules:\n  - github.com/example/consumer\n  - github.com/example/worker\n# a comment line\nissues: []\n' ;;
-		B) printf 'issues: []\n' ;;
+		B) printf 'verdict: CANDIDATE\nscore_leveraged: 0\nscore_applicable: 3\nlib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\nissues: []\n' ;;
+		C) printf 'lib_tag: v0.9.0\nreviewed_at: 2026-12-22T14:31:05+01:00\n' ;;
 		esac
 		# The quoted value exercises the quote stripping; the line after the
 		# closing --- must never be read (it would break the tier).
@@ -597,6 +601,11 @@ self_test_check() {
 	assert_has 'check: exports_total must equal the ledger rows' "$CAPTURED" "$bad/cmdguard.md:9: exports_total must equal the rows of the coverage table: expected 4, found 5"
 	assert_exit 'check --json: an invalid report exits 1' 1 fixture_run check "$fx/bad" --report "$bad/cmdguard.md" --json
 	assert_eq 'check --json: one JSON object with the problems' '{"valid":0,"invalid":1,"legacy":0,"problems":["'"$bad"'/cmdguard.md:9: exports_total must equal the rows of the coverage table: expected 4, found 5"]}' "$CAPTURED"
+
+	# A computed verdict must agree with the scores of its header.
+	sed 's/^verdict: ADOPTED$/verdict: USED/' "$good/go-retry.md" >"$fx/used.md"
+	assert_exit 'check: verdict USED above an open row exits 1' 1 fixture_run check "$fx/good" --report "$fx/used.md"
+	assert_has 'check: the verdict must agree with the scores' "$CAPTURED" "$fx/used.md:6: verdict USED needs score_leveraged equal to score_applicable, above 0 (got 2 of 3)"
 
 	# A dossier of the library completes the check of the symbol set.
 	cat >"$dossier" <<EOF
