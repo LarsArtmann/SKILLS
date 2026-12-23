@@ -92,13 +92,24 @@ The `Artifact` decision rule (see `how-to-write-skills/SKILL.md`):
 
 Before calling a report done, check its citations: if it cites source locations as
 `path:line`, run [./scripts/check-report-citations.sh](./scripts/check-report-citations.sh)
-on it from the directory the citations are relative to — it prints every cited line
-verbatim (or `MISSING FILE` / `LINE OUT OF RANGE`) so line-number drift is caught before
-the report ships:
+on the report. It prints every cited line verbatim (or `MISSING FILE` / `LINE OUT OF RANGE`),
+so line-number drift is caught before the report ships. Each citation resolves to the first
+existing file among: the report's directory, the cwd, then a cross-repository root. A first
+path segment naming another repository (`go-daemon/sse.go:42-107`) resolves under
+`--roots NAME=DIR` (repeatable or comma-separated, wins over the root base) or under
+`--root-base DIR` (default `$HOME/projects` when it exists). A report named `<lib>.md`
+additionally resolves bare paths (`stream.go:83`) under `<root-base>/<lib>/`, so a library
+report can cite its own checkout. A line range is `42-107`, `42–107` (en dash) or `42..107`:
 
 ```bash
 ./scripts/check-report-citations.sh docs/status/<date>_<slug>.html
+# cross-repository citations: map names to checkouts, or rely on the root base
+# ./scripts/check-report-citations.sh --root-base ~/projects --roots go-daemon=~/src/go-daemon docs/status/<date>_<slug>.html
+./scripts/check-report-citations.sh --self-test   # 21 hermetic probes on fixtures
 ```
+
+Ship the report only at exit 0: exit 1 means at least one citation did not resolve, exit 2 a
+usage error.
 
 Both templates meet WCAG 2.1 AA and print as one light report. The rules a fragment
 must keep are the guide's
