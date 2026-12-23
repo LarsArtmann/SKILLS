@@ -37,8 +37,10 @@ cmd_check() {
 self_test_check() {
 	local fx good bad dossier
 	fx="$(mktemp -d)"
-	SELF_TEST_LOG="$fx/run" # shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
-	FIXTURE_HOME="$fx/home" # shellcheck disable=SC2034  # read by fixture_run in common.sh
+	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
+	SELF_TEST_LOG="$fx/run"
+	# shellcheck disable=SC2034  # read by fixture_run in common.sh
+	FIXTURE_HOME="$fx/home"
 	good="$fx/good/docs/review/libs"
 	bad="$fx/bad/docs/review/libs"
 	dossier="$fx/home/.cache/libs-dossier/go-retry/v0.9.0.md"

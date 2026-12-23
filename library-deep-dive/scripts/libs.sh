@@ -127,7 +127,8 @@ parse_args() {
 	[[ ${#positionals[@]} -le 1 ]] || die_usage "one <project-dir> at most (got ${#positionals[@]})"
 	if [[ ${#positionals[@]} -eq 1 ]]; then
 		[[ "$mode" != rollup ]] || die_usage 'rollup takes no <project-dir>; use --root <dir>'
-		project_dir="${positionals[0]}" # shellcheck disable=SC2034  # read by the sub-command files
+		# shellcheck disable=SC2034  # read by the sub-command files
+		project_dir="${positionals[0]}"
 	fi
 }
 
@@ -136,7 +137,8 @@ parse_args() {
 run_self_tests() {
 	local t failed=0 pid
 	for t in "${SELF_TESTS[@]}"; do
-		ASSERT_FAILED=0 # shellcheck disable=SC2034  # raised by assert_fail, read after each test
+		# shellcheck disable=SC2034  # raised by assert_fail in common.sh, reset here for each test
+		ASSERT_FAILED=0
 		"$t" &
 		pid=$!
 		wait "$pid" || failed=1
