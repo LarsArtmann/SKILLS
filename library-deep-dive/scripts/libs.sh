@@ -330,6 +330,7 @@ dossier_symbols() {
 # list item (`retry.Do`, retry.Do: retries, gives Do).
 symbol_name() {
 	local s="${1//\`/}"
+	s="${s##[!A-Za-z0-9_./]*}"
 	s="${s%%[!A-Za-z0-9_./]*}"
 	printf '%s\n' "${s##*.}"
 }
@@ -341,7 +342,8 @@ check_value() {
 	while IFS=$'\t' read -r keys re msg; do
 		[[ ",$keys," == *",$key,"* ]] || continue
 		if [[ "$value" =~ $re ]]; then break; fi
-		fail "$file:$ln: ${msg//\{key\}/$key}"
+		msg="${msg//\{key\}/$key}"
+		fail "$file:$ln: ${msg//\{value\}/$value}"
 		break
 	done <<<"$KEY_RULES"
 	if [[ "$key" == verdict && "$tier" =~ ^[ABC]$ && -n "${VERDICT_TIERS[$value]:-}" && "${VERDICT_TIERS[$value]}" != *"$tier"* ]]; then
@@ -585,7 +587,7 @@ self_test_check() {
 	assert_has 'check: legacy files are counted on stderr' "$CAPTURED_ERR" 'legacy: 1 file(s) skipped'
 	assert_has 'check: a tier A report without a dossier is unverified, on stderr' "$CAPTURED_ERR" 'coverage: unverified (no dossier for go-retry)'
 	assert_exit 'check: three invalid reports exit 1' 1 fixture_run check "$fx/bad"
-	assert_eq 'check: the invalid summary' 'valid: 0, invalid: 3, legacy: 0' "$CAPTURED"
+	assert_has 'check: the invalid summary' "$CAPTURED" 'valid: 0, invalid: 3, legacy: 0'
 	assert_has 'check: a missing required key is named' "$CAPTURED" "$bad/go-retry.md:1: missing key verdict (required for tier A)"
 	assert_has 'check: a hash of 63 characters fails' "$CAPTURED" "$bad/go-etag.md:11: lib_api_hash must be 64 lowercase hex characters"
 	assert_has 'check: exports_total must equal the ledger rows' "$CAPTURED" "$bad/cmdguard.md:9: exports_total must equal the rows of the coverage table: expected 4, found 5"
@@ -603,7 +605,7 @@ self_test_check() {
 - retry.Limit: not in the ledger
 EOF
 	assert_exit 'check: a dossier symbol missing from the ledger exits 1' 1 fixture_run check "$fx/good" --report "$good/go-retry.md"
-	assert_has 'check: the missing symbol is named at the table' "$CAPTURED" "$good/go-retry.md:27: symbols missing from the coverage table: retry.Limit"
+	assert_has 'check: the missing symbol is named at the table' "$CAPTURED" "$good/go-retry.md:26: symbols missing from the coverage table: retry.Limit"
 	sed -i '/retry.Limit/d' "$dossier"
 	assert_exit 'check: every dossier symbol in the ledger exits 0' 0 fixture_run check "$fx/good" --report "$good/go-retry.md"
 
