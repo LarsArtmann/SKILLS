@@ -186,36 +186,62 @@ library_of() {
 	printf '%s\n' "${m%%/*}"
 }
 
-# ledger_stats FILE: the `## Capability coverage` table of a tier A report: one
-# `found<TAB>name<TAB>value` line per number (rows, yes, no, na, the line of the
-# heading, declared: 1 when the body says `coverage: partial`), one `sym<TAB>cell`
-# line per row, one `bad<TAB>line<TAB>cell` line per row whose Used cell is neither
-# yes, no nor n/a, or `none` when the report has no such table.
+# ledger_stats FILE: the `## Capability coverage` ledger of a tier A report, from
+# that heading to the next heading: the table data rows and the `- n/a (N): ...`
+# group lines. One `found<TAB>name<TAB>value` line per number (rows, yes, no, names,
+# line of the heading, declared: 1 when the body says `coverage: partial`), one
+# `sym<TAB>line<TAB>name<TAB>text` line per ledger name (bare, after the last dot,
+# and as written), one `bad<TAB>line<TAB>cell` line per row whose Used cell is
+# neither yes nor no, one `grp<TAB>line<TAB>said<TAB>listed` line per group line
+# whose count differs from its names, one `dup<TAB>line<TAB>name` line per second
+# occurrence of a name, or `none` when the report has no such table.
 ledger_stats() {
 	awk -F '|' '
 		function cell(c) { gsub(/^[ \t`]+|[ \t`]+$/, "", c); return c }
+		function bare(tok) { sub(/[^A-Za-z0-9_.\/].*/, "", tok); sub(/.*\./, "", tok); return tok }
+		function note(n, t) {
+			if (n == "") return
+			if (n in at) print "dup\t" NR "\t" n
+			else at[n] = NR
+			print "sym\t" NR "\t" n "\t" t
+		}
+		BEGIN { yes = no = rows = names = declared = 0 }
+		{ sub(/\r$/, "") }
 		index($0, "coverage: partial") { declared = 1 }
-		/^## Capability coverage[ \t\r]*$/ { want = NR; next }
-		want && !seen && /^#/ { exit }
-		want && seen && !done && !/^[ \t]*\|/ { done = 1; next }
-		want && !done && /^[ \t]*\|/ {
+		/^## Capability coverage[ \t]*$/ { want = NR; next }
+		want && /^#/ { exit }
+		want && /^[ \t]*\|/ {
 			if (!seen) { seen = 1; next }
 			if (!sep) { sep = 1; next }
 			rows++
-			print "sym\t" $2
 			used = cell($4)
 			if (used == "yes") yes++
 			else if (used == "no") no++
-			else if (used == "n/a") na++
 			else print "bad\t" NR "\t" used
+			text = cell($2)
+			note(bare(text), text)
 			next
+		}
+		want && /^[ \t]*- n\/a \([0-9]+\): / {
+			match($0, /\([0-9]+\)/)
+			said = substr($0, RSTART + 1, RLENGTH - 2) + 0
+			listed = 0
+			rest = $0
+			while (match(rest, /`[^`]+`/)) {
+				listed++
+				text = substr(rest, RSTART + 1, RLENGTH - 2)
+				note(bare(text), text)
+				rest = substr(rest, RSTART + RLENGTH)
+			}
+			names += listed
+			if (listed != said) print "grp\t" NR "\t" said "\t" listed
 		}
 		END {
 			if (!seen) { print "none"; exit }
 			print "found\tyes\t" yes
 			print "found\tno\t" no
-			print "found\tna\t" na
 			print "found\trows\t" rows
+			print "found\tnames\t" names
 			print "found\tline\t" want
 			print "found\tdeclared\t" declared
 		}
@@ -239,8 +265,8 @@ dossier_symbols() {
 	' "$1"
 }
 
-# symbol_name TEXT: the exported name at the start of a Symbol cell or a dossier
-# list item (`retry.Do`, retry.Do: retries, gives Do).
+# symbol_name TEXT: the bare name (after the last dot) at the start of a dossier
+# list item (`retry.Do`, retry.Do: retries, both give Do).
 symbol_name() {
 	local s="${1//\`/}"
 	s="${s#"${s%%[![:space:]]*}"}" # the leading whitespace
