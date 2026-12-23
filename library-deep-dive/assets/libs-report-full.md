@@ -125,8 +125,8 @@ bash scripts/libs.sh fresh
 
 <!-- One row per review of this file, newest first; Commit is the consumer_head the stamp wrote for that review (the current one for a first report); a re-review adds a row at the top and never rewrites an older one. -->
 
-| Date         | Commit   | Change                                      |
-| ------------ | -------- | ------------------------------------------- |
+| Date         | Commit   | Change                                        |
+| ------------ | -------- | --------------------------------------------- |
 | <YYYY-MM-DD> | <commit> | <first report, or what the re-review changed> |
 
 <!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
