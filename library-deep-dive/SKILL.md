@@ -25,7 +25,7 @@ allowed-tools: go git
 Decides whether a project uses a library to its full potential, with evidence from
 both sides: what the library offers and what the project calls.
 
-## Mode and Output Path
+## Mode and output path
 
 Pick the mode from the request; it fixes the output path.
 
@@ -39,7 +39,7 @@ Rules for every sweep report:
 
 Keep the HTML treatment for the deep dive: it is a point-in-time snapshot, read by humans and never edited again.
 
-## Source Branch
+## Source branch
 
 Decide the branch once per library; it fixes where the facts of Phase 2 come from.
 
@@ -47,7 +47,7 @@ Decide the branch once per library; it fixes where the facts of Phase 2 come fro
 - **Third-party library**: keep the web research path of Phase 2.
 - **Context7**: run its steps (Phase 2 and [./references/research-methodology.md](./references/research-methodology.md)) only when `crush_info` lists an MCP docs server. None is configured on this host (checked 2026-12-23): use the local checkout and `go doc` for a first-party library, pkg.go.dev for a third-party Go library, `agentic_fetch` on the official docs for any other.
 
-## Triage Before Any Report
+## Triage before any report
 
 Run `bash scripts/libs.sh triage` in the audited project (the script lives in this skill's directory). It prints every library of the sweep set with its tier and the import fact, each site as `file:line`. The sweep set: the libraries the sweep prompt names, every `meta`-tagged first-party library with a signal and every library that `STACK.md` declares; any other tagged library gets one line in the index and no file.
 
@@ -65,7 +65,7 @@ The script assigns one of three tiers (the tier table of the contract):
 - **Tier C**: write the stub with `bash scripts/libs.sh stub` from [./assets/libs-report-stub.md](./assets/libs-report-stub.md): dry-run by default, `--write` creates the files inside the named project.
 - **Tiers A and B**: sub-agents write these reports, tier A from [./assets/libs-report-full.md](./assets/libs-report-full.md) and tier B from [./assets/libs-report-candidate.md](./assets/libs-report-candidate.md).
 
-## Why This Matters
+## Why this matters
 
 Most projects use a fraction of a library's surface: `zod` pulled in for simple validation while schema composition, discriminated unions and branded types go unused; `gorm` for basic CRUD while hooks, custom datatypes, batch operations and the session API go unnoticed. Hunt for exactly that gap: hand-rolled code duplicating built-in functionality, slower paths where the library's optimized one was never used, and stale versions whose newer features would unlock simplifications. The audit compares what the project _does_ against everything the library _offers_.
 
@@ -206,7 +206,7 @@ A deep dive is DONE only when all six hold (the 2026-10-24 run shipped the repor
 
 A sweep report follows the gates of [Sweep of one project or the fleet](#sweep-of-one-project-or-the-fleet) instead of this bar.
 
-## Sweep of One Project or the Fleet
+## Sweep of one project or the fleet
 
 Run a sweep in this order: triage, stubs, briefs, sub-agent groups, `check`, citation gate, `fresh --stamp`, `index`. [./references/fleet-run.md](./references/fleet-run.md) holds the steps, the budget and the sub-agent protocol.
 
