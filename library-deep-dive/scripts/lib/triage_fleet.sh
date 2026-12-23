@@ -132,7 +132,7 @@ triage_fleet() {
 			n_imported=${TR_EXTRA[$p]:-0} n_declared=0 n_fired=0 n_weak=0 n_drift=0
 			for lib in "${KNOWN_LIBS[@]}"; do
 				key="$p|$lib"
-				if [[ -n "$TR_OWN[$key]:-}" ]]; then continue; fi
+				if [[ -n "${TR_OWN[$key]:-}" ]]; then continue; fi
 				if [[ -n "${TR_DECL_F[$key]:-}" ]]; then n_declared=$((n_declared + 1)); fi
 				if [[ -n "${TR_IMP[$key]:-}" ]]; then
 					n_imported=$((n_imported + 1))
