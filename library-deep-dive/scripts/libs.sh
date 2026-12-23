@@ -458,8 +458,8 @@ cmd_check() {
 		mapfile -t files < <(list_reports "$project_dir")
 		every=("$dir"/*.md)
 		[[ -e "${every[0]}" ]] || every=()
+		legacy=$((${#every[@]} - ${#files[@]}))
 	fi
-	legacy=$((${#every[@]} - ${#files[@]}))
 	for f in "${files[@]}"; do
 		[[ -f "$f" && -r "$f" ]] || die_usage "not a readable report file: $f"
 		if validate_report "$f"; then valid=$((valid + 1)); else invalid=$((invalid + 1)); fi
