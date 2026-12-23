@@ -989,21 +989,24 @@ EOF
 	assert_eq 'lib_newest_tag: a library without a checkout' 'not checked out' "$(lib_newest_tag go-widget)"
 
 	triage_project "$app"
-	assert_eq 'triage_project: the summary line' 'triage: A=6 B=2 C=26 drift=1 weak=1' "$T_SUMMARY"
+	assert_eq 'triage_project: the summary line' 'triage: A=5 B=2 C=27 drift=1 weak=1' "$T_SUMMARY"
 	assert_eq 'triage_project: an imported library is tier A with the reason imported' 'A imported' "${T_TIER["go-retry"]} ${T_REASON["go-retry"]}"
 	assert_eq 'triage_project: the owner spelled LarsArtmann is the same module' true "${T_IMPORTED["go-retry"]}"
-	assert_has 'triage_project: the site of the import line is file:line' 'main.go:4' "${T_SITES["go-retry"]}"
-	assert_has 'triage_project: the require line is a site too' 'go.mod:6' "${T_SITES["go-retry"]}"
+	assert_has 'triage_project: the site of the import line is file:line' "${T_SITES["go-retry"]}" 'main.go:4'
+	assert_has 'triage_project: the require line is a site too' "${T_SITES["go-retry"]}" 'go.mod:6'
 	assert_eq 'triage_project: the pin comes from the require line, the lag from the tag' 'v0.9.0 v1.0.0 behind major' "${T_PINNED["go-retry"]} ${T_TAG["go-retry"]} ${T_LAG["go-retry"]}"
-	assert_has 'triage_project: the nested module is the consumer of its import' 'github.com/LarsArtmann/app/sub' "${T_CONSUMERS["go-output"]}"
-	assert_has 'triage_project: the site inside the nested module' 'sub/x.go:4' "${T_SITES["go-output"]}"
+	assert_has 'triage_project: the nested module is the consumer of its import' "${T_CONSUMERS["go-output"]}" 'github.com/LarsArtmann/app/sub'
+	assert_has 'triage_project: the site inside the nested module' "${T_SITES["go-output"]}" 'sub/x.go:4'
+	assert_eq 'triage_project: a Go import makes a library imported, whatever its require line says' 'A imported' "${T_TIER["go-output"]} ${T_REASON["go-output"]}"
 	assert_eq 'triage_project: the root and the sub-module of httputil' 'server_timing github.com/larsartmann/httputil/server_timing' "${T_SUBMODULES[httputil]} ${T_PACKAGES[httputil]#*,}"
 	assert_eq 'triage_project: the pin, the tag and the lag of the root module' 'v1.9.0 v1.9.1 behind patch' "${T_PINNED[httputil]} ${T_TAG[httputil]} ${T_LAG[httputil]}"
-	assert_eq 'triage_project: a require line without an import is imported' 'A imported (go.mod require only)' "${T_TIER["go-health"]} ${T_REASON["go-health"]}"
-	assert_eq 'triage_project: an indirect require line is imported and says so' 'A imported (go.mod require only, indirect)' "${T_TIER["go-idempotency"]} ${T_REASON["go-idempotency"]}"
+	assert_eq 'triage_project: a direct require line without an import is imported' 'A imported (go.mod require only)' "${T_TIER["go-health"]} ${T_REASON["go-health"]}"
 	assert_eq 'triage_project: a checkout without a tag gives the lag unknown' 'none -' "${T_TAG["go-health"]} ${T_LAG["go-health"]}"
+	assert_eq 'triage_project: an indirect require is no import, a firing signal gives tier B' 'B signal fires: 1 files, 6 lines; indirect require only (go.mod:11)' "${T_TIER["go-sse"]} ${T_REASON["go-sse"]}"
+	assert_eq 'triage_project: an indirect require alone keeps the pin and nothing else' 'false C v0.6.0' "${T_IMPORTED["go-idempotency"]} ${T_TIER["go-idempotency"]} ${T_PINNED["go-idempotency"]}"
+	assert_has 'triage_project: the reason of an indirect require only names it' "${T_REASON["go-idempotency"]}" '; indirect require only (go.mod:10)'
+	assert_eq 'triage_project: an indirect require only has no site and no package' '' "${T_SITES["go-idempotency"]:-}${T_PACKAGES["go-idempotency"]:-}"
 	assert_eq 'triage_project: a declared library without an import is tier B, a drift' 'B declared in STACK.md, not imported (drift)' "${T_TIER["go-health-dashboard"]} ${T_REASON["go-health-dashboard"]}"
-	assert_eq 'triage_project: a signal on 5 or more lines fires' 'B signal fires: 1 files, 6 lines' "${T_TIER["go-sse"]} ${T_REASON["go-sse"]}"
 	assert_eq 'triage_project: a weaker hit is a weak signal' 'C weak signal (1 files, 1 lines)' "${T_TIER["go-filewatcher"]} ${T_REASON["go-filewatcher"]}"
 	assert_eq 'triage_project: nothing at all is tier C' 'C not imported, no signal, not declared' "${T_TIER["go-etag"]} ${T_REASON["go-etag"]}"
 	assert_eq 'triage_project: a meta library has no pattern' 'C not imported, no signal pattern, not declared' "${T_TIER["fixture-lib"]} ${T_REASON["fixture-lib"]}"
@@ -1020,26 +1023,26 @@ EOF
 	assert_eq 'triage_project: no signal runs for the own repository' '' "${T_SIG_FILES["go-retry"]:-}"
 
 	triage_fleet >"$fx/fleet.txt"
-	assert_has 'triage_fleet: the first row ranks imported plus fired' '| 1 | app | 6 | 2 | 1 | 1 | 1 | 2 (1 contract) |' "$(cat "$fx/fleet.txt")"
-	assert_has 'triage_fleet: the second row' '| 2 | cov | 1 | 0 | 0 | 0 | 0 | 0 (0 contract) |' "$(cat "$fx/fleet.txt")"
-	assert_has 'triage_fleet: the own repository imports nothing' '| 3 | self | 0 | 0 | 0 | 0 | 0 | 0 (0 contract) |' "$(cat "$fx/fleet.txt")"
-	assert_has 'triage_fleet: the totals line' 'fleet: 3 project(s), imported 7, declared 2, fired 1, weak 1, drift 1, reports 2 (1 contract),' "$(cat "$fx/fleet.txt")"
-	assert_has 'triage_fleet: the dated file under the fleet directory' '| 1 | app | 6 | 2 |' "$(cat "$FLEET_DIR/triage-$(date +%F).md")"
+	assert_has 'triage_fleet: the first row ranks imported plus fired' "$(cat "$fx/fleet.txt")" '| 1 | app | 5 | 2 | 1 | 1 | 1 | 2 (1 contract) |'
+	assert_has 'triage_fleet: the second row' "$(cat "$fx/fleet.txt")" '| 2 | cov | 1 | 0 | 0 | 0 | 0 | 0 (0 contract) |'
+	assert_has 'triage_fleet: the own repository imports nothing' "$(cat "$fx/fleet.txt")" '| 3 | self | 0 | 0 | 0 | 0 | 0 | 0 (0 contract) |'
+	assert_has 'triage_fleet: an indirect require is no import in the fleet either' "$(cat "$fx/fleet.txt")" 'fleet: 3 project(s), imported 6, declared 2, fired 1, weak 1, drift 1, reports 2 (1 contract),'
+	assert_has 'triage_fleet: the dated file under the fleet directory' "$(cat "$FLEET_DIR/triage-$(date +%F).md")" '| 1 | app | 5 | 2 |'
 
 	assert_exit 'triage: exit 0' 0 fixture_run triage "$app"
-	assert_has 'triage: the row of an imported library' '| go-retry | A | imported | go.mod:6,main.go:4 | - | v0.9.0 | v1.0.0 | behind major |' "$CAPTURED"
-	assert_has 'triage: the summary line' 'triage: A=6 B=2 C=26 drift=1 weak=1' "$CAPTURED"
+	assert_has 'triage: the row of an imported library' "$CAPTURED" '| go-retry | A | imported | go.mod:6,main.go:4 | - | v0.9.0 | v1.0.0 | behind major |'
+	assert_has 'triage: the row of an indirect require with a firing signal' "$CAPTURED" '| go-sse | B | signal fires: 1 files, 6 lines; indirect require only (go.mod:11) | - | 1/6 | v0.7.0 | not checked out | - |'
+	assert_has 'triage: the summary line' "$CAPTURED" 'triage: A=5 B=2 C=27 drift=1 weak=1'
 	assert_exit 'triage: a directory that does not exist exits 1' 1 fixture_run triage "$fx/missing"
-	assert_has 'triage: the error names the directory, on stderr' "$fx/missing: not a directory, nothing to triage" "$CAPTURED_ERR"
+	assert_has 'triage: the error names the directory, on stderr' "$CAPTURED_ERR" "$fx/missing: not a directory, nothing to triage"
 	assert_exit 'triage: a directory without a Go module exits 0' 0 fixture_run triage "$fx/empty"
 	assert_eq 'triage: the no-module line' "$fx/empty: no Go module, nothing to sweep" "$CAPTURED"
 	assert_exit 'triage --json: exit 0' 0 fixture_run triage "$app" --json
-	assert_has 'triage --json: the object starts with the project and the sweep set' "{\"project\":\"$app\",\"libraries\":[{\"library\":\"go-error-family\",\"tier\":\"C\"" "$CAPTURED"
-	assert_has 'triage --json: a tier B library with its signal' '"library":"go-sse","tier":"B","reason":"signal fires: 1 files, 6 lines"' "$CAPTURED"
-	assert_has 'triage --json: the sub-modules of a library' '"sub_modules":["server_timing"]}' "$CAPTURED"
-	assert_has 'triage --json: the last library closes the object' '"library":"go-widget","tier":"A"' "$CAPTURED"
-	assert_has 'triage --json: the object closes' '"sub_modules":[]}]}' "$CAPTURED"
+	assert_has 'triage --json: the object starts with the project and the sweep set' "$CAPTURED" "{\"project\":\"$app\",\"libraries\":[{\"library\":\"go-error-family\",\"tier\":\"C\""
+	assert_has 'triage --json: an indirect require is not imported, the reason names the signal' "$CAPTURED" '"library":"go-sse","tier":"B","reason":"signal fires: 1 files, 6 lines; indirect require only (go.mod:11)","imported":false'
+	assert_has 'triage --json: the sub-modules of a library' "$CAPTURED" '"sub_modules":["server_timing"]}'
+	assert_eq 'triage --json: the object closes after the last library' '"sub_modules":[]}]}' "${CAPTURED: -19}"
 	assert_exit 'triage --all: exit 0' 0 fixture_run triage --all
-	assert_has 'triage --all: the fleet table on stdout' '| 1 | app | 6 | 2 | 1 | 1 | 1 | 2 (1 contract) |' "$CAPTURED"
+	assert_has 'triage --all: the fleet table on stdout' "$CAPTURED" '| 1 | app | 5 | 2 | 1 | 1 | 1 | 2 (1 contract) |'
 	[[ "$ASSERT_FAILED" -eq 0 ]]
 }
