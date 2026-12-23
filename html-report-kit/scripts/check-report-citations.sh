@@ -312,7 +312,7 @@ self_test() {
 		-- --root-base "$tmp/empty" docs/review/r.html
 
 	report r.md $'at 10:30 the ratio 16:9 and 5.7:1 are not citations\n'
-	check "times and ratios are not citations" 0 "0 citation(s) found, 0 unique, 0 resolved, 0 failed" "" --
+	check "times and ratios are not citations" 0 "0 citation(s) found, 0 unique, 0 resolved, 0 failed" "" -- --root-base "$tmp/empty" docs/review/r.md
 	check "usage error: no report" 2 "usage:" "" --
 	check "usage error: unknown option" 2 "unknown option" "" -- --bogus docs/review/r.md
 	check "usage error: --roots without a directory" 2 "--roots needs NAME=DIR" "" -- --roots libx docs/review/r.md
