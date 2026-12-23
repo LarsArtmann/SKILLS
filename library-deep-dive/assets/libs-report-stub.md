@@ -1,11 +1,11 @@
 <!-- Template: tier C stub. Filled by: bash scripts/libs.sh stub. Placeholders in double braces. Filled length: at most 40 lines. -->
 ---
 contract: libs-report/v1
-module: { { LIB_MODULE } }
-slug: { { SLUG } }
+module: "{{LIB_MODULE}}"
+slug: "{{SLUG}}"
 tier: C
-lib_tag: { { LIB_TAG } }
-reviewed_at: { { REVIEWED_AT } }
+lib_tag: "{{LIB_TAG}}"
+reviewed_at: "{{REVIEWED_AT}}"
 status: complete
 # lib_tag and reviewed_at are header keys written by the script at stamp time; libs.sh check validates every key
 # review_of: optional key, unset here, a stub summarizes no deeper report
