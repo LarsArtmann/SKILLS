@@ -121,7 +121,7 @@ status: complete
 The tier A body carries a section `## Capability coverage`; every exported top-level declaration of the imported packages appears in it exactly once, in one of two forms.
 
 - Table row, for the symbols that matter to the project: columns Symbol, Kind, Used, Evidence or reason; `yes` means the project calls or references the declaration and the last cell holds a `file:line` of the project; `no` means the declaration would apply but is not used and the last cell names the opportunity or what is missing.
-- Group line, for the symbols that cannot apply to the project: `` `- n/a (<count>): <reason>: `<A>`, `<B>` `` ; the count in parentheses equals the number of names on the line, the reason is plain text, each name is in backticks, one line per group, grouped by package and reason, methods fold into their type.
+- Group line, for the symbols that cannot apply to the project: `` `- n/a (<count>): <reason>: `<A>`, `<B>` ``; the count in parentheses equals the number of names on the line, the reason is plain text, each name is in backticks, one line per group, grouped by package and reason, methods fold into their type.
 
 Example, the three ledger lines with their counts:
 
