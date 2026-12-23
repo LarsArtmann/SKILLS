@@ -848,7 +848,8 @@ triage_fixture_tag() {
 # the sub-command through fixture_run.
 self_test_triage() {
 	local fx app cov own i
-	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/triage-fixture.XXXXXX" || mktemp -d)"
+	mkdir -p "$HOME/.cache/libs-sweep"
+	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/triage-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
 	SELF_TEST_LOG="$fx/run"
 	# shellcheck disable=SC2034  # read by fixture_run in common.sh
@@ -858,7 +859,7 @@ self_test_triage() {
 	app="$root_dir/app"
 	cov="$root_dir/cov"
 	own="$root_dir/self"
-	mkdir -p "$HOME/.cache/libs-sweep" "$fx/bin" "$app/sub/docs/review/libs" "$cov" "$own" "$root_dir/httputil/server_timing" "$fx/empty"
+	mkdir -p "$fx/bin" "$app/sub" "$app/docs/review/libs" "$cov" "$own" "$root_dir/httputil/server_timing" "$fx/empty"
 	PATH="$fx/bin:$PATH"
 	cat >"$fx/bin/meta" <<'EOF'
 #!/usr/bin/env bash
