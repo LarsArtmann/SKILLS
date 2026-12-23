@@ -50,7 +50,7 @@ Write one verdict word; the table gives its meaning and the tiers allowed to use
 | CANDIDATE      | The project does not import the library, a signal fires, and the report proposes the adoption.                                                            | B    |
 
 - Flip trigger: the condition that would change the verdict; every tier A and B report states it in the body.
-- Compute USED and ADOPTED from the coverage ledger, never judge them; UNDERUSED replaces ADOPTED when a signal fires.
+- Compute USED and ADOPTED from the coverage ledger, never judge them; UNDERUSED replaces ADOPTED when a signal fires. A `yes` row counts as leveraged, a `no` row as applicable but not leveraged, an `n/a` row as not applicable; `exports_used` equals the `yes` rows.
 - Tier C reports carry no verdict and no scores: omit `verdict`, `score_leveraged` and `score_applicable`.
 - A tier B report carries `score_leveraged: 0` and counts in `score_applicable` the capability rows that would apply.
 
@@ -95,7 +95,7 @@ module: github.com/larsartmann/go-retry
 slug: go-retry
 tier: A
 verdict: ADOPTED
-score_leveraged: 9
+score_leveraged: 10
 score_applicable: 12
 exports_total: 21
 exports_used: 10

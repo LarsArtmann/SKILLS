@@ -104,9 +104,9 @@ bash scripts/libs.sh fresh  # expect: FRESH; a tier B report is compared on lib_
 
 ## Rules for the writer
 
-- Every claim carries a file:line, a command or a number.
+- Every claim carries a file:line, a command or a number; a file of another repository is cited as `<repo>/<path>:line`, never as a bare file name.
 - Re-read every signal row in its file before writing it; never copy it from memory.
 - NOT-ADOPTED and NOT-APPLICABLE still need the reason and the flip trigger.
 - Cite a deeper HTML report through review_of instead of copying it here.
 - No em dashes in the report body.
-- The filled report is at most 70 lines.
+- The filled report is at most 70 lines and starts with the `---` line of its header.

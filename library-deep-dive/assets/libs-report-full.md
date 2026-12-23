@@ -135,11 +135,11 @@ bash scripts/libs.sh fresh
 
 <!-- Read before filling, follow to the end, then delete this section; the filled report keeps only the stamp comment above. -->
 
-- Every claim carries a `file:line`, a command or a number; a claim about a library capability cites the dossier (`go doc` output, `README.md`, `CHANGELOG.md`).
+- Every claim carries a `file:line`, a command or a number; a claim about a library capability cites the dossier (`go doc` output, `README.md`, `CHANGELOG.md`); a file of another repository is cited as `<repo>/<path>:line` (for example `cmdguard/root.go:120`), never as a bare file name.
 - No paragraph above 5 lines; write a list or a table instead.
 - The coverage table never skips a symbol: when the brief lacks one, declare `status: partial` and name the missing symbols under the table.
 - Write `n/a` with a reason instead of deleting a row; an unexplained `n/a` inflates the score.
 - Cite a deeper HTML report through `review_of` instead of copying it.
 - No em dashes in the report body (commas, periods, parentheses, colons).
 - Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.
-- The filled report carries no template text: replace every `<...>` placeholder, delete every HTML comment except the stamp line, add the first row of Re-review history.
+- The filled report carries no template text: replace every `<...>` placeholder, delete every HTML comment except the stamp line, start the report with the `---` line of its header, add the first row of Re-review history.
