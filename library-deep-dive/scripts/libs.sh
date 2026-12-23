@@ -68,7 +68,7 @@ KEY_RULES+=$'status\t^(complete|partial)$\tstatus must be complete or partial (g
 KEY_RULES+=$'module\t^github\\.com/[^[:space:]]*$\tmodule must start with github.com/ and contain no space (got \'{value}\')'
 readonly KEY_RULES
 # The tiers a verdict is allowed for.
-readonly -A VERDICT_TIERS=([USED]=A [ADOPTED]=A [UNDERUSED]=A [NOT - ADOPTED]=AB [NOT - APPLICABLE]=B [CANDIDATE]=B)
+readonly -A VERDICT_TIERS=([USED]=A [ADOPTED]=A [UNDERUSED]=A ["NOT-ADOPTED"]=AB ["NOT-APPLICABLE"]=B [CANDIDATE]=B)
 # Every self-test, run by --self-test; later workers append theirs.
 SELF_TESTS=(self_test_check)
 script_file="${BASH_SOURCE[0]}"
@@ -124,7 +124,7 @@ flag_ok() {
 # parse_args SUBCOMMAND [options] [project-dir]: fills the option variables.
 parse_args() {
 	local positionals=()
-	local -A target=([--out]=out_file [--root]=root_dir [--json]=json [--write]=write [--all]=all [--plan]=plan [--stamp]=stamp)
+	local -A target=(["--out"]=out_file ["--root"]=root_dir ["--json"]=json ["--write"]=write ["--all"]=all ["--plan"]=plan ["--stamp"]=stamp)
 	mode="$1"
 	case "$mode" in
 	check | triage | stub | brief | fresh | index | rollup) ;;
@@ -606,6 +606,9 @@ self_test_check() {
 	sed 's/^verdict: ADOPTED$/verdict: USED/' "$good/go-retry.md" >"$fx/used.md"
 	assert_exit 'check: verdict USED above an open row exits 1' 1 fixture_run check "$fx/good" --report "$fx/used.md"
 	assert_has 'check: the verdict must agree with the scores' "$CAPTURED" "$fx/used.md:6: verdict USED needs score_leveraged equal to score_applicable, above 0 (got 2 of 3)"
+	sed 's/^verdict: ADOPTED$/verdict: NOT-APPLICABLE/' "$good/go-retry.md" >"$fx/na.md"
+	assert_exit 'check: a verdict of another tier exits 1' 1 fixture_run check "$fx/good" --report "$fx/na.md"
+	assert_has 'check: the verdict names the tier it needs' "$CAPTURED" "$fx/na.md:6: verdict NOT-APPLICABLE is not allowed for tier A (needs tier B)"
 
 	# A dossier of the library completes the check of the symbol set.
 	cat >"$dossier" <<EOF
