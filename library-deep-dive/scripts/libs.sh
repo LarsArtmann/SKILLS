@@ -63,13 +63,12 @@ KEY_RULES+=$'lib_api_hash,consumer_imports_hash,consumer_files_hash\t^[0-9a-f]{6
 KEY_RULES+=$'consumer_head,supersedes\t^[0-9a-f]{40}$\t{key} must be 40 lowercase hex characters (got \'{value}\')\n'
 KEY_RULES+=$'reviewed_at\t^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$\treviewed_at must be an RFC 3339 timestamp such as 2026-12-22T14:31:05+01:00 (got \'{value}\')\n'
 KEY_RULES+=$'score_leveraged,score_applicable,exports_total,exports_used\t^[0-9]+$\t{key} must be a non-negative integer (got \'{value}\')\n'
-KEY_RULES+=$'lib_tag\t^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$\tlib_tag must be a semver tag such as v0.9.0, or none (got \'{value}\')\n'
-KEY_RULES+=$'lib_tag\t^(none)$\tnone (got \'{value}\')\n'
+KEY_RULES+=$'lib_tag\t^(none|v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?)$\tlib_tag must be a semver tag such as v0.9.0, or none (got \'{value}\')\n'
 KEY_RULES+=$'status\t^(complete|partial)$\tstatus must be complete or partial (got \'{value}\')\n'
 KEY_RULES+=$'module\t^github\\.com/[^[:space:]]*$\tmodule must start with github.com/ and contain no space (got \'{value}\')'
 readonly KEY_RULES
 # The tiers a verdict is allowed for.
-readonly -A VERDICT_TIERS=([USED]=A [ADOPTED]=A [UNDERUSED]=A [NOT-ADOPTED]=AB [NOT-APPLICABLE]=B [CANDIDATE]=B)
+readonly -A VERDICT_TIERS=([USED]=A [ADOPTED]=A [UNDERUSED]=A [NOT - ADOPTED]=AB [NOT - APPLICABLE]=B [CANDIDATE]=B)
 # Every self-test, run by --self-test; later workers append theirs.
 SELF_TESTS=(self_test_check)
 script_file="${BASH_SOURCE[0]}"
@@ -440,7 +439,7 @@ validate_report() {
 			fi
 		fi
 	fi
-	(( ${#PROBLEMS[@]} == before ))
+	((${#PROBLEMS[@]} == before))
 }
 
 # cmd_check: validates every report of the project, or only the --report files.
@@ -457,7 +456,7 @@ cmd_check() {
 		every=("$dir"/*.md)
 		[[ -e "${every[0]}" ]] || every=()
 	fi
-	legacy=$(( ${#every[@]} - ${#files[@]} ))
+	legacy=$((${#every[@]} - ${#files[@]}))
 	for f in "${files[@]}"; do
 		[[ -f "$f" && -r "$f" ]] || die_usage "not a readable report file: $f"
 		if validate_report "$f"; then valid=$((valid + 1)); else invalid=$((invalid + 1)); fi
@@ -569,7 +568,7 @@ self_test_check() {
 	fixture_report "$bad/go-etag.md" A github.com/larsartmann/go-etag
 	fixture_report "$bad/cmdguard.md" A github.com/larsartmann/cmdguard/v5
 	awk '!/^verdict: /' "$good/go-retry.md" >"$bad/go-retry.md"        # no verdict
-	sed -i 's/^\(lib_api_hash: \)[0-9a-f]$/\1/' "$bad/go-etag.md"     # 63 hex characters
+	sed -i 's/^\(lib_api_hash: \)[0-9a-f]$/\1/' "$bad/go-etag.md"      # 63 hex characters
 	sed -i 's/^exports_total: 4$/exports_total: 5/' "$bad/cmdguard.md" # 5 for 4 rows
 
 	assert_has 'parse_header: a block list becomes item1,item2' "$(parse_header "$good/go-retry.md")" $'modules\tgithub.com/example/consumer,github.com/example/worker'
