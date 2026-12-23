@@ -321,18 +321,18 @@ triage_mark() {
 # of any other library it is a sub-module fact and the root stays not imported.
 triage_import() {
 	local pre="$1" lib="$2" sub="$3" kind="$4" pin="${5:-}" site="${6:-}"
-	local key="${pre:+$pre|}$2"
+	local key="${pre:+$pre|}$2" k n
 	if [[ -z "${KNOWN_SEEN[$lib]:-}" ]]; then
+		k="extra|$key"
 		if triage_is_own "$pre" "$lib"; then TR_OWN[$key]=1; fi
 		if [[ -z "$pre" ]]; then
 			if [[ -z "${T_SOURCE[$lib]:-}" ]]; then
 				T_LIBS+=("$lib")
 				T_SOURCE[$lib]=import
 			fi
-		k="extra|$key"
-		n=${TR_EXTRA[$pre]:-0}
 		elif [[ -z "${TR_OWN[$key]:-}" && -z "${TR_LIST_SEEN[$k]:-}" ]]; then
 			TR_LIST_SEEN[$k]=1
+			n=${TR_EXTRA[$pre]:-0}
 			TR_EXTRA[$pre]=$((n + 1))
 		fi
 	fi
