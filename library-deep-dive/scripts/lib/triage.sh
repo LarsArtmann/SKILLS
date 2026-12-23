@@ -63,7 +63,7 @@ declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=()
 # The fact maps, keyed by library, or by project|library in the fleet.
 declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
 # Flags and the values of the last step: project without a go.mod, cover
-names done (the fleet mode is on when TR_F_ROOT of lib/triage_fleet.sh is set), the fleet project of the last file, the consumer module of the last import,
+# names done (the fleet mode is on when TR_F_ROOT of lib/triage_fleet.sh is set), the fleet project of the last file, the consumer module of the last import,
 # the last split path, the counts of the last signal.
 declare -g -- TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_HIT_FILES=0 TR_HIT_LINES=0
 
@@ -392,7 +392,7 @@ triage_gomod_lines() {
 # under ROOT) or skip when FILE lies outside the fleet projects; empty when not in the fleet mode.
 triage_prefix() {
 	TR_PRE=''
-	if [[ "$TR_FLEET" == 1 ]]; then
+	if [[ -n "$TR_F_ROOT" ]]; then
 		TR_PRE="${1#"$2"/}"
 		TR_PRE="${TR_PRE%%/*}"
 		if [[ -z "${TR_PROJ[$TR_PRE]:-}" ]]; then TR_PRE=skip; fi
