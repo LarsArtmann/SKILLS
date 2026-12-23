@@ -56,9 +56,10 @@ triage_fleet_signal() {
 # triage_fleet_table: the fleet table as a markdown file: the heading, the root line,
 # the ranked rows and the totals line.
 triage_fleet_table() {
-	local rank=0 _score p imported declared fired weak drift reports contract
+	local rank=0 _score p imported declared fired weak drift reports contract n skip=''
+	for n in "${SKIP_DIRS[@]}"; do skip+="${skip:+, }$n"; done
 	printf '# Fleet triage %s\n\n' "$TR_F_DATE"
-	printf 'Root: %s, %d Go project(s), directories named %s are skipped, %d s.\n\n' "$TR_F_ROOT" "$TR_F_COUNT" "${SKIP_DIRS[*]}" "$TR_F_SECONDS"
+	printf 'Root: %s, %d Go project(s), directories named %s are skipped, %d s.\n\n' "$TR_F_ROOT" "$TR_F_COUNT" "$skip" "$TR_F_SECONDS"
 	printf '| Rank | Project | Imported | Declared | Fired | Weak | Drift | Reports |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n'
 	while IFS=$'\t' read -r _score p imported declared fired weak drift reports contract; do
 		rank=$((rank + 1))
@@ -70,13 +71,13 @@ triage_fleet_table() {
 
 # triage_fleet: the projects are the directories under root_dir with a top-level
 # go.mod, minus the names of SKIP_DIRS. Imported counts the libraries of the sweep
-# set and the other first-party modules the project imports; declared and drift the
-# libraries STACK.md names without an import; fired and weak the signals of the
-# libraries that are neither imported nor declared nor covered; reports are the
-# files under docs/review/libs/*.md, with the count of those that carry the contract
-# key. A project that is itself a library is that library's own repository and
-# imports nothing of it. The table is printed and written to
-# FLEET_DIR/triage-<date>.md.
+# set and the other first-party modules the project imports or directly requires (a
+# require line marked indirect is no import); declared the libraries STACK.md names,
+# drift those of them without an import; fired and weak the signals of the libraries
+# that are neither imported nor declared nor covered; reports are the files under
+# docs/review/libs/*.md, with the count of those that carry the contract key. A
+# project that is itself a library is that library's own repository and imports
+# nothing of it. The table is printed and written to FLEET_DIR/triage-<date>.md.
 triage_fleet() {
 	local root="${root_dir%/}" d p file lib entry key cover
 	local n_imported n_declared n_fired n_weak n_drift n_files n_contract f l
@@ -131,13 +132,13 @@ triage_fleet() {
 			n_imported=${TR_EXTRA[$p]:-0} n_declared=0 n_fired=0 n_weak=0 n_drift=0
 			for lib in "${KNOWN_LIBS[@]}"; do
 				key="$p|$lib"
-				if [[ -n "${TR_OWN[$key]:-}" ]]; then continue; fi
+				if [[ -n "$TR_OWN[$key]:-}" ]]; then continue; fi
+				if [[ -n "${TR_DECL_F[$key]:-}" ]]; then n_declared=$((n_declared + 1)); fi
 				if [[ -n "${TR_IMP[$key]:-}" ]]; then
 					n_imported=$((n_imported + 1))
 					continue
 				fi
 				if [[ -n "${TR_DECL_F[$key]:-}" ]]; then
-					n_declared=$((n_declared + 1))
 					n_drift=$((n_drift + 1))
 					continue
 				fi
