@@ -446,7 +446,7 @@ validate_report() {
 # cmd_check: validates every report of the project, or only the --report files.
 cmd_check() {
 	local dir f valid=0 invalid=0 legacy
-	local -a files=() every
+	local -a files=() every=()
 	PROBLEMS=()
 	if [[ ${#reports[@]} -gt 0 ]]; then
 		files=("${reports[@]}")
@@ -561,7 +561,7 @@ self_test_check() {
 	good="$fx/good/docs/review/libs"
 	bad="$fx/bad/docs/review/libs"
 	dossier="$fx/home/.cache/libs-dossier/go-retry/v0.9.0.md"
-	mkdir -p "$good" "$bad" "$fx/home"
+	mkdir -p "$good" "$bad" "$(dirname "$dossier")"
 	fixture_report "$good/go-retry.md" A github.com/larsartmann/go-retry
 	fixture_report "$good/go-business-rules.md" B github.com/LarsArtmann/go-business-rules/v2
 	fixture_report "$good/go-codec.md" C github.com/larsartmann/go-codec
@@ -569,9 +569,9 @@ self_test_check() {
 	fixture_report "$bad/go-retry.md" A github.com/larsartmann/go-retry
 	fixture_report "$bad/go-etag.md" A github.com/larsartmann/go-etag
 	fixture_report "$bad/cmdguard.md" A github.com/larsartmann/cmdguard/v5
-	awk '!/^verdict: /' "$good/go-retry.md" >"$bad/go-retry.md"        # no verdict
-	sed -i 's/^\(lib_api_hash: \)[0-9a-f]$/\1/' "$bad/go-etag.md"      # 63 hex characters
-	sed -i 's/^exports_total: 4$/exports_total: 5/' "$bad/cmdguard.md" # 5 for 4 rows
+	awk '!/^verdict: /' "$good/go-retry.md" >"$bad/go-retry.md"            # no verdict
+	sed -i 's/^\(lib_api_hash: [0-9a-f]*\)[0-9a-f]$/\1/' "$bad/go-etag.md" # 63 hex characters
+	sed -i 's/^exports_total: 4$/exports_total: 5/' "$bad/cmdguard.md"     # 5 for 4 rows
 
 	assert_has 'parse_header: a block list becomes item1,item2' "$(parse_header "$good/go-retry.md")" $'modules\tgithub.com/example/consumer,github.com/example/worker'
 	assert_has 'parse_header: quotes and comment lines are dropped' "$(parse_header "$good/go-codec.md")" $'status\tcomplete'
@@ -619,12 +619,15 @@ EOF
 	[[ "$ASSERT_FAILED" -eq 0 ]]
 }
 
-# run_self_tests: every function in SELF_TESTS; exit 0 only when all pass.
+# run_self_tests: every function in SELF_TESTS, each as a background job so that
+# errexit stays strict inside it while the runner goes on to the next test.
 run_self_tests() {
-	local t failed=0
+	local t failed=0 pid
 	for t in "${SELF_TESTS[@]}"; do
 		ASSERT_FAILED=0
-		"$t" || failed=1
+		"$t" &
+		pid=$!
+		wait "$pid" || failed=1
 	done
 	[[ "$failed" -eq 0 ]]
 }
