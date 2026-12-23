@@ -356,7 +356,7 @@ check_value() {
 # every rule of the contract, else 1.
 validate_report() {
 	local file="$1" parsed ln key value k tier module required allowed dossier item name pair found what
-	local found_rows=-1 found_yes=0 found_no=0 found_na=0 found_line=1 found_declared=0 strict=1 symbols='' missing=''
+	local found_rows=-1 found_yes=0 found_no=0 found_line=1 found_declared=0 strict=1 symbols='' missing=''
 	local re_int='^[0-9]+$'
 	local -A val=() at=()
 	local before=${#PROBLEMS[@]}
