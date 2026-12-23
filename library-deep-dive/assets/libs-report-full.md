@@ -59,16 +59,16 @@ The three most important call sites:
 
 ## Capability coverage
 
-<!-- One row per exported top-level declaration of the imported packages, in the order of the dossier; Kind is func, type, const or var; skip no symbol and invent none. -->
+<!-- One line per exported top-level declaration of the imported packages, taken from the brief's dossier: a table row for every symbol the project uses (`yes`) or could use (`no`), a group line for every symbol that cannot apply; methods belong to their type's line. -->
 
-| Symbol             | Kind                       | Used             | Evidence or reason                                                                                                                                   |
-| ------------------ | -------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<package>.<Name>` | <func, type, const or var> | <yes, no or n/a> | `<path>:<line>` for `yes`; the number of the item in Ranked opportunities for `no`; the reason the capability cannot apply to this project for `n/a` |
+| Symbol             | Kind | Used | Evidence or reason           |
+| ------------------ | ---- | ---- | ---------------------------- |
+| `<package>.<Name>` | func | yes  | `<path>:<line>`              |
+| `<package>.<Name>` | type | no   | see Ranked opportunities <n> |
 
-- `yes`: the project references the symbol; the evidence is a `file:line`.
-- `no`: the capability applies and the project does not leverage it; the cell names the item of Ranked opportunities it belongs to.
-- `n/a`: the cell says why the capability cannot apply to this project.
-- Counts for the header: `exports_total` = <N, the rows of this table>; `exports_used` = <n, its `yes` rows>; `score_leveraged` = <n>; `score_applicable` = <n + m, its `yes` and `no` rows>.
+- n/a (2): <reason>: `<package>.<Name>`, `<package>.<Name>`
+
+<!-- Counts: `exports_total` = the table rows plus the group names; `exports_used` = `score_leveraged` = the `yes` rows; `score_applicable` = the `yes` plus `no` rows; `bash scripts/libs.sh check` recomputes all four. -->
 
 ## Gaps
 
@@ -138,7 +138,8 @@ bash scripts/libs.sh fresh
 - Every claim carries a `file:line`, a command or a number; a claim about a library capability cites the dossier (`go doc` output, `README.md`, `CHANGELOG.md`); a file of another repository is cited as `<repo>/<path>:line` (for example `cmdguard/root.go:120`), never as a bare file name.
 - No paragraph above 5 lines; write a list or a table instead.
 - The coverage table never skips a symbol: when the brief lacks one, declare `status: partial` and name the missing symbols under the table.
-- Write `n/a` with a reason instead of deleting a row; an unexplained `n/a` inflates the score.
+- Never delete a symbol: a symbol that cannot apply goes on a group line `- n/a (<count>): <reason>: names in backticks`, grouped by package and reason, the count in parentheses equal to the number of its names; an unexplained `n/a` inflates the score.
+- `Used` in the table is `yes` or `no` only; a symbol marked `n/a` in a table row fails `check`.
 - Cite a deeper HTML report through `review_of` instead of copying it.
 - No em dashes in the report body (commas, periods, parentheses, colons).
 - Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.
