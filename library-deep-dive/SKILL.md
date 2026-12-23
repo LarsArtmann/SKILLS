@@ -69,7 +69,7 @@ The script assigns one of three tiers (the tier table of the contract):
 
 - **A signal** is a capability the project hand-writes while the library exports it (a hand-rolled retry loop is the signal for go-retry). [./references/adopt-when.md](./references/adopt-when.md) lists per library its concern, its `rg` signal pattern, when to adopt, when never to adopt and what covers the concern instead.
 - **Never let a signal hit or a `STACK.md` entry yield a stub.** nextd serves `text/event-stream` by hand and its own go-sse report calls go-sse "the strongest adoption candidate"; a stub would have hidden that.
-- **Until the script exists**, the import fact is `rg -n -i -F -e 'github.com/larsartmann/<lib>' --glob '*.go' --glob 'go.mod'` run in the project (`-i` because consumers spell some owners in uppercase, for example `github.com/LarsArtmann/go-business-rules/v2`). Read the hits by the scan scope of the contract: `.go` files outside `vendor/` and outside `_test.go` files, a `go.mod` at most two levels deep, and a package path belongs to the module with the longest matching path (an import of `httputil/server_timing` does not make `httputil` imported).
+- **Until the script exists**, the import fact is `rg -n -i -F -e 'github.com/larsartmann/<lib>' --glob '*.go' --glob 'go.mod'` run in the project: no hit (`rg` exits 1) means not imported; `-i` because owners are spelled in either case, for example `github.com/LarsArtmann/go-daemon` in nextd. Read the hits by the scan scope of the contract: `.go` files outside `vendor/` and outside `_test.go` files, a `go.mod` at most two levels deep, and a package path belongs to the module with the longest matching path (an import of `httputil/server_timing` does not make `httputil` imported).
 - **Tier C**: write the stub with `bash scripts/libs.sh stub` from [./assets/libs-report-stub.md](./assets/libs-report-stub.md): dry-run by default, `--write` creates the files inside the named project.
 - **Tiers A and B**: sub-agents write these reports, tier A from [./assets/libs-report-full.md](./assets/libs-report-full.md) and tier B from [./assets/libs-report-candidate.md](./assets/libs-report-candidate.md).
 
@@ -167,8 +167,8 @@ Every "Partially Used", "Missed Opportunity" and "Misused" finding must include:
 - **The impact**: what improves by adopting it (performance, correctness, less code, better DX).
 - **A concrete code example** showing the recommended usage.
 
-**"Not Applicable" is a claim, not an escape hatch.** Every N/A row carries a one-line
-reason why the capability cannot apply to this project. An unexplained N/A reads as
+**"Not Applicable" is a claim, not an escape hatch.** Every `N/A` row carries a one-line
+reason why the capability cannot apply to this project. An unexplained `N/A` reads as
 "not checked" and silently inflates the adoption score.
 
 ### Phase 4: Scoring & Prioritization
