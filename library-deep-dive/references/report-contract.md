@@ -8,6 +8,7 @@ The skill text, the templates, the sub-agents and `scripts/libs.sh` follow this 
 - [Tier and sweep set](#tier-and-sweep-set)
 - [Verdicts](#verdicts)
 - [Header schema](#header-schema)
+- [Coverage ledger](#coverage-ledger)
 - [Freshness](#freshness)
 - [Slug rule](#slug-rule)
 
