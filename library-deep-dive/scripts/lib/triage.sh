@@ -522,14 +522,11 @@ triage_signal() {
 }
 
 # triage_how LIB: the detail of an imported library: Go imports of the root module
-# print nothing; a require line only prints `go.mod require only` (`, indirect`
-# without a direct one); sub-modules print `root and sub-modules: a, b` or `sub-modules: a, b`.
+# print nothing; a direct require line without a Go import prints `go.mod require
+# only`; sub-modules print `root and sub-modules: a, b` or `sub-modules: a, b`.
 triage_how() {
 	local lib="$1" what=''
-	if ((${TR_N_GO[$lib]:-0} == 0)); then
-		what='go.mod require only'
-		if ((${TR_N_REQ[$lib]:-0} == 0)); then what+=', indirect'; fi
-	fi
+	if ((${TR_N_GO[$lib]:-0} == 0)); then what='go.mod require only'; fi
 	if [[ -n "${TR_SUB[$lib]:-}" ]]; then
 		if [[ -n "$what" ]]; then what+='; '; fi
 		if ((${TR_N_ROOT[$lib]:-0} > 0)); then what+="root and sub-modules: ${TR_SUB[$lib]}"; else what+="sub-modules: ${TR_SUB[$lib]}"; fi
@@ -602,8 +599,9 @@ triage_decide() {
 		B) T_COUNT_B=$((T_COUNT_B + 1)) ;;
 		C) T_COUNT_C=$((T_COUNT_C + 1)) ;;
 		esac
-		if [[ -z "${TR_IMP[$lib]:-}" && -n "${TR_SUB[$lib]:-}" && "$tier" != - ]]; then
-			reason+=", sub-modules imported: ${TR_SUB[$lib]}"
+		if [[ -z "${TR_IMP[$lib]:-}" && "$tier" != - ]]; then
+			if [[ -n "${TR_IND[$lib]:-}" ]]; then reason+="; indirect require only (${TR_IND_SITE[$lib]:-go.mod})"; fi
+			if [[ -n "${TR_SUB[$lib]:-}" ]]; then reason+=", sub-modules imported: ${TR_SUB[$lib]}"; fi
 		fi
 		T_TIER[$lib]="$tier"
 		T_REASON[$lib]="$reason"
