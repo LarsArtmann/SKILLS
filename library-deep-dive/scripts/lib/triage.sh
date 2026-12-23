@@ -38,20 +38,33 @@ readonly MAJOR_SEG_RE='^v[0-9]+(/|$)'
 readonly STACK_ROW_RE='^[[:space:]]*(\||([-*+]|[0-9]+\.)[[:space:]])'
 
 # The facts of the last triage_project: the state the later sub-command files read.
-declare -g -a T_LIBS=() # the sweep set: the named libraries, the meta libraries, then the other imported first-party modules
-declare -g -A T_TIER=() T_REASON=() T_IMPORTED=() T_PACKAGES=() T_SITES=() T_PINNED=() T_TAG=() T_LAG=() T_SIG_FILES=() T_SIG_LINES=() T_SUBMODULES=() # tier (A, B, C or - for the own repository), reason, true|false, packages, sites file:line, pin, newest tag, lag, signal counts, sub-modules
-declare -g -A T_SOURCE=() T_DECLARED=() T_CONSUMERS=() T_TARGET=() # prompt|meta|import, 1 when STACK.md names the library, the consumer modules, the module the pin and the tag describe (root or a sub-module)
-declare -g -- T_PROJECT='' T_SUMMARY='' # the project directory, the summary line
-declare -g -a AW_ORDER=() # the libraries of the adopt-when table, in table order
-declare -g -A AW_CONCERN=() AW_PATTERN=() AW_ADOPT=() AW_NEVER=() AW_COVERED=() # the five text cells of a row; the pattern without backticks, an escaped pipe read as a pipe
-declare -g -A AW_COVER_NAMES=() # the known libraries a Covered by cell names, comma separated (none for a cell that starts with none)
-declare -g -A META_LIBS=() # the names tagged lib in the inventory of meta
-# Private state of this file.
+# T_LIBS is the sweep set: the named libraries, the meta libraries, then the other imported first-party modules.
+declare -g -a T_LIBS=()
+# Per library: tier (A, B, C or - for the own repository), reason, true|false, packages,
+# sites file:line, pin, newest tag, lag, signal counts, sub-modules.
+declare -g -A T_TIER=() T_REASON=() T_IMPORTED=() T_PACKAGES=() T_SITES=() T_PINNED=() T_TAG=() T_LAG=() T_SIG_FILES=() T_SIG_LINES=() T_SUBMODULES=()
+# Per library: prompt|meta|import, 1 when STACK.md names it, its consumer modules, and
+# the module its pin and tag describe (root or a sub-module).
+declare -g -A T_SOURCE=() T_DECLARED=() T_CONSUMERS=() T_TARGET=()
+# The project directory and the summary line.
+declare -g -- T_PROJECT='' T_SUMMARY=''
+# The libraries of the adopt-when table, in table order.
+declare -g -a AW_ORDER=()
+# The five text cells of a row, keyed by library: the pattern without backticks, an
+# escaped pipe read as a pipe.
+declare -g -A AW_CONCERN=() AW_PATTERN=() AW_ADOPT=() AW_NEVER=() AW_COVERED=()
+# The known libraries a Covered by cell names, comma separated (empty for a cell that starts with none).
+declare -g -A AW_COVER_NAMES=()
+# The names tagged lib in the inventory of meta.
+declare -g -A META_LIBS=()
+# Private state of this file: the sweep set before the imports, keyed by name.
 declare -g -a KNOWN_LIBS=()
-declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=() # the sweep set before the imports, keyed by name
-declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=() # the fact maps, keyed by library, or by project|library in the fleet
-# Fleet mode on; project without a go.mod; cover names done; the fleet project of the
-# last file; the consumer module of the last import; the last split path; the counts of the last signal.
+declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=()
+# The fact maps, keyed by library, or by project|library in the fleet.
+declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_N_REQ=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
+# Flags and the values of the last step: fleet mode on, project without a go.mod, cover
+# names done, the fleet project of the last file, the consumer module of the last import,
+# the last split path, the counts of the last signal.
 declare -g -- TR_FLEET=0 TR_EMPTY=0 TR_COVER_DONE=0 TR_PRE='' TR_CONSUMER='' TR_SPLIT_LIB='' TR_SPLIT_SUB='' TR_SPLIT_PATH='' TR_SPLIT_RAW='' TR_HIT_FILES=0 TR_HIT_LINES=0
 
 # ---------- the adopt-when table and the sweep set ----------
@@ -220,19 +233,19 @@ triage_list() {
 # <lib>/<sub>/ or <lib>/<sub>/v<n>/ in the checkout under root_dir. A wildcard
 # library keeps every path, and so does a library without a checkout.
 triage_sub_ok() {
-	local lib="$1" sub="$2" f
+	local lib="$1" sub="$2" f k="$1|$2"
 	if [[ -z "$sub" ]]; then return 0; fi
-	if [[ -z "${TR_SUB_OK[$lib|$sub]:-}" ]]; then
-		TR_SUB_OK[$lib|$sub]=0
+	if [[ -z "${TR_SUB_OK[$k]:-}" ]]; then
+		TR_SUB_OK[$k]=0
 		if [[ -n "${WILDCARD_LIBS[$lib]:-}" || ! -d "$root_dir/$lib" || -f "$root_dir/$lib/$sub/go.mod" ]]; then
-			TR_SUB_OK[$lib|$sub]=1
+			TR_SUB_OK[$k]=1
 		else
 			for f in "$root_dir/$lib/$sub"/v*/go.mod; do
-				if [[ -f "$f" ]]; then TR_SUB_OK[$lib|$sub]=1; fi
+				if [[ -f "$f" ]]; then TR_SUB_OK[$k]=1; fi
 			done
 		fi
 	fi
-	if [[ "${TR_SUB_OK[$lib|$sub]}" == 1 ]]; then return 0; fi
+	if [[ "${TR_SUB_OK[$k]}" == 1 ]]; then return 0; fi
 	return 1
 }
 
@@ -277,7 +290,9 @@ triage_entry() {
 # path of the project equals the library path or lies under it). PRE is empty for
 # triage_project, else the fleet project; TR_OWN_PRE holds every prefix of a module path.
 triage_is_own() {
-	[[ -n "${TR_OWN_PRE[${1:+$1|}$2]:-}" ]]
+	local k
+	k="${1:+$1|}$2"
+	[[ -n "${TR_OWN_PRE[$k]:-}" ]]
 }
 
 # triage_mark: marks the own repository of every known library (a key of TR_OWN_PRE
@@ -506,12 +521,13 @@ triage_how() {
 # triage_covered PRE LIB: prints the imported libraries that the Covered by cell of
 # LIB names, comma separated (PRE is empty for triage_project, else the fleet project).
 triage_covered() {
-	local n found=''
+	local k n found=''
 	local -a cov=()
 	if [[ -z "${AW_COVER_NAMES[$2]:-}" ]]; then printf '%s' ''; return 0; fi
 	IFS=, read -r -a cov <<<"${AW_COVER_NAMES[$2]}"
 	for n in "${cov[@]}"; do
-		if [[ -n "${TR_IMP[${1:+$1|}$n]:-}" ]]; then found="${found:+$found,}$n"; fi
+		k="${1:+$1|}$n"
+		if [[ -n "${TR_IMP[$k]:-}" ]]; then found="${found:+$found,}$n"; fi
 	done
 	printf '%s' "$found"
 	return 0
