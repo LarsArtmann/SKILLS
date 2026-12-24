@@ -295,7 +295,8 @@ stub_render() {
 		'# lib_tag and reviewed_at are header keys'* | '# review_of: optional key'*) continue ;;
 		'# supersedes: optional key'*)
 			if [[ -n "$commit" ]]; then text+=$'supersedes: "{{SUPERSEDES_COMMIT}}"\n'; fi
-			continue ;;
+			continue
+			;;
 		esac
 		text+="$line"$'\n'
 		if [[ "$line" == '# {{LIB_NAME}}: not used here' && -n "$carry" ]]; then
@@ -336,7 +337,8 @@ stub_refuse() {
 			printf '%s: this project is the repository of the library (tier -), no stub\n' "$lib"
 		else
 			printf '%s: outside the sweep set (tier -: an index line only), no stub\n' "$lib"
-		fi ;;
+		fi
+		;;
 	*) printf '%s: not a library of the triage of this project, no stub; the candidates are in: libs.sh triage %s\n' "$lib" "$project_dir" ;;
 	esac
 }
@@ -363,7 +365,8 @@ stub_library() {
 		case "$verdict" in
 		USED | ADOPTED | UNDERUSED)
 			printf '%s: previous verdict %s conflicts with the import fact (not imported), review by hand\n' "$slug" "$verdict"
-			return 1 ;;
+			return 1
+			;;
 		esac
 	fi
 	stub_absence "$lib"
@@ -585,7 +588,7 @@ EOF
 	assert_has 'stub: the flip trigger' "$text" 'Validation needs more than pass/fail'
 	assert_has 'stub: the Covered by cell of the row' "$text" "Covered by: cqrs-htmx ${bt}ValidateCommand${bt} (pass/fail only)."
 	assert_has 'stub: open issues not checked names the command' "$text" "not checked (run: libs.sh brief $app --lib go-business-rules)"
-	assert_eq 'stub: no comment line of the template and no placeholder left' 0 "$(( $(stub_count "$text" '^# (lib_tag|review_of|supersedes)') + $(stub_count "$text" '[{][{]') ))"
+	assert_eq 'stub: no comment line of the template and no placeholder left' 0 "$(($(stub_count "$text" '^# (lib_tag|review_of|supersedes)') + $(stub_count "$text" '[{][{]')))"
 	printf '%s\n' "$text" >"$fx/go-business-rules.md"
 	PROBLEMS=()
 	assert_exit 'validate_report: the stub is a valid tier C report' 0 validate_report "$fx/go-business-rules.md"
