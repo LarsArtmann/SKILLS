@@ -454,8 +454,7 @@ index_assert_absent() {
 # and a late-verdict legacy file. The lag and outside columns read arrays that
 # are filled by hand, as the triage of a fixture without a go.mod is empty.
 self_test_index() {
-	local fx app libs bad examples kit cache page hash dry mark rec json_page expected
-	local -a card=()
+	local fx app libs bad examples kit cache page hash dry mark rec entry label needle json_page expected
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/index-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -505,21 +504,26 @@ self_test_index() {
 	assert_has 'index: the page lists the tier B report' "$page" '<a href="go-sse.md">go-sse</a>'
 	assert_has 'index: the page lists the tier C report' "$page" '<a href="go-rating.md">go-rating</a>'
 	assert_has 'index: the page lists the legacy file and links it' "$page" '<a href="old-notes.md">old-notes</a>'
-	assert_has 'index: the rows follow the tiers, the legacy file comes last' "$page" '>cmdguard</a>*>go-sse</a>*>go-rating</a>*>old-notes</a>'
+	if [[ "$page" == *'>cmdguard</a>'*'>go-sse</a>'*'>go-rating</a>'*'>old-notes</a>'* ]]; then mark=ordered; else mark=other; fi
+	assert_eq 'index: the rows follow the tiers, the legacy file comes last' ordered "$mark"
 	assert_has 'index: the tier A row carries its header values' "$page" $'<td>17/329</td>\n                <td>v5.1.0</td>\n                <td>-</td>\n                <td>2026-12-23</td>\n                <td>FRESH</td>'
 	assert_has 'index: the freshness state comes from the fresh cache' "$page" $'<td>2026-12-23</td>\n                <td>STALE-LIB</td>'
 	assert_has 'index: a valid report shows the badge valid' "$page" '<span class="badge badge-fixed">valid</span>'
-	assert_has 'index: the legacy row shows its verdict word, not ADOPTED' "$page" $'<a href="old-notes.md">old-notes</a>\n                <td>-</td>\n                <td>-</td>\n                <td>NOT-ADOPTED</td>'
+	assert_has 'index: the legacy row shows its verdict word, not ADOPTED' "$page" $'>old-notes</a></td>\n                <td>-</td>\n                <td>-</td>\n                <td>NOT-ADOPTED</td>'
 	assert_has 'index: the legacy row shows the badge legacy' "$page" '<span class="badge">legacy</span>'
-	card[0]='<div class="stat-value">1</div>'$'\n            ''<div class="stat-label">Tier A</div>'
-	card[1]='<div class="stat-value">1</div>'$'\n            ''<div class="stat-label">Tier B</div>'
-	card[2]='<div class="stat-value">1</div>'$'\n            ''<div class="stat-label">Tier C</div>'
-	card[3]='<div class="stat-value">1</div>'$'\n            ''<div class="stat-label">Legacy files</div>'
-	card[4]='<div class="stat-value">0</div>'$'\n            ''<div class="stat-label">Partial or invalid</div>'
-	card[5]='<div class="stat-value">5.2%</div>'$'\n            ''<div class="stat-label">Coverage of tier A</div>'
-	rec='index: the cards count tier A, tier B, tier C and the legacy file'
-	for rec in "${card[@]}"; do assert_has "$rec" "$page" "$rec"; done
-	assert_has 'index: the coverage card is 17 of 329 exports in percent' "$page" "${card[5]}"
+	# One `label<TAB>needle` per stat card: its value line and its label line.
+	local -a cards=(
+		$'tier A\t<div class="stat-value">1</div>\n            <div class="stat-label">Tier A</div>'
+		$'tier B\t<div class="stat-value">1</div>\n            <div class="stat-label">Tier B</div>'
+		$'tier C\t<div class="stat-value">1</div>\n            <div class="stat-label">Tier C</div>'
+		$'legacy files\t<div class="stat-value">1</div>\n            <div class="stat-label">Legacy files</div>'
+		$'partial or invalid\t<div class="stat-value">0</div>\n            <div class="stat-label">Partial or invalid</div>'
+		$'coverage\t<div class="stat-value">5.2%</div>\n            <div class="stat-label">Coverage of tier A</div>'
+	)
+	for entry in "${cards[@]}"; do
+		IFS=$'\t' read -r label needle <<<"$entry"
+		assert_has "index: the ${label} card counts its rows" "$page" "$needle"
+	done
 	assert_has 'index: the shell supplies the main landmark' "$page" '<main class="main">'
 	assert_has 'index: the shell supplies the sidebar' "$page" 'class="sidebar" data-nav'
 	assert_has 'index: the shell supplies its tokens' "$page" '--accent: var(--color-amber);'
@@ -546,7 +550,7 @@ self_test_index() {
 		index_outside
 		index_body >"$fx/body-triage.html"
 		assert_has 'index: the lag cell is the lag of the triage for the library of the module' "$(cat "$fx/body-triage.html")" $'<td>v5.1.0</td>\n                <td>behind patch</td>'
-		assert_has 'index: the closing line names the libraries outside the sweep set' "$(cat "$fx/body-triage.html")" 'Outside the sweep set (index line only): <code>fixture-lib</code>'
+		assert_has 'index: the closing line names the libraries outside the sweep set' "$(cat "$fx/body-triage.html")" 'Outside the sweep set (index line only):</strong> <code>fixture-lib</code>'
 		index_assert_absent 'index: the own repository and a library with a tier are not outside the sweep set' "$(cat "$fx/body-triage.html")" '<code>own-lib</code>' '<code>go-retry</code>'
 		IX_TRIAGE=0
 	fi
@@ -560,7 +564,7 @@ self_test_index() {
 	assert_exit 'index: an invalid report exits 1' 1 fixture_run index "$fx/bad-app"
 	assert_has 'index: the counts name the partial and the invalid report' "$CAPTURED" 'reports: 4 (tier A 1, tier B 0, tier C 1, legacy 1, partial 1, invalid 1'
 	assert_has 'index: an invalid report is not counted in its tier' "$CAPTURED" 'tier B 0'
-	assert_has 'index: the problem line of the invalid report goes to stderr' "$CAPTURED_ERR" "$bad/go-sse.md:6: verdict NOPE is not one of USED, ADOPTED, UNDERUSED, NOT-ADOPTED, NOT-APPLICABLE, CANDIDATE"
+	assert_has 'index: the problem line of the invalid report goes to stderr' "$CAPTURED_ERR" "$bad/go-sse.md:6: verdict 'NOPE' is not one of USED, ADOPTED, UNDERUSED, NOT-ADOPTED, NOT-APPLICABLE, CANDIDATE"
 	assert_has 'index: the dry run still names the page it would build' "$CAPTURED" "index: would write $bad/index.html"
 	if [[ -e "$bad/index.html" ]]; then mark=present; else mark=absent; fi
 	assert_eq 'index: the dry run on an invalid project writes nothing' absent "$mark"
