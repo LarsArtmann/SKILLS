@@ -26,7 +26,7 @@ Decide the tier first: it fixes the report size, the verdict keys and the requir
 | ---- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | A    | Imported.                                                            | Full report with the coverage ledger.                            |
 | B    | Not imported, but a signal fires or `STACK.md` declares the library. | Adoption case; ends in CANDIDATE, NOT-ADOPTED or NOT-APPLICABLE. |
-| C    | Not imported, no signal, not declared.                               | Stub with at most 40 filled lines, no verdict, no scores.        |
+| C    | Not imported, no signal, not declared.                               | Stub with at most 44 filled lines, no verdict, no scores.        |
 
 Sweep set, the libraries that get a file:
 
@@ -207,7 +207,7 @@ A `/**` wildcard names every sub-module of its repository: write one report per 
 The parent entry gets no report of its own unless the project imports the root module.
 An imported sub-module that no entry names (for example `go-output/table`) follows the same wildcard rule: its own report, with `module` and `slug` from the sub-module path. The index lists it under its parent library.
 A file named after a wildcard parent (`go-appkit.md`, `templ-components.md`, `go-cqrs-lite.md`, `cqrs-htmx.md` exist today) belongs to no report unless the project imports the root module.
-On a re-sweep the first sub-module report takes such a file over with `git mv <parent>.md <sub-slug>.md` (history stays) and sets `supersedes` to the commit that last changed the old body; further sub-modules get new files.
+On a re-sweep the first sub-module report takes such a file over with `git mv <parent>.md <sub-slug>.md` and sets `supersedes` to the commit that last changed the old body (that key is the link to the old body; git follows the rename only when the rename is committed before the new body); further sub-modules get new files.
 
 Existing file names for sub-modules of `httputil`. The script reads each as the report of the canonical slug; a new sweep writes the canonical name only:
 

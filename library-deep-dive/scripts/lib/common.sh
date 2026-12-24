@@ -176,6 +176,7 @@ slug_of() {
 	local m="${1,,}"
 	m="${m#github.com/*/}"
 	if [[ "$m" =~ ^(.*)/v[0-9]+$ ]]; then m="${BASH_REMATCH[1]}"; fi
+	m="${m//_/-}"
 	printf '%s\n' "${m//\//-}"
 }
 
