@@ -539,9 +539,9 @@ self_test_index() {
 	if declare -F triage_project >/dev/null; then
 		IX_TRIAGE=1
 		T_LIBS=(go-retry fixture-lib own-lib cmdguard)
-		T_TIER=(["go-retry"]=A ["fixture-lib"]=- ["own-lib"]=- [cmdguard]=A)
-		T_REASON=(["go-retry"]=imported ["fixture-lib"]='outside sweep set (index line only)' ["own-lib"]='own repository' [cmdguard]=imported)
-		T_LAG=(["go-retry"]='behind minor' ["fixture-lib"]=- ["own-lib"]=- [cmdguard]='behind patch')
+		T_TIER=(["go-retry"]=A ["fixture-lib"]=- ["own-lib"]=- ["cmdguard"]=A)
+		T_REASON=(["go-retry"]=imported ["fixture-lib"]='outside sweep set (index line only)' ["own-lib"]='own repository' ["cmdguard"]=imported)
+		T_LAG=(["go-retry"]='behind minor' ["fixture-lib"]=- ["own-lib"]=- ["cmdguard"]='behind patch')
 		HOME="$FIXTURE_HOME" index_collect "$app"
 		index_outside
 		index_body >"$fx/body-triage.html"
