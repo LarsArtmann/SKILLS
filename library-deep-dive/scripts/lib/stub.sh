@@ -357,7 +357,7 @@ stub_library() {
 	old="$(stub_old_file "$project_dir" "$slug")"
 	if [[ -n "$old" ]]; then
 		commit="$(stub_last_commit "$project_dir" "$old")"
-		carry="$(stub_carry "$project_dir/$old")"
+		[[ -r "$project_dir/$old" ]] && carry="$(stub_carry "$project_dir/$old")"
 		verdict="${carry%%$'\n'*}"
 		case "$verdict" in
 		USED | ADOPTED | UNDERUSED)
@@ -477,7 +477,7 @@ stub_there() {
 # file for server_timing); then the functions in-process and the sub-command
 # through fixture_run.
 self_test_stub() {
-	local fx app libsdir bin old_commit text status=0 lib dash=$'\xe2\x80\x94' entry name
+	local fx app libsdir bin old_commit text status=0 lib dash=$'\xe2\x80\x94' entry name i
 	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	local -a tagged=(go-retry:1.0.0 go-cqrs-lite:4.15.3 go-business-rules:2.2.1 go-etag:0.8.0 go-daemon:0.5.0 go-rating:1.2.0)
 	mkdir -p "$HOME/.cache/libs-sweep"
@@ -568,7 +568,7 @@ EOF
 	assert_eq 'stub: one would-write line per stub' 27 "$(stub_count "$CAPTURED" '^stub: would write ')"
 	assert_eq 'stub: every stub opens and closes its header' 54 "$(stub_count "$CAPTURED" '^---$')"
 	assert_eq 'stub: no placeholder in 27 stubs' 0 "$(stub_count "$CAPTURED" '[{][{]')"
-	assert_eq 'stub: the dry run wrote nothing' gone "$(stub_there "$libsdir/go-etag.md.orig")$(ls "$libsdir" | rg -c -e '^go-retry\.md$' || true)"
+	assert_eq 'stub: the dry run leaves the report directory as it was' 4 "$(ls "$libsdir" | wc -l)"
 
 	assert_exit 'stub --lib: a dry run of two libraries, one named twice, exits 0' 0 fixture_run stub "$app" --lib go-business-rules --lib go-htmx --lib go-htmx
 	assert_has 'stub --lib: the summary counts the stubs' "$CAPTURED" "stub: 2 stub(s) for $app (dry run; --write writes them)"
@@ -580,9 +580,9 @@ EOF
 	assert_has 'stub: the absence command and its result' "$text" "| Not imported | ${bt}rg -n -i -F -e 'github.com/larsartmann/go-business-rules' --glob '*.go' --glob 'go.mod' .${bt} | no import in 3 Go files and 1 go.mod files |"
 	assert_has 'stub: the signal command with the pattern of the table, and no match' "$text" "| No signal | ${bt}rg -n -e '(?i)(validat(e|ion))\w*.{0,40}\bwarn|warn\w*.{0,40}validat(e|ion)' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt} | no match |"
 	assert_has 'stub: the flip trigger' "$text" 'Validation needs more than pass/fail'
-	assert_has 'stub: a Covered by cell that says None' "$text" 'Covered by: cqrs-htmx `ValidateCommand` (pass/fail only).'
+	assert_has 'stub: the Covered by cell of the row' "$text" "Covered by: cqrs-htmx ${bt}ValidateCommand${bt} (pass/fail only)."
 	assert_has 'stub: open issues not checked names the command' "$text" "not checked (run: libs.sh brief $app --lib go-business-rules)"
-	assert_eq 'stub: no template comment and no placeholder left' 0 "$(( $(stub_count "$text" '^# [al]') + $(stub_count "$text" '[{][{]') ))"
+	assert_eq 'stub: no comment line of the template and no placeholder left' 0 "$(( $(stub_count "$text" '^# (lib_tag|review_of|supersedes)') + $(stub_count "$text" '[{][{]') ))"
 	printf '%s\n' "$text" >"$fx/go-business-rules.md"
 	PROBLEMS=()
 	assert_exit 'validate_report: the stub is a valid tier C report' 0 validate_report "$fx/go-business-rules.md"
