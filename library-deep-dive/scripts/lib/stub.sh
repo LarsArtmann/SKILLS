@@ -410,6 +410,7 @@ cmd_stub() {
 	triage_known
 	triage_project "$project_dir" || exit 1
 	if [[ "$TR_EMPTY" -eq 1 ]]; then return 0; fi
+	project_dir="$T_PROJECT" # the canonical absolute path: every path the stub prints names it
 	stub_counts
 	if [[ ${#libs[@]} -gt 0 ]]; then
 		cands=("${libs[@]}")
