@@ -29,18 +29,21 @@ fresh_hash() {
 }
 
 # fresh_api_text DOSSIER: the `## API` section of a dossier reduced to its go
-# doc text: the inside of every fenced block, in file order. The `### package`
-# headings, the info lines, the fence lines and every other section stay out; a
-# fence of another length inside a block is content (brief_fence), and so is a
-# heading line inside a block.
+# doc text: the inside of every fenced block, in file order, byte for byte as
+# the block holds it (for one imported package the `go doc -all` output). The
+# `### package` headings, the info lines, the fence lines and every other
+# section stay out; a fence of another length inside a block is content
+# (brief_fence), and so is a heading line inside a block. Exit 1 when the
+# section has no fence: the project imports no package of the train.
 fresh_api_text() {
 	awk '
 		/^## API[ \t\r]*$/ { on = 1; next }
 		!on { next }
 		!fence && /^##? / { exit }
-		!fence && /^`+text[ \t\r]*$/ { match($0, /^`+/); len = RLENGTH; fence = 1; next }
+		!fence && /^`+text[ \t\r]*$/ { match($0, /^`+/); len = RLENGTH; fence = 1; any = 1; next }
 		fence && /^`+[ \t\r]*$/ { match($0, /^`+/); if (RLENGTH == len) fence = 0; else print; next }
 		fence { print }
+		END { exit any ? 0 : 1 }
 	' "$1"
 }
 
@@ -131,6 +134,7 @@ fresh_header() {
 			for (i = 1; i <= n; i++) { want[K[i]] = 1; value[K[i]] = (i <= m) ? V[i] : "" }
 			nn = split(new, N, "\n")
 		}
+		NR > 1 && /^---[ \t\r]*$/ { print; exit }
 		{
 			cr = ($0 ~ /\r$/) ? "\r" : ""
 			if (match($0, /^[A-Za-z_][A-Za-z0-9_]*:/)) {
@@ -231,7 +235,7 @@ fresh_preflight() {
 # in FRESH_WHY when the report is refused (nothing is written) or does not
 # validate after the stamp (its problem lines went through fail).
 fresh_stamp() {
-	local file="$1" before tier lib checkout dir tag text value key='' line
+	local file="$1" before tier lib checkout dir tag value key='' line
 	local -A val=() at=()
 	FRESH_WHY='' FRESH_VAL=() FRESH_KEYS=() FRESH_NEW=()
 	if ! fresh_preflight "$file"; then return 1; fi
@@ -257,10 +261,12 @@ fresh_stamp() {
 		fi
 		BR_TAG=none
 	else
-		BR_CHECKOUT="$checkout" # shellcheck disable=SC2034  # read by brief_dossier and its text functions in brief.sh
+		# shellcheck disable=SC2034  # read by brief_dossier and its text functions in brief.sh
+		BR_CHECKOUT="$checkout"
 		brief_modules "$checkout"
 		dir="$(brief_train_of "${val[module]:-}")"
-		BR_IMPORT=() # shellcheck disable=SC2034  # read by brief_train_packages and the dossier text in brief.sh
+		BR_IMPORT=()
+		# shellcheck disable=SC2034  # read by brief_train_packages and the dossier text in brief.sh
 		while IFS= read -r key; do BR_IMPORT["$key"]=1; done < <(brief_train_packages "$lib" "$dir")
 		brief_dossier "$lib" "$dir"
 		if [[ "$BR_REUSED" -eq 1 ]]; then printf 'dossier: reused %s\n' "$BR_DOSSIER" >&2; else printf 'dossier: generated %s\n' "$BR_DOSSIER" >&2; fi
@@ -270,12 +276,12 @@ fresh_stamp() {
 	FRESH_VAL[lib_tag]="$tag"
 	FRESH_VAL[reviewed_at]="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	if [[ "$tier" == A ]]; then
-		text="$(fresh_api_text "$BR_DOSSIER")" || text=''
-		if [[ -z "$text" ]]; then
+		# The hash is taken from the pipe, never through a variable: a trailing empty line of the go doc output is part of the surface.
+		if ! value="$(fresh_api_text "$BR_DOSSIER" | fresh_hash)"; then
 			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: the dossier of $lib has no go doc text of an imported package ($BR_DOSSIER); run: libs.sh brief $project_dir"
 			return 1
 		fi
-		FRESH_VAL[lib_api_hash]="$(printf '%s\n' "$text" | fresh_hash)"
+		FRESH_VAL[lib_api_hash]="$value"
 		FRESH_VAL[consumer_imports_hash]="$(fresh_imports_hash)"
 		if ! value="$(fresh_files_hash)"; then
 			fresh_refuse "$file" 1 "consumer_files_hash cannot be stamped: $FRESH_WHY"
@@ -534,7 +540,7 @@ EOF
 	cp "$report" "$copies/broken"
 	assert_exit 'fresh: an invalid report is refused with exit 1' 1 fixture_run fresh "$app" --stamp
 	assert_has 'fresh: the problem line of the invalid report' "$CAPTURED" "$report:$(header_lines "$report" | awk -F '\t' '$2 == "exports_used" { print $1; exit }'): exports_used must equal its yes rows: expected 1, found 2"
-	assert_has 'fresh: the invalid report is not stamped' 'fresh: stamped 0 of 1 report(s) in' "$CAPTURED"
+	assert_has 'fresh: the invalid report is not stamped' "$CAPTURED" 'fresh: stamped 0 of 1 report(s) in'
 	assert_eq 'fresh: the invalid report is not modified' same "$(cmp -s "$report" "$copies/broken" && printf same || printf differs)"
 	cp "$copies/stamped.2" "$report"
 
@@ -544,7 +550,7 @@ EOF
 	assert_exit 'fresh: a report with status draft is refused with exit 1' 1 fixture_run fresh "$app" --stamp
 	assert_has 'fresh: the draft is refused by the validation of the contract' "$CAPTURED" "status must be complete or partial (got 'draft')"
 	assert_exit 'fresh: --json refuses the draft with exit 1' 1 fixture_run fresh "$app" --stamp --json
-	assert_eq 'fresh: --json prints one object with the refusal' "{\"project\":\"$app\",\"stamped\":[],\"refused\":[{\"slug\":\"fixture-lib\",\"reason\":\"$report:$(header_lines "$report" | awk -F '\t' '$2 == "status" { print $1; exit }'): status must be complete or partial (got 'draft')\"}]}" "$CAPTURED"
+	assert_eq 'fresh: --json prints one object with the refusal' "{\"project\":\"$app\",\"stamped\":[],\"refused\":[{\"slug\":\"fixture-lib\",\"reason\":\"invalid report: $report:$(header_lines "$report" | awk -F '\t' '$2 == "status" { print $1; exit }'): status must be complete or partial (got 'draft')\"}]}" "$CAPTURED"
 	assert_eq 'fresh: the draft is not modified' same "$(cmp -s "$report" "$copies/draft" && printf same || printf differs)"
 	cp "$copies/stamped.2" "$report"
 	sed -i 's/^status: complete$/status: partial/' "$report"
