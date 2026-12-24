@@ -82,6 +82,7 @@ elsewhere is `n/a` and is skipped.
 | full-code-review       | editorial | audit brief, long-form findings                           |
 | go-modularize          | dark      | phase plan dominated by metric and before/after tables    |
 | library-deep-dive      | editorial | utilization audit                                         |
+| library-deep-dive | dark | generated sweep index (docs/review/libs/index.html, built by scripts/libs.sh index) |
 | naming-review          | editorial | audit brief                                               |
 | pareto-planning        | dark      | impact matrix dashboard                                   |
 | status-report          | dark      | status dashboard                                          |
