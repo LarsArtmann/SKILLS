@@ -156,10 +156,10 @@ brief_section() {
 brief_doc_block() {
 	awk -v pkg="$2" -v max="$3" -v file="$1" '
 		$0 == "### package " pkg { on = 1; print; next }
-		on && /^#/ { exit }
-		on && /^```text$/ { fence = 1; print; next }
-		on && fence && /^```$/ { fence = 0; print; next }
+		on && fence && /^`+$/ { match($0, /^`+/); if (RLENGTH == len) fence = 0; print; next }
 		on && fence { total++; if (max == 0 || total <= max) { print; next } cut = 1; next }
+		on && /^`+text$/ { match($0, /^`+/); len = RLENGTH; fence = 1; print; next }
+		on && /^#/ { exit }
 		on { print }
 		END { if (cut) print "(" max " of " total " lines; the whole output is in the dossier: " file ")" }
 	' "$1"
@@ -188,11 +188,20 @@ brief_todo() {
 	' "$1"
 }
 
+# brief_fence [text] TEXT: the opening fence of a block (with the word text) or
+# its closing fence (without): four backticks when TEXT has a fenced block of
+# its own, else three.
+brief_fence() {
+	local f=$'```'
+	if printf '%s\n' "$2" | rg -q '^```'; then f+=$'`'; fi
+	printf '%s%s\n' "$f" "$1"
+}
+
 # brief_dossier_file TRAINDIR NAME MAX FILTER: the body of a section about a
 # text file of the train directory, else of the checkout root: the file with
 # its path, then its filtered lines in a fenced block, or `absent`.
 brief_dossier_file() {
-	local where="$1" label=''
+	local where="$1" label='' body
 	[[ -f "$where/$2" ]] || where="$BR_CHECKOUT"
 	if [[ ! -f "$where/$2" ]]; then
 		printf 'absent\n'
@@ -200,9 +209,10 @@ brief_dossier_file() {
 	fi
 	label="${where#"$BR_CHECKOUT"}"
 	label="${label#/}"
-	printf '%s%s, at most %s lines:\n\n%s\n' "${label:+$label/}" "$2" "$3" "$BRIEF_FENCE"
-	"$4" "$where/$2" "$3" || true
-	printf '%s\n' "$BRIEF_FENCE_END"
+	body="$("$4" "$where/$2" "$3" || true)"
+	printf '%s%s, at most %s lines:\n\n' "${label:+$label/}" "$2" "$3"
+	printf '%s\n%s\n' "$(brief_fence text "$body")" "$body"
+	printf '%s\n' "$(brief_fence '' "$body")"
 	return 0
 }
 
@@ -565,7 +575,7 @@ brief_render() {
 	text="none: no report for $slug exists under docs/review/libs"
 	if [[ -n "$old" ]]; then
 		n="$(brief_old_open "$project_dir/$old" 50)"
-		if [[ -n "$n" ]]; then text="From \`$old\`:"$'\n\n```text'$'\n'"$n"$'\n```'; else text="none: \`$old\` has no section Gaps, Ranked opportunities or Library improvements, and no heading that names a gap or an opportunity"; fi
+		if [[ -n "$n" ]]; then text="From \`$old\`:"$'\n\n'"$(brief_fence text "$n")"$'\n'"$n"$'\n'"$(brief_fence '' "$n")"; else text="none: \`$old\` has no section Gaps, Ranked opportunities or Library improvements, and no heading that names a gap or an opportunity"; fi
 	fi
 	previous="## What the previous report left open"$'\n\n'"$text"
 	rules=$'## Rules\n\n- Every claim carries a `file:line`, a command or a number.\n- The report starts with the `---` line of its header; replace every placeholder and delete every template comment.\n- Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.\n- No commit: never `git commit`, `git add`, `git push`, `git reset` or `git checkout`; never `rm`, use `trash`.\n- A file of another repository is cited as `<repo>/<path>:line`, never as a bare file name.'
@@ -831,6 +841,10 @@ module: github.com/larsartmann/fixture-lib
 
 1. the old opportunity.
 
+```go
+old()
+```
+
 ## Library improvements to request
 
 - `fixturelib.Add`: the old request.
@@ -886,6 +900,7 @@ EOF
 	assert_eq 'brief: the import site of the root package as file:line' 1 "$(brief_count "$text" '^main\\.go:4 +github\\.com/larsartmann/fixture-lib$')"
 	assert_eq 'brief: the go.mod require line of the train' 1 "$(brief_count "$text" '^go\\.mod:6 +requires github\\.com/larsartmann/fixture-lib$')"
 	assert_has 'brief: what the old report left open' "$text" $': the old gap.\n1. the old opportunity.\n'
+	assert_has 'brief: the fenced block of the old report gets an outer fence of four backticks' "$text" $'\n````text\n- `main.go:20`: the old gap.\n1. the old opportunity.\n```go\nold()\n'
 	assert_has 'brief: the API block is cut and points at the dossier' "$text" 'lines; the whole output is in the dossier:'
 	assert_has 'brief: the open issues to cite' "$text" $'## Open issues to cite\n\nThe open issues of LarsArtmann/fixture-lib when the dossier was written'
 	assert_eq 'brief: the rules are five lines, the gate order among them' 5 "$(brief_count "$text" "^- (Every claim|The report starts|Gate order: finish the body, run ${bt}bash scripts/libs.sh fresh --stamp${bt}, then ${bt}bash scripts/libs.sh check${bt}|No commit|A file of another)")"
