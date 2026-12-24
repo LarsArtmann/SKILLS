@@ -161,7 +161,7 @@ triage_meta_libs() {
 				} else if (c == ":") {
 					if (depth == 1) name = last
 				} else if (c != ",") {
-					if (intags && depth == 3 && c == "\"lib\"") print name
+					if (intags && depth == 3 && c == "\"lib\"") print substr(name, 2, length(name) - 2)
 					last = c
 				}
 			}
