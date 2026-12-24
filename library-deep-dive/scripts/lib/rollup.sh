@@ -16,8 +16,7 @@ readonly -a RU_FAMILIES=(templ-components go-cqrs-lite cqrs-htmx go-appkit go-fi
 # File names of httputil sub-modules that predate the slug rule (report-contract.md).
 readonly -a RU_HTTPUTIL_NAMES=(server_timing server-timing endpoints)
 # The verdict words of the contract: a report counts under its word. A legacy
-# line may add an uppercase suffix to a word (UNDERUSED-MODERATE is UNDERUSED),
-# and a legacy NOT USED reads as NOT-ADOPTED.
+# line may add an uppercase suffix to it; NOT USED reads as NOT-ADOPTED.
 readonly -a RU_VERDICTS=(USED ADOPTED UNDERUSED 'NOT-ADOPTED' 'NOT-APPLICABLE' CANDIDATE)
 # The other columns of the first table: a tier C report, a legacy SKIP line, a
 # report without a verdict word.
@@ -100,16 +99,17 @@ rollup_cell() {
 # `contract: libs-report/` (the test of list_reports, so check, index and rollup
 # sort the same files); else `FILE<TAB>legacy<TAB>verdict<TAB>version`: the
 # verdict of the first of the first 60 lines that carries a verdict expression.
-# On that line the expressions are tried in this order: `NOT USED`, the words
-# NOT and USED as whole words with blanks between, read as NOT-ADOPTED; then the
-# leftmost of the words USED, ADOPTED, UNDERUSED, NOT-ADOPTED and NOT-APPLICABLE,
-# each a whole word where a hyphen belongs to the word, with or without a hyphen
-# and an uppercase suffix behind it (NOT-ADOPTED-JUSTIFIED is NOT-ADOPTED); then
-# SKIP as a whole word; UNKNOWN without one of them. The version is the first
-# `v?<digits>.<digits>.<digits>` of a line with `ersion` in the first 80 lines
-# (`-` without one). A contract file adds `FILE<TAB>ledger<TAB>yes|no<TAB>name`
-# per data row of its `## Capability coverage` table, the name after its last
-# dot. An empty file gives no record.
+# On that line the expressions are tried in this order: `NOT USED` or `NOT
+# ADOPTED`, whole words with a blank, a hyphen or an underscore between, read as
+# NOT-ADOPTED; then the leftmost of the words USED, ADOPTED, UNDERUSED,
+# NOT-ADOPTED and NOT-APPLICABLE, each a whole word where a hyphen belongs to
+# the word, with or without a hyphen and an uppercase suffix behind it
+# (NOT-ADOPTED-JUSTIFIED is NOT-ADOPTED); then SKIP as a whole word; UNKNOWN
+# without one of them. The version is the first `v?<digits>.<digits>.<digits>`
+# of a line with `ersion` in the first 80 lines (`-` without one). A contract
+# file adds `FILE<TAB>ledger<TAB>yes|no<TAB>name` per data row of its
+# `## Capability coverage` table, the name after its last dot. An empty file
+# gives no record.
 rollup_scan() {
 	awk -F '|' '
 		function word_char(c) { return c ~ /[A-Za-z0-9_-]/ }
@@ -171,9 +171,9 @@ rollup_scan() {
 			}
 			if (FNR > 80) next
 			# The first line with an expression decides; a later line never replaces it.
-			# On that line: NOT USED, then the leftmost word, then SKIP.
+			# On that line: NOT USED or NOT ADOPTED in either spelling, the leftmost word, then SKIP.
 			if (FNR <= 60 && verdict == "UNKNOWN") {
-				if ($0 ~ /(^|[^A-Za-z0-9_-])NOT[ \t]+USED([^A-Za-z0-9_-]|$)/) verdict = "NOT-ADOPTED"
+				if ($0 ~ /(^|[^A-Za-z0-9_-])NOT[-_ \t]+(USED|ADOPTED)([^A-Za-z0-9_-]|$)/) verdict = "NOT-ADOPTED"
 				else {
 					best = 0
 					for (i = 1; i < nw; i++) {
@@ -405,7 +405,7 @@ rollup_markdown() {
 	local rec lib used adopted underused not_adopted not_applicable candidate stub skip unknown projects sym n_no n_yes url n projs
 	printf '## Library by projects and verdict\n\n'
 	# shellcheck disable=SC2016  # the backticks mark code in the Markdown, they are no command substitution
-	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a legacy SKIP line as Skip, a legacy `NOT USED` as NOT-ADOPTED, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
+	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a legacy SKIP line as Skip, a legacy `NOT USED` or `NOT ADOPTED`, in either spelling, counts as NOT-ADOPTED, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
 	if ((${#RU_TABLE1[@]} == 0)); then
 		printf 'no report found\n'
 	else
@@ -683,7 +683,7 @@ self_test_rollup() {
 	assert_has 'rollup: NOT USED on line 4 wins over Fit: SKIP on line 5' "$CAPTURED" $'| go-atomic-write | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |'
 	assert_has 'rollup: a real Verdict: USED stays USED' "$CAPTURED" $'| go-sql | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
 	# shellcheck disable=SC2016  # the backticks mark code in the Markdown, they are no command substitution
-	assert_has 'rollup: the intro line names the NOT USED rule' "$CAPTURED" 'a legacy `NOT USED` as NOT-ADOPTED'
+	assert_has 'rollup: the intro line names the spellings of NOT-ADOPTED' "$CAPTURED" 'a legacy `NOT USED` or `NOT ADOPTED`, in either spelling, counts as NOT-ADOPTED'
 	rollup_assert_absent 'rollup: a file with an uppercase name is no row' "$CAPTURED" '| FLEET-POSTURE |'
 	rollup_assert_absent 'rollup: README is no row' "$CAPTURED" '| README |'
 	rollup_assert_absent 'rollup: a lowercase documentation name is no row' "$CAPTURED" '| template |'
@@ -731,6 +731,8 @@ self_test_rollup() {
 	printf 'plain notes\nVerdict: UNDERUSED-moderate and NOT-ADOPTED-Gap\n' >"$fx/scan/lower.md"
 	printf 'Verdict: NOT-ADOPTED at the first line\nA later line names USED, ADOPTED and SKIP\n' >"$fx/scan/first-wins.md"
 	printf 'plain notes\nVerdict: NOT USED, the CLI has no HTTP surface\n' >"$fx/scan/not-used.md"
+	printf 'plain notes\nVerdict: NOT ADOPTED, the CLI has no HTTP surface\n' >"$fx/scan/not-adopted.md"
+	printf 'plain notes\n**Verdict:** NOT_USED (no call site)\n' >"$fx/scan/not-used-underscore.md"
 	printf '# go-atomic-write\n\nHeader lines follow.\n\n> **Verdict:** NOT USED and correct\n> **Fit: SKIP** (revisit trigger below)\n' >"$fx/scan/fit-skip.md"
 	printf 'Verdict: USED by the parser\n' >"$fx/scan/real-used.md"
 	printf 'Verdict: ADOPTED after the first read\nThe logger is NOT USED at night\n' >"$fx/scan/later-not-used.md"
@@ -742,6 +744,8 @@ self_test_rollup() {
 	assert_eq 'rollup_scan: the token of the first line wins over a later line' $'legacy\tNOT-ADOPTED\t-' "$(rollup_scan "$fx/scan/first-wins.md" | cut -f2-)"
 	assert_eq 'rollup_scan: NOT USED is not USED, it gives NOT-ADOPTED' $'legacy\tNOT-ADOPTED\t-' "$(rollup_scan "$fx/scan/not-used.md" | cut -f2-)"
 	assert_eq 'rollup_scan: NOT USED before Fit: SKIP reads NOT-ADOPTED' $'legacy\tNOT-ADOPTED\t-' "$(rollup_scan "$fx/scan/fit-skip.md" | cut -f2-)"
+	assert_eq 'rollup_scan: NOT ADOPTED is NOT-ADOPTED, not ADOPTED' $'legacy\tNOT-ADOPTED\t-' "$(rollup_scan "$fx/scan/not-adopted.md" | cut -f2-)"
+	assert_eq 'rollup_scan: NOT_USED is NOT-ADOPTED, not USED' $'legacy\tNOT-ADOPTED\t-' "$(rollup_scan "$fx/scan/not-used-underscore.md" | cut -f2-)"
 	assert_eq 'rollup_scan: a real Verdict: USED stays USED' $'legacy\tUSED\t-' "$(rollup_scan "$fx/scan/real-used.md" | cut -f2-)"
 	assert_eq 'rollup_scan: a NOT USED of a later line never replaces the verdict of the first line' $'legacy\tADOPTED\t-' "$(rollup_scan "$fx/scan/later-not-used.md" | cut -f2-)"
 	assert_eq 'rollup_scan: lowercase prose (not used) is no expression' $'legacy\tUSED\t-' "$(rollup_scan "$fx/scan/lower-not-used.md" | cut -f2-)"

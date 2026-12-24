@@ -502,7 +502,7 @@ brief_section_api() {
 		on && index($0, p) == 1 { if (n < max) { print; n++ } else cut++ }
 		END { if (cut) print "(" cut " more items are in the dossier)" }
 	' "$BR_DOSSIER")
-	printf -- 'The project imports no package of this train; these are the exported top-level declarations of its main package `%s`:\n\n%s\n' "${BR_MODULE:-?}" "$BRIEF_FENCE"
+	printf -- "The project imports no package of this train; these are the exported top-level declarations of its main package \`%s\`:\n\n%s\n" "${BR_MODULE:-?}" "$BRIEF_FENCE"
 	if ((${#rows[@]} > 0)); then printf '%s\n' "${rows[@]}"; fi
 	printf '%s\n' "$BRIEF_FENCE_END"
 	return 0
