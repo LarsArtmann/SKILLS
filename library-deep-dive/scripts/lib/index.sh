@@ -277,6 +277,7 @@ index_td() {
 index_body() {
 	local rec slug file library tier verdict coverage tag lag reviewed freshness status cls sep='' lib attention
 	local n="${IX_CARDS[files]}"
+	# shellcheck disable=SC2153  # CONTRACT is the readonly constant of lib/common.sh
 	printf '    <header class="top-bar">\n      <span>Library index</span>\n      <span>%s</span>\n      <span>%s</span>\n    </header>\n\n' "$(html_escape "$IX_PROJECT")" "$CONTRACT"
 	printf '    <div class="layout">\n      <aside class="sidebar" data-nav>\n        <nav aria-label="Sections">\n          <div class="label">Contents</div>\n          <a href="#summary">Summary</a>\n          <a href="#reports">Reports</a>\n'
 	if ((${#IX_OUTSIDE[@]} > 0)); then printf '          <a href="#outside">Outside the sweep set</a>\n'; fi
@@ -453,7 +454,7 @@ index_assert_absent() {
 # and a late-verdict legacy file. The page is built through the sub-command, the
 # JSON and the triage columns in-process.
 self_test_index() {
-	local fx app libs bad examples kit cache page hash first second rec json_page
+	local fx app libs bad examples kit cache page hash first rec json_page
 	local -a card=()
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/index-fixture.XXXXXX")"
@@ -543,9 +544,9 @@ self_test_index() {
 	if declare -F triage_project >/dev/null; then
 		IX_TRIAGE=1
 		T_LIBS=(go-retry fixture-lib own-lib cmdguard)
-		T_TIER=([go-retry]=A [fixture-lib]=- [own-lib]=- [cmdguard]=A)
-		T_REASON=([go-retry]=imported [fixture-lib]='outside sweep set (index line only)' [own-lib]='own repository' [cmdguard]=imported)
-		T_LAG=([go-retry]='behind minor' [fixture-lib]=- [own-lib]=- [cmdguard]='behind patch')
+		T_TIER=(["go-retry"]=A ["fixture-lib"]=- ["own-lib"]=- [cmdguard]=A)
+		T_REASON=(["go-retry"]=imported ["fixture-lib"]='outside sweep set (index line only)' ["own-lib"]='own repository' [cmdguard]=imported)
+		T_LAG=(["go-retry"]='behind minor' ["fixture-lib"]=- ["own-lib"]=- [cmdguard]='behind patch')
 		HOME="$FIXTURE_HOME" index_collect "$app"
 		index_outside
 		index_body >"$fx/body-triage.html"
