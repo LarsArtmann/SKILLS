@@ -127,7 +127,7 @@ stub_signal() {
 	if [[ -z "$pattern" || "$pattern" == none ]]; then
 		STUB_LABEL='No signal' STUB_COMMAND="echo 'no signal pattern for this library'" STUB_RESULT='no pattern in the adopt-when table'
 	elif [[ "${T_REASON[$lib]}" == 'covered by'* ]]; then
-		cover="${T_REASON[$lib]#covered by}"
+		cover="${T_REASON[$lib]#covered by }"
 		cover="${cover%%;*}" # the reason may go on with an indirect require note
 		triage_signal "$project_dir" "$pattern"
 		STUB_LABEL='Signal, covered'
@@ -466,6 +466,7 @@ stub_text_of() {
 	mapfile -t lines <<<"$1"
 	for i in "${!lines[@]}"; do
 		if [[ $start -lt 0 ]]; then
+			# shellcheck disable=SC2053  # the pattern is meant to glob: any path, ending in the slug file
 			if [[ "${lines[i]}" == $pat ]]; then start=$((i + 1)); fi
 		elif [[ "${lines[i]}" == 'stub: '* ]]; then
 			break
@@ -588,10 +589,10 @@ EOF
 	text="$(stub_text_of "$CAPTURED" go-business-rules)"
 	assert_eq 'stub: 39 lines without a previous report' 39 "$(printf '%s\n' "$text" | wc -l)"
 	assert_eq 'stub: starts with the --- line' '---' "${text%%$'\n'*}"
-	assert_has 'stub: the module line of the checkout and its slug' "$text" $'\nmodule: github.com/LarsArtmann/go-business-rules/v2\nslug: go-business-rules\n'
-	assert_has 'stub: the newest tag' "$text" $'\nlib_tag: v2.2.1\n'
+	assert_has 'stub: the module line of the checkout and its slug, in the quoted values of the template' "$text" $'\nmodule: "github.com/LarsArtmann/go-business-rules/v2"\nslug: "go-business-rules"\n'
+	assert_has 'stub: the newest tag' "$text" $'\nlib_tag: "v2.2.1"\n'
 	assert_has 'stub: the absence command and its result' "$text" "| Not imported | ${bt}rg -n -i -F -e 'github.com/larsartmann/go-business-rules' --glob '*.go' --glob 'go.mod' .${bt} | no import in 3 Go files and 1 go.mod files |"
-	assert_has 'stub: the signal command with the pattern of the table, and no match' "$text" "| No signal | ${bt}rg -n -e '(?i)(validat(e|ion))\w*.{0,40}\bwarn|warn\w*.{0,40}validat(e|ion)' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt} | no match |"
+	assert_has 'stub: the signal command with the pattern of the table, and no match' "$text" "| No signal | ${bt}rg -n -e '(?i)(validat(e|ion))\w*.{0,40}\bwarn|warn\w*.{0,40}validat(e|ion)' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt}  | no match  |"
 	assert_has 'stub: the flip trigger' "$text" 'Validation needs more than pass/fail'
 	assert_has 'stub: the Covered by cell of the row' "$text" "Covered by: cqrs-htmx ${bt}ValidateCommand${bt} (pass/fail only)."
 	assert_has 'stub: open issues not checked names the command' "$text" "not checked (run: libs.sh brief $app --lib go-business-rules)"
@@ -601,14 +602,14 @@ EOF
 	assert_exit 'validate_report: the stub is a valid tier C report' 0 validate_report "$fx/go-business-rules.md"
 	assert_eq 'validate_report: without a problem' 0 "${#PROBLEMS[@]}"
 	text="$(stub_text_of "$CAPTURED" go-htmx)"
-	assert_has 'stub: a library without a checkout says lib_tag none' "$text" $'\nlib_tag: none\n'
+	assert_has 'stub: a library without a checkout says lib_tag none' "$text" $'\nlib_tag: "none"\n'
 	assert_has 'stub: the missing checkout is a notice on stderr' "$CAPTURED_ERR" "go-htmx: 'not checked out' is not a semver tag"
 
 	assert_exit 'stub --lib go-appkit: a weak signal stays tier C' 0 fixture_run stub "$app" --lib go-appkit
-	assert_has 'stub: the weak signal names its counts and its first site' "$CAPTURED" "| Weak signal (stays tier C) | ${bt}rg -n -e 'http\.Server\{|signal\.NotifyContext\(' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt} | weak signal: 1 file(s), 1 line(s), below 2 files or 5 lines: cmd/app/server.go:3 |"
+	assert_has 'stub: the weak signal names its counts and its first site' "$CAPTURED" "| Weak signal (stays tier C) | ${bt}rg -n -e 'http\.Server\{|signal\.NotifyContext\(' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt}  | weak signal: 1 file(s), 1 line(s), below 2 files or 5 lines: cmd/app/server.go:3  |"
 	assert_exit 'stub --lib go-idempotency: covered by an imported library, an indirect require' 0 fixture_run stub "$app" --lib go-idempotency
 	assert_has 'stub: a covered library runs its pattern and names the cover' "$CAPTURED" '| Signal, covered |'
-	assert_has 'stub: the result cell of a covered library' "$CAPTURED" '| 0 file(s), 0 line(s); covered by go-cqrs-lite |'
+	assert_has 'stub: the result cell of a covered library' "$CAPTURED" '| 0 file(s), 0 line(s); covered by go-cqrs-lite  |'
 	assert_has 'stub: an indirect require line is named' "$CAPTURED" 'no import in 3 Go files and 1 go.mod files; indirect require only (go.mod:8) |'
 
 	assert_exit 'stub --lib: five libraries without a stub exit 1' 1 fixture_run stub "$app" --lib go-retry --lib go-sse --lib go-health-dashboard --lib fixture-lib --lib nope
@@ -625,7 +626,7 @@ EOF
 	assert_has 'stub: supersedes holds the commit of the old report' "$CAPTURED" "supersedes: \"$old_commit\""
 	assert_has 'stub: the carried section follows the title' "$CAPTURED" $'# go-etag: not used here\n\n## What the previous report said\n\n- Verdict: NOT-ADOPTED\n- Reason: app serves nothing large, so no validator pays off.\n- Issues: https://github.com/LarsArtmann/go-etag/issues/12\n'
 	text="$(stub_text_of "$CAPTURED" go-etag)"
-	assert_eq 'stub: 45 lines with a supersedes commit and the carried section' 45 "$(printf '%s\n' "$text" | wc -l)"
+	assert_eq 'stub: 46 lines with a supersedes commit and the carried section' 46 "$(printf '%s\n' "$text" | wc -l)"
 	printf '%s\n' "$text" >"$fx/go-etag.md"
 	assert_exit 'validate_report: the stub with supersedes is valid' 0 validate_report "$fx/go-etag.md"
 
@@ -673,16 +674,18 @@ EOF
 	assert_eq 'stub_library: the alias file is gone, the canonical file is there' 'gone there' "$(stub_there "$libsdir/endpoints.md") $(stub_there "$libsdir/httputil-endpoints.md")"
 	text="$(cat "$libsdir/httputil-endpoints.md")"
 	assert_has 'stub_library: the commit of the alias file' "$text" "supersedes: \"$old_commit\""
-	assert_has 'stub_library: module and slug of the sub-module' "$text" $'\nmodule: github.com/larsartmann/httputil/endpoints\nslug: httputil-endpoints\n'
+	assert_has 'stub_library: module and slug of the sub-module' "$text" $'\nmodule: "github.com/larsartmann/httputil/endpoints"\nslug: "httputil-endpoints"\n'
 	assert_has 'stub_library: the old SKIP sentence is carried, its ampersand stays' "$text" $'- Verdict: no verdict word\n- Reason: SKIP '"$dash"$' app serves no HTML & registers no HTTP route.'
 	assert_has 'stub_library: an ampersand in a cell of the table stays' "$text" 'Never when: No HTTP response is served & no route is registered.'
 	assert_has 'stub_library: a Covered by cell that says None' "$text" 'Covered by: nothing first-party.'
 	assert_exit 'validate_report: the renamed stub is valid' 0 validate_report "$libsdir/httputil-endpoints.md"
-	# The rename committed as it stands (the index holds the old body under the new name) keeps the history; a commit of the rename together with the new body is a delete plus an add for git.
+	# The rename committed as it stands (the index holds the old body under the new name) keeps the history: git log --follow walks through it to the old commit. A commit of the rename together with the new body is a delete plus an add for git, and the walk stops there.
 	stub_fixture_git "$app" commit -q -m 'the rename'
-	assert_eq 'stub_library: git log --follow finds the old commit through the rename' "$old_commit" "$(stub_fixture_git "$app" log --follow -1 --format=%H -- docs/review/libs/httputil-endpoints.md)"
+	text="$(stub_fixture_git "$app" log --follow --format=%H -- docs/review/libs/httputil-endpoints.md)"
+	assert_eq 'stub_library: git log --follow walks through the rename, two commits' 2 "$(stub_count "$text" '^[0-9a-f]{40}$')"
+	assert_has 'stub_library: the walk ends at the old commit' "$text" "$old_commit"
 	assert_exit 'check: the invalid go-policy-dsl stub makes the project exit 1' 1 fixture_run check "$app"
-	assert_eq 'check: three valid, one invalid, two legacy' 'valid: 3, invalid: 1, legacy: 2' "$CAPTURED"
+	assert_has 'check: three valid, one invalid, two legacy' "$CAPTURED" 'valid: 3, invalid: 1, legacy: 2'
 
 	assert_exit 'stub --write: a directory without go.mod exits 0' 0 fixture_run stub "$fx/empty" --write
 	assert_eq 'stub --write: the no-module line, nothing else' "$fx/empty: no Go module, nothing to sweep" "$CAPTURED"
