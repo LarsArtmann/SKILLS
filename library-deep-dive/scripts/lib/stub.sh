@@ -355,7 +355,7 @@ stub_library() {
 	module="$(stub_module "$lib")"
 	slug="$(slug_of "$module")"
 	tag="${T_TAG[$lib]:-}"
-	if [[ ! "$tag" =~ $STUB_TAG_RE ]]; then
+	if [[ "$tag" != none && ! "$tag" =~ $STUB_TAG_RE ]]; then
 		warn "$lib: '$tag' is not a semver tag (no checkout under --root?), lib_tag says none"
 		tag=none
 	fi
