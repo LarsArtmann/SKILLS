@@ -454,13 +454,14 @@ stub_count() {
 # the `stub: would write` line of SLUG.md (the first one without SLUG) up to
 # the next `stub:` line, without both.
 stub_text_of() {
-	local t="$1"
+	local t="$1" nl=$'\n' mark
 	if [[ -n "${2:-}" ]]; then
-		t="${t#*$'\n'stub: would write */"$2".md"$'\n'}"
+		mark="stub: would write */$2.md"
+		t="${t#*"$nl$mark$nl"}"
 	else
-		t="${t#*$'\n'}"
+		t="${t#*"$nl"}"
 	fi
-	printf '%s\n' "${t%%$'\n'stub: *}"
+	printf '%s\n' "${t%%"$nl"stub: *}"
 }
 
 # stub_there PATH: there when PATH exists, else gone.
