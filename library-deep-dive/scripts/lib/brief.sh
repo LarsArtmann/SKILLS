@@ -515,8 +515,9 @@ brief_section_api() {
 
 # brief_old_open FILE MAX: the lines under the headings Gaps, Ranked
 # opportunities and Library improvements of an old report, at most MAX; without
-# such a heading the 30 lines after the first heading of the legacy file that
-# names a gap or an opportunity; nothing when the file says neither.
+# such a heading (a legacy file) the 30 lines under the first heading that
+# contains gap or opportunit, up to the next heading of its level or higher;
+# nothing when the file says neither.
 brief_old_open() {
 	local text
 	text="$(awk -v max="$2" '
@@ -531,8 +532,7 @@ brief_old_open() {
 		return 0
 	fi
 	awk '
-		!on && /^#/ { on = (tolower($0) ~ /gap|opportunit/); next }
-		on && /^#/ { exit }
+		/^#/ { match($0, /^#+/); if (!on) { on = (tolower($0) ~ /gap|opportunit/); level = RLENGTH; next } else if (RLENGTH <= level) exit }
 		on && /^[ \t]*($|<!--)/ { next }
 		on && n < 30 { print; n++ }
 	' "$1" 2>/dev/null
