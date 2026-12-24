@@ -454,7 +454,7 @@ index_assert_absent() {
 # and a late-verdict legacy file. The lag and outside columns read arrays that
 # are filled by hand, as the triage of a fixture without a go.mod is empty.
 self_test_index() {
-	local fx app libs bad examples kit cache page hash dry mark rec entry label needle json_page expected
+	local fx app libs bad examples kit cache page hash dry mark entry label needle json_page expected
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/index-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
