@@ -38,6 +38,7 @@ readonly BRIEF_TEMPLATE_B="$BRIEF_SKILL_DIR/assets/libs-report-candidate.md" BRI
 readonly BRIEF_CONTRACT="$BRIEF_SKILL_DIR/references/report-contract.md"
 readonly BRIEF_MAX=450                 # the line cap of a brief
 readonly BRIEF_GO_FLAGS=-mod=readonly  # go list and go doc never rewrite a go.mod or a go.sum of a checkout
+readonly BRIEF_FENCE=$'```text' BRIEF_FENCE_END=$'```' # the fences of a block of a dossier or a brief
 BRIEF_RETRY_SECONDS="${BRIEF_RETRY_SECONDS:-2}" # the pause between two attempts of gh; the self-test exports 0
 # The stderr of gh after a connection or DNS error: the only failure a second attempt cures.
 readonly BRIEF_RETRY_RE='dial tcp|no such host|connection (refused|reset|aborted)|network is unreachable|i/o timeout|TLS handshake timeout|error connecting to|unexpected EOF|EOF'
@@ -192,9 +193,9 @@ brief_dossier_file() {
 	if [[ ! -f "$where/$2" ]]; then printf 'absent\n'; return 0; fi
 	label="${where#"$BR_CHECKOUT"}"
 	label="${label#/}"
-	printf '%s%s, at most %s lines:\n\n```text\n' "${label:+$label/}" "$2" "$3"
+	printf '%s%s, at most %s lines:\n\n%s\n' "${label:+$label/}" "$2" "$3" "$BRIEF_FENCE"
 	"$4" "$where/$2" "$3" || true
-	printf '```\n'
+	printf '%s\n' "$BRIEF_FENCE_END"
 	return 0
 }
 
@@ -302,7 +303,7 @@ brief_dossier_text() {
 	for i in "${!keep[@]}"; do
 		if [[ -z "${errs[i]}" && -n "${BR_IMPORT["${keep[i],,}"]+x}" ]]; then
 			any=1
-			printf '### package %s\n\ngo doc -all %s: %s lines, sha256 %s\n\n```text\n%s```\n\n' "${keep[i]}" "${rels[i]}" "${lines[i]}" "${hashes[i]}" "${docs[i]}"
+			printf '### package %s\n\ngo doc -all %s: %s lines, sha256 %s\n\n%s\n%s%s\n\n' "${keep[i]}" "${rels[i]}" "${lines[i]}" "${hashes[i]}" "$BRIEF_FENCE" "${docs[i]}" "$BRIEF_FENCE_END"
 		fi
 	done
 	if [[ "$any" -eq 0 ]]; then printf 'The project imports no package of this train: the surface is the symbol list above.\n\n'; fi
@@ -334,9 +335,10 @@ brief_dossier_text() {
 # contract name <tag>.md, the file `check` and `stub` read; a tag that two
 # trains share stays with the root train, else with the train that took it first.
 brief_dossier() {
-	local lib="$1" dir="$2" sub="$dir" copy text owner='' repo='' other file="$BR_CHECKOUT/go.mod"
+	local lib="$1" dir="$2" copy text owner='' repo='' other file="$BR_CHECKOUT/go.mod" sub
 	BR_TRAIN="$(brief_train_name "$dir")"
 	BR_TRAIN="${BR_TRAIN:-root}"
+	sub="$dir"
 	if [[ "$sub" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; fi
 	if [[ -n "$dir" ]]; then file="$BR_CHECKOUT/$dir/go.mod"; fi
 	BR_TAG="$(lib_newest_tag "$lib" "$sub")"
@@ -428,9 +430,9 @@ brief_section_imports() {
 			printf -- '- signal: no pattern in the adopt-when table\n'
 		else
 			mapfile -t hits < <(rg -c --sort path -e "$pat" "$T_PROJECT" "${RG_GO[@]}" || true)
-			printf -- '- signal pattern: `%s`; the triage counted %s file(s), %s line(s); the sites (file: matching lines):\n\n```text\n' "$pat" "${T_SIG_FILES[$lib]:-0}" "${T_SIG_LINES[$lib]:-0}"
+			printf -- "- signal pattern: \`%s\`; the triage counted %s file(s), %s line(s); the sites (file: matching lines):\n\n%s\n" "$pat" "${T_SIG_FILES[$lib]:-0}" "${T_SIG_LINES[$lib]:-0}" "$BRIEF_FENCE"
 			for l in "${hits[@]:0:40}"; do printf '%s\n' "${l#"$T_PROJECT/"}"; done
-			printf '```\n'
+			printf '%s\n' "$BRIEF_FENCE_END"
 		fi
 		printf -- '- adopt when: %s\n- never when: %s\n- covered by: %s\n' "${AW_ADOPT[$lib]:-}" "${AW_NEVER[$lib]:-}" "${AW_COVERED[$lib]:-}"
 		return 0
@@ -438,16 +440,16 @@ brief_section_imports() {
 	mapfile -t sites < <(brief_train_sites "$lib" "$dir" "${pkgs[@]}")
 	printf '## What the project imports\n\n'
 	printf -- '- packages of this train that the project imports (%d):' "${#pkgs[@]}"
-	for p in "${pkgs[@]}"; do printf ' `%s`' "$p"; done
+	for p in "${pkgs[@]}"; do printf " \`%s\`" "$p"; done
 	printf '\n'
 	printf -- '- consumer modules (the modules key of the header): %s\n' "${T_CONSUMERS[$lib]:-none}"
 	printf -- '- pinned %s; newest tag of the library %s; lag %s\n' "${T_PINNED[$lib]}" "${T_TAG[$lib]}" "${T_LAG[$lib]}"
-	printf -- '- import sites (%d; file:line, then the package or the require line):\n\n```text\n' "${#sites[@]}"
+	printf -- '- import sites (%d; file:line, then the package or the require line):\n\n%s\n' "${#sites[@]}" "$BRIEF_FENCE"
 	for s in "${sites[@]:0:60}"; do
 		IFS=$'\t' read -r s what <<<"$s"
 		printf '%-24s %s\n' "$s" "$what"
 	done
-	printf '```\n'
+	printf '%s\n' "$BRIEF_FENCE_END"
 	if ((${#sites[@]} > 60)); then printf -- '- %d more sites: libs.sh triage %s\n' "$((${#sites[@]} - 60))" "$project_dir"; fi
 	return 0
 }
@@ -476,7 +478,7 @@ brief_section_api() {
 	fi
 	name="$(awk -v m="- $BR_MODULE (package " 'index($0, m) == 1 { s = $0; sub(m, "", s); sub(/,.*/, "", s); print s; exit }' "$BR_DOSSIER")"
 	if [[ -z "$name" ]]; then
-		printf 'The project imports no package of this train and its module `%s` has no exported package; see the dossier.\n' "${BR_MODULE:-?}"
+		printf -- 'The project imports no package of this train and its module `%s` has no exported package; see the dossier.\n' "${BR_MODULE:-?}"
 		return 0
 	fi
 	mapfile -t rows < <(awk -v p="- $name." -v max="$((budget - 4))" '
@@ -485,9 +487,9 @@ brief_section_api() {
 		on && index($0, p) == 1 { if (n < max) { print; n++ } else cut++ }
 		END { if (cut) print "(" cut " more items are in the dossier)" }
 	' "$BR_DOSSIER")
-	printf 'The project imports no package of this train; these are the exported top-level declarations of its main package `%s`:\n\n```text\n' "${BR_MODULE:-?}"
+	printf -- 'The project imports no package of this train; these are the exported top-level declarations of its main package `%s`:\n\n%s\n' "${BR_MODULE:-?}" "$BRIEF_FENCE"
 	if ((${#rows[@]} > 0)); then printf '%s\n' "${rows[@]}"; fi
-	printf '```\n'
+	printf '%s\n' "$BRIEF_FENCE_END"
 	return 0
 }
 
@@ -652,7 +654,10 @@ cmd_brief() {
 				if ! has_line "$dirs" "$dir"; then dirs+="$dir"$'\n'; trains+=("$dir"); fi
 			done
 		fi
-		if ((${#trains[@]} == 0)); then trains=("${BR_MOD_DIR[github.com/larsartmann/$lib]:-}"); fi
+		if ((${#trains[@]} == 0)); then
+			p="github.com/larsartmann/$lib"
+			trains=("${BR_MOD_DIR[$p]:-}")
+		fi
 		for dir in "${trains[@]}"; do
 			BR_IMPORT=()
 			while IFS= read -r p; do BR_IMPORT["$p"]=1; done < <(brief_train_packages "$lib" "$dir")
@@ -694,6 +699,7 @@ brief_there() {
 # fixture_run, always under the fixture HOME.
 self_test_brief() {
 	local fx lib app bin home dossier briefs text gen list_before i
+	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/brief-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -780,7 +786,24 @@ EOF
 		printf 'package main\n\n'
 		for ((i = 1; i <= 6; i++)); do printf '// text/event-stream update %d\n' "$i"; done
 	} >"$app/events.go"
-	printf -- '---\ncontract: libs-report/v1\nmodule: github.com/larsartmann/fixture-lib\n---\n\n## Gaps\n\n- `main.go:20`: the old gap.\n\n## Ranked opportunities\n\n1. the old opportunity.\n\n## Library improvements to request\n\n- `fixturelib.Add`: the old request.\n' >"$app/docs/review/libs/fixture-lib.md"
+	cat >"$app/docs/review/libs/fixture-lib.md" <<'EOF'
+---
+contract: libs-report/v1
+module: github.com/larsartmann/fixture-lib
+---
+
+## Gaps
+
+- `main.go:20`: the old gap.
+
+## Ranked opportunities
+
+1. the old opportunity.
+
+## Library improvements to request
+
+- `fixturelib.Add`: the old request.
+EOF
 	printf '# Old notes\n\n## Opportunities found\n\n- legacy opportunity one\n- legacy opportunity two\n\n## Other\n\n- not carried\n' >"$app/docs/review/libs/fixture-lib-nested.md"
 	list_before="$(rg --files --no-ignore --hidden "$app" | sort)"
 
@@ -834,7 +857,7 @@ EOF
 	assert_has 'brief: what the old report left open' "$text" $'- the old gap.\n1. the old opportunity.\n'
 	assert_has 'brief: the API block is cut and points at the dossier' "$text" 'lines; the whole output is in the dossier:'
 	assert_has 'brief: the open issues to cite' "$text" $'## Open issues to cite\n\nThe open issues of LarsArtmann/fixture-lib when the dossier was written'
-	assert_eq 'brief: the rules are five lines, the gate order among them' 5 "$(brief_count "$text" '^- (Every claim|The report starts|Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`|No commit|A file of another)')"
+	assert_eq 'brief: the rules are five lines, the gate order among them' 5 "$(brief_count "$text" "^- (Every claim|The report starts|Gate order: finish the body, run ${bt}bash scripts/libs.sh fresh --stamp${bt}, then ${bt}bash scripts/libs.sh check${bt}|No commit|A file of another)")"
 	assert_eq 'brief: the brief stays at or below 450 lines although the package comment has 520 lines' yes "$([[ $(brief_nlines "$text") -le 450 ]] && printf yes || printf no)"
 	text="$(cat "$briefs/fixture-lib-nested.md")"
 	assert_eq 'brief: the nested brief names the import site of the nested package alone' 1 "$(brief_count "$text" '^main\.go:5 +github\.com/larsartmann/fixture-lib/nested$')"
