@@ -19,7 +19,7 @@ declare -g -- project_dir json plan stamp reports root_dir # the option state of
 # key table of the contract), and the reason of the last refusal.
 declare -g -A FRESH_VAL=()
 declare -g -a FRESH_KEYS=() FRESH_NEW=()
-declare -g -- FRESH_WHY=''
+declare -g -- FRESH_WHY='' FRESH_VALUE=''
 
 # ---------- the evidence values ----------
 
@@ -47,16 +47,31 @@ fresh_api_text() {
 	' "$1"
 }
 
+# fresh_api_hash DOSSIER LIB: the sha256 of the go doc text of the imported
+# packages (fresh_api_text). The hash comes from the pipe, never through a
+# variable: a trailing empty line of the go doc output is part of the surface.
+# Exit 1 with the reason in FRESH_WHY when the dossier has no such text.
+fresh_api_hash() {
+	local h
+	if ! h="$(fresh_api_text "$1" | fresh_hash)"; then
+		FRESH_WHY="the dossier of $2 has no go doc text of an imported package ($1); run: libs.sh brief $project_dir"
+		return 1
+	fi
+	FRESH_VALUE="$h"
+	return 0
+}
+
 # fresh_imports_hash: the sha256 of the import sites of the project, one
-# `file<TAB>line<TAB>path` line per first-party import line (BR_SITES), sorted.
+# `file<TAB>line<TAB>path` line per first-party import line (BR_SITES), sorted;
+# the value is in FRESH_VALUE.
 fresh_imports_hash() {
-	{ if ((${#BR_SITES[@]} > 0)); then printf '%s\n' "${BR_SITES[@]}"; fi; } | sort | fresh_hash
+	FRESH_VALUE="$({ if ((${#BR_SITES[@]} > 0)); then printf '%s\n' "${BR_SITES[@]}"; fi; } | sort | fresh_hash)"
 }
 
 # fresh_files_hash: the sha256 over the sha256 sum of every importing file: the
-# files of BR_SITES, once each and sorted, summed relative to the project.
-# Exit 1 with the reason in FRESH_WHY without an importing file, or when one
-# of them cannot be read.
+# files of BR_SITES, once each and sorted, summed relative to the project; the
+# value is in FRESH_VALUE. Exit 1 with the reason in FRESH_WHY without an
+# importing file, or when one of them cannot be read.
 fresh_files_hash() {
 	local -A seen=()
 	local -a files=()
@@ -76,15 +91,18 @@ fresh_files_hash() {
 		FRESH_WHY="an importing file of $T_PROJECT could not be read"
 		return 1
 	fi
-	printf '%s\n' "$sums" | fresh_hash
+	FRESH_VALUE="$(printf '%s\n' "$sums" | fresh_hash)"
+	return 0
 }
 
 # fresh_consumer_head PROJECT: the commit of PROJECT, 40 lowercase hex
-# characters; exit 1 with the reason in FRESH_WHY outside a git repository.
+# characters, in FRESH_VALUE; exit 1 with the reason in FRESH_WHY outside a git
+# repository (a reason set in a $(...) would be lost, so nothing is printed).
 fresh_consumer_head() {
 	local head=''
+	FRESH_WHY=''
 	if head="$(git -C "$1" rev-parse --verify HEAD 2>/dev/null)" && [[ "$head" =~ ^[0-9a-f]{40}$ ]]; then
-		printf '%s\n' "$head"
+		FRESH_VALUE="$head"
 		return 0
 	fi
 	FRESH_WHY="$1 is not a git repository, so there is no commit to record"
@@ -235,7 +253,7 @@ fresh_preflight() {
 # in FRESH_WHY when the report is refused (nothing is written) or does not
 # validate after the stamp (its problem lines went through fail).
 fresh_stamp() {
-	local file="$1" before tier lib checkout dir tag value key='' line
+	local file="$1" before tier lib checkout dir tag key='' line
 	local -A val=() at=()
 	FRESH_WHY='' FRESH_VAL=() FRESH_KEYS=() FRESH_NEW=()
 	if ! fresh_preflight "$file"; then return 1; fi
@@ -276,23 +294,24 @@ fresh_stamp() {
 	FRESH_VAL[lib_tag]="$tag"
 	FRESH_VAL[reviewed_at]="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	if [[ "$tier" == A ]]; then
-		# The hash is taken from the pipe, never through a variable: a trailing empty line of the go doc output is part of the surface.
-		if ! value="$(fresh_api_text "$BR_DOSSIER" | fresh_hash)"; then
-			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: the dossier of $lib has no go doc text of an imported package ($BR_DOSSIER); run: libs.sh brief $project_dir"
+		# Every helper leaves its value in FRESH_VALUE and the reason of a failure in FRESH_WHY (in this shell, never in a $(...)).
+		if ! fresh_api_hash "$BR_DOSSIER" "$lib"; then
+			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: $FRESH_WHY"
 			return 1
 		fi
-		FRESH_VAL[lib_api_hash]="$value"
-		FRESH_VAL[consumer_imports_hash]="$(fresh_imports_hash)"
-		if ! value="$(fresh_files_hash)"; then
+		FRESH_VAL[lib_api_hash]="$FRESH_VALUE"
+		fresh_imports_hash
+		FRESH_VAL[consumer_imports_hash]="$FRESH_VALUE"
+		if ! fresh_files_hash; then
 			fresh_refuse "$file" 1 "consumer_files_hash cannot be stamped: $FRESH_WHY"
 			return 1
 		fi
-		FRESH_VAL[consumer_files_hash]="$value"
-		if ! value="$(fresh_consumer_head "$T_PROJECT")"; then
+		FRESH_VAL[consumer_files_hash]="$FRESH_VALUE"
+		if ! fresh_consumer_head "$T_PROJECT"; then
 			fresh_refuse "$file" 1 "consumer_head cannot be stamped: $FRESH_WHY"
 			return 1
 		fi
-		FRESH_VAL[consumer_head]="$value"
+		FRESH_VAL[consumer_head]="$FRESH_VALUE"
 	fi
 	# The stamp never writes a value that breaks the format rule of its key.
 	FRESH_NEW=()
@@ -604,6 +623,9 @@ EOF
 		printf '%stext\nline one\n# a heading inside the fence\n%s\n\n### package b\n\n%stext\nline two\n%s\n\n## README\n\n%stext\nafter the section\n%s\n' "$f" "$f" "$f" "$f$f" "$f" "$f"
 	} >"$fx/sample-dossier.md"
 	assert_eq 'fresh_api_text: the inside of every fence of the API section, in file order, nothing else' $'line one\n# a heading inside the fence\nline two\n'"$f$f" "$(fresh_api_text "$fx/sample-dossier.md")"
+	printf '## API\n\nThe project imports no package of this train: the surface is the symbol list above.\n\n## README\n\n' >"$fx/sample-nofence.md"
+	assert_exit 'fresh_api_text: a section without a fence fails' 1 fresh_api_text "$fx/sample-nofence.md"
+	assert_exit 'fresh_api_text: a section with a fence exits 0' 0 fresh_api_text "$fx/sample-dossier.md"
 	BR_SITES=($'main.go\t9\tgithub.com/larsartmann/z' $'a.go\t3\tgithub.com/larsartmann/y')
 	assert_eq 'fresh_imports_hash: the sorted site lines' "$(printf 'a.go\t3\tgithub.com/larsartmann/y\nmain.go\t9\tgithub.com/larsartmann/z\n' | fresh_hash)" "$(fresh_imports_hash)"
 	printf 'one\n' >"$fx/files/sub/a.go"
