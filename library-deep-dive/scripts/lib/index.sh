@@ -226,7 +226,7 @@ index_collect() {
 		mapfile -t IX_ROWS < <(printf '%s\n' "${keys[@]}" | sort | cut -f 3-)
 	fi
 	if ((IX_CARDS[total] > 0)); then
-		tenths=$(( (1000 * IX_CARDS[used] + IX_CARDS[total] / 2) / IX_CARDS[total] ))
+		tenths=$(((1000 * IX_CARDS[used] + IX_CARDS[total] / 2) / IX_CARDS[total]))
 		IX_COVERAGE="$((tenths / 10)).$((tenths % 10))"
 	fi
 	return 0
