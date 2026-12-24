@@ -451,10 +451,10 @@ index_assert_absent() {
 
 # self_test_index: a fixture project with the three example reports of the skill
 # (one per tier) and one legacy file; then a second one with a partial, an invalid
-# and a late-verdict legacy file. The page is built through the sub-command, the
-# JSON and the triage columns in-process.
+# and a late-verdict legacy file. The lag and outside columns read arrays that
+# are filled by hand, as the triage of a fixture without a go.mod is empty.
 self_test_index() {
-	local fx app libs bad examples kit cache page hash first rec json_page
+	local fx app libs bad examples kit cache page hash dry mark rec json_page expected
 	local -a card=()
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/index-fixture.XXXXXX")"
@@ -477,26 +477,25 @@ self_test_index() {
 
 	# The dry run: counts, the path, the hash, nothing written.
 	assert_exit 'index: three reports and one legacy file exit 0' 0 fixture_run index "$app"
-	first="$CAPTURED"
+	dry="$CAPTURED"
 	assert_has 'index: the counts line names every card' "$CAPTURED" 'reports: 4 (tier A 1, tier B 1, tier C 1, legacy 1, partial 0, invalid 0'
 	assert_has 'index: the dry run names the path it would write' "$CAPTURED" "index: would write $libs/index.html"
 	hash="$(sha256sum <"$cache/index-page.html" | cut -d' ' -f1)"
 	assert_has 'index: the dry run prints the hash of the generated page' "$CAPTURED" "sha256: $hash"
-	if [[ -e "$libs/index.html" ]]; then first='present'; else first='absent'; fi
-	assert_eq 'index: the dry run writes nothing into the project' absent "$first"
-	first="$CAPTURED"
+	if [[ -e "$libs/index.html" ]]; then mark=present; else mark=absent; fi
+	assert_eq 'index: the dry run writes nothing into the project' absent "$mark"
 
 	# --write: the file, then unchanged; the hash is the hash of the file.
 	assert_exit 'index --write: exit 0' 0 fixture_run index "$app" --write
 	assert_has 'index --write: names the written file' "$CAPTURED" "index: written $libs/index.html"
 	assert_has 'index --write: prints the hash' "$CAPTURED" "sha256: $hash"
-	if cmp -s "$libs/index.html" "$cache/index-page.html"; then page='same'; else page='different'; fi
-	assert_eq 'index --write: the file equals the generated page byte for byte' same "$page"
+	if cmp -s "$libs/index.html" "$cache/index-page.html"; then mark=same; else mark=different; fi
+	assert_eq 'index --write: the file equals the generated page byte for byte' same "$mark"
 	assert_exit 'index --write: a second run exits 0' 0 fixture_run index "$app" --write
 	assert_has 'index --write: a second run prints unchanged' "$CAPTURED" 'index: unchanged'
 	assert_has 'index: the hash equals sha256sum of the file' "$CAPTURED" "sha256: $(sha256sum <"$libs/index.html" | cut -d' ' -f1)"
 	assert_exit 'index: a dry run after the write exits 0' 0 fixture_run index "$app"
-	assert_eq 'index: a second run on the same reports prints the same lines' "$first" "$CAPTURED"
+	assert_eq 'index: a second run on the same reports prints the same lines' "$dry" "$CAPTURED"
 
 	# The page.
 	page="$(<"$libs/index.html")"
@@ -529,18 +528,14 @@ self_test_index() {
 	index_assert_absent 'index: the page loads no script and no external URL' "$page" '<script src=' 'http://' 'https://'
 	assert_exit 'index: the kit lint passes on the page' 0 bash "$kit/splice-report.sh" --lint-report "$libs/index.html"
 
-	# The JSON object, in-process: the sub-command takes --json once parse_args
-	# lists it; the printer is the same.
-	IX_TRIAGE=0
-	HOME="$FIXTURE_HOME" index_collect "$app"
-	index_outside
-	json_page="$(index_json "$hash")"
-	assert_eq 'index --json: the object with the four rows, the cards and the hash' \
-		'{"project":"'"$app"'","reports":[{"slug":"cmdguard","tier":"A","verdict":"ADOPTED","coverage":"17/329","tag":"v5.1.0","lag":"-","reviewed":"2026-12-23","freshness":"FRESH","status":"valid"},{"slug":"go-sse","tier":"B","verdict":"NOT-ADOPTED","coverage":"-","tag":"v0.7.0","lag":"-","reviewed":"2026-12-23","freshness":"STALE-LIB","status":"valid"},{"slug":"go-rating","tier":"C","verdict":"-","coverage":"-","tag":"none","lag":"-","reviewed":"2026-12-23","freshness":"-","status":"valid"},{"slug":"old-notes","tier":"-","verdict":"NOT-ADOPTED","coverage":"-","tag":"-","lag":"-","reviewed":"-","freshness":"-","status":"legacy"}],"cards":{"tier_a":1,"tier_b":1,"tier_c":1,"legacy":1,"partial_or_invalid":0,"used":17,"total":329,"coverage_pct":5.2},"sha256":"'"$hash"'","outside":[]}' \
-		"$json_page"
+	# --json: the same facts as one object, and nothing else on stdout.
+	expected='{"project":"'"$app"'","reports":[{"slug":"cmdguard","tier":"A","verdict":"ADOPTED","coverage":"17/329","tag":"v5.1.0","lag":"-","reviewed":"2026-12-23","freshness":"FRESH","status":"valid"},{"slug":"go-sse","tier":"B","verdict":"NOT-ADOPTED","coverage":"-","tag":"v0.7.0","lag":"-","reviewed":"2026-12-23","freshness":"STALE-LIB","status":"valid"},{"slug":"go-rating","tier":"C","verdict":"-","coverage":"-","tag":"none","lag":"-","reviewed":"2026-12-23","freshness":"-","status":"valid"},{"slug":"old-notes","tier":"-","verdict":"NOT-ADOPTED","coverage":"-","tag":"-","lag":"-","reviewed":"-","freshness":"-","status":"legacy"}],"cards":{"tier_a":1,"tier_b":1,"tier_c":1,"legacy":1,"partial_or_invalid":0,"used":17,"total":329,"coverage_pct":5.2},"sha256":"'"$hash"'","outside":[]}'
+	assert_exit 'index --json: exit 0' 0 fixture_run index "$app" --json
+	assert_eq 'index --json: the object with the four rows, the cards and the hash' "$expected" "$CAPTURED"
+	assert_exit 'index --json --write: exit 0' 0 fixture_run index "$app" --json --write
+	assert_eq 'index --json --write: the object only, the page is already current' "$expected" "$CAPTURED"
 
-	# The lag column and the outside line read the triage arrays; the arrays are
-	# filled by hand here, as the triage of a fixture without a go.mod is empty.
+	# The lag column and the outside line read the triage arrays, in-process.
 	if declare -F triage_project >/dev/null; then
 		IX_TRIAGE=1
 		T_LIBS=(go-retry fixture-lib own-lib cmdguard)
@@ -567,11 +562,10 @@ self_test_index() {
 	assert_has 'index: an invalid report is not counted in its tier' "$CAPTURED" 'tier B 0'
 	assert_has 'index: the problem line of the invalid report goes to stderr' "$CAPTURED_ERR" "$bad/go-sse.md:6: verdict NOPE is not one of USED, ADOPTED, UNDERUSED, NOT-ADOPTED, NOT-APPLICABLE, CANDIDATE"
 	assert_has 'index: the dry run still names the page it would build' "$CAPTURED" "index: would write $bad/index.html"
-	if [[ -e "$bad/index.html" ]]; then page='present'; else page='absent'; fi
-	assert_eq 'index: the dry run on an invalid project writes nothing' absent "$page"
-	HOME="$FIXTURE_HOME" index_collect "$fx/bad-app"
-	index_outside
-	json_page="$(index_json abc)"
+	if [[ -e "$bad/index.html" ]]; then mark=present; else mark=absent; fi
+	assert_eq 'index: the dry run on an invalid project writes nothing' absent "$mark"
+	assert_exit 'index --json: an invalid report exits 1 after the object' 1 fixture_run index "$fx/bad-app" --json
+	json_page="$CAPTURED"
 	assert_has 'index: a partial report keeps its tier and shows partial' "$json_page" '{"slug":"cmdguard","tier":"A","verdict":"ADOPTED","coverage":"17/329","tag":"v5.1.0","lag":"-","reviewed":"2026-12-23","freshness":"-","status":"partial"}'
 	assert_has 'index: an invalid report shows its header values and invalid' "$json_page" '{"slug":"go-sse","tier":"B","verdict":"NOPE","coverage":"-","tag":"v0.7.0","lag":"-","reviewed":"2026-12-23","freshness":"-","status":"invalid"}'
 	assert_has 'index: the card counts the partial and the invalid report' "$json_page" '"cards":{"tier_a":1,"tier_b":0,"tier_c":1,"legacy":1,"partial_or_invalid":2,"used":17,"total":329,"coverage_pct":5.2}'
