@@ -595,7 +595,7 @@ self_test_index() {
 	assert_has 'index: the markup characters of a file name are escaped in the link and the slug' "$page" '<a href="a&amp;b &lt;c&gt;&quot;d&#39;.md">a&amp;b &lt;c&gt;&quot;d&#39;</a></td>'
 	assert_has 'index: the markup characters of a header value are escaped' "$page" '<td>v2&quot;</td>'
 	assert_exit 'index: the kit lint passes on the escaped page' 0 bash "$kit/splice-report.sh" --lint-report "$esc/index.html"
-	index_assert_absent 'index: an escaped file name never reaches the page raw' "$page" '<c>"d' "d'\""
+	index_assert_absent 'index: an escaped file name never reaches the page raw' "$page" '<c>"d' "d'.md"
 
 	# Usage.
 	assert_exit 'index: a flag of another sub-command is a usage error' 2 fixture_run index "$app" --all
