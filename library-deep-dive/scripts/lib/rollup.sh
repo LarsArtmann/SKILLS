@@ -154,7 +154,8 @@ rollup_scan() {
 				next
 			}
 			if (FNR > 80) next
-			if (FNR <= 60) {
+			# The first line with a token decides; a later line never replaces it.
+			if (FNR <= 60 && verdict == "UNKNOWN") {
 				best = 0
 				for (i = 1; i <= nw; i++) {
 					rest = $0
@@ -704,10 +705,12 @@ self_test_rollup() {
 	printf 'plain notes\nVerdict: NOT-ADOPTED-JUSTIFIED, the reason follows\n' >"$fx/scan/suffixed.md"
 	printf 'plain notes\nStatus: SKIP, nothing to review here\n' >"$fx/scan/skip.md"
 	printf 'plain notes\nVerdict: UNDERUSED-moderate and NOT-ADOPTED-Gap\n' >"$fx/scan/lower.md"
+	printf 'Verdict: NOT-ADOPTED at the first line\nA later line names USED, ADOPTED and SKIP\n' >"$fx/scan/first-wins.md"
 	: >"$fx/scan/empty.md"
 	assert_has 'rollup_scan: the verdict word of the first 60 lines, UNKNOWN without one and after them' "$(rollup_scan "$fx/scan/adopted.md" "$fx/scan/late.md")" $'adopted.md\tlegacy\tADOPTED\t-\n'"$fx"$'/scan/late.md\tlegacy\tUNKNOWN\t-'
 	assert_has 'rollup_scan: the version is the first one of a line with ersion, up to line 80' "$(rollup_scan "$fx/scan/version.md" "$fx/scan/late-version.md")" $'version.md\tlegacy\tUNKNOWN\tv1.2.3\n'"$fx"$'/scan/late-version.md\tlegacy\tUNKNOWN\t-'
 	assert_has 'rollup_scan: an uppercase suffix gives the word of a verdict, SKIP is a word, a lowercase suffix is none' "$(rollup_scan "$fx/scan/suffixed.md" "$fx/scan/skip.md" "$fx/scan/lower.md")" $'suffixed.md\tlegacy\tNOT-ADOPTED\t-\n'"$fx"$'/scan/skip.md\tlegacy\tSKIP\t-\n'"$fx"$'/scan/lower.md\tlegacy\tUNKNOWN\t-'
+	assert_eq 'rollup_scan: the token of the first line wins over a later line' $'legacy\tNOT-ADOPTED\t-' "$(rollup_scan "$fx/scan/first-wins.md" | cut -f2-)"
 	assert_eq 'rollup_scan: an empty file gives no record' '' "$(rollup_scan "$fx/scan/empty.md")"
 
 	# The file name rules of legacy reports.
