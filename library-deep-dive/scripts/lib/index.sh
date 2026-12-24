@@ -463,7 +463,7 @@ index_assert_absent() {
 # and a late-verdict legacy file. The lag and outside columns read arrays that
 # are filled by hand, as the triage of a fixture without a go.mod is empty.
 self_test_index() {
-	local fx app libs bad esc examples kit cache page hash dry mark entry label needle json_page expected i
+	local fx app libs bad esc examples kit cache page hash dry mark entry label needle json_page expected i q
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/index-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -585,7 +585,8 @@ self_test_index() {
 	assert_has 'index: a verdict word after line 60 of a legacy file is not read' "$json_page" '{"slug":"old-late","tier":"-","verdict":"-","coverage":"-","tag":"-","lag":"-","reviewed":"-","freshness":"-","status":"legacy"}'
 
 	# Markup characters in a file name and in a header value: escaped in the page.
-	assert_eq 'html_escape: the five markup characters become entities' '&amp;&lt;&gt;&quot;&#39;' "$(html_escape '&<>"'"'"')"
+	q="'"
+	assert_eq 'html_escape: the five markup characters become entities' '&amp;&lt;&gt;&quot;&#39;' "$(html_escape "&<>\"$q")"
 	esc="$fx/esc-app/docs/review/libs"
 	mkdir -p "$esc"
 	printf '# old notes\n' >"$esc/a&b <c>\"d'.md"
