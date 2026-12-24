@@ -28,7 +28,8 @@ declare -g -A RU_PROJECTS=() RU_LIBS=() RU_CNT=() RU_LP=() RU_FILE_LIB=() RU_FIL
 # The root, the counts of the summary line, the contract reports with a ledger
 # row, the two values the helpers hand back, the report records (project, slug,
 # kind, library, tier, verdict, exports_total, exports_used, status, version,
-# issues; tab separated), the projects in name order, the three tables.
+# issues; tab separated, `-` where a value is absent, so a tab split keeps its
+# columns), the projects in name order, the three tables.
 declare -g -- RU_ROOT='' RU_STEM_LIB='' RU_CELL='' RU_N_PROJECTS=0 RU_N_REPORTS=0 RU_N_CONTRACT=0 RU_N_LEGACY=0 RU_N_SKIPPED=0 RU_N_LEDGER=0
 declare -g -a RU_REPORTS=() RU_PROJECT_ORDER=() RU_TABLE1=() RU_LEAST=() RU_TABLE3=()
 
@@ -237,10 +238,9 @@ rollup_collect() {
 			RU_N_REPORTS=$((RU_N_REPORTS + 1))
 			RU_N_LEGACY=$((RU_N_LEGACY + 1))
 			rollup_count "$p" "$RU_STEM_LIB" "$col"
-			# The record keeps a missing verdict and version empty: the JSON prints null.
-			[[ "$a" != UNKNOWN ]] || a=''
-			[[ "$b" != - ]] || b=''
-			printf -v rec '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' "$p" "$stem" legacy "$RU_STEM_LIB" '' "$a" '' '' '' "$b" '[]'
+			# The record writes `-` for a value the file does not carry: the JSON prints null.
+			[[ "$a" != UNKNOWN ]] || a=-
+			printf -v rec '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' "$p" "$stem" legacy "$RU_STEM_LIB" - "$a" - - - "$b" '[]'
 			RU_REPORTS+=("$rec")
 			;;
 		contract)
@@ -282,7 +282,7 @@ rollup_collect() {
 					RU_ISSUE_P["$url|$p"]=1
 				done
 			fi
-			printf -v rec '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' "$p" "${val[slug]:-$stem}" contract "$lib" "$tier" "$verdict" "${val[exports_total]:-}" "${val[exports_used]:-}" "${val[status]:-}" '' "$(json_array "${urls[@]}")"
+			printf -v rec '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' "$p" "${val[slug]:-$stem}" contract "$lib" "${tier:--}" "${verdict:--}" "${val[exports_total]:--}" "${val[exports_used]:--}" "${val[status]:--}" - "$(json_array "${urls[@]}")"
 			RU_REPORTS+=("$rec")
 			;;
 		esac
@@ -413,13 +413,13 @@ rollup_markdown() {
 	printf '\n'
 }
 
-# rollup_null TEXT: TEXT as a JSON string, or null when empty.
+# rollup_null TEXT: TEXT as a JSON string, or null when it is empty or the stand-in `-`.
 rollup_null() {
-	if [[ -n "$1" ]]; then json_string "$1"; else printf 'null'; fi
+	if [[ -z "$1" || "$1" == - ]]; then printf 'null'; else json_string "$1"; fi
 }
 
 # rollup_number TEXT: TEXT as a JSON number when it is a non-negative integer,
-# as a JSON string when it is set, else null.
+# as a JSON string when it is other text, else null.
 rollup_number() {
 	if [[ "$1" =~ ^[0-9]+$ ]]; then printf '%s' "$1"; else rollup_null "$1"; fi
 }
