@@ -490,7 +490,7 @@ stub_there() {
 # file named endpoints for the httputil/endpoints entry); then the functions
 # in-process and the sub-command through fixture_run.
 self_test_stub() {
-	local fx app libsdir bin old_commit text status=0 lib dash=$'\xe2\x80\x94' entry name i
+	local fx app libsdir bin old_commit text text2 status=0 lib dash=$'\xe2\x80\x94' entry name i
 	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	local -a tagged=(go-retry:1.0.0 go-cqrs-lite:4.15.3 go-business-rules:2.2.1 go-etag:0.8.0 go-daemon:0.5.0 go-rating:1.2.0) files=()
 	mkdir -p "$HOME/.cache/libs-sweep"
