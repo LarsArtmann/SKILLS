@@ -10,7 +10,7 @@
 #     check  <project-dir> [--report <file>]... [--json]   validate report headers and ledgers
 #     triage <project-dir> [--all] [--json] [--root <dir>]   tiers of the sweep set; --all: every project of the fleet
 #     stub   <project-dir> [--lib <name>]... [--issues] [--write]   script-written tier C stubs
-#     brief  <project-dir> [--lib <name>]...               (later worker)
+#     brief  <project-dir> [--lib <name>]... [--refresh]   dossier per library and tag, one brief per report to write
 #     fresh  <project-dir> (--plan | --stamp) [--report <file>] [--json]   (later worker)
 #     index  <project-dir> [--write] [--json]                generates docs/review/libs/index.html
 #     rollup [--root <dir>] [--json] [--out <file>]        fleet roll-up; --root defaults to ~/projects
