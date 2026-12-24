@@ -13,7 +13,7 @@
 #     brief  <project-dir> [--lib <name>]...               (later worker)
 #     fresh  <project-dir> (--plan | --stamp) [--report <file>] [--json]   (later worker)
 #     index  <project-dir> [--write] [--json]                generates docs/review/libs/index.html
-#     rollup [--root <dir>] [--json] [--out <file>]        (later worker); --root defaults to ~/projects
+#     rollup [--root <dir>] [--json] [--out <file>]        fleet roll-up; --root defaults to ~/projects
 #   Global: --help, --version (prints `libs.sh 1.0.0 (libs-report/v1)`), --self-test
 #   Every write is a dry run until --write. Findings and the summary line go to
 #   stdout; notices (warn:, legacy:, coverage: unverified) go to stderr.
