@@ -15,10 +15,14 @@ readonly -a RU_SKIP=(forks archived .bak research reports)
 readonly -a RU_FAMILIES=(templ-components go-cqrs-lite cqrs-htmx go-appkit go-finding httputil)
 # File names of httputil sub-modules that predate the slug rule (report-contract.md).
 readonly -a RU_HTTPUTIL_NAMES=(server_timing server-timing endpoints)
-# The verdict words of the contract: a report counts under its word.
+# The verdict words of the contract: a report counts under its word. A legacy
+# line may add an uppercase suffix to a word (UNDERUSED-MODERATE is UNDERUSED).
 readonly -a RU_VERDICTS=(USED ADOPTED UNDERUSED 'NOT-ADOPTED' 'NOT-APPLICABLE' CANDIDATE)
-# The other columns of the first table: a tier C report, a report without a verdict word.
-readonly -a RU_COLUMNS=(stub unknown)
+# The other columns of the first table: a tier C report, a legacy SKIP line, a
+# report without a verdict word.
+readonly -a RU_COLUMNS=(stub skip unknown)
+# Stems, whatever their case, of documentation files that lie beside the reports.
+readonly -a RU_NON_REPORT_NAMES=(readme format audit template)
 readonly RU_VERDICT_LINES="${RU_VERDICTS[*]}" # joined by the first character of IFS, a newline: the text of has_line
 readonly RU_MAX_LEAST=25
 # The state of the last rollup_collect: the projects, the libraries with their
@@ -30,13 +34,13 @@ declare -g -A RU_PROJECTS=() RU_LIBS=() RU_CNT=() RU_LP=() RU_FILE_LIB=() RU_FIL
 # kind, library, tier, verdict, exports_total, exports_used, status, version,
 # issues; tab separated, `-` where a value is absent, so a tab split keeps its
 # columns), the projects in name order, the three tables.
-declare -g -- RU_ROOT='' RU_STEM_LIB='' RU_CELL='' RU_N_PROJECTS=0 RU_N_REPORTS=0 RU_N_CONTRACT=0 RU_N_LEGACY=0 RU_N_SKIPPED=0 RU_N_LEDGER=0
+declare -g -- RU_ROOT='' RU_STEM_LIB='' RU_CELL='' RU_N_PROJECTS=0 RU_N_REPORTS=0 RU_N_CONTRACT=0 RU_N_LEGACY=0 RU_N_SKIPPED=0 RU_N_NONREPORT=0 RU_N_LEDGER=0
 declare -g -a RU_REPORTS=() RU_PROJECT_ORDER=() RU_TABLE1=() RU_LEAST=() RU_TABLE3=()
 
 # rollup_reset: clears the state.
 rollup_reset() {
 	RU_PROJECTS=() RU_LIBS=() RU_CNT=() RU_LP=() RU_FILE_LIB=() RU_FILE_TIER=() RU_FILE_ROWS=() RU_SYM_NO=() RU_SYM_YES=() RU_ISSUE_N=() RU_ISSUE_P=()
-	RU_ROOT='' RU_STEM_LIB='' RU_CELL='' RU_N_PROJECTS=0 RU_N_REPORTS=0 RU_N_CONTRACT=0 RU_N_LEGACY=0 RU_N_SKIPPED=0 RU_N_LEDGER=0
+	RU_ROOT='' RU_STEM_LIB='' RU_CELL='' RU_N_PROJECTS=0 RU_N_REPORTS=0 RU_N_CONTRACT=0 RU_N_LEGACY=0 RU_N_SKIPPED=0 RU_N_NONREPORT=0 RU_N_LEDGER=0
 	RU_REPORTS=() RU_PROJECT_ORDER=() RU_TABLE1=() RU_LEAST=() RU_TABLE3=()
 	return 0
 }
@@ -73,6 +77,18 @@ rollup_stem_library() {
 	return 0
 }
 
+# rollup_non_report STEM: exit 0 when a legacy file of that stem is no report:
+# the stem has an uppercase letter (FLEET-POSTURE, NOT_VERIFIED; every slug of
+# the contract is lowercase) or is one of RU_NON_REPORT_NAMES, whatever its case.
+rollup_non_report() {
+	local stem="${1,,}" n
+	if [[ "$1" =~ [A-Z] ]]; then return 0; fi
+	for n in "${RU_NON_REPORT_NAMES[@]}"; do
+		if [[ "$stem" == "$n" ]]; then return 0; fi
+	done
+	return 1
+}
+
 # rollup_cell TEXT: RU_CELL is TEXT with every pipe escaped, ready for a table cell.
 rollup_cell() {
 	RU_CELL="${1//|/\\|}"
@@ -82,17 +98,27 @@ rollup_cell() {
 # ledger rows, tab separated. `FILE<TAB>contract` when a line starts with
 # `contract: libs-report/` (the test of list_reports, so check, index and rollup
 # sort the same files); else `FILE<TAB>legacy<TAB>verdict<TAB>version`: the first
-# verdict word of the first 60 lines, read as a whole word where a hyphen belongs
-# to the word (UNKNOWN without one), and the first `v?<digits>.<digits>.<digits>`
-# of a line with `ersion` in the first 80 lines (`-` without one). A contract
-# file adds `FILE<TAB>ledger<TAB>yes|no<TAB>name` per data row of its
-# `## Capability coverage` table, the name after its last dot. An empty file
-# gives no record.
+# verdict token of the first 60 lines, one of USED, ADOPTED, UNDERUSED,
+# NOT-ADOPTED, NOT-APPLICABLE and SKIP, each read as a whole word where a hyphen
+# belongs to the word, with or without a hyphen and an uppercase suffix behind it
+# (NOT-ADOPTED-JUSTIFIED is NOT-ADOPTED; UNKNOWN without one), and the first
+# `v?<digits>.<digits>.<digits>` of a line with `ersion` in the first 80 lines
+# (`-` without one). A contract file adds `FILE<TAB>ledger<TAB>yes|no<TAB>name`
+# per data row of its `## Capability coverage` table, the name after its last
+# dot. An empty file gives no record.
 rollup_scan() {
 	awk -F '|' '
 		function word_char(c) { return c ~ /[A-Za-z0-9_-]/ }
 		function cell(c) { gsub(/^[ \t`]+|[ \t`]+$/, "", c); return c }
 		function bare(tok) { sub(/[^A-Za-z0-9_.\/].*/, "", tok); sub(/.*\./, "", tok); return tok }
+		function token_at(line, w, at, rest, n) {
+			if (at > 1 && word_char(substr(line, at - 1, 1))) return 0
+			rest = substr(line, at + length(w))
+			if (rest == "" || !word_char(substr(rest, 1, 1))) return 1
+			if (substr(rest, 1, 1) != "-") return 0
+			n = match(rest, /^-[A-Z]+(-[A-Z]+)*/)
+			return n && !word_char(substr(rest, RLENGTH + 1, 1))
+		}
 		function flush() {
 			if (name == "") return
 			if (contract) print name "\tcontract"
@@ -100,7 +126,7 @@ rollup_scan() {
 			for (i = 1; i <= rows; i++) print name "\tledger\t" used[i] "\t" sym[i]
 			name = ""
 		}
-		BEGIN { nw = split("USED ADOPTED UNDERUSED NOT-ADOPTED NOT-APPLICABLE", word, " ") }
+		BEGIN { nw = split("USED ADOPTED UNDERUSED NOT-ADOPTED NOT-APPLICABLE SKIP", word, " ") }
 		FNR == 1 {
 			flush()
 			name = FILENAME
@@ -135,10 +161,7 @@ rollup_scan() {
 					off = 0
 					while ((p = index(rest, word[i])) > 0) {
 						start = off + p
-						stop = start + length(word[i])
-						before = start > 1 ? substr($0, start - 1, 1) : ""
-						after = substr($0, stop, 1)
-						if (!word_char(before) && !word_char(after)) {
+						if (token_at($0, word[i], start)) {
 							if (best == 0 || start < best) {
 								best = start
 								found = word[i]
@@ -174,12 +197,13 @@ rollup_count() {
 # rollup_collect ROOT: the state of every report under ROOT, one level of project
 # directories, the names of RU_SKIP left out. A directory counts as a project
 # when its report directory holds a *.md entry. An empty or unreadable entry, and
-# a contract report whose header does not parse, is skipped and counted. A file
-# with a contract line gives its header values through parse_header: the library
-# is the first path segment of its module after the owner, a tier C report counts
-# as a stub, a verdict word of the contract counts under that word, anything else
-# as unknown. Every other file is legacy: the library from its file name, the
-# verdict word and the version from its first lines.
+# a contract report whose header does not parse, is skipped and counted; a legacy
+# file that is no report (rollup_non_report) is counted apart. A file with a
+# contract line gives its header values through parse_header: the library is the
+# first path segment of its module after the owner, a tier C report counts as a
+# stub, a verdict word of the contract counts under that word, anything else as
+# unknown. Every other file is legacy: the library from its file name, the
+# verdict word (SKIP under skip) and the version from its first lines.
 rollup_collect() {
 	local root="$1" d p f file kind a b stem lib module tier verdict col key raw parsed k v rec issues url n
 	local -a files=() scan=() urls=() list=()
@@ -232,9 +256,13 @@ rollup_collect() {
 			fi
 			;;
 		legacy)
+			if rollup_non_report "$stem"; then
+				RU_N_NONREPORT=$((RU_N_NONREPORT + 1))
+				continue
+			fi
 			rollup_stem_library "$stem"
 			col=unknown
-			if has_line "$RU_VERDICT_LINES" "$a"; then col="$a"; fi
+			if [[ "$a" == SKIP ]]; then col=skip; elif has_line "$RU_VERDICT_LINES" "$a"; then col="$a"; fi
 			RU_N_REPORTS=$((RU_N_REPORTS + 1))
 			RU_N_LEGACY=$((RU_N_LEGACY + 1))
 			rollup_count "$p" "$RU_STEM_LIB" "$col"
@@ -292,7 +320,7 @@ rollup_collect() {
 }
 
 # rollup_libraries: the rows of the first table, sorted by projects, highest
-# first, then by library: `library<TAB>USED<TAB>ADOPTED<TAB>UNDERUSED<TAB>NOT-ADOPTED<TAB>NOT-APPLICABLE<TAB>CANDIDATE<TAB>stub<TAB>unknown<TAB>projects`.
+# first, then by library: `library<TAB>USED<TAB>ADOPTED<TAB>UNDERUSED<TAB>NOT-ADOPTED<TAB>NOT-APPLICABLE<TAB>CANDIDATE<TAB>stub<TAB>skip<TAB>unknown<TAB>projects`.
 rollup_libraries() {
 	local lib v line
 	local -a rows=()
@@ -304,7 +332,7 @@ rollup_libraries() {
 		rows+=("$line")
 	done
 	if ((${#rows[@]} == 0)); then return 0; fi
-	printf '%s\n' "${rows[@]}" | sort -t $'\t' -k10,10nr -k1,1
+	printf '%s\n' "${rows[@]}" | sort -t $'\t' -k11,11nr -k1,1
 }
 
 # rollup_least: the rows of the second table: every symbol that at least 2 tier A
@@ -354,24 +382,24 @@ rollup_build() {
 
 # rollup_summary: the counts line, the last line of the Markdown.
 rollup_summary() {
-	printf 'rollup: %d project(s), %d report(s) (%d with contract, %d legacy, %d skipped)' "$RU_N_PROJECTS" "$RU_N_REPORTS" "$RU_N_CONTRACT" "$RU_N_LEGACY" "$RU_N_SKIPPED"
+	printf 'rollup: %d project(s), %d report(s) (%d with contract, %d legacy, %d skipped, %d non-report)' "$RU_N_PROJECTS" "$RU_N_REPORTS" "$RU_N_CONTRACT" "$RU_N_LEGACY" "$RU_N_SKIPPED" "$RU_N_NONREPORT"
 }
 
 # rollup_markdown: the three tables, each under its heading with a one-line
 # intro, then the summary line. No clock and no path: two runs on the same
 # reports print the same bytes.
 rollup_markdown() {
-	local rec lib used adopted underused not_adopted not_applicable candidate stub unknown projects sym n_no n_yes url n projs
+	local rec lib used adopted underused not_adopted not_applicable candidate stub skip unknown projects sym n_no n_yes url n projs
 	printf '## Library by projects and verdict\n\n'
-	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
+	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a legacy SKIP line as Skip, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
 	if ((${#RU_TABLE1[@]} == 0)); then
 		printf 'no report found\n'
 	else
-		printf '| Library | USED | ADOPTED | UNDERUSED | NOT-ADOPTED | NOT-APPLICABLE | CANDIDATE | Stub | Unknown | Projects |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n'
+		printf '| Library | USED | ADOPTED | UNDERUSED | NOT-ADOPTED | NOT-APPLICABLE | CANDIDATE | Stub | Skip | Unknown | Projects |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n'
 		for rec in "${RU_TABLE1[@]}"; do
-			IFS=$'\t' read -r lib used adopted underused not_adopted not_applicable candidate stub unknown projects <<<"$rec"
+			IFS=$'\t' read -r lib used adopted underused not_adopted not_applicable candidate stub skip unknown projects <<<"$rec"
 			rollup_cell "$lib"
-			printf '| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n' "$RU_CELL" "$used" "$adopted" "$underused" "$not_adopted" "$not_applicable" "$candidate" "$stub" "$unknown" "$projects"
+			printf '| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n' "$RU_CELL" "$used" "$adopted" "$underused" "$not_adopted" "$not_applicable" "$candidate" "$stub" "$skip" "$unknown" "$projects"
 		done
 	fi
 	printf '\n## Least-used capabilities\n\n'
@@ -428,14 +456,14 @@ rollup_number() {
 # `libraries`, `least_used` and `issues` (the rows of the three tables), then
 # `reports`, one record per report in project and file order.
 rollup_json() {
-	local rec sep lib used adopted underused not_adopted not_applicable candidate stub unknown projects sym n_no n_yes url n projs p slug kind tier verdict total status version issues
+	local rec sep lib used adopted underused not_adopted not_applicable candidate stub skip unknown projects sym n_no n_yes url n projs p slug kind tier verdict total status version issues
 	local -a plist=()
-	printf '{"summary":{"root":%s,"projects":%d,"reports":%d,"contract":%d,"legacy":%d,"skipped":%d},"libraries":[' "$(json_string "$RU_ROOT")" "$RU_N_PROJECTS" "$RU_N_REPORTS" "$RU_N_CONTRACT" "$RU_N_LEGACY" "$RU_N_SKIPPED"
+	printf '{"summary":{"root":%s,"projects":%d,"reports":%d,"contract":%d,"legacy":%d,"skipped":%d,"non_report":%d},"libraries":[' "$(json_string "$RU_ROOT")" "$RU_N_PROJECTS" "$RU_N_REPORTS" "$RU_N_CONTRACT" "$RU_N_LEGACY" "$RU_N_SKIPPED" "$RU_N_NONREPORT"
 	sep=''
 	for rec in "${RU_TABLE1[@]}"; do
-		IFS=$'\t' read -r lib used adopted underused not_adopted not_applicable candidate stub unknown projects <<<"$rec"
-		printf '%s{"library":%s,"used":%s,"adopted":%s,"underused":%s,"not_adopted":%s,"not_applicable":%s,"candidate":%s,"stub":%s,"unknown":%s,"projects":%s}' \
-			"$sep" "$(json_string "$lib")" "$used" "$adopted" "$underused" "$not_adopted" "$not_applicable" "$candidate" "$stub" "$unknown" "$projects"
+		IFS=$'\t' read -r lib used adopted underused not_adopted not_applicable candidate stub skip unknown projects <<<"$rec"
+		printf '%s{"library":%s,"used":%s,"adopted":%s,"underused":%s,"not_adopted":%s,"not_applicable":%s,"candidate":%s,"stub":%s,"skip":%s,"unknown":%s,"projects":%s}' \
+			"$sep" "$(json_string "$lib")" "$used" "$adopted" "$underused" "$not_adopted" "$not_applicable" "$candidate" "$stub" "$skip" "$unknown" "$projects"
 		sep=,
 	done
 	printf '],"least_used":['
@@ -479,8 +507,9 @@ rollup_write() {
 # (the three tables and the summary line); --out writes that Markdown to the file,
 # creating its directory, and leaves stdout with the summary line and the name of
 # the file; --json prints one JSON object instead (and still writes the file of
-# --out, with its notice on stderr). Exit 1 when --root is not a directory or the
-# scan fails; a skipped file is a notice on stderr, never a failure.
+# --out, with its notice on stderr). The skipped and the non-report files are
+# counted in the summary line and on stderr. Exit 1 when --root is not a
+# directory or the scan fails; a skipped file is a notice, never a failure.
 cmd_rollup() {
 	local root="${root_dir%/}" n skip=''
 	if [[ -z "$root" ]]; then root=/; fi
@@ -495,6 +524,7 @@ cmd_rollup() {
 		warn "no report found under $root (one level of project directories, the names $skip skipped)"
 	fi
 	if [[ "$RU_N_SKIPPED" -gt 0 ]]; then printf 'skipped: %d file(s)\n' "$RU_N_SKIPPED" >&2; fi
+	if [[ "$RU_N_NONREPORT" -gt 0 ]]; then printf 'non-report: %d file(s)\n' "$RU_N_NONREPORT" >&2; fi
 	if [[ "$json" -eq 1 ]]; then
 		if [[ -n "$out_file" ]]; then
 			rollup_write "$out_file"
@@ -524,11 +554,13 @@ rollup_assert_absent() {
 # the tier B example, one the stub example, one a legacy file, a second copy of
 # the tier A example (both copies cite the same issue URL) and an empty file; a
 # project under a skipped directory name is left out. Then --out, --json, the
-# empty tables, an unreadable and an unparsable file, the scan rules, the file
-# name rule, the row cap and the usage.
+# legacy rules on a second root (a verdict word with an uppercase suffix, SKIP, a
+# lowercase suffix, documentation files beside the reports), the empty tables,
+# an unreadable and an unparsable file, the scan rules, the file name rules, the
+# row cap and the usage.
 self_test_rollup() {
-	local fx examples url root one two three out1 j mark stem want entry locked expected i
-	local -a stems=()
+	local fx examples url root one two three legacy out1 j mark stem want entry locked expected i
+	local -a stems=() names=()
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/rollup-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -540,6 +572,7 @@ self_test_rollup() {
 	one="$root/one/docs/review/libs"
 	two="$root/two/docs/review/libs"
 	three="$root/three/docs/review/libs"
+	legacy="$fx/legacy-root/solo/docs/review/libs"
 	mkdir -p "$one" "$two" "$three" "$fx/home" "$fx/scan"
 	url=https://github.com/LarsArtmann/cmdguard/issues/7
 	# The tier A example with one issue URL, in two projects: the same ledger twice.
@@ -557,13 +590,15 @@ self_test_rollup() {
 	out1="$CAPTURED"
 	assert_has 'rollup: an empty file is skipped and counted on stderr' "$CAPTURED_ERR" 'skipped: 1 file(s)'
 	assert_eq 'rollup: the output starts with the first table' '## Library by projects and verdict' "${out1%%$'\n'*}"
-	assert_has 'rollup: the summary counts projects, reports and their kinds' "$out1" 'rollup: 3 project(s), 5 report(s) (4 with contract, 1 legacy, 1 skipped)'
-	assert_eq 'rollup: the summary line closes the output' 'rollup: 3 project(s), 5 report(s) (4 with contract, 1 legacy, 1 skipped)' "${out1##*$'\n'}"
-	assert_has 'rollup: the cmdguard row: two projects, both ADOPTED' "$out1" $'| cmdguard | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |\n'
-	assert_has 'rollup: the go-sse row: one NOT-ADOPTED' "$out1" $'| go-sse | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |\n'
-	assert_has 'rollup: the go-rating row: one stub' "$out1" $'| go-rating | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |\n'
-	assert_has 'rollup: the go-appkit row: the legacy verdict word, never the ADOPTED beside it' "$out1" $'| go-appkit | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |\n'
-	assert_has 'rollup: the rows follow the project count, then the name' "$out1" $'| cmdguard | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |\n| go-appkit | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |\n| go-rating |'
+	assert_has 'rollup: the summary counts projects, reports and their kinds' "$out1" 'rollup: 3 project(s), 5 report(s) (4 with contract, 1 legacy, 1 skipped, 0 non-report)'
+	assert_eq 'rollup: the summary line closes the output' 'rollup: 3 project(s), 5 report(s) (4 with contract, 1 legacy, 1 skipped, 0 non-report)' "${out1##*$'\n'}"
+	rollup_assert_absent 'rollup: without a non-report file the notice stays away' "$CAPTURED_ERR" 'non-report:'
+	assert_has 'rollup: the cmdguard row: two projects, both ADOPTED' "$out1" $'| cmdguard | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |\n'
+	assert_has 'rollup: the go-sse row: one NOT-ADOPTED' "$out1" $'| go-sse | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
+	assert_has 'rollup: the go-rating row: one stub' "$out1" $'| go-rating | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |\n'
+	assert_has 'rollup: the go-appkit row: the legacy verdict word, never the ADOPTED beside it' "$out1" $'| go-appkit | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
+	assert_has 'rollup: the rows follow the project count, then the name' "$out1" $'| cmdguard | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |\n| go-appkit | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-rating |'
+	assert_has 'rollup: the header has the Skip column between Stub and Unknown' "$out1" $'| CANDIDATE | Stub | Skip | Unknown | Projects |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n'
 	rollup_assert_absent 'rollup: a project under a skipped directory name is not read' "$out1" '| go-retry |'
 	rollup_assert_absent 'rollup: a skipped file is no row' "$out1" 'broken'
 	assert_has 'rollup: a symbol unused in both ledgers leads the least-used table' "$out1" $'| cmdguard | DoctorCommand | 2 | 0 |\n'
@@ -577,7 +612,7 @@ self_test_rollup() {
 	assert_eq 'rollup: two runs print the same bytes' "$out1" "$CAPTURED"
 	assert_exit 'rollup --out: exit 0' 0 fixture_run rollup --root "$root" --out "$fx/out-file/nested/rollup.md"
 	assert_has 'rollup --out: names the written file' "$CAPTURED" "rollup: written $fx/out-file/nested/rollup.md"
-	assert_has 'rollup --out: prints the summary line' "$CAPTURED" 'rollup: 3 project(s), 5 report(s) (4 with contract, 1 legacy, 1 skipped)'
+	assert_has 'rollup --out: prints the summary line' "$CAPTURED" 'rollup: 3 project(s), 5 report(s) (4 with contract, 1 legacy, 1 skipped, 0 non-report)'
 	rollup_assert_absent 'rollup --out: the tables go to the file, not to stdout' "$CAPTURED" '## Library by projects and verdict'
 	if [[ -f "$fx/out-file/nested/rollup.md" ]]; then mark=present; else mark=absent; fi
 	assert_eq 'rollup --out: creates the directory and the file' present "$mark"
@@ -586,9 +621,9 @@ self_test_rollup() {
 	# --json: one object, the three tables as arrays, the summary and the report records.
 	assert_exit 'rollup --json: exit 0' 0 fixture_run rollup --root "$root" --json
 	j="$CAPTURED"
-	assert_has 'rollup --json: the summary and the first library row' "$j" '{"summary":{"root":"'"$root"'","projects":3,"reports":5,"contract":4,"legacy":1,"skipped":1},"libraries":[{"library":"cmdguard","used":0,"adopted":2,"underused":0,"not_adopted":0,"not_applicable":0,"candidate":0,"stub":0,"unknown":0,"projects":2},'
-	assert_has 'rollup --json: the legacy library row' "$j" '{"library":"go-appkit","used":0,"adopted":0,"underused":0,"not_adopted":1,"not_applicable":0,"candidate":0,"stub":0,"unknown":0,"projects":1}'
-	assert_has 'rollup --json: the stub row' "$j" '{"library":"go-rating","used":0,"adopted":0,"underused":0,"not_adopted":0,"not_applicable":0,"candidate":0,"stub":1,"unknown":0,"projects":1}'
+	assert_has 'rollup --json: the summary and the first library row' "$j" '{"summary":{"root":"'"$root"'","projects":3,"reports":5,"contract":4,"legacy":1,"skipped":1,"non_report":0},"libraries":[{"library":"cmdguard","used":0,"adopted":2,"underused":0,"not_adopted":0,"not_applicable":0,"candidate":0,"stub":0,"skip":0,"unknown":0,"projects":2},'
+	assert_has 'rollup --json: the legacy library row' "$j" '{"library":"go-appkit","used":0,"adopted":0,"underused":0,"not_adopted":1,"not_applicable":0,"candidate":0,"stub":0,"skip":0,"unknown":0,"projects":1}'
+	assert_has 'rollup --json: the stub row' "$j" '{"library":"go-rating","used":0,"adopted":0,"underused":0,"not_adopted":0,"not_applicable":0,"candidate":0,"stub":1,"skip":0,"unknown":0,"projects":1}'
 	assert_has 'rollup --json: the first least-used row' "$j" '"least_used":[{"library":"cmdguard","symbol":"DoctorCommand","not_used_in":2,"used_in":0}'
 	assert_has 'rollup --json: the issue row with its projects' "$j" '{"issue":"'"$url"'","citing_reports":2,"projects":["one","three"]}'
 	assert_has 'rollup --json: a contract report record' "$j" '{"project":"one","slug":"cmdguard","kind":"contract","library":"cmdguard","tier":"A","verdict":"ADOPTED","exports_total":329,"exports_used":17,"status":"complete","version":null,"issues":["'"$url"'"]}'
@@ -603,14 +638,37 @@ self_test_rollup() {
 	assert_eq 'rollup --json --out: stdout is the same object' "$j" "$CAPTURED"
 	assert_has 'rollup --json --out: the notice goes to stderr' "$CAPTURED_ERR" "rollup: written $fx/out-file/json.md"
 
-	# The one-line notices of the empty tables.
-	mkdir -p "$fx/legacy-root/solo/docs/review/libs" "$fx/one-root/solo/docs/review/libs"
-	printf '# go-retry\n\nADOPTED after the first read\n' >"$fx/legacy-root/solo/docs/review/libs/go-retry.md"
+	# The legacy rules on a second root: a verdict word with an uppercase suffix
+	# counts under its word, a lowercase suffix does not, SKIP is its own column,
+	# and documentation files beside the reports are no reports. Then the
+	# one-line notices of the empty tables.
+	mkdir -p "$legacy" "$fx/one-root/solo/docs/review/libs"
+	printf '# go-retry\n\nADOPTED after the first read\n' >"$legacy/go-retry.md"
+	printf '# go-htmx\n\n**Verdict:** UNDERUSED-MODERATE, 2 of 9 rows leveraged\n' >"$legacy/go-htmx.md"
+	printf '# go-daemon\n\n## Verdict: NOT-ADOPTED-JUSTIFIED, the flip trigger follows\n' >"$legacy/go-daemon.md"
+	printf '# go-etag\n\n> Verdict: **SKIP**, a run-and-exit CLI has no HTTP surface\n' >"$legacy/go-etag.md"
+	printf '# go-output\n\n**Verdict:** UNDERUSED-moderate, the suffix is not uppercase\n' >"$legacy/go-output.md"
+	printf '# notes beside the reports\n' >"$legacy/README.md"
+	printf '# notes beside the reports\n' >"$legacy/FLEET-POSTURE.md"
+	printf '# notes beside the reports\n' >"$legacy/template.md"
 	cp "$examples/candidate-go-sse-nextd.md" "$fx/one-root/solo/docs/review/libs/go-sse.md"
 	assert_exit 'rollup: a root of legacy files only exits 0' 0 fixture_run rollup --root "$fx/legacy-root"
+	assert_eq 'rollup: the summary counts the non-report files apart from the reports' 'rollup: 1 project(s), 5 report(s) (0 with contract, 5 legacy, 0 skipped, 3 non-report)' "${CAPTURED##*$'\n'}"
+	assert_has 'rollup: the non-report files are counted on stderr' "$CAPTURED_ERR" 'non-report: 3 file(s)'
+	assert_has 'rollup: a verdict word with an uppercase suffix counts under its word' "$CAPTURED" $'| go-htmx | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-output | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |\n'
+	assert_has 'rollup: NOT-ADOPTED with an uppercase suffix counts under NOT-ADOPTED' "$CAPTURED" $'| go-daemon | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-etag |'
+	assert_has 'rollup: a legacy SKIP line counts under Skip' "$CAPTURED" $'| go-etag | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |\n'
+	assert_has 'rollup: a legacy ADOPTED counts under ADOPTED' "$CAPTURED" $'| go-retry | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
+	rollup_assert_absent 'rollup: a file with an uppercase name is no row' "$CAPTURED" '| FLEET-POSTURE |'
+	rollup_assert_absent 'rollup: README is no row' "$CAPTURED" '| README |'
+	rollup_assert_absent 'rollup: a lowercase documentation name is no row' "$CAPTURED" '| template |'
 	assert_has 'rollup: without a contract report the least-used table says so' "$CAPTURED" 'no coverage ledger yet (0 contract reports)'
 	assert_has 'rollup: without a contract report the issue table says so' "$CAPTURED" 'no issue cited yet (0 contract reports)'
-	assert_has 'rollup: a legacy ADOPTED counts under ADOPTED' "$CAPTURED" $'| go-retry | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
+	assert_exit 'rollup --json: the legacy rules exit 0' 0 fixture_run rollup --root "$fx/legacy-root" --json
+	assert_has 'rollup --json: the summary with the non-report count and the first rows' "$CAPTURED" '"legacy":5,"skipped":0,"non_report":3},"libraries":[{"library":"go-daemon","used":0,"adopted":0,"underused":0,"not_adopted":1,"not_applicable":0,"candidate":0,"stub":0,"skip":0,"unknown":0,"projects":1},{"library":"go-etag","used":0,"adopted":0,"underused":0,"not_adopted":0,"not_applicable":0,"candidate":0,"stub":0,"skip":1,"unknown":0,"projects":1}'
+	assert_has 'rollup --json: the record of a suffixed verdict carries its word' "$CAPTURED" '{"project":"solo","slug":"go-daemon","kind":"legacy","library":"go-daemon","tier":null,"verdict":"NOT-ADOPTED","exports_total":null,"exports_used":null,"status":null,"version":null,"issues":[]}'
+	assert_has 'rollup --json: the record of a SKIP line' "$CAPTURED" '{"project":"solo","slug":"go-etag","kind":"legacy","library":"go-etag","tier":null,"verdict":"SKIP","exports_total":null,"exports_used":null,"status":null,"version":null,"issues":[]}'
+	rollup_assert_absent 'rollup --json: a non-report file is no record' "$CAPTURED" '"slug":"template"'
 	assert_exit 'rollup: a root with one tier B report exits 0' 0 fixture_run rollup --root "$fx/one-root"
 	assert_has 'rollup: contract reports without a ledger row leave the least-used table empty' "$CAPTURED" 'no coverage ledger yet (1 contract reports)'
 	assert_has 'rollup: contract reports without an issue leave the issue table empty' "$CAPTURED" 'no issue cited by a report (1 contract reports)'
@@ -624,7 +682,7 @@ self_test_rollup() {
 		printf '# locked\n\nADOPTED\n' >"$fx/perm-root/solo/docs/review/libs/locked.md"
 		chmod 000 "$fx/perm-root/solo/docs/review/libs/locked.md"
 	fi
-	expected="rollup: 1 project(s), 0 report(s) (0 with contract, 0 legacy, $((1 + locked)) skipped)"
+	expected="rollup: 1 project(s), 0 report(s) (0 with contract, 0 legacy, $((1 + locked)) skipped, 0 non-report)"
 	assert_exit 'rollup: an unparsable and an unreadable file are skipped, exit 0' 0 fixture_run rollup --root "$fx/perm-root"
 	assert_eq 'rollup: the summary counts the skipped files and no report' "$expected" "${CAPTURED##*$'\n'}"
 	assert_has 'rollup: the skipped files are counted on stderr' "$CAPTURED_ERR" "skipped: $((1 + locked)) file(s)"
@@ -641,12 +699,16 @@ self_test_rollup() {
 	printf '# late version\n' >"$fx/scan/late-version.md"
 	for ((i = 2; i <= 80; i++)); do printf 'filler %d\n' "$i"; done >>"$fx/scan/late-version.md"
 	printf 'Version reviewed: v3.0.0\n' >>"$fx/scan/late-version.md"
+	printf 'plain notes\nVerdict: NOT-ADOPTED-JUSTIFIED, the reason follows\n' >"$fx/scan/suffixed.md"
+	printf 'plain notes\nStatus: SKIP, nothing to review here\n' >"$fx/scan/skip.md"
+	printf 'plain notes\nVerdict: UNDERUSED-moderate and NOT-ADOPTED-Gap\n' >"$fx/scan/lower.md"
 	: >"$fx/scan/empty.md"
 	assert_has 'rollup_scan: the verdict word of the first 60 lines, UNKNOWN without one and after them' "$(rollup_scan "$fx/scan/adopted.md" "$fx/scan/late.md")" $'adopted.md\tlegacy\tADOPTED\t-\n'"$fx"$'/scan/late.md\tlegacy\tUNKNOWN\t-'
 	assert_has 'rollup_scan: the version is the first one of a line with ersion, up to line 80' "$(rollup_scan "$fx/scan/version.md" "$fx/scan/late-version.md")" $'version.md\tlegacy\tUNKNOWN\tv1.2.3\n'"$fx"$'/scan/late-version.md\tlegacy\tUNKNOWN\t-'
+	assert_has 'rollup_scan: an uppercase suffix gives the word of a verdict, SKIP is a word, a lowercase suffix is none' "$(rollup_scan "$fx/scan/suffixed.md" "$fx/scan/skip.md" "$fx/scan/lower.md")" $'suffixed.md\tlegacy\tNOT-ADOPTED\t-\nskip.md\tlegacy\tSKIP\t-\n'"$fx"$'/scan/lower.md\tlegacy\tUNKNOWN\t-'
 	assert_eq 'rollup_scan: an empty file gives no record' '' "$(rollup_scan "$fx/scan/empty.md")"
 
-	# The file name rule of legacy reports.
+	# The file name rules of legacy reports.
 	stems=(
 		$'go-cqrs-lite\tgo-cqrs-lite'
 		$'go-error-family\tgo-error-family'
@@ -660,6 +722,19 @@ self_test_rollup() {
 		IFS=$'\t' read -r stem want <<<"$entry"
 		rollup_stem_library "$stem"
 		assert_eq "rollup_stem_library: $stem gives $want" "$want" "$RU_STEM_LIB"
+	done
+	names=(
+		$'README\tnon-report'
+		$'FLEET-POSTURE\tnon-report'
+		$'NOT_VERIFIED\tnon-report'
+		$'template\tnon-report'
+		$'go-htmx\treport'
+		$'gobl.ubl\treport'
+	)
+	for entry in "${names[@]}"; do
+		IFS=$'\t' read -r stem want <<<"$entry"
+		if rollup_non_report "$stem"; then mark=non-report; else mark=report; fi
+		assert_eq "rollup_non_report: $stem is a $want" "$want" "$mark"
 	done
 
 	# The row cap of the least-used table and the JSON number rule.
