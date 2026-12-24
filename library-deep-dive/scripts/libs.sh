@@ -8,11 +8,11 @@
 # USAGE
 #   libs.sh <subcommand> [options]       <project-dir> defaults to .
 #     check  <project-dir> [--report <file>]... [--json]   validate report headers and ledgers
-#     triage <project-dir> [--all] [--json]                (later worker)
-#     stub   <project-dir> [--lib <name>]... [--write]     (later worker)
+#     triage <project-dir> [--all] [--json] [--root <dir>]   tiers of the sweep set; --all: every project of the fleet
+#     stub   <project-dir> [--lib <name>]... [--issues] [--write]   script-written tier C stubs
 #     brief  <project-dir> [--lib <name>]...               (later worker)
 #     fresh  <project-dir> (--plan | --stamp) [--report <file>] [--json]   (later worker)
-#     index  <project-dir> [--write]                       (later worker)
+#     index  <project-dir> [--write] [--json]                generates docs/review/libs/index.html
 #     rollup [--root <dir>] [--json] [--out <file>]        (later worker); --root defaults to ~/projects
 #   Global: --help, --version (prints `libs.sh 1.0.0 (libs-report/v1)`), --self-test
 #   Every write is a dry run until --write. Findings and the summary line go to
