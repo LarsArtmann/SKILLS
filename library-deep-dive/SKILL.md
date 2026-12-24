@@ -264,7 +264,10 @@ bar.
 
 Run a sweep in this order: triage, stubs, briefs, sub-agent groups (each report stamped,
 then checked), citation gate, `index`. [./references/fleet-run.md](./references/fleet-run.md)
-holds the steps, the budget and the sub-agent protocol.
+holds the steps, the budget and the sub-agent protocol. `index` splices the report rows
+into the vendored dashboard template,
+[./assets/html-report-kit/assets/report-template.html](./assets/html-report-kit/assets/report-template.html),
+and writes `docs/review/libs/index.html` only when its content changes.
 
 Every report a sub-agent writes ends with the gates: `bash scripts/libs.sh fresh --stamp`
 (it validates the header and refuses an invalid one), then `bash scripts/libs.sh check`.

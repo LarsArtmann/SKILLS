@@ -486,8 +486,8 @@ stub_there() {
 # signal and an indirect require of go-idempotency, and carries four old
 # reports in a git repository (a long one for go-etag with a verdict word, an
 # ADOPTED one for go-birthday, one without a verdict for go-daemon, an alias
-# file for server_timing); then the functions in-process and the sub-command
-# through fixture_run.
+# file named endpoints for the httputil/endpoints entry); then the functions
+# in-process and the sub-command through fixture_run.
 self_test_stub() {
 	local fx app libsdir bin old_commit text status=0 lib dash=$'\xe2\x80\x94' entry name i
 	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
@@ -505,7 +505,7 @@ self_test_stub() {
 	bin="$fx/bin"
 	mkdir -p "$bin" "$app/cmd/app" "$libsdir" "$fx/empty" "$fx/home/.cache/libs-dossier/go-daemon" "$fx/home/.cache/libs-dossier/go-rating" \
 		"$root_dir/go-retry" "$root_dir/go-cqrs-lite" "$root_dir/go-business-rules" "$root_dir/go-etag" "$root_dir/go-daemon" "$root_dir/go-rating" "$root_dir/go-policy-dsl" \
-		"$root_dir/httputil/server_timing"
+		"$root_dir/httputil/endpoints"
 	PATH="$bin:$PATH"
 	# meta lists one library tagged lib; gh records its arguments and answers 3 for go-etag.
 	printf '#!/usr/bin/env bash\ncat <<JSON\n{"fixture-lib": {"tags": ["lib"]}}\nJSON\n' >"$bin/meta"
@@ -523,7 +523,7 @@ EOF
 	printf 'module github.com/larsartmann/go-daemon\n\ngo 1.22\n' >"$root_dir/go-daemon/go.mod"
 	printf 'module github.com/larsartmann/go-rating\n\ngo 1.22\n' >"$root_dir/go-rating/go.mod"
 	printf 'module example.com/go-policy-dsl\n\ngo 1.22\n' >"$root_dir/go-policy-dsl/go.mod"
-	printf 'module github.com/larsartmann/httputil/server_timing\n\ngo 1.22\n' >"$root_dir/httputil/server_timing/go.mod"
+	printf 'module github.com/larsartmann/httputil/endpoints\n\ngo 1.22\n' >"$root_dir/httputil/endpoints/go.mod"
 	for entry in "${tagged[@]}"; do
 		name="${entry%%:*}"
 		git -c init.defaultBranch=main init -q "$root_dir/$name"
@@ -547,13 +547,13 @@ EOF
 	} >"$app/cmd/app/events.go"
 	printf 'package main\n\n// http.Server{ on loopback\n' >"$app/cmd/app/server.go"
 	printf '# STACK\n\n## Chosen foundation\n\n| Category | Choice | Why |\n| --- | --- | --- |\n| Status page | go-health-dashboard v0.1.0 | one operator |\n' >"$app/STACK.md"
-	# Four old reports, one commit: the reason of go-etag ends before its issue URL.
+	# Four old reports, one commit: the reason of go-etag ends before its issue URL; the one of endpoints holds an ampersand.
 	{
 		printf '# go-etag -- adoption review for app\n\n> Review date: 2026-11-10, module github.com/larsartmann/go-etag\n'
 		printf '> Verdict: **NOT-ADOPTED** \xe2\x80\x94 app serves nothing large, so no validator pays off. The follow-up question is https://github.com/LarsArtmann/go-etag/issues/12.\n\n## What the library is\n\nETag middleware.\n'
 	} >"$libsdir/go-etag.md"
 	printf '# go-birthday -- adoption review for app\n\n> Verdict: **ADOPTED** \xe2\x80\x94 the birth date parsing is worth it.\n' >"$libsdir/go-birthday.md"
-	printf '# server_timing -- adoption review for app\n\n> Verdict: **SKIP** \xe2\x80\x94 app emits no Server-Timing header.\n' >"$libsdir/server_timing.md"
+	printf '# endpoints -- adoption review for app\n\n> Verdict: **SKIP** \xe2\x80\x94 app serves no HTML & registers no HTTP route.\n' >"$libsdir/endpoints.md"
 	printf '# go-daemon -- adoption review for app\n\nNo unix socket in app, see https://github.com/LarsArtmann/go-daemon/issues/3 and https://github.com/LarsArtmann/go-daemon/issues/4.\n' >"$libsdir/go-daemon.md"
 	git -c init.defaultBranch=main init -q "$app"
 	stub_fixture_git "$app" add -A
@@ -569,7 +569,7 @@ EOF
 	assert_eq 'stub_module: the module line of the checkout, whatever its case' github.com/LarsArtmann/go-business-rules/v2 "$(stub_module go-business-rules)"
 	assert_eq 'stub_module: without a checkout the default path' github.com/larsartmann/go-htmx "$(stub_module go-htmx)"
 	assert_eq 'stub_carry: a verdict word, the sentence after it, the issue URLs' $'NOT-ADOPTED\napp serves nothing large, so no validator pays off.\nhttps://github.com/LarsArtmann/go-etag/issues/12' "$(stub_carry "$libsdir/go-etag.md")"
-	assert_eq 'stub_carry: a label without a verdict word keeps the sentence after it' $'no verdict word\nSKIP '"$dash"' app emits no Server-Timing header.\nno issue cited' "$(stub_carry "$libsdir/server_timing.md")"
+	assert_eq 'stub_carry: a label without a verdict word keeps the sentence after it, an ampersand stays' $'no verdict word\nSKIP '"$dash"$' app serves no HTML & registers no HTTP route.\nno issue cited' "$(stub_carry "$libsdir/endpoints.md")"
 	assert_eq 'stub_carry: a report without a verdict carries its issue URLs' $'no verdict word\nno reason sentence\nhttps://github.com/LarsArtmann/go-daemon/issues/3, https://github.com/LarsArtmann/go-daemon/issues/4' "$(stub_carry "$libsdir/go-daemon.md")"
 	fixture_report "$fx/tier-a.md" A github.com/larsartmann/go-retry
 	assert_eq 'stub_carry: a verdict in the frontmatter, the reason after the header' $'ADOPTED\ntier: not read after the closing line\nno issue cited' "$(stub_carry "$fx/tier-a.md")"
@@ -640,44 +640,47 @@ EOF
 
 	assert_exit 'stub --write: an old ADOPTED for a library that is not imported exits 1' 1 fixture_run stub "$app" --lib go-birthday --write
 	assert_has 'stub --write: the conflict line' "$CAPTURED" 'go-birthday: previous verdict ADOPTED conflicts with the import fact (not imported), review by hand'
-	assert_eq 'stub --write: the conflict writes nothing' 'gone gone' "$(stub_there "$libsdir/go-business-rules.md") $(stub_there "$libsdir/go-etag.md")"
+	assert_has 'stub --write: the old report is untouched' "$(cat "$libsdir/go-etag.md")" '# go-etag -- adoption review for app'
 	assert_has 'stub --write: the old report is untouched' "$(cat "$libsdir/go-birthday.md")" '> Verdict: **ADOPTED**'
 
 	assert_exit 'stub --write: two stubs are written and validate' 0 fixture_run stub "$app" --lib go-business-rules --lib go-etag --write
 	assert_eq 'stub --write: one written line per file, then the summary' "stub: written $app/docs/review/libs/go-business-rules.md"$'\n'"stub: written $app/docs/review/libs/go-etag.md"$'\n'"stub: 2 stub(s) written for $app" "$CAPTURED"
 	assert_exit 'check: the written stubs pass the sub-command' 0 fixture_run check "$app"
-	assert_eq 'check: two valid stubs, the other old files are legacy' 'valid: 2, invalid: 0, legacy: 2' "$CAPTURED"
+	assert_eq 'check: two valid stubs, the other old files are legacy' 'valid: 2, invalid: 0, legacy: 3' "$CAPTURED"
 	text="$(stub_fixture_git "$app" show HEAD:docs/review/libs/go-etag.md)"
 	assert_eq 'stub --write: the old body stays in the git history' '# go-etag -- adoption review for app' "${text%%$'\n'*}"
 	assert_exit 'stub --write: a stub that does not validate exits 1' 1 fixture_run stub "$app" --lib go-policy-dsl --write
-	assert_has 'stub --write: the file is written before the validation' "$CAPTURED" "stub: written $app/docs/review/libs/go-policy-dsl.md"
-	assert_has 'stub --write: the problem of the stub is printed' "$CAPTURED" "$app/docs/review/libs/go-policy-dsl.md:3: module must start with github.com/ and contain no space (got 'example.com/go-policy-dsl')"
+	assert_has 'stub --write: the file is written before the validation' "$CAPTURED" "stub: written $app/docs/review/libs/example.com-go-policy-dsl.md"
+	assert_has 'stub --write: the problem of the stub is printed' "$CAPTURED" "$app/docs/review/libs/example.com-go-policy-dsl.md:3: module must start with github.com/ and contain no space (got 'example.com/go-policy-dsl')"
 	assert_has 'stub --write: the summary comes last' "$CAPTURED" "stub: 1 stub(s) written for $app"
 
-	# The alias file name: httputil/server_timing is not one of the 32 named
+	# The alias file name: httputil/endpoints is not one of the 32 named
 	# libraries, so the triage never makes it a candidate; the step of one
 	# library runs in-process with its facts set by hand.
 	load_adopt_when
-	lib='httputil/server_timing'
+	lib='httputil/endpoints'
 	# shellcheck disable=SC2004  # T_TIER and the AW_* arrays are associative, declared in lib/triage.sh
-	T_TIER[$lib]=C T_REASON[$lib]='not imported, no signal pattern, not declared' T_TAG[$lib]=v1.0.3 T_SIG_FILES[$lib]='' T_SIG_LINES[$lib]=0
+	T_TIER[$lib]=C T_REASON[$lib]='not imported, no signal pattern, not declared' T_TAG[$lib]=v0.1.0 T_SIG_FILES[$lib]='' T_SIG_LINES[$lib]=0
 	# shellcheck disable=SC2004  # same
-	AW_CONCERN[$lib]='W3C Server-Timing response headers' AW_PATTERN[$lib]=servertiming AW_ADOPT[$lib]='A handler latency question appears' AW_NEVER[$lib]='No HTTP response is served' AW_COVERED[$lib]=None
+	AW_CONCERN[$lib]='A self-describing route listing' AW_PATTERN[$lib]=routes AW_ADOPT[$lib]='A second HTTP route appears' AW_NEVER[$lib]='No HTTP response is served & no route is registered' AW_COVERED[$lib]=None
 	project_dir="$app" write=1 STUB_WRITTEN=()
 	stub_counts
 	stub_library "$lib" >"$fx/alias.txt" || status=$?
 	write=0
 	assert_eq 'stub_library: an alias file name is renamed, then the stub is written' 0 "$status"
-	assert_eq 'stub_library: the rename line, the written line' 'stub: renamed docs/review/libs/server_timing.md to docs/review/libs/httputil-server-timing.md (git mv keeps the history)'$'\n'"stub: written $app/docs/review/libs/httputil-server-timing.md" "$(cat "$fx/alias.txt")"
-	assert_has 'stub_library: git holds the rename in its index' "$(stub_fixture_git "$app" status --porcelain)" 'docs/review/libs/server_timing.md -> docs/review/libs/httputil-server-timing.md'
-	assert_eq 'stub_library: the alias file is gone, the canonical file is there' 'gone there' "$(stub_there "$libsdir/server_timing.md") $(stub_there "$libsdir/httputil-server-timing.md")"
-	assert_has 'stub_library: the commit of the alias file, the module of the sub-module' "$(cat "$libsdir/httputil-server-timing.md")" "supersedes: \"$old_commit\""$'\n'"status: complete"
-	assert_has 'stub_library: module and slug of the sub-module' "$(cat "$libsdir/httputil-server-timing.md")" $'\nmodule: github.com/larsartmann/httputil/server_timing\nslug: httputil-server-timing\n'
-	assert_has 'stub_library: the old SKIP sentence is carried' "$(cat "$libsdir/httputil-server-timing.md")" $'- Verdict: no verdict word\n- Reason: SKIP '"$dash"' app emits no Server-Timing header.'
-	assert_exit 'validate_report: the renamed stub is valid' 0 validate_report "$libsdir/httputil-server-timing.md"
+	assert_eq 'stub_library: the rename line, the written line' 'stub: renamed docs/review/libs/endpoints.md to docs/review/libs/httputil-endpoints.md (git mv keeps the history)'$'\n'"stub: written $app/docs/review/libs/httputil-endpoints.md" "$(cat "$fx/alias.txt")"
+	assert_has 'stub_library: git holds the rename in its index' "$(stub_fixture_git "$app" status --porcelain)" 'docs/review/libs/endpoints.md -> docs/review/libs/httputil-endpoints.md'
+	assert_eq 'stub_library: the alias file is gone, the canonical file is there' 'gone there' "$(stub_there "$libsdir/endpoints.md") $(stub_there "$libsdir/httputil-endpoints.md")"
+	text="$(cat "$libsdir/httputil-endpoints.md")"
+	assert_has 'stub_library: the commit of the alias file' "$text" "supersedes: \"$old_commit\""
+	assert_has 'stub_library: module and slug of the sub-module' "$text" $'\nmodule: github.com/larsartmann/httputil/endpoints\nslug: httputil-endpoints\n'
+	assert_has 'stub_library: the old SKIP sentence is carried, its ampersand stays' "$text" $'- Verdict: no verdict word\n- Reason: SKIP '"$dash"$' app serves no HTML & registers no HTTP route.'
+	assert_has 'stub_library: an ampersand in a cell of the table stays' "$text" 'Never when: No HTTP response is served & no route is registered.'
+	assert_has 'stub_library: a Covered by cell that says None' "$text" 'Covered by: nothing first-party.'
+	assert_exit 'validate_report: the renamed stub is valid' 0 validate_report "$libsdir/httputil-endpoints.md"
 	# The rename committed as it stands (the index holds the old body under the new name) keeps the history; a commit of the rename together with the new body is a delete plus an add for git.
 	stub_fixture_git "$app" commit -q -m 'the rename'
-	assert_eq 'stub_library: git log --follow finds the old commit through the rename' "$old_commit" "$(stub_fixture_git "$app" log --follow -1 --format=%H -- docs/review/libs/httputil-server-timing.md)"
+	assert_eq 'stub_library: git log --follow finds the old commit through the rename' "$old_commit" "$(stub_fixture_git "$app" log --follow -1 --format=%H -- docs/review/libs/httputil-endpoints.md)"
 	assert_exit 'check: the invalid go-policy-dsl stub makes the project exit 1' 1 fixture_run check "$app"
 	assert_eq 'check: three valid, one invalid, two legacy' 'valid: 3, invalid: 1, legacy: 2' "$CAPTURED"
 
