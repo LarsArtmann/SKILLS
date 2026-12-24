@@ -36,10 +36,10 @@ readonly BRIEF_SKILL_DIR
 readonly BRIEF_TEMPLATE_A="$BRIEF_SKILL_DIR/assets/libs-report-full.md" BRIEF_EXAMPLE_A="$BRIEF_SKILL_DIR/assets/examples/full-cmdguard-nextd.md"
 readonly BRIEF_TEMPLATE_B="$BRIEF_SKILL_DIR/assets/libs-report-candidate.md" BRIEF_EXAMPLE_B="$BRIEF_SKILL_DIR/assets/examples/candidate-go-sse-nextd.md"
 readonly BRIEF_CONTRACT="$BRIEF_SKILL_DIR/references/report-contract.md"
-readonly BRIEF_MAX=450                 # the line cap of a brief
-readonly BRIEF_GO_FLAGS=-mod=readonly  # go list and go doc never rewrite a go.mod or a go.sum of a checkout
+readonly BRIEF_MAX=450                                 # the line cap of a brief
+readonly BRIEF_GO_FLAGS=-mod=readonly                  # go list and go doc never rewrite a go.mod or a go.sum of a checkout
 readonly BRIEF_FENCE=$'```text' BRIEF_FENCE_END=$'```' # the fences of a block of a dossier or a brief
-BRIEF_RETRY_SECONDS="${BRIEF_RETRY_SECONDS:-2}" # the pause between two attempts of gh; the self-test exports 0
+BRIEF_RETRY_SECONDS="${BRIEF_RETRY_SECONDS:-2}"        # the pause between two attempts of gh; the self-test exports 0
 # The stderr of gh after a connection or DNS error: the only failure a second attempt cures.
 readonly BRIEF_RETRY_RE='dial tcp|no such host|connection (refused|reset|aborted)|network is unreachable|i/o timeout|TLS handshake timeout|error connecting to|unexpected EOF|EOF'
 # gh renders the issue lines itself: `- #<number> <title> [<labels>] (<date>)`.
@@ -86,7 +86,10 @@ brief_modules() {
 brief_train_of() {
 	local p="${1,,}"
 	while [[ -n "$p" ]]; do
-		if [[ -n "${BR_MOD_DIR[$p]+x}" ]]; then printf '%s' "${BR_MOD_DIR[$p]}"; return 0; fi
+		if [[ -n "${BR_MOD_DIR[$p]+x}" ]]; then
+			printf '%s' "${BR_MOD_DIR[$p]}"
+			return 0
+		fi
 		[[ "$p" == */* ]] || break
 		p="${p%/*}"
 	done
@@ -190,7 +193,10 @@ brief_todo() {
 brief_dossier_file() {
 	local where="$1" label=''
 	[[ -f "$where/$2" ]] || where="$BR_CHECKOUT"
-	if [[ ! -f "$where/$2" ]]; then printf 'absent\n'; return 0; fi
+	if [[ ! -f "$where/$2" ]]; then
+		printf 'absent\n'
+		return 0
+	fi
 	label="${where#"$BR_CHECKOUT"}"
 	label="${label#/}"
 	printf '%s%s, at most %s lines:\n\n%s\n' "${label:+$label/}" "$2" "$3" "$BRIEF_FENCE"
@@ -225,7 +231,10 @@ brief_owner_repo() {
 # after a connection or DNS error.
 brief_gh_list() {
 	local attempt=0 rc=0 text
-	if ! command -v gh >/dev/null 2>&1; then printf 'not checked (gh unavailable)\n'; return 0; fi
+	if ! command -v gh >/dev/null 2>&1; then
+		printf 'not checked (gh unavailable)\n'
+		return 0
+	fi
 	while :; do
 		attempt=$((attempt + 1))
 		text="$(gh issue list -R "$1" --state open --limit 100 --json number,title,labels,updatedAt --jq "$BRIEF_JQ" 2>&1)" || rc=$?
@@ -234,7 +243,10 @@ brief_gh_list() {
 			if [[ -n "$text" ]]; then printf '%s\n' "$text"; else printf 'none\n'; fi
 			return 0
 		fi
-		if [[ "$attempt" -lt 3 && "$text" =~ $BRIEF_RETRY_RE ]]; then sleep "$BRIEF_RETRY_SECONDS"; continue; fi
+		if [[ "$attempt" -lt 3 && "$text" =~ $BRIEF_RETRY_RE ]]; then
+			sleep "$BRIEF_RETRY_SECONDS"
+			continue
+		fi
 		printf 'not checked (gh unavailable)\n'
 		return 0
 	done
@@ -254,13 +266,16 @@ brief_dossier_text() {
 	mod="${BR_MODULE:-absent}"
 	if [[ -f "$td/go.mod" ]]; then
 		go="$(awk '/^go[ \t]/ { print $2; exit }' "$td/go.mod")"
-		mapfile -t pkgs < <( (cd "$td" && GOFLAGS="${GOFLAGS:+$GOFLAGS }$BRIEF_GO_FLAGS" go list ./... 2>/dev/null) || true)
+		mapfile -t pkgs < <((cd "$td" && GOFLAGS="${GOFLAGS:+$GOFLAGS }$BRIEF_GO_FLAGS" go list ./... 2>/dev/null) || true)
 	fi
 	for pkg in "${pkgs[@]}"; do
 		case "${pkg,,}" in "${mod,,}" | "${mod,,}"/*) ;; *) continue ;; esac # a package of another module
 		case "$pkg" in */internal/* | */testdata/* | */vendor/* | */cmd/* | *.test) continue ;; esac
 		rel=".${pkg#"$mod"}"
-		doc="$( (cd "$td" && GOFLAGS="${GOFLAGS:+$GOFLAGS }$BRIEF_GO_FLAGS" go doc -all "$rel" 2>&1; printf '\001%s' "$?") )"
+		doc="$( (
+			cd "$td" && GOFLAGS="${GOFLAGS:+$GOFLAGS }$BRIEF_GO_FLAGS" go doc -all "$rel" 2>&1
+			printf '\001%s' "$?"
+		))"
 		rc="${doc##*$'\001'}"
 		doc="${doc%$'\001'*}"
 		keep+=("$pkg") rels+=("$rel") docs+=('') errs+=('') names+=('') counts+=(0) hashes+=('') lines+=(0) items+=('')
@@ -478,7 +493,7 @@ brief_section_api() {
 	fi
 	name="$(awk -v m="- $BR_MODULE (package " 'index($0, m) == 1 { s = $0; sub(m, "", s); sub(/,.*/, "", s); print s; exit }' "$BR_DOSSIER")"
 	if [[ -z "$name" ]]; then
-		printf -- 'The project imports no package of this train and its module `%s` has no exported package; see the dossier.\n' "${BR_MODULE:-?}"
+		printf -- "The project imports no package of this train and its module \`%s\` has no exported package; see the dossier.\n" "${BR_MODULE:-?}"
 		return 0
 	fi
 	mapfile -t rows < <(awk -v p="- $name." -v max="$((budget - 4))" '
@@ -506,7 +521,10 @@ brief_old_open() {
 		on && total == max { print "(cut at " max " lines; the file has more)"; total++ }
 		END { exit found ? 0 : 1 }
 	' "$1" 2>/dev/null)" || text=''
-	if [[ -n "$text" ]]; then printf '%s' "$text"; return 0; fi
+	if [[ -n "$text" ]]; then
+		printf '%s' "$text"
+		return 0
+	fi
 	awk '
 		!on && /^#/ { on = (tolower($0) ~ /gap|opportunit/); next }
 		on && /^#/ { exit }
@@ -546,7 +564,7 @@ brief_render() {
 	fi
 	previous="## What the previous report left open"$'\n\n'"$text"
 	rules=$'## Rules\n\n- Every claim carries a `file:line`, a command or a number.\n- The report starts with the `---` line of its header; replace every placeholder and delete every template comment.\n- Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.\n- No commit: never `git commit`, `git add`, `git push`, `git reset` or `git checkout`; never `rm`, use `trash`.\n- A file of another repository is cited as `<repo>/<path>:line`, never as a bare file name.'
-	n=$(( $(brief_nlines "$head") + $(brief_nlines "$imports") + $(brief_nlines "$issues") + $(brief_nlines "$previous") + $(brief_nlines "$rules") + 9 ))
+	n=$(($(brief_nlines "$head") + $(brief_nlines "$imports") + $(brief_nlines "$issues") + $(brief_nlines "$previous") + $(brief_nlines "$rules") + 9))
 	budget=$((BRIEF_MAX - n))
 	((budget >= 20)) || budget=20
 	api="$(brief_section_api "$lib" "$tier" "$dir" "$budget")"
@@ -629,7 +647,10 @@ cmd_brief() {
 		cands=("${ta[@]}" "${tb[@]}")
 	fi
 	for lib in "${cands[@]}"; do
-		if [[ "${T_TIER[$lib]:-}" == A ]]; then brief_scan_sites; break; fi
+		if [[ "${T_TIER[$lib]:-}" == A ]]; then
+			brief_scan_sites
+			break
+		fi
 	done
 	for lib in "${cands[@]}"; do
 		tier="${T_TIER[$lib]:-}"
@@ -651,7 +672,10 @@ cmd_brief() {
 			IFS=, read -r -a pkgs <<<"${T_PACKAGES[$lib]:-}"
 			for p in "${pkgs[@]}"; do
 				dir="$(brief_train_of "$p")"
-				if ! has_line "$dirs" "$dir"; then dirs+="$dir"$'\n'; trains+=("$dir"); fi
+				if ! has_line "$dirs" "$dir"; then
+					dirs+="$dir"$'\n'
+					trains+=("$dir")
+				fi
 			done
 		fi
 		if ((${#trains[@]} == 0)); then
