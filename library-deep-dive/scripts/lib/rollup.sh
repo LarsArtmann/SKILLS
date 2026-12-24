@@ -450,7 +450,7 @@ rollup_json() {
 	for rec in "${RU_TABLE3[@]}"; do
 		IFS=$'\t' read -r url n projs <<<"$rec"
 		plist=()
-		if [[ -n "$projs" ]]; then IFS=$'\n' read -r -a plist <<<"${projs//, /$'\n'}"; fi
+		if [[ -n "$projs" ]]; then mapfile -t plist <<<"${projs//, /$'\n'}"; fi
 		printf '%s{"issue":%s,"citing_reports":%s,"projects":%s}' "$sep" "$(json_string "$url")" "$n" "$(json_array "${plist[@]}")"
 		sep=,
 	done
@@ -610,7 +610,7 @@ self_test_rollup() {
 	assert_exit 'rollup: a root of legacy files only exits 0' 0 fixture_run rollup --root "$fx/legacy-root"
 	assert_has 'rollup: without a contract report the least-used table says so' "$CAPTURED" 'no coverage ledger yet (0 contract reports)'
 	assert_has 'rollup: without a contract report the issue table says so' "$CAPTURED" 'no issue cited yet (0 contract reports)'
-	assert_has 'rollup: a legacy ADOPTED counts under ADOPTED' "$CAPTURED" $'| go-retry | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
+	assert_has 'rollup: a legacy ADOPTED counts under ADOPTED' "$CAPTURED" $'| go-retry | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
 	assert_exit 'rollup: a root with one tier B report exits 0' 0 fixture_run rollup --root "$fx/one-root"
 	assert_has 'rollup: contract reports without a ledger row leave the least-used table empty' "$CAPTURED" 'no coverage ledger yet (1 contract reports)'
 	assert_has 'rollup: contract reports without an issue leave the issue table empty' "$CAPTURED" 'no issue cited by a report (1 contract reports)'
@@ -642,8 +642,8 @@ self_test_rollup() {
 	for ((i = 2; i <= 80; i++)); do printf 'filler %d\n' "$i"; done >>"$fx/scan/late-version.md"
 	printf 'Version reviewed: v3.0.0\n' >>"$fx/scan/late-version.md"
 	: >"$fx/scan/empty.md"
-	assert_has 'rollup_scan: the verdict word of the first 60 lines, UNKNOWN without one and after them' "$(rollup_scan "$fx/scan/adopted.md" "$fx/scan/late.md")" $'adopted.md\tlegacy\tADOPTED\t-\n'"$fx"'/scan/late.md\tlegacy\tUNKNOWN\t-'
-	assert_has 'rollup_scan: the version is the first one of a line with ersion, up to line 80' "$(rollup_scan "$fx/scan/version.md" "$fx/scan/late-version.md")" $'version.md\tlegacy\tUNKNOWN\tv1.2.3\n'"$fx"'/scan/late-version.md\tlegacy\tUNKNOWN\t-'
+	assert_has 'rollup_scan: the verdict word of the first 60 lines, UNKNOWN without one and after them' "$(rollup_scan "$fx/scan/adopted.md" "$fx/scan/late.md")" $'adopted.md\tlegacy\tADOPTED\t-\n'"$fx"$'/scan/late.md\tlegacy\tUNKNOWN\t-'
+	assert_has 'rollup_scan: the version is the first one of a line with ersion, up to line 80' "$(rollup_scan "$fx/scan/version.md" "$fx/scan/late-version.md")" $'version.md\tlegacy\tUNKNOWN\tv1.2.3\n'"$fx"$'/scan/late-version.md\tlegacy\tUNKNOWN\t-'
 	assert_eq 'rollup_scan: an empty file gives no record' '' "$(rollup_scan "$fx/scan/empty.md")"
 
 	# The file name rule of legacy reports.

@@ -639,7 +639,7 @@ EOF
 	assert_eq 'validate_report: without a problem' 0 "${#PROBLEMS[@]}"
 
 	assert_exit 'stub --lib go-appkit: a weak signal stays tier C' 0 fixture_run stub "$app" --lib go-appkit
-	assert_has 'stub: the weak signal names its counts and its first site' "$CAPTURED" "| Weak signal (stays tier C) | ${bt}rg -n -e 'http\.Server\{|signal\.NotifyContext\(' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt}  | weak signal: 1 file(s), 1 line(s), below 2 files or 5 lines: cmd/app/server.go:3  |"
+	assert_has 'stub: the weak signal names its counts and its first site; the pipe of its pattern is escaped in the cell' "$CAPTURED" "| Weak signal (stays tier C) | ${bt}rg -n -e 'http\.Server\{\|signal\.NotifyContext\(' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt}  | weak signal: 1 file(s), 1 line(s), below 2 files or 5 lines: cmd/app/server.go:3  |"
 	assert_exit 'stub --lib go-idempotency: covered by an imported library, an indirect require' 0 fixture_run stub "$app" --lib go-idempotency
 	assert_has 'stub: a covered library runs its pattern and names the cover' "$CAPTURED" '| Signal, covered |'
 	assert_has 'stub: the result cell of a covered library' "$CAPTURED" '| 0 file(s), 0 line(s); covered by go-cqrs-lite  |'
