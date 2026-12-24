@@ -584,7 +584,11 @@ triage_decide() {
 			T_COUNT_OUTSIDE=$((T_COUNT_OUTSIDE + 1))
 		fi
 		if [[ -z "${TR_IMP[$lib]:-}" && "$reason" != 'own repository' ]]; then
-			if [[ -n "${TR_IND[$lib]:-}" ]]; then reason+="; indirect require only (${TR_IND_SITE[$lib]:-go.mod})"; fi
+			if [[ -n "${TR_IND[$lib]:-}" ]]; then
+				note="; indirect require only (${TR_IND_SITE[$lib]%%,*}"
+				((${TR_IND[$lib]} > 1)) && note+=", +$(( ${TR_IND[$lib]} - 1 ))"
+				reason+="$note)"
+			fi
 			if [[ -n "${TR_SUB[$lib]:-}" ]]; then reason+=", sub-modules imported: ${TR_SUB[$lib]}"; fi
 		fi
 		case "$tier" in
