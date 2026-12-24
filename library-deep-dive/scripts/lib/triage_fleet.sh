@@ -34,6 +34,17 @@ triage_skip() {
 	done
 	return 1
 }
+# triage_prefix FILE ROOT: TR_PRE is the fleet project of FILE (its first directory
+# under ROOT) or skip when FILE lies outside the fleet projects; empty when not in the fleet mode.
+triage_prefix() {
+	TR_PRE=''
+	if [[ -n "$TR_F_ROOT" ]]; then
+		TR_PRE="${1#"$2"/}"
+		TR_PRE="${TR_PRE%%/*}"
+		if [[ -z "${TR_PROJ[$TR_PRE]:-}" ]]; then TR_PRE=skip; fi
+	fi
+	return 0
+}
 
 # triage_fleet_signal PATTERN DIR...: ONE rg pass with per-file counts over the
 # project directories: TR_SIG sums the matching lines, TR_SIGF the matching files,
