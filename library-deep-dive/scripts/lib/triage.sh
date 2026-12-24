@@ -871,18 +871,9 @@ self_test_triage() {
 	own="$root_dir/self"
 	mkdir -p "$fx/bin" "$app/sub" "$app/docs/review/libs" "$cov" "$own" "$root_dir/httputil/server_timing" "$fx/empty"
 	PATH="$fx/bin:$PATH"
-	cat >"$fx/bin/meta" <<'EOF'
-#!/usr/bin/env bash
-# The inventory of the fixture: two names tagged lib, one tagged lib? and one tagged docs.
-cat <<JSON
-{
-  "docs": {"tags": ["docs"]},
-  "go-retry": {"tags": ["go", "lib"]},
-  "fixture-lib": {"tags": ["lib"], "domain": "x"},
-  "a-tool": {"tags": ["tool", "lib?"]}
-}
-JSON
-EOF
+	# The inventory of the fixture, printed on one line to show that its format does
+	# not matter: two names tagged lib, one tagged lib? and one tagged docs.
+	printf '#!/usr/bin/env bash\ncat <<JSON\n{"docs": {"tags": ["docs"]}, "go-retry": {"tags": ["go", "lib"]}, "fixture-lib": {"tags": ["lib"], "domain": "x"}, "a-tool": {"tags": ["tool", "lib?"]}}\nJSON\n' >"$fx/bin/meta"
 	chmod +x "$fx/bin/meta"
 	cat >"$app/go.mod" <<'EOF'
 module github.com/LarsArtmann/app
@@ -913,21 +904,9 @@ EOF
 		for i in 1 2 3 4 5 6; do printf '// text/event-stream update %d\n' "$i"; done
 	} >"$app/events.go"
 	printf 'package main\n\n// fsnotify is wired by hand\n' >"$app/watch.go"
-	cat >"$app/sub/go.mod" <<'EOF'
-module github.com/LarsArtmann/app/sub
-
-go 1.22
-
-require github.com/larsartmann/httputil/server_timing v1.0.3
-EOF
-	cat >"$app/sub/x.go" <<'EOF'
-package sub
-
-import (
-	"github.com/LarsArtmann/go-output"
-	"github.com/LarsArtmann/httputil/server_timing"
-)
-EOF
+	# The nested module requires and imports a sub-module of httputil (line 5) and imports go-output (line 4).
+	printf 'module github.com/LarsArtmann/app/sub\n\ngo 1.22\n\nrequire github.com/larsartmann/httputil/server_timing v1.0.3\n' >"$app/sub/go.mod"
+	printf 'package sub\n\nimport (\n\t"github.com/LarsArtmann/go-output"\n\t"github.com/larsartmann/httputil/server_timing"\n)\n' >"$app/sub/x.go"
 	{
 		printf '# STACK\n\n## Chosen foundation\n\n| Category | Choice (first-party = star) | Why |\n| --- | --- | --- |\n'
 		printf '| Retries | \xe2\x98\x85 go-retry v0.9.0 | exponential backoff |\n'
@@ -936,23 +915,20 @@ EOF
 	} >"$app/STACK.md"
 	printf -- '---\ncontract: libs-report/v1\nmodule: github.com/larsartmann/go-retry\n---\n' >"$app/docs/review/libs/go-retry.md"
 	printf '# Old notes\n\nNo frontmatter here.\n' >"$app/docs/review/libs/old-notes.md"
-	cat >"$cov/go.mod" <<'EOF'
-module github.com/larsArtmann/cov
-
-go 1.22
-
-require github.com/larsartmann/cqrs-htmx/v4 v4.19.1
-EOF
+	# cov imports a wildcard library through its versioned path and hand-writes the ETag concern it covers.
+	printf 'module github.com/larsArtmann/cov\n\ngo 1.22\n\nrequire github.com/larsartmann/cqrs-htmx/v4 v4.19.1\n' >"$cov/go.mod"
 	{
 		printf 'package main\n\nimport "github.com/larsartmann/cqrs-htmx/v4"\n\n'
 		for i in 1 2 3 4 5 6; do printf '// If-None-Match check %d\n' "$i"; done
 	} >"$cov/x.go"
+	# self is the go-retry repository itself: its own signal must not count.
 	printf 'module github.com/larsartmann/go-retry\n\ngo 1.22\n' >"$own/go.mod"
 	{
 		printf 'package retry\n\n'
 		for i in 1 2 3 4 5 6; do printf '// backoff step %d\n' "$i"; done
 	} >"$own/r.go"
 	printf 'module github.com/larsartmann/httputil/server_timing\n\ngo 1.22\n' >"$root_dir/httputil/server_timing/go.mod"
+	# Three checkouts as git repositories: tags for two, none for the third.
 	for i in "$root_dir/go-retry" "$root_dir/httputil" "$root_dir/go-health"; do git init -q "$i"; done
 	triage_fixture_tag "$root_dir/go-retry" v1.0.0
 	triage_fixture_tag "$root_dir/go-retry" v0.9.0
@@ -985,7 +961,7 @@ EOF
 	assert_eq 'lib_newest_tag: a library without a checkout' 'not checked out' "$(lib_newest_tag go-widget)"
 
 	triage_project "$app"
-	assert_eq 'triage_project: the summary line' 'triage: A=5 B=2 C=27 drift=1 weak=1' "$T_SUMMARY"
+	assert_eq 'triage_project: the summary line' 'triage: A=5 B=2 C=26 outside=1 drift=1 weak=1' "$T_SUMMARY"
 	assert_eq 'triage_project: an imported library is tier A with the reason imported' 'A imported' "${T_TIER["go-retry"]} ${T_REASON["go-retry"]}"
 	assert_eq 'triage_project: the owner spelled LarsArtmann is the same module' true "${T_IMPORTED["go-retry"]}"
 	assert_has 'triage_project: the site of the import line is file:line' "${T_SITES["go-retry"]}" 'main.go:4'
@@ -1004,9 +980,9 @@ EOF
 	assert_eq 'triage_project: an indirect require only has no site and no package' '' "${T_SITES["go-idempotency"]:-}${T_PACKAGES["go-idempotency"]:-}"
 	assert_eq 'triage_project: a declared library without an import is tier B, a drift' 'B declared in STACK.md, not imported (drift)' "${T_TIER["go-health-dashboard"]} ${T_REASON["go-health-dashboard"]}"
 	assert_eq 'triage_project: a weaker hit is a weak signal' 'C weak signal (1 files, 1 lines)' "${T_TIER["go-filewatcher"]} ${T_REASON["go-filewatcher"]}"
-	assert_eq 'triage_project: nothing at all is tier C' 'C not imported, no signal, not declared' "${T_TIER["go-etag"]} ${T_REASON["go-etag"]}"
-	assert_eq 'triage_project: a meta library has no pattern' 'C not imported, no signal pattern, not declared' "${T_TIER["fixture-lib"]} ${T_REASON["fixture-lib"]}"
-	assert_eq 'triage_project: a first-party module that no list names is tier A' 'A imported' "${T_TIER["go-widget"]} ${T_REASON["go-widget"]}"
+	assert_eq 'triage_project: a named library with nothing at all is tier C' 'C not imported, no signal, not declared' "${T_TIER["go-etag"]} ${T_REASON["go-etag"]}"
+	assert_eq 'triage_project: a tagged library with nothing at all is outside the sweep set, no stub' '- outside sweep set (index line only)' "${T_TIER["fixture-lib"]} ${T_REASON["fixture-lib"]}"
+	assert_eq 'triage_project: a first-party module that no list names is tier A when imported' 'A imported' "${T_TIER["go-widget"]} ${T_REASON["go-widget"]}"
 	assert_eq 'triage_project: the three sources of the sweep set' 'prompt meta import' "${T_SOURCE["go-retry"]} ${T_SOURCE["fixture-lib"]} ${T_SOURCE["go-widget"]}"
 	assert_eq 'triage_project: a meta library named in prose is not declared' '' "${T_DECLARED["fixture-lib"]:-}"
 	assert_eq 'triage_project: no signal runs for an imported library' '' "${T_SIG_FILES["go-health"]:-}"
@@ -1028,7 +1004,8 @@ EOF
 	assert_exit 'triage: exit 0' 0 fixture_run triage "$app"
 	assert_has 'triage: the row of an imported library' "$CAPTURED" '| go-retry | A | imported | go.mod:6,main.go:4 | - | v0.9.0 | v1.0.0 | behind major |'
 	assert_has 'triage: the row of an indirect require with a firing signal' "$CAPTURED" '| go-sse | B | signal fires: 1 files, 6 lines; indirect require only (go.mod:11) | - | 1/6 | v0.7.0 | not checked out | - |'
-	assert_has 'triage: the summary line' "$CAPTURED" 'triage: A=5 B=2 C=27 drift=1 weak=1'
+	assert_has 'triage: the row of a library outside the sweep set comes last' "$CAPTURED" '| fixture-lib | - | outside sweep set (index line only) | - | - | not checked out | - |'
+	assert_has 'triage: the summary line' "$CAPTURED" 'triage: A=5 B=2 C=26 outside=1 drift=1 weak=1'
 	assert_exit 'triage: a directory that does not exist exits 1' 1 fixture_run triage "$fx/missing"
 	assert_has 'triage: the error names the directory, on stderr' "$CAPTURED_ERR" "$fx/missing: not a directory, nothing to triage"
 	assert_exit 'triage: a directory without a Go module exits 0' 0 fixture_run triage "$fx/empty"
@@ -1036,6 +1013,7 @@ EOF
 	assert_exit 'triage --json: exit 0' 0 fixture_run triage "$app" --json
 	assert_has 'triage --json: the object starts with the project and the sweep set' "$CAPTURED" "{\"project\":\"$app\",\"libraries\":[{\"library\":\"go-error-family\",\"tier\":\"C\""
 	assert_has 'triage --json: an indirect require is not imported, the reason names the signal' "$CAPTURED" '"library":"go-sse","tier":"B","reason":"signal fires: 1 files, 6 lines; indirect require only (go.mod:11)","imported":false'
+	assert_has 'triage --json: a library outside the sweep set' "$CAPTURED" '"library":"fixture-lib","tier":"-","reason":"outside sweep set (index line only)"'
 	assert_has 'triage --json: the sub-modules of a library' "$CAPTURED" '"sub_modules":["server_timing"]}'
 	assert_eq 'triage --json: the object closes after the last library' '"sub_modules":[]}]}' "${CAPTURED: -19}"
 	assert_exit 'triage --all: exit 0' 0 fixture_run triage --all

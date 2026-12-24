@@ -34,6 +34,7 @@ triage_skip() {
 	done
 	return 1
 }
+
 # triage_prefix FILE ROOT: TR_PRE is the fleet project of FILE (its first directory
 # under ROOT) or skip when FILE lies outside the fleet projects; empty when not in the fleet mode.
 triage_prefix() {
