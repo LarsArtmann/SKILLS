@@ -3,7 +3,9 @@
 # Exercises: numbered/table/checkbox/any:/@-disambiguation strikes, duplicate-key
 # refusal, banned-verdict refusal, atomicity (one miss = no write), --verify
 # (prints, writes nothing), --emit-keys, and the `rows` writer on a task cell
-# that carries an escaped pipe inside a code span. Exit 0 = all fixtures pass.
+# that carries an escaped pipe inside a code span, the per-cell strike of a table
+# row (read back by check-rows, before and after a table realignment), and the
+# warning for a key that matches more than one item. Exit 0 = all fixtures pass.
 #
 # Fixture doc line map (1-based):
 #   3: "1. First item alpha"          8: "1. First item gamma" (restart list)
@@ -114,12 +116,40 @@ expect "strike exit" "0" "$?"
 expect "strike reports 5" "OK doc.md: annotated 5 items" "$(cat "$WORK/strike.out")"
 expect "list-one 1 struck, marker outside" "1. ~~First item alpha~~" "$(sed -n 3p "$WORK/doc.md" | sed 's/\t.*//')"
 expect "list-two restart struck, marker outside" "1. ~~First item gamma~~" "$(sed -n 8p "$WORK/doc.md" | sed 's/\t.*//')"
-expect "table row verdict" "~~| 3 | Table row three | open |~~ done — table verdict" \
+# A table row is struck cell by cell (2026-12-22). The whole-row span the
+# writer emitted before took the row out of the tables check-rows scans (the
+# line starts with the span, not with a pipe), so the table read as complete
+# while its other rows were open; a formatter's re-padding broke the span
+# into bare `~~` cells as well.
+expect "table row verdict" "| ~~3~~ done — table verdict | ~~Table row three~~ | ~~open~~ |" \
 	"$(sed -n 13p "$WORK/doc.md" | sed 's/ $//')"
 expect "checkbox struck" "~~- [ ] checkbox one~~" "$(sed -n 16p "$WORK/doc.md" | sed 's/\t.*//')"
 expect "unspecified checkbox stays bare" "- [ ] checkbox two" "$(sed -n 17p "$WORK/doc.md")"
 expect "any-mode prose struck" "~~Free prose mentioning item beta for any-mode.~~" \
 	"$(sed -n 19p "$WORK/doc.md" | sed 's/\t.*//')"
+
+# --- a row struck by status-items reads as STRUCK, before and after a table
+# realignment (2026-12-22): a formatter re-pads cells, and per-cell spans
+# survive that where the whole-row span did not.
+go run "$GO" check-rows "$WORK/doc.md" >"$WORK/struck-check.out" 2>&1 || true
+if grep -q "PARTIAL row" "$WORK/struck-check.out"; then
+	echo "FIXTURE FAIL: a row struck by status-items reads as PARTIAL" >&2
+	cat "$WORK/struck-check.out" >&2
+	exit 1
+fi
+pass=$((pass + 1))
+grep -q "1/2 rows struck" "$WORK/struck-check.out"
+expect "a row struck by status-items counts as struck" "0" "$?"
+sed 's#| ~~Table row three~~ |#| ~~Table row three~~        |#' "$WORK/doc.md" >"$WORK/repadded.md"
+go run "$GO" check-rows "$WORK/repadded.md" >"$WORK/repadded-check.out" 2>&1 || true
+if grep -q "PARTIAL row" "$WORK/repadded-check.out"; then
+	echo "FIXTURE FAIL: a re-padded row struck by status-items reads as PARTIAL" >&2
+	cat "$WORK/repadded-check.out" >&2
+	exit 1
+fi
+pass=$((pass + 1))
+grep -q "1/2 rows struck" "$WORK/repadded-check.out"
+expect "a re-padded row struck by status-items still counts as struck" "0" "$?"
 
 # --- bold-wrapped key cell (sweep-6 emitter bug, fixed 2026-10-04): a row
 # whose key cell is `**C34**` must key and strike like a bare `C34` row.
@@ -138,7 +168,8 @@ go run "$GO" status-items --verify "$WORK/bold.md" "$WORK/bold.tsv" >"$WORK/bold
 expect "bold-cell verify" "VERIFY OK bold.md: 1 keys resolved (nothing written)" "$(tail -1 "$WORK/bold.verify")"
 go run "$GO" status-items "$WORK/bold.md" "$WORK/bold.tsv" >"$WORK/bold.strike" 2>&1
 expect "bold-cell strike" "OK bold.md: annotated 1 items" "$(cat "$WORK/bold.strike")"
-expect "bold-cell struck line" "~~| **C34** | Health-architecture hardening batch (R1-R6) | open |~~ DONE — struck via bold cell" \
+expect "bold-cell struck line, cell by cell" \
+	"| ~~**C34**~~ DONE — struck via bold cell | ~~Health-architecture hardening batch (R1-R6)~~ | ~~open~~ |" \
 	"$(sed -n 3p "$WORK/bold.md" | sed 's/ $//')"
 cmp -s "$WORK/bold.pristine" "$WORK/bold.md" && {
 	echo "bold-cell strike did not write" >&2
@@ -293,5 +324,49 @@ expect "ordered item 6 struck, number outside" "6. ~~InboxClean: re-run lint~~ d
 	"$(sed -n 4p "$WORK/ordered.md")"
 expect "ordered item 5 before it unchanged" "5. InboxClean: fix mail sync" "$(sed -n 3p "$WORK/ordered.md")"
 expect "ordered item 7 after it keeps its number" "7. InboxClean: archive sweep" "$(sed -n 5p "$WORK/ordered.md")"
+
+# --- a key that matches more than one item warns and strikes the first
+# (2026-12-22): it struck the first in silence before, so a number that
+# appears twice (a list that restarts, a table beside a list) decided by
+# file order which item was struck.
+cat >"$WORK/twice.md" <<'EOF'
+## Section one
+
+1. Same first words here
+
+## Section two
+
+1. Same first words here
+EOF
+printf '1\tdone — the first one\n' >"$WORK/twice.tsv"
+go run "$GO" status-items "$WORK/twice.md" "$WORK/twice.tsv" >"$WORK/twice.out" 2>"$WORK/twice.err"
+expect "ambiguous key still annotates" "OK twice.md: annotated 1 items" "$(cat "$WORK/twice.out")"
+want_warn="WARN twice.md: spec key \"1\" matches 2 items (lines 3, 7); line 3 is struck, the others stay open. Disambiguate: a numbered or table key takes \`@<text of the item>\`, a checkbox or \`any:\` key a longer text."
+expect "ambiguous key warns" "$want_warn" "$(cat "$WORK/twice.err")"
+expect "ambiguous key struck the first" "1. ~~Same first words here~~ done — the first one" "$(sed -n 3p "$WORK/twice.md")"
+expect "ambiguous key left the second alone" "1. Same first words here" "$(sed -n 7p "$WORK/twice.md")"
+
+# --- a unique key warns nothing ---
+cat >"$WORK/unique.md" <<'EOF'
+1. Only one has this number
+EOF
+printf '1\tdone\n' >"$WORK/unique.tsv"
+go run "$GO" status-items "$WORK/unique.md" "$WORK/unique.tsv" >"$WORK/unique.out" 2>"$WORK/unique.err"
+expect "a unique key annotates" "OK unique.md: annotated 1 items" "$(cat "$WORK/unique.out")"
+expect "a unique key warns nothing" "" "$(cat "$WORK/unique.err")"
+
+# --- --verify warns the same way and still writes nothing ---
+cat >"$WORK/twice.md" <<'EOF'
+## Section one
+
+1. Same first words here
+
+## Section two
+
+1. Same first words here
+EOF
+go run "$GO" status-items --verify "$WORK/twice.md" "$WORK/twice.tsv" >"$WORK/twice-verify.out" 2>"$WORK/twice-verify.err"
+expect "ambiguous key: verify still resolves" "VERIFY OK twice.md: 1 keys resolved (nothing written)" "$(tail -1 "$WORK/twice-verify.out")"
+expect "ambiguous key: verify warns too" "1" "$(grep -c 'matches 2 items' "$WORK/twice-verify.err")"
 
 echo "annotator fixtures OK ($pass assertions)"

@@ -10,7 +10,9 @@
 //
 //	rows [--dry-run] [--section <prefix>] <file> <row-id>:<kind>:<value>...
 //	prose [--dry-run] <file> <section-prefix> <row-id>:<kind>:<value>...
-//	status-items [--verify] <file> <specfile>          (spec lines: key<TAB>verdict)
+//	status-items [--verify] <file> <specfile>          (spec lines: key<TAB>verdict;
+//	                                                   a table row is struck cell by cell;
+//	                                                   a key matching more than one item warns)
 //	emit-keys <file> <lineno> [<lineno>...]            (paste-ready N@substring keys)
 //	check-rows [--strict] [--normalize] <file>...     (exit 1 on PARTIAL rows;
 //	                                                   wholly-unstruck tables are
@@ -691,76 +693,182 @@ func tokMatchesKey(tok, key string) bool {
 	return err == nil && keyN >= loN && keyN <= hiN
 }
 
+// ambiguousKey is a spec key that matched more than one unstruck line. The
+// indexes are 0-based and in file order; the first is the line used.
+type ambiguousKey struct {
+	key   string
+	lines []int
+}
+
 // resolve maps every spec key to its line index (first-unstruck-match-wins)
-// or reports the missing keys.
-func resolve(lines []string, specs *specSet) (map[string]int, []string) {
+// and reports the keys that matched nothing and the keys that matched more
+// than one line. An ambiguous key still resolves to its first match; the
+// caller warns, because a number that appears twice (a list that restarts, a
+// table beside a list) otherwise decides in silence which item is struck.
+func resolve(lines []string, specs *specSet) (map[string]int, []string, []ambiguousKey) {
 	hits := map[string]int{}
+	matches := map[string][]int{}
+
+	// record counts the match and resolves the key when it is new; it reports
+	// whether the key was new, so a later match of a resolved key leaves the
+	// line to the next key, as before.
+	record := func(key string, i int) bool {
+		_, seen := hits[key]
+		matches[key] = append(matches[key], i)
+		if seen {
+			return false
+		}
+
+		hits[key] = i
+
+		return true
+	}
+
 	for i, rawLine := range lines {
 		if strings.Contains(rawLine, "~~") {
 			continue
 		}
+
 		line := strings.TrimSuffix(rawLine, "\n")
-		matched := false
 		tok := ""
 		if m := reNumItem.FindStringSubmatch(line); m != nil {
 			tok = m[2]
 		} else if m := reTableRowKey.FindStringSubmatch(line); m != nil {
 			tok = m[1]
 		}
-		if tok != "" && !strings.Contains(tok, "@") {
+
+		matched := false
+		if tok != "" {
 			for _, key := range specs.order {
-				if _, ok := hits[key]; ok {
+				if !tokenMatchesKey(key, tok, line) {
 					continue
 				}
-				if strings.Contains(key, "@") {
-					tokReq, substr, _ := strings.Cut(key, "@")
-					if tok == tokReq && strings.Contains(line, substr) {
-						hits[key] = i
-						matched = true
-						break
-					}
-				} else if tokMatchesKey(tok, key) {
-					hits[key] = i
+
+				if record(key, i) {
 					matched = true
+
 					break
 				}
 			}
 		}
+
 		if matched {
 			continue
 		}
+
 		if m := reCheckbox.FindStringSubmatch(line); m != nil {
 			for _, key := range specs.order {
-				if _, ok := hits[key]; ok {
+				if !strings.Contains(m[2], key) {
 					continue
 				}
-				if strings.Contains(m[2], key) {
-					hits[key] = i
+
+				if record(key, i) {
 					matched = true
+
 					break
 				}
 			}
 		}
+
 		if matched {
 			continue
 		}
+
 		for _, key := range specs.order {
-			if _, ok := hits[key]; ok {
-				continue
-			}
 			if rest, isAny := strings.CutPrefix(key, "any:"); isAny && strings.Contains(line, rest) {
-				hits[key] = i
-				break
+				if record(key, i) {
+					break
+				}
 			}
 		}
 	}
+
 	var missing []string
+	var ambiguous []ambiguousKey
 	for _, key := range specs.order {
-		if _, ok := hits[key]; !ok {
+		found := matches[key]
+		switch {
+		case len(found) == 0:
 			missing = append(missing, key)
+		case len(found) > 1:
+			ambiguous = append(ambiguous, ambiguousKey{key: key, lines: found})
 		}
 	}
-	return hits, missing
+
+	return hits, missing, ambiguous
+}
+
+// tokenMatchesKey reports whether a line's item token resolves a spec key:
+// an anchored key needs the same token and its text in the line; a bare key
+// is the token or lies inside a range token ("12-14" covers "13").
+func tokenMatchesKey(key, tok, line string) bool {
+	if tokReq, substr, anchored := strings.Cut(key, "@"); anchored {
+		return tok == tokReq && strings.Contains(line, substr)
+	}
+
+	return tokMatchesKey(tok, key)
+}
+
+// maxListedAmbiguousLines caps the line numbers one warning names.
+const maxListedAmbiguousLines = 12
+
+// warnAmbiguous writes one line per spec key that matched more than one
+// unstruck line: which lines, and which of them is used. Nothing is refused;
+// the first match is struck, as it always was.
+func warnAmbiguous(w io.Writer, path string, ambiguous []ambiguousKey) {
+	for _, a := range ambiguous {
+		fmt.Fprintf(w, "WARN %s: spec key %q matches %d items (lines %s); line %d is struck, the others stay open. "+
+			"Disambiguate: a numbered or table key takes `@<text of the item>`, a checkbox or `any:` key a longer text.\n",
+			baseName(path), a.key, len(a.lines), joinLineNumbers(a.lines), a.lines[0]+1)
+	}
+}
+
+// joinLineNumbers renders 0-based line indexes as 1-based numbers for a
+// warning, naming at most maxListedAmbiguousLines of them.
+func joinLineNumbers(indexes []int) string {
+	numbers := make([]string, 0, min(len(indexes), maxListedAmbiguousLines))
+	for _, i := range indexes {
+		if len(numbers) == maxListedAmbiguousLines {
+			numbers = append(numbers, fmt.Sprintf("and %d more", len(indexes)-maxListedAmbiguousLines))
+
+			break
+		}
+
+		numbers = append(numbers, strconv.Itoa(i+1))
+	}
+
+	return strings.Join(numbers, ", ")
+}
+
+// isTableRow reports whether a line is a table row: it starts with a pipe
+// and has at least two cells.
+func isTableRow(line string) bool {
+	return strings.HasPrefix(strings.TrimSpace(line), "|") && len(splitCells(line)) >= 2
+}
+
+// strikeStatusRow strikes a table row for `status-items` cell by cell:
+// `| ~~3~~ verdict | ~~cell~~ | ~~open~~ |`. One span around the whole row,
+// the form until 2026-12-22, took the row out of `check-rows`'s view: the
+// line no longer starts with a pipe, scanTables ends the table's block
+// there, and the gate reported the table as complete while its other rows
+// were still open. A formatter's re-padding also broke the span into bare
+// `~~` cells. Here the pipes stay bare and every cell carries its own span.
+// An empty cell is struck as `~~ ~~`, the form a formatter leaves alone.
+func strikeStatusRow(line, verdict string) string {
+	cells := splitCells(line)
+	for i, c := range cells {
+		if c == "" {
+			c = " "
+		}
+
+		cells[i] = "~~" + c + "~~"
+	}
+
+	if verdict != "" {
+		cells[0] += " " + verdict
+	}
+
+	return "| " + strings.Join(cells, " | ") + " |"
 }
 
 func cmdStatusItems(argv []string) error {
@@ -782,10 +890,11 @@ func cmdStatusItems(argv []string) error {
 	if err != nil {
 		return err
 	}
-	hits, missing := resolve(lines, specs)
+	hits, missing, ambiguous := resolve(lines, specs)
 	if len(missing) > 0 {
 		return fail("%s: unmatched specs: %v", baseName(path), missing)
 	}
+	warnAmbiguous(os.Stderr, path, ambiguous)
 	if verify {
 		type kv struct {
 			key string
@@ -805,12 +914,19 @@ func cmdStatusItems(argv []string) error {
 	for key, idx := range hits {
 		stripped := strings.TrimRight(lines[idx], "\n")
 		verdict := specs.verdicts[key]
-		lead, body := "", stripped
-		if m := reOrderedMarker.FindStringSubmatch(stripped); m != nil {
-			lead, body = m[1]+m[2], m[3]
+		var struck string
+		if isTableRow(stripped) {
+			struck = strikeStatusRow(stripped, verdict)
+		} else {
+			lead, body := "", stripped
+			if m := reOrderedMarker.FindStringSubmatch(stripped); m != nil {
+				lead, body = m[1]+m[2], m[3]
+			}
+
+			struck = lead + "~~" + body + "~~ " + verdict
 		}
-		new := lead + "~~" + body + "~~ " + verdict
-		lines[idx] = withNewline(strings.TrimRight(new, " \t"), lines[idx])
+
+		lines[idx] = withNewline(strings.TrimRight(struck, " \t"), lines[idx])
 	}
 	if err := os.WriteFile(path, []byte(strings.Join(lines, "")), 0o644); err != nil {
 		return err
@@ -3125,9 +3241,98 @@ func selfTest() error {
 			strings.Contains(noFileRun.Error(), "TODO_LIST.md"), true)
 	}
 
+	// status-items strikes a table row cell by cell (2026-12-22). The whole-row
+	// span it wrote before took its row out of the tables check-rows scans
+	// (the line starts with the span, not with a pipe) and fragmented under a
+	// table realignment.
+	check("status row: a table row is one", isTableRow("| 3 | Table row three | open |"), true)
+	check("status row: a list item is not one", isTableRow("3. Table row three"), false)
+	check("status row: struck", strikeStatusRow("| 3 | Table row three | open |", "done — table verdict"),
+		"| ~~3~~ done — table verdict | ~~Table row three~~ | ~~open~~ |")
+	check("status row: bold key cell", strikeStatusRow("| **C34** | batch (R1-R6) | open |", "DONE — via bold cell"),
+		"| ~~**C34**~~ DONE — via bold cell | ~~batch (R1-R6)~~ | ~~open~~ |")
+	check("status row: empty verdict", strikeStatusRow("| 3 | tail | S |", ""), "| ~~3~~ | ~~tail~~ | ~~S~~ |")
+	check("status row: empty cell in the formatter-stable form", strikeStatusRow("| 3 | tail |  |", "v"),
+		"| ~~3~~ v | ~~tail~~ | ~~ ~~ |")
+	check("status row: escaped pipe stays in its cell", strikeStatusRow("| 3 | probe `a\\|b` today | Medium |", "v"),
+		"| ~~3~~ v | ~~probe `a\\|b` today~~ | ~~Medium~~ |")
+	check("status row: check-rows reads a struck row as struck",
+		classifyRow(strikeStatusRow("| 3 | Table row three | open |", "done")), "STRUCK")
+	check("status row: check-rows reads a re-padded struck row as struck",
+		classifyRow("| ~~3~~ done | ~~Table row three~~        | ~~open~~ |"), "STRUCK")
+	check("status row: the old whole-row span classifies as partial",
+		classifyRow("~~| 3 | Table row three | open |~~ done"), "PARTIAL")
+
+	// …and the table scanner sees the new form where it lost the old one.
+	rowDir, err := os.MkdirTemp("", "annotate-selftest-status-rows")
+	if err != nil {
+		return err
+	}
+
+	defer os.RemoveAll(rowDir)
+
+	writeRows := func(name, row string) string {
+		path := filepath.Join(rowDir, name)
+		body := "| # | Task | Status |\n| --- | --- | --- |\n" + row + "\n| 4 | Table row four | open |\n"
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			failures = append(failures, "status row scratch file: "+err.Error())
+		}
+
+		return path
+	}
+
+	oldTables, oldErr := scanTables(writeRows("old.md", "~~| 3 | Table row three | open |~~ done"))
+	check("status row: scanning the old form (err)", oldErr, nil)
+	check("status row: the old whole-row span takes its table out of the scan", len(oldTables), 0)
+
+	newTables, newErr := scanTables(writeRows("new.md", strikeStatusRow("| 3 | Table row three | open |", "done")))
+	check("status row: scanning the per-cell form (err)", newErr, nil)
+	if len(newTables) != 1 {
+		failures = append(failures, fmt.Sprintf("status row: the per-cell form is scanned: got %d tables, want 1", len(newTables)))
+	} else {
+		if len(newTables[0].rows) != 2 {
+			failures = append(failures, fmt.Sprintf("status row: the per-cell form scans two rows: got %d", len(newTables[0].rows)))
+		} else {
+			check("status row: the struck row's state", newTables[0].rows[0].state, "STRUCK")
+			check("status row: the bare row's state", newTables[0].rows[1].state, "CLEAN")
+		}
+	}
+
+	// resolve: a key that matches two unstruck lines takes the first, as
+	// before, and is reported; a later match of a resolved key leaves its line
+	// to the next key.
+	ambLines := []string{"1. one\n", "1. one again\n", "2. two\n"}
+	ambSpecs := &specSet{
+		verdicts: map[string]string{"1": "done", "2": "done"},
+		order:    []string{"1", "2"},
+		lines:    map[string]int{"1": 1, "2": 2},
+	}
+	ambHits, ambMissing, ambAmbiguous := resolve(ambLines, ambSpecs)
+	check("ambiguous key takes the first match", ambHits["1"], 0)
+	check("ambiguous key: nothing missing", fmt.Sprint(ambMissing), "[]")
+	check("ambiguous key is reported once", fmt.Sprint(ambAmbiguous), "[{1 [0 1]}]")
+	_, _, uniqueAmbiguous := resolve([]string{"1. one\n", "2. two\n"}, ambSpecs)
+	check("unique keys are not ambiguous", fmt.Sprint(uniqueAmbiguous), "[]")
+
+	stealSpecs := &specSet{
+		verdicts: map[string]string{"1": "a", "1@again": "b"},
+		order:    []string{"1", "1@again"},
+		lines:    map[string]int{"1": 1, "1@again": 2},
+	}
+	stealHits, stealMissing, _ := resolve(ambLines, stealSpecs)
+	check("a later match of a resolved key leaves the line to the anchored key", stealHits["1@again"], 1)
+	check("a later match of a resolved key: nothing missing", fmt.Sprint(stealMissing), "[]")
+
+	var warn bytes.Buffer
+	warnAmbiguous(&warn, "doc.md", ambAmbiguous)
+	check("ambiguous warning names key, lines and the one struck", warn.String(),
+		"WARN doc.md: spec key \"1\" matches 2 items (lines 1, 2); line 1 is struck, the others stay open. "+
+			"Disambiguate: a numbered or table key takes `@<text of the item>`, a checkbox or `any:` key a longer text.\n")
+	check("line numbers are 1-based and joined", joinLineNumbers([]int{0, 1, 41}), "1, 2, 42")
+
 	if len(failures) > 0 {
 		return fail("self-test FAILED (%d):\n  %s", len(failures), strings.Join(failures, "\n  "))
 	}
-	fmt.Println("self-tests: all passed (markers + rows guards + prose strikes + atomic dry-run + strict/bare-rows gates + remove-row)")
+	fmt.Println("self-tests: all passed (markers + rows guards + prose strikes + atomic dry-run + strict/bare-rows gates + remove-row + status-items rows and ambiguous keys)")
 	return nil
 }
