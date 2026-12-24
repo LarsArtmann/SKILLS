@@ -597,13 +597,14 @@ EOF
 	assert_has 'stub: the Covered by cell of the row' "$text" "Covered by: cqrs-htmx ${bt}ValidateCommand${bt} (pass/fail only)."
 	assert_has 'stub: open issues not checked names the command' "$text" "not checked (run: libs.sh brief $app --lib go-business-rules)"
 	assert_eq 'stub: no comment line of the template and no placeholder left' 0 "$(($(stub_count "$text" '^# (lib_tag|review_of|supersedes)') + $(stub_count "$text" '[{][{]')))"
+	# The second stub and the stderr of the run are read before the next run_capture replaces them.
+	text2="$(stub_text_of "$CAPTURED" go-htmx)"
+	assert_has 'stub: a library without a checkout says lib_tag none' "$text2" $'\nlib_tag: "none"\n'
+	assert_has 'stub: the missing checkout is a notice on stderr' "$CAPTURED_ERR" "go-htmx: 'not checked out' is not a semver tag"
 	printf '%s\n' "$text" >"$fx/go-business-rules.md"
 	PROBLEMS=()
 	assert_exit 'validate_report: the stub is a valid tier C report' 0 validate_report "$fx/go-business-rules.md"
 	assert_eq 'validate_report: without a problem' 0 "${#PROBLEMS[@]}"
-	text="$(stub_text_of "$CAPTURED" go-htmx)"
-	assert_has 'stub: a library without a checkout says lib_tag none' "$text" $'\nlib_tag: "none"\n'
-	assert_has 'stub: the missing checkout is a notice on stderr' "$CAPTURED_ERR" "go-htmx: 'not checked out' is not a semver tag"
 
 	assert_exit 'stub --lib go-appkit: a weak signal stays tier C' 0 fixture_run stub "$app" --lib go-appkit
 	assert_has 'stub: the weak signal names its counts and its first site' "$CAPTURED" "| Weak signal (stays tier C) | ${bt}rg -n -e 'http\.Server\{|signal\.NotifyContext\(' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt}  | weak signal: 1 file(s), 1 line(s), below 2 files or 5 lines: cmd/app/server.go:3  |"
