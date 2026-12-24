@@ -120,7 +120,8 @@ stub_absence() {
 # pattern runs here, the triage skipped it); the triage found a weak hit (its
 # first site is looked up here); or the pattern found nothing.
 stub_signal() {
-	local lib="$1" pattern="${AW_PATTERN[$lib]:-}" hits first=''
+	local lib="$1" pattern hits first=''
+	pattern="${AW_PATTERN[$lib]:-}"
 	local line_re='^(.+):([0-9]+):(.*)$'
 	STUB_COMMAND="rg -n -e '$pattern'$STUB_GLOB_TEXT ."
 	if [[ -z "$pattern" || "$pattern" == none ]]; then
@@ -480,7 +481,7 @@ stub_there() {
 self_test_stub() {
 	local fx app libsdir bin old_commit text status=0 lib dash=$'\xe2\x80\x94' entry name i
 	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
-	local -a tagged=(go-retry:1.0.0 go-cqrs-lite:4.15.3 go-business-rules:2.2.1 go-etag:0.8.0 go-daemon:0.5.0 go-rating:1.2.0)
+	local -a tagged=(go-retry:1.0.0 go-cqrs-lite:4.15.3 go-business-rules:2.2.1 go-etag:0.8.0 go-daemon:0.5.0 go-rating:1.2.0) files=()
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/stub-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -569,7 +570,8 @@ EOF
 	assert_eq 'stub: one would-write line per stub' 27 "$(stub_count "$CAPTURED" '^stub: would write ')"
 	assert_eq 'stub: every stub opens and closes its header' 54 "$(stub_count "$CAPTURED" '^---$')"
 	assert_eq 'stub: no placeholder in 27 stubs' 0 "$(stub_count "$CAPTURED" '[{][{]')"
-	assert_eq 'stub: the dry run leaves the report directory as it was' 4 "$(ls "$libsdir" | wc -l)"
+	files=("$libsdir"/*)
+	assert_eq 'stub: the dry run leaves the four old reports as they were' 4 "${#files[@]}"
 
 	assert_exit 'stub --lib: a dry run of two libraries, one named twice, exits 0' 0 fixture_run stub "$app" --lib go-business-rules --lib go-htmx --lib go-htmx
 	assert_has 'stub --lib: the summary counts the stubs' "$CAPTURED" "stub: 2 stub(s) for $app (dry run; --write writes them)"
@@ -607,7 +609,7 @@ EOF
 	assert_has 'stub: a name the triage does not know' "$CAPTURED" "nope: not a library of the triage of this project, no stub; the candidates are in: libs.sh triage $app"
 	assert_has 'stub: five refusals, no stub' "$CAPTURED" "stub: 0 stub(s) for $app (dry run; --write writes them)"
 	assert_exit 'stub --lib ... --write: a refusal with --write exits 1' 1 fixture_run stub "$app" --lib go-retry --lib go-sse --write
-	assert_eq 'stub --lib ... --write: a refusal writes nothing' '' "$(ls "$libsdir" | rg -e '^(go-retry|go-sse)\.md$' || true)"
+	assert_eq 'stub --lib ... --write: a refusal writes nothing' 'gone gone' "$(stub_there "$libsdir/go-retry.md") $(stub_there "$libsdir/go-sse.md")"
 
 	assert_exit 'stub --lib go-etag: an old report is carried forward' 0 fixture_run stub "$app" --lib go-etag
 	assert_has 'stub: supersedes holds the commit of the old report' "$CAPTURED" "supersedes: \"$old_commit\""
@@ -628,7 +630,7 @@ EOF
 
 	assert_exit 'stub --write: an old ADOPTED for a library that is not imported exits 1' 1 fixture_run stub "$app" --lib go-birthday --write
 	assert_has 'stub --write: the conflict line' "$CAPTURED" 'go-birthday: previous verdict ADOPTED conflicts with the import fact (not imported), review by hand'
-	assert_eq 'stub --write: the conflict writes nothing' '' "$(ls "$libsdir" | rg -e '^(go-business-rules|go-etag)\.md$' || true)"
+	assert_eq 'stub --write: the conflict writes nothing' 'gone gone' "$(stub_there "$libsdir/go-business-rules.md") $(stub_there "$libsdir/go-etag.md")"
 	assert_has 'stub --write: the old report is untouched' "$(cat "$libsdir/go-birthday.md")" '> Verdict: **ADOPTED**'
 
 	assert_exit 'stub --write: two stubs are written and validate' 0 fixture_run stub "$app" --lib go-business-rules --lib go-etag --write
@@ -647,7 +649,9 @@ EOF
 	# library runs in-process with its facts set by hand.
 	load_adopt_when
 	lib='httputil/server_timing'
-	T_TIER[$lib]=C T_REASON[$lib]='not imported, no signal pattern, not declared' T_TAG[$lib]=v1.0.3 T_SIG_FILES[$lib]=''
+	# shellcheck disable=SC2004  # T_TIER and the AW_* arrays are associative, declared in lib/triage.sh
+	T_TIER[$lib]=C T_REASON[$lib]='not imported, no signal pattern, not declared' T_TAG[$lib]=v1.0.3 T_SIG_FILES[$lib]='' T_SIG_LINES[$lib]=0
+	# shellcheck disable=SC2004  # same
 	AW_CONCERN[$lib]='W3C Server-Timing response headers' AW_PATTERN[$lib]=servertiming AW_ADOPT[$lib]='A handler latency question appears' AW_NEVER[$lib]='No HTTP response is served' AW_COVERED[$lib]=None
 	project_dir="$app" write=1 STUB_WRITTEN=()
 	stub_counts
