@@ -192,7 +192,7 @@ rollup_collect() {
 		if rollup_skip "$p"; then continue; fi
 		files=("$d/docs/review/libs"/*.md)
 		[[ -e "${files[0]}" ]] || continue
-		RU_PROJECTS[$p]=1
+		RU_PROJECTS["$p"]=1
 		for f in "${files[@]}"; do
 			if [[ ! -f "$f" || ! -r "$f" || ! -s "$f" ]]; then
 				RU_N_SKIPPED=$((RU_N_SKIPPED + 1))
@@ -218,10 +218,10 @@ rollup_collect() {
 		stem="${stem%.md}"
 		case "$kind" in
 		ledger)
-			if [[ "${RU_FILE_TIER[$file]:-}" == A ]]; then
-				key="${RU_FILE_LIB[$file]}|$b"
-				n=${RU_FILE_ROWS[$file]:-0}
-				RU_FILE_ROWS[$file]=$((n + 1))
+			if [[ "${RU_FILE_TIER["$file"]:-}" == A ]]; then
+				key="${RU_FILE_LIB["$file"]}|$b"
+				n=${RU_FILE_ROWS["$file"]:-0}
+				RU_FILE_ROWS["$file"]=$((n + 1))
 				if [[ "$a" == yes ]]; then
 					n=${RU_SYM_YES["$key"]:-0}
 					RU_SYM_YES["$key"]=$((n + 1))
@@ -264,8 +264,8 @@ rollup_collect() {
 			RU_N_REPORTS=$((RU_N_REPORTS + 1))
 			RU_N_CONTRACT=$((RU_N_CONTRACT + 1))
 			rollup_count "$p" "$lib" "$col"
-			RU_FILE_LIB[$file]="$lib"
-			RU_FILE_TIER[$file]="$tier"
+			RU_FILE_LIB["$file"]="$lib"
+			RU_FILE_TIER["$file"]="$tier"
 			# parse_header joins a block list with commas; a flow list keeps its brackets.
 			urls=()
 			issues="${val[issues]:-}"
@@ -277,8 +277,8 @@ rollup_collect() {
 					url="${url%"${url##*[![:space:]]}"}"
 					[[ -n "$url" ]] || continue
 					urls+=("$url")
-					n=${RU_ISSUE_N[$url]:-0}
-					RU_ISSUE_N[$url]=$((n + 1))
+					n=${RU_ISSUE_N["$url"]:-0}
+					RU_ISSUE_N["$url"]=$((n + 1))
 					RU_ISSUE_P["$url|$p"]=1
 				done
 			fi
@@ -337,7 +337,7 @@ rollup_issues() {
 				sep=', '
 			fi
 		done
-		rows+=("$url"$'\t'"${RU_ISSUE_N[$url]}"$'\t'"$projs")
+		rows+=("$url"$'\t'"${RU_ISSUE_N["$url"]}"$'\t'"$projs")
 	done
 	printf '%s\n' "${rows[@]}" | sort -t $'\t' -k2,2nr -k1,1
 }
