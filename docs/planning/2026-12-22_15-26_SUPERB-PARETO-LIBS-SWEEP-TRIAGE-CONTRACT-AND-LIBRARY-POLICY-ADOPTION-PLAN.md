@@ -118,6 +118,14 @@ measurements: `~/.cache/libs-sweep-plan/v2/` (`measure.sh`, `measure.log`).
 - **Errata to this session's earlier answers.** (1) `library-policy --output json` is clean with `--quiet`. (2) The import fact stays an `rg` check inside `triage` until the import table lands (P19 to P21). (3) The session's skill list named `outcome-based-engineering` at an `~/.agents/skills/` path that does not exist; only its habit is used here: every fact carries its source.
 - **Pre-existing red legs, not touched by this plan:** `docs-gates run .` exits 1 from `audit-all` and from `cadence` (T157).
 - **Not measured anywhere:** the wall time of an old sweep. Every cost claim in this plan is a volume proxy (files, lines); P15 measures time once.
+- **Errata from execution (2026-12-23 and 2026-12-24), each verified by a command of the new script:**
+  (1) "Imported" counts a `.go` import line or a direct `require` line only. An indirect `require` is graph bookkeeping: nextd requires go-sse through cqrs-htmx and imports none of its packages. With that rule nextd imports 7 of the 32 named libraries (httputil, go-daemon, go-output, cmdguard, templ-components, go-appkit, cqrs-htmx); the 14 in the facts table counted indirect requires.
+  (2) business-networking triages as `A=3 B=4 C=25 outside=49 drift=3 weak=1` (the facts table said 5 and 4).
+  (3) A stub that carries the previous verdict has at most 44 filled lines (two extra lines for the old verdict and its reason); the contract says so since 2026-12-24.
+  (4) The legacy verdict words of row 82 are not reproduced by the first whole word in the first 60 lines: `rollup` counts USED 153, ADOPTED 135, UNDERUSED 20, NOT-ADOPTED 231, NOT-APPLICABLE 114 over 1,156 files; 503 carry no whole word there and 84 carry a suffixed one (UNDERUSED-MODERATE, NOT-ADOPTED-JUSTIFIED, UNDERUSED-SEVERE), which `rollup` counts under its base word.
+  (5) A signal fires at 2 or more matching files or 5 or more matching lines; a weaker hit stays tier C and is recorded in the stub (`weak=<n>` in the triage summary).
+  (6) pim-sync hand-writes retry code in 6 files (37 lines), so go-retry is an adoption case there; the stub example is go-rating in pim-sync.
+  (7) Measured runtimes: triage 1.2 s per project and 64 s for 222 projects; rollup 0.35 s for 60 projects and 1,156 reports; index 1.8 s for 23 legacy reports.
 
 ## The data model (decided before any task)
 
