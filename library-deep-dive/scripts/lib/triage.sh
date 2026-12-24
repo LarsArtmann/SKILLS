@@ -147,10 +147,11 @@ triage_meta_libs() {
 		# at depth 3, so the format of the inventory (indented or not) does not matter.
 		{
 			gsub(/[ \t]/, "")
-			gsub(/[][{}:,]/, "&\n")
+			gsub(/[][{}:,]/, "\n&\n")
 			n = split($0, t, "\n")
 			for (i = 1; i <= n; i++) {
 				c = t[i]
+				if (c == "") continue
 				if (c == "{" || c == "[") {
 					depth++
 					if (c == "[" && depth == 3 && last == "\"tags\"") intags = 1
