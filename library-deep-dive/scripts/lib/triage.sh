@@ -63,6 +63,7 @@ declare -g -a KNOWN_LIBS=()
 declare -g -A KNOWN_SEEN=() KNOWN_SOURCE=() NAMED_SEEN=()
 # The fact maps, keyed by library, or by project|library in the fleet.
 declare -g -A TR_OWN=() TR_OWN_PRE=() TR_MOD_OF=() TR_IMP=() TR_N_GO=() TR_IND=() TR_IND_SITE=() TR_N_ROOT=() TR_SUB=() TR_PKG=() TR_SITE=() TR_CONS=() TR_PIN=() TR_LIST_SEEN=() TR_SUB_OK=() TR_TAG_CACHE=()
+declare -g -A TR_RANK=() # the print order of the libraries: 0 own repository, 1 A, 2 B, 3 C, 4 outside the sweep set
 # Flags and the values of the last step: project without a go.mod, cover
 # names done (the fleet mode is on when TR_F_ROOT of lib/triage_fleet.sh is set), the fleet project of the last file, the consumer module of the last import,
 # the last split path, the counts of the last signal.
@@ -555,12 +556,16 @@ triage_covered() {
 }
 
 # triage_decide: the tier and the reason of every library of T_LIBS, and the summary
-# line. Order: own repository; imported (A); declared in STACK.md (B, drift); covered
-# by an imported library (C); signal fires at 2 or more files or 5 or more lines (B);
-# a weaker hit is a weak signal (C, recorded); else C.
+# line. Order: own repository (-); imported (A); declared in STACK.md (B, drift);
+# covered by an imported library (C); signal fires at 2 or more files or 5 or more
+# lines (B); a weaker hit is a weak signal (C, recorded); else C. One of the 32 named
+# libraries always gets A, B or C. Any other library that ends as C is outside the
+# sweep set: tier `-`, `outside sweep set (index line only)`, no stub, one index
+# line. TR_RANK is the print order: own repository, A, B, C, outside.
 triage_decide() {
-	local lib tier reason cover
-	T_COUNT_A=0 T_COUNT_B=0 T_COUNT_C=0 T_DRIFT=0 T_WEAK=0
+	local lib tier reason cover rank
+	T_COUNT_A=0 T_COUNT_B=0 T_COUNT_C=0 T_COUNT_OUTSIDE=0 T_DRIFT=0 T_WEAK=0
+	TR_RANK=()
 	for lib in "${T_LIBS[@]}"; do
 		tier=C
 		if [[ -n "${TR_OWN[$lib]:-}" ]]; then
@@ -595,20 +600,33 @@ triage_decide() {
 				reason='not imported, no signal pattern, not declared'
 			fi
 		fi
+		if [[ "$tier" == C && -z "${NAMED_SEEN[$lib]:-}" ]]; then
+			tier='-'
+			reason='outside sweep set (index line only)'
+			T_COUNT_OUTSIDE=$((T_COUNT_OUTSIDE + 1))
+		fi
+		if [[ -z "${TR_IMP[$lib]:-}" && "$reason" != 'own repository' ]]; then
+			if [[ -n "${TR_IND[$lib]:-}" ]]; then reason+="; indirect require only (${TR_IND_SITE[$lib]:-go.mod})"; fi
+			if [[ -n "${TR_SUB[$lib]:-}" ]]; then reason+=", sub-modules imported: ${TR_SUB[$lib]}"; fi
+		fi
 		case "$tier" in
 		A) T_COUNT_A=$((T_COUNT_A + 1)) ;;
 		B) T_COUNT_B=$((T_COUNT_B + 1)) ;;
 		C) T_COUNT_C=$((T_COUNT_C + 1)) ;;
 		esac
-		if [[ -z "${TR_IMP[$lib]:-}" && "$tier" != - ]]; then
-			if [[ -n "${TR_IND[$lib]:-}" ]]; then reason+="; indirect require only (${TR_IND_SITE[$lib]:-go.mod})"; fi
-			if [[ -n "${TR_SUB[$lib]:-}" ]]; then reason+=", sub-modules imported: ${TR_SUB[$lib]}"; fi
-		fi
+		case "$tier:$reason" in
+		'-:own repository') rank=0 ;;
+		-:*) rank=4 ;;
+		A:*) rank=1 ;;
+		B:*) rank=2 ;;
+		*) rank=3 ;;
+		esac
+		TR_RANK[$lib]=$rank
 		T_TIER[$lib]="$tier"
 		T_REASON[$lib]="$reason"
 		if [[ -n "${TR_IMP[$lib]:-}" ]]; then T_IMPORTED[$lib]=true; else T_IMPORTED[$lib]=false; fi
 	done
-	T_SUMMARY="triage: A=$T_COUNT_A B=$T_COUNT_B C=$T_COUNT_C drift=$T_DRIFT weak=$T_WEAK"
+	T_SUMMARY="triage: A=$T_COUNT_A B=$T_COUNT_B C=$T_COUNT_C outside=$T_COUNT_OUTSIDE drift=$T_DRIFT weak=$T_WEAK"
 	return 0
 }
 
