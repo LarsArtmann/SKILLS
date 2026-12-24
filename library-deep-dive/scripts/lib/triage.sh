@@ -142,38 +142,27 @@ triage_meta_libs() {
 		return 0
 	fi
 	while IFS= read -r n; do META_LIBS[$n]=1; done < <(printf '%s\n' "$json" | awk '
-		function token(s) {
-			if (intags && depth == 3 && s == "lib") print name
-			last = s
-		}
+		# Whitespace goes; every brace, bracket, colon and comma becomes a token of
+		# its own; a string stays one token. A project key sits at depth 1, its tags
+		# at depth 3, so the format of the inventory (indented or not) does not matter.
 		{
-			line = $0
-			while (length(line) > 0) {
-				c = substr(line, 1, 1)
-				if (c == " " || c == "\t") { line = substr(line, 2); continue }
-				if (c == "\"") {
-					line = substr(line, 2)
-					s = ""
-					while (length(line) > 0) {
-						d = substr(line, 1, 1)
-						line = substr(line, 2)
-						if (d == "\\") { s = s substr(line, 1, 1); line = substr(line, 2); continue }
-						if (d == "\"") break
-						s = s d
-					}
-					token(s)
-					continue
-				}
+			gsub(/[ \t]/, "")
+			gsub(/[][{}:,]/, "&\n")
+			n = split($0, t, "\n")
+			for (i = 1; i <= n; i++) {
+				c = t[i]
 				if (c == "{" || c == "[") {
 					depth++
-					if (c == "[" && depth == 3 && last == "tags") intags = 1
+					if (c == "[" && depth == 3 && last == "\"tags\"") intags = 1
 				} else if (c == "}" || c == "]") {
 					if (c == "]") intags = 0
 					depth--
-				} else if (c == ":" && depth == 1) {
-					name = last
+				} else if (c == ":") {
+					if (depth == 1) name = last
+				} else if (c != ",") {
+					if (intags && depth == 3 && c == "\"lib\"") print name
+					last = c
 				}
-				line = substr(line, 2)
 			}
 		}
 	')
