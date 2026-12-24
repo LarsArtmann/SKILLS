@@ -65,7 +65,7 @@ has_line() {
 
 # flag_ok FLAG: exit 2 unless the sub-command takes FLAG.
 flag_ok() {
-	local -A allowed=([check]='--report --json' [triage]='--all --json --root' [stub]='--lib --write --issues' [brief]='--lib' [fresh]='--plan --stamp --report --json' [index]='--write --json' [rollup]='--root --json --out')
+	local -A allowed=([check]='--report --json' [triage]='--all --json --root' [stub]='--lib --write --issues' [brief]='--lib --refresh' [fresh]='--plan --stamp --report --json' [index]='--write --json' [rollup]='--root --json --out')
 	[[ " ${allowed[$mode]} " == *" $1 "* ]] || die_usage "$1 is not an option of $mode"
 }
 

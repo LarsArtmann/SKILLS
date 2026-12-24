@@ -16,7 +16,8 @@ readonly -a RU_FAMILIES=(templ-components go-cqrs-lite cqrs-htmx go-appkit go-fi
 # File names of httputil sub-modules that predate the slug rule (report-contract.md).
 readonly -a RU_HTTPUTIL_NAMES=(server_timing server-timing endpoints)
 # The verdict words of the contract: a report counts under its word. A legacy
-# line may add an uppercase suffix to a word (UNDERUSED-MODERATE is UNDERUSED).
+# line may add an uppercase suffix to a word (UNDERUSED-MODERATE is UNDERUSED),
+# and a legacy NOT USED reads as NOT-ADOPTED.
 readonly -a RU_VERDICTS=(USED ADOPTED UNDERUSED 'NOT-ADOPTED' 'NOT-APPLICABLE' CANDIDATE)
 # The other columns of the first table: a tier C report, a legacy SKIP line, a
 # report without a verdict word.
@@ -97,11 +98,14 @@ rollup_cell() {
 # rollup_scan FILE...: ONE awk pass over the files: one record per file, then its
 # ledger rows, tab separated. `FILE<TAB>contract` when a line starts with
 # `contract: libs-report/` (the test of list_reports, so check, index and rollup
-# sort the same files); else `FILE<TAB>legacy<TAB>verdict<TAB>version`: the first
-# verdict token of the first 60 lines, one of USED, ADOPTED, UNDERUSED,
-# NOT-ADOPTED, NOT-APPLICABLE and SKIP, each read as a whole word where a hyphen
-# belongs to the word, with or without a hyphen and an uppercase suffix behind it
-# (NOT-ADOPTED-JUSTIFIED is NOT-ADOPTED; UNKNOWN without one), and the first
+# sort the same files); else `FILE<TAB>legacy<TAB>verdict<TAB>version`: the
+# verdict of the first of the first 60 lines that carries a verdict expression.
+# On that line the expressions are tried in this order: `NOT USED`, the words
+# NOT and USED as whole words with blanks between, read as NOT-ADOPTED; then the
+# leftmost of the words USED, ADOPTED, UNDERUSED, NOT-ADOPTED and NOT-APPLICABLE,
+# each a whole word where a hyphen belongs to the word, with or without a hyphen
+# and an uppercase suffix behind it (NOT-ADOPTED-JUSTIFIED is NOT-ADOPTED); then
+# SKIP as a whole word; UNKNOWN without one of them. The version is the first
 # `v?<digits>.<digits>.<digits>` of a line with `ersion` in the first 80 lines
 # (`-` without one). A contract file adds `FILE<TAB>ledger<TAB>yes|no<TAB>name`
 # per data row of its `## Capability coverage` table, the name after its last
@@ -118,6 +122,18 @@ rollup_scan() {
 			if (substr(rest, 1, 1) != "-") return 0
 			n = match(rest, /^-[A-Z]+(-[A-Z]+)*/)
 			return n && !word_char(substr(rest, RLENGTH + 1, 1))
+		}
+		# token_pos(line, w): the position of the first verdict token w of the line, 0 without one.
+		function token_pos(line, w, rest, p, off, start) {
+			rest = line
+			off = 0
+			while ((p = index(rest, w)) > 0) {
+				start = off + p
+				if (token_at(line, w, start)) return start
+				rest = substr(rest, p + 1)
+				off = start
+			}
+			return 0
 		}
 		function flush() {
 			if (name == "") return
@@ -154,26 +170,22 @@ rollup_scan() {
 				next
 			}
 			if (FNR > 80) next
-			# The first line with a token decides; a later line never replaces it.
+			# The first line with an expression decides; a later line never replaces it.
+			# On that line: NOT USED, then the leftmost word, then SKIP.
 			if (FNR <= 60 && verdict == "UNKNOWN") {
-				best = 0
-				for (i = 1; i <= nw; i++) {
-					rest = $0
-					off = 0
-					while ((p = index(rest, word[i])) > 0) {
-						start = off + p
-						if (token_at($0, word[i], start)) {
-							if (best == 0 || start < best) {
-								best = start
-								found = word[i]
-							}
-							break
+				if ($0 ~ /(^|[^A-Za-z0-9_-])NOT[ \t]+USED([^A-Za-z0-9_-]|$)/) verdict = "NOT-ADOPTED"
+				else {
+					best = 0
+					for (i = 1; i < nw; i++) {
+						p = token_pos($0, word[i])
+						if (p && (best == 0 || p < best)) {
+							best = p
+							found = word[i]
 						}
-						rest = substr(rest, p + 1)
-						off = start
 					}
+					if (best) verdict = found
+					else if (token_pos($0, word[nw])) verdict = word[nw]
 				}
-				if (best) verdict = found
 			}
 			if (version == "-" && index($0, "ersion") && match($0, /v?[0-9]+\.[0-9]+\.[0-9]+/)) version = substr($0, RSTART, RLENGTH)
 		}
@@ -392,7 +404,7 @@ rollup_summary() {
 rollup_markdown() {
 	local rec lib used adopted underused not_adopted not_applicable candidate stub skip unknown projects sym n_no n_yes url n projs
 	printf '## Library by projects and verdict\n\n'
-	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a legacy SKIP line as Skip, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
+	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a legacy SKIP line as Skip, a legacy `NOT USED` as NOT-ADOPTED, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
 	if ((${#RU_TABLE1[@]} == 0)); then
 		printf 'no report found\n'
 	else

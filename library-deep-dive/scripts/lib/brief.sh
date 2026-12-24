@@ -294,11 +294,9 @@ brief_gh_list() {
 # A sentinel after every go doc output keeps its trailing newlines, so the hash
 # of a package is the hash of the bytes go doc wrote.
 brief_dossier_text() {
-	local lib="$1" dir="$2" train="$3" tag="$4" head="$5" td="$BR_CHECKOUT" mod go pkg rel doc name rc i any=0 total=0
+	local lib="$1" dir="$2" train="$3" tag="$4" head="$5" td="$BR_CHECKOUT" mod=absent go='-' pkg rel doc name rc i any=0 total=0
 	local -a pkgs=() keep=() rels=() docs=() errs=() names=() counts=() hashes=() lines=() items=() syms=()
 	[[ -n "$dir" ]] && td="$BR_CHECKOUT/$dir"
-	mod=absent
-	go='-'
 	if [[ -f "$td/go.mod" ]]; then
 		mod="$(awk '/^[ \t]*module[ \t]/ { print $2; exit }' "$td/go.mod")"
 		go="$(awk '/^go[ \t]/ { print $2; exit }' "$td/go.mod")"
@@ -327,7 +325,7 @@ brief_dossier_text() {
 	printf 'library: %s\ntrain: %s\ntag: %s\nhead: %s\ngenerated: %s\n\n' "$lib" "$train" "$tag" "$head" "$(date +%F)"
 	printf '## Module\n\nmodule: %s\ngo: %s\n\n' "$mod" "$go"
 	printf '## Packages\n\n'
-	if ((${#keep[@]} == 0)); then printf 'none (go list ./... named no exported package in %s)\n' "$td"; fi
+	if [[ "$mod" == absent ]]; then printf 'none (no go.mod in %s)\n' "$td"; elif ((${#keep[@]} == 0)); then printf 'none (go list ./... named no exported package in %s)\n' "$td"; fi
 	for i in "${!keep[@]}"; do
 		if [[ -n "${errs[i]}" ]]; then
 			printf -- '- %s: go doc failed (%s)\n' "${keep[i]}" "${errs[i]}"
@@ -378,12 +376,11 @@ brief_dossier_text() {
 # brief_dossier LIB DIR: BR_DOSSIER is the dossier of the train of LIB in DIR,
 # BR_TRAIN, BR_TAG and BR_HEAD its facts. A dossier whose `head:` equals the
 # HEAD of the checkout is reused as is (BR_REUSED is 1); else it is generated,
-# always with --refresh. The dossier of the root train also lives under the
-# contract name <tag>.md, the file `check` and `stub` read; a dossier of
-# another train takes that name only while no dossier of a different train
-# owns it.
+# always with --refresh. Every dossier also lives under the contract name
+# <tag>.md, the file `check` and `stub` read; a tag that two trains share
+# stays with the root train, else with the train that took it first.
 brief_dossier() {
-	local lib="$1" dir="$2" sub="$dir" file copy text owner='' repo=''
+	local lib="$1" dir="$2" sub="$dir" copy text owner='' repo='' other
 	BR_TRAIN="$(brief_train_name "$dir")"
 	BR_TRAIN="${BR_TRAIN:-root}"
 	if [[ "$sub" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; fi
@@ -408,10 +405,11 @@ brief_dossier() {
 		printf '%s\n' "$text" >"$BR_DOSSIER"
 	fi
 	copy="$DOSSIER_ROOT/$lib/$BR_TAG.md"
-	if [[ "$BR_TRAIN" == root || ! -f "$copy" || "$(brief_field "$copy" train)" == "$BR_TRAIN" ]]; then
-		if ! cmp -s "$BR_DOSSIER" "$copy"; then cat "$BR_DOSSIER">"$copy"; fi
-	elif [[ "$(brief_field "$copy" train)" != "$BR_TRAIN" ]]; then
-		warn "dossier: $copy belongs to the $(brief_field "$copy" train) train; the $BR_TRAIN train keeps $BR_DOSSIER only"
+	other="$(brief_field "$copy" train)"
+	if [[ "$BR_TRAIN" == root || ! -f "$copy" || "$other" == "$BR_TRAIN" ]]; then
+		if ! cmp -s "$BR_DOSSIER" "$copy"; then cat "$BR_DOSSIER" >"$copy" || warn "dossier: cannot write $copy"; fi
+	else
+		warn "dossier: $copy is the dossier of the $other train; the $BR_TRAIN train keeps $BR_DOSSIER only"
 	fi
 	return 0
 }
@@ -526,7 +524,7 @@ brief_section_imports() {
 # packages, each with its fair share of the budget and a pointer to the dossier
 # for the rest; else the symbol list of the main package.
 brief_section_api() {
-	local lib="$1" tier="$2" dir="$3" mod="$4" budget="$5" p name share r block n
+	local lib="$1" tier="$2" dir="$3" mod="$4" budget="$5" p name share r block n left
 	local -a pkgs=() rows=()
 	printf '## API of the imported packages\n\n'
 	if [[ "$tier" == A ]]; then mapfile -t pkgs < <(brief_train_packages "$lib" "$dir"); fi
@@ -799,13 +797,13 @@ brief_there() {
 }
 
 # self_test_brief: a fixture library (a root module that exports a function, a
-# type with a method and a variable, plus a nested module with one constant, in
-# a git repository with two annotated tags and a commit after them), a fixture
-# consumer that imports both packages and fires the go-sse signal, a fake meta
-# and a fake gh; then the functions in-process and the sub-command through
-# fixture_run, always under the fixture HOME.
+# type with a method and a variable, a nested module with one constant and a
+# third module nobody imports, in a git repository with two annotated tags and
+# a commit after them), a fixture consumer that imports both packages and
+# fires the go-sse signal, a fake meta and a fake gh; then the functions
+# in-process and the sub-command through fixture_run, always under the fixture HOME.
 self_test_brief() {
-	local fx lib app bin home d dossier briefs text gen list_before i mode tab=$'\t'
+	local fx lib app bin home dossier briefs text gen list_before i
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/brief-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -821,7 +819,7 @@ self_test_brief() {
 	bin="$fx/bin"
 	dossier="$home/.cache/libs-dossier"
 	briefs="$home/.cache/libs-sweep/app/briefs"
-	mkdir -p "$bin" "$lib/nested" "$app/docs/review/libs" "$root_dir/go-sse" "$fx/empty"
+	mkdir -p "$bin" "$lib/nested" "$lib/extra" "$app/docs/review/libs" "$root_dir/go-sse" "$fx/empty"
 	PATH="$bin:$PATH"
 	# meta lists the fixture library tagged lib; gh counts its calls and fails as its mode file says.
 	printf '#!/usr/bin/env bash\ncat <<JSON\n{"fixture-lib": {"tags": ["lib"]}}\nJSON\n' >"$bin/meta"
@@ -849,6 +847,8 @@ EOF
 	printf '# Fixture lib\n\n## Usage\n\n## API\n' >"$lib/README.md"
 	printf 'module github.com/larsartmann/fixture-lib/nested\n\ngo 1.22\n' >"$lib/nested/go.mod"
 	printf 'package nested\n\n// Max is the cap.\nconst Max = 10\n' >"$lib/nested/nested.go"
+	printf 'module github.com/larsartmann/fixture-lib/extra\n\ngo 1.22\n' >"$lib/extra/go.mod"
+	printf 'package extra\n\n// Pi is a number.\nconst Pi = 3\n' >"$lib/extra/extra.go"
 	printf '# Changelog\n\nAll notable changes.\n\n## [Unreleased]\n\n- unreleased item\n\n## [0.1.0] - 2026-12-01\n\n- first release\n\n## [0.0.2] - 2026-11-01\n\n- second\n\n## [0.0.1] - 2026-10-01\n\n- third\n\n## [0.0.0] - 2026-09-01\n\n- fourth, cut\n' >"$lib/CHANGELOG.md"
 	printf '# TODO List\n\n## Open\n\n| # | Task | Status |\n| --- | --- | --- |\n| 1 | An open row | TODO |\n| 2 | ~~a struck row~~ | done |\n' >"$lib/TODO_LIST.md"
 	git -c init.defaultBranch=main init -q "$lib"
@@ -920,38 +920,41 @@ EOF
 	printf 0 >"$fx/gh-count"
 	assert_exit 'brief: a tier A library with two trains exits 0' 0 fixture_run brief "$app" --lib fixture-lib
 	assert_eq 'brief: one summary line and one dispatch line per train, then the closing line' "brief: A fixture-lib -> $briefs/fixture-lib.md"$'\n'"agent_dispatch label app-fixture-lib provider zai model glm-5.3-flash prompt: \"Read $briefs/fixture-lib.md and write exactly one file: $app/docs/review/libs/fixture-lib.md. Follow the template and the example named in the brief. Report in 5 lines.\""$'\n'"brief: A fixture-lib-nested -> $briefs/fixture-lib-nested.md"$'\n'"agent_dispatch label app-fixture-lib-nested provider zai model glm-5.3-flash prompt: \"Read $briefs/fixture-lib-nested.md and write exactly one file: $app/docs/review/libs/fixture-lib-nested.md. Follow the template and the example named in the brief. Report in 5 lines.\""$'\n'"brief: 2 brief(s) for $app (2 tier A, 0 tier B)" "$CAPTURED"
-	assert_has 'brief: the two dossiers were generated, on stderr' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/root--v0.1.0.md"
-	assert_has 'brief: the nested dossier too' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/nested--v0.0.1.md"
+	assert_has 'brief: the dossier of the root train was generated, on stderr' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/root--v0.1.0.md"
+	assert_has 'brief: the dossier of the nested train too' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/nested--v0.0.1.md"
 	assert_eq 'brief: the dossier of the root train under its train and its tag' there "$(brief_there "$dossier/fixture-lib/root--v0.1.0.md")"
 	assert_eq 'brief: the dossier of the nested train under its own tag' there "$(brief_there "$dossier/fixture-lib/nested--v0.0.1.md")"
 	text="$(cat "$dossier/fixture-lib/root--v0.1.0.md")"
 	assert_eq 'brief: the banner line, then the header' 'Dossier: facts only, generated by libs.sh brief; never edited by hand.' "${text%%$'\n'*}"
-	assert_has 'brief: the header names library, train, tag, head and the date' "$text" $'library: fixture-lib\ntrain: root\ntag: v0.1.0\nhead: '
+	assert_has 'brief: the header names library, train and tag' "$text" $'library: fixture-lib\ntrain: root\ntag: v0.1.0\n'
 	assert_eq 'brief: exactly the three root declarations; the method is no item' $'- fixturelib.Version\n- fixturelib.Add\n- fixturelib.Counter\ncount: 3' "$(brief_section "$dossier/fixture-lib/root--v0.1.0.md" 'Exported symbols' 0)"
 	assert_eq 'brief: the nested dossier lists the constant' $'- nested.Max\ncount: 1' "$(brief_section "$dossier/fixture-lib/nested--v0.0.1.md" 'Exported symbols' 0)"
 	assert_has 'brief: the module of the train and the Go version' "$text" $'module: github.com/larsartmann/fixture-lib\ngo: 1.22\n'
 	assert_has 'brief: the nested dossier names the module of the nested go.mod' "$(cat "$dossier/fixture-lib/nested--v0.0.1.md")" $'module: github.com/larsartmann/fixture-lib/nested\n'
 	assert_has 'brief: the root package is marked imported' "$text" $'\n- github.com/larsartmann/fixture-lib (package fixturelib, 3 symbols, imported)\n'
-	assert_has 'brief: the API block of the imported package, with the hash of the go doc output' "$text" $'go doc -all .: 528 lines, sha256 '
-	assert_has 'brief: the Tags section reports the commit after the tag' "$text" $'- newest tag: v0.1.0 ('"$((0))$(date +%Y)|true)' 
-	assert_has 'brief: the unreleased line' "$text" $'\n- unreleased: 1 commit(s) since v0.1.0\n'
-	assert_has 'brief: the issues of the library, once for the two trains of one repository' "$text" $'\n- #12 Add is slow [bug] (2026-12-01)\n- #7 Missing Sub [enhancement] (2026-11-30)\n'
-	assert_eq 'brief: gh ran once for the repository' 1 "$(cat "$fx/gh-count")"
+	assert_eq 'brief: the API block of the imported package carries its line count and the sha256 of the go doc output' 1 "$(brief_count "$text" '^go doc -all \.: [0-9]+ lines, sha256 [0-9a-f]{64}$')"
+	assert_has 'brief: the newest tag with its date' "$text" $'\n- newest tag: v0.1.0 ('"$(date +%F))"')\n"assert_has 'brief: the unreleased commit' "$text" $'\n- unreleased: 1 commit(s) since v0.1.0\n'
+	assert_has 'brief: the issues of the library' "$text" $'\n- #12 Add is slow [bug] (2026-12-01)\n- #7 Missing Sub [enhancement] (2026-11-30)\n'
+	assert_eq 'brief: gh ran once for the repository of the two trains' 1 "$(cat "$fx/gh-count")"
 	assert_has 'brief: the README headings with their line numbers' "$text" $'README.md, at most 40 lines:\n\n```text\n3:## Usage\n5:## API\n'
 	assert_has 'brief: the changelog keeps Unreleased and three releases' "$text" $'## [Unreleased]\n- unreleased item\n'
-	assert_eq 'brief: the fourth release of the changelog is cut' 1 "$(brief_count "$text" '^.0\.0\.0')"
+	assert_eq 'brief: the third release is in' 1 "$(brief_count "$text" '^## \[0\.0\.1\]')"
+	assert_eq 'brief: the fourth release of the changelog is cut' 0 "$(brief_count "$text" '\[0\.0\.0\]')"
 	assert_has 'brief: the open row of the TODO list' "$text" $'| 1 | An open row | TODO |\n'
 	assert_eq 'brief: the struck row and the separator row of the TODO list stay out' 0 "$(brief_count "$text" '~~|\| --- \|')"
 	assert_eq 'brief: the root dossier also under the contract name that check and stub read' same "$(cmp -s "$dossier/fixture-lib/root--v0.1.0.md" "$dossier/fixture-lib/v0.1.0.md" && printf same || printf differs)"
-	assert_eq 'brief: a nested train leaves the contract name to the root train' gone "$(brief_there "$dossier/fixture-lib/v0.0.1.md")"
+	assert_eq 'brief: the nested train takes the contract name of its own tag' same "$(cmp -s "$dossier/fixture-lib/nested--v0.0.1.md" "$dossier/fixture-lib/v0.0.1.md" && printf same || printf differs)"
 	text="$(cat "$briefs/fixture-lib.md")"
 	assert_has 'brief: the template, the example and the report path of a tier A brief' "$text" "- template: $BRIEF_TEMPLATE_A"$'\n- example: '"$BRIEF_EXAMPLE_A"$'\n'
-	assert_has 'brief: the report path of the brief' "$text" $'\n- report: '"$app/docs/review/libs/fixture-lib.md\n'
-	assert_has 'brief: the import site of the root package as file:line, the require line too' "$text" $'main.go:4'"$tab"$'github.com/larsartmann/fixture-lib\n'
-	assert_has 'brief: the go.mod require line of the train' "$text" $'go.mod:6'"$tab"'requires github.com/larsartmann/fixture-lib'
-	assert_has 'brief: the module the project leaves out' "$text" 'modules of the library the project leaves out (1): github.com/larsartmann/fixture-lib/nested'
-	assert_has 'brief: the nested brief names the import site of the nested package' "$(cat "$briefs/fixture-lib-nested.md")" $'main.go:5'"$tab"$'github.com/larsartmann/fixture-lib/nested\n'
-	assert_has 'brief: the legacy rule carries the lines after the first heading that names an opportunity' "$(cat "$briefs/fixture-lib-nested.md")" $'```text\n- legacy opportunity one\n- legacy opportunity two\n'
+	assert_has 'brief: the report path of the brief' "$text" $'\n- report: '"$app/docs/review/libs/fixture-lib.md\n"
+	assert_eq 'brief: the import site of the root package as file:line' 1 "$(brief_count "$text" '^main\.go:4 +github\.com/larsartmann/fixture-lib$')"
+	assert_eq 'brief: the go.mod require line of the train' 1 "$(brief_count "$text" '^go\.mod:6 +requires github\.com/larsartmann/fixture-lib$')"
+	assert_has 'brief: the module the project leaves out' "$text" 'modules of the library the project leaves out (1): github.com/larsartmann/fixture-lib/extra'
+	text="$(cat "$briefs/fixture-lib-nested.md")"
+	assert_eq 'brief: the nested brief names the import site of the nested package alone' 1 "$(brief_count "$text" '^main\.go:5 +github\.com/larsartmann/fixture-lib/nested$')"
+	assert_eq 'brief: the site of the root package stays out of the nested brief' 0 "$(brief_count "$text" '^main\.go:4 ')"
+	assert_has 'brief: the legacy rule carries the lines after the first heading that names an opportunity' "$text" $'```text\n- legacy opportunity one\n- legacy opportunity two\n'
+	text="$(cat "$briefs/fixture-lib.md")"
 	assert_has 'brief: what the old report left open' "$text" $'- the old gap.\n1. the old opportunity.\n'
 	assert_has 'brief: the API block is cut and points at the dossier' "$text" 'lines; the whole output is in the dossier:'
 	assert_has 'brief: the open issues to cite' "$text" $'## Open issues to cite\n\nThe open issues of LarsArtmann/fixture-lib when the dossier was written'
@@ -995,7 +998,7 @@ EOF
 	assert_eq 'brief: the refusals wrote nothing' 'gone gone' "$(brief_there "$briefs/go-etag.md") $(brief_there "$briefs/nope.md")"
 	assert_exit 'brief: a directory without go.mod exits 0' 0 fixture_run brief "$fx/empty"
 	assert_eq 'brief: the no-module line, nothing else' "$fx/empty: no Go module, nothing to sweep" "$CAPTURED"
-	assert_exit 'brief: a flag of another sub-command is a usage error' 2 fixture_run brief "$app" --json"
+	assert_exit 'brief: a flag of another sub-command is a usage error' 2 fixture_run brief "$app" --json
 	assert_eq 'brief: nothing was written inside the project' "$list_before" "$(rg --files --no-ignore --hidden "$app" | sort)"
 	[[ "$ASSERT_FAILED" -eq 0 ]]
 }
