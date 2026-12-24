@@ -146,7 +146,7 @@ index_freshness() {
 # file is a legacy row. The rows are sorted by tier A, B, C, other, legacy, then
 # by slug. The problem lines of an invalid report go to stderr as notices.
 index_collect() {
-	local dir="$1" f base parsed k v p state rank rec slug library coverage tag lag reviewed freshness status
+	local dir="$1" f base parsed k v p state rank rec slug library tier verdict coverage tag lag reviewed freshness
 	local used total tenths
 	local -a files=() contract=() keys=()
 	local -A is_contract=() val=()
@@ -164,14 +164,17 @@ index_collect() {
 	for f in "${files[@]}"; do
 		base="${f##*/}"
 		IX_FILES["${base%.md}"]=1
+		# The record: slug, file, library, tier, verdict, coverage, tag, lag,
+		# reviewed, freshness, status; the sort key before it is the rank and the
+		# slug. No field is empty (a `-` stands in), so a tab split keeps its columns.
 		if [[ -z "${is_contract[$base]:-}" ]]; then
 			slug="${base%.md}"
 			library=- tier=- tag=- lag=- reviewed=-
+			verdict="$(index_legacy_verdict "$f")"
 			coverage=-
-			status=legacy
+			state=legacy
 			rank=4
 			IX_CARDS[legacy]=$((IX_CARDS[legacy] + 1))
-			rec="$slug"$'\t'"$(index_legacy_verdict "$f")"
 		else
 			parsed="$(parse_header "$f")" || parsed=''
 			val=()
@@ -188,7 +191,6 @@ index_collect() {
 				IX_CARDS[invalid]=$((IX_CARDS[invalid] + 1))
 				for p in "${PROBLEMS[@]}"; do printf 'invalid: %s\n' "$p" >&2; done
 			fi
-			status="$state"
 			slug="${val[slug]:-${base%.md}}"
 			library="$(index_library "${val[module]:-}")"
 			tier="${val[tier]:--}"
@@ -212,15 +214,13 @@ index_collect() {
 					IX_CARDS[total]=$((IX_CARDS[total] + 10#$total))
 				fi
 			fi
-			rec="$slug"$'\t'"$(index_legacy_verdict "$f")"
-			rec="$slug"
+			verdict="${val[verdict]:--}"
 			tag="${val[lib_tag]:--}"
 			lag="$(index_lag "${val[module]:-}")"
 			reviewed="$(index_reviewed "${val[reviewed_at]:-}")"
-			rec="$slug"$'\t'"$base"$'\t'"$library"$'\t'"$tier"$'\t'"${val[verdict]:--}"$'\t'"$coverage"$'\t'"$tag"$'\t'"$lag"$'\t'"$reviewed"
 		fi
-		freshness="${IX_FRESH[$slug]:--}"
-		keys+=("$rank"$'\t'"$slug"$'\t'"$rec"$'\t'"$freshness"$'\t'"$status")
+		rec="$slug"$'\t'"$base"$'\t'"$library"$'\t'"$tier"$'\t'"$verdict"$'\t'"$coverage"$'\t'"$tag"$'\t'"$lag"$'\t'"$reviewed"
+		keys+=("$rank"$'\t'"$slug"$'\t'"$rec"$'\t'"${IX_FRESH[$slug]:--}"$'\t'"$state")
 	done
 	if ((${#keys[@]} > 0)); then
 		mapfile -t IX_ROWS < <(printf '%s\n' "${keys[@]}" | sort | cut -f 3-)
