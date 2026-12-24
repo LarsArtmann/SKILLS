@@ -80,7 +80,7 @@
 #        pairing, print palette). Until 2026-12-19 no repo gate ran it, so a
 #        template edit could ship text below WCAG AA with every check green.
 #        Since 2026-12-23 also scripts/check-report-citations.sh --self-test
-#        (21 probes: path:line ranges, line,col, cross-repo, usage errors).
+#        (its probes: path:line ranges, line,col, cross-repo, usage errors).
 #
 # DELIBERATE NON-FIX (recorded 2026-11-22, was TODO T93): this script does
 # NOT structurally validate `.go` script assets (gofmt/vet presence,
@@ -1304,7 +1304,7 @@ echo "Fence structure: $fence_files markdown files scanned; $fence_unclosed uncl
 # check here green. Skipped with a NOTE where the kit's scripts are absent:
 # fixture trees that do not model the kit, and per-skill installs.
 # Second kit self-test (2026-12-23): scripts/check-report-citations.sh
-# --self-test, 21 probes: path:line ranges, line,col, cross-repo, usage errors.
+# --self-test, its probes: path:line ranges, line,col, cross-repo, usage errors.
 if [[ -f html-report-kit/assets/splice-report.sh && -f html-report-kit/assets/report-template.html && -f html-report-kit/scripts/check-contrast.sh ]]; then
 	kit_templates="$(find html-report-kit/assets -maxdepth 1 -name 'report-template*.html' -type f | wc -l | tr -d ' ')"
 	if kit_self_out="$(bash html-report-kit/assets/splice-report.sh --self-test 2>&1)"; then
