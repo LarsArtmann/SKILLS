@@ -19,15 +19,24 @@ IX_PROJECT_DIR='' IX_PROJECT='' IX_COVERAGE=''
 declare -a IX_ROWS=() IX_OUTSIDE=()
 declare -A IX_CARDS=() IX_FILES=() IX_FRESH=()
 
-# html_escape TEXT: TEXT with the five characters of markup as entities, safe as
-# element text and inside a double quoted attribute.
+# html_escape TEXT: TEXT with the five characters of markup (&, <, >, ", ') as
+# entities, safe as element text and inside a double quoted attribute. Since
+# bash 5.2 a `&` in the replacement of a pattern substitution expands to the
+# match (the option patsub_replacement, on by default), which would turn `&lt;`
+# into `<lt;`: the option goes off for the five substitutions and comes back.
 html_escape() {
-	local s="$1" q="'"
+	local s="$1" q="'" on=0
+	if shopt -q patsub_replacement 2>/dev/null; then
+		shopt -u patsub_replacement
+		on=1
+	fi
 	s="${s//&/&amp;}"
 	s="${s//</&lt;}"
 	s="${s//>/&gt;}"
 	s="${s//\"/&quot;}"
-	printf '%s' "${s//$q/&#39;}"
+	s="${s//$q/&#39;}"
+	if [[ "$on" -eq 1 ]]; then shopt -s patsub_replacement; fi
+	printf '%s' "$s"
 }
 
 # index_kit_dir: the assets directory of the vendored kit, or exit 1 with a message.
@@ -454,7 +463,7 @@ index_assert_absent() {
 # and a late-verdict legacy file. The lag and outside columns read arrays that
 # are filled by hand, as the triage of a fixture without a go.mod is empty.
 self_test_index() {
-	local fx app libs bad examples kit cache page hash dry mark entry label needle json_page expected
+	local fx app libs bad esc examples kit cache page hash dry mark entry label needle json_page expected i
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/index-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -574,6 +583,19 @@ self_test_index() {
 	assert_has 'index: an invalid report shows its header values and invalid' "$json_page" '{"slug":"go-sse","tier":"B","verdict":"NOPE","coverage":"-","tag":"v0.7.0","lag":"-","reviewed":"2026-12-23","freshness":"-","status":"invalid"}'
 	assert_has 'index: the card counts the partial and the invalid report' "$json_page" '"cards":{"tier_a":1,"tier_b":0,"tier_c":1,"legacy":1,"partial_or_invalid":2,"used":17,"total":329,"coverage_pct":5.2}'
 	assert_has 'index: a verdict word after line 60 of a legacy file is not read' "$json_page" '{"slug":"old-late","tier":"-","verdict":"-","coverage":"-","tag":"-","lag":"-","reviewed":"-","freshness":"-","status":"legacy"}'
+
+	# Markup characters in a file name and in a header value: escaped in the page.
+	assert_eq 'html_escape: the five markup characters become entities' '&amp;&lt;&gt;&quot;&#39;' "$(html_escape '&<>"'"'"')"
+	esc="$fx/esc-app/docs/review/libs"
+	mkdir -p "$esc"
+	printf '# old notes\n' >"$esc/a&b <c>\"d'.md"
+	sed 's#^module: github.com/larsartmann/go-sse$#module: github.com/larsartmann/go-sse/v2"#' "$examples/candidate-go-sse-nextd.md" >"$esc/go-sse.md"
+	assert_exit 'index --write: markup characters give one invalid report, exit 1 after the page' 1 fixture_run index "$fx/esc-app" --write
+	page="$(<"$esc/index.html")"
+	assert_has 'index: the markup characters of a file name are escaped in the link and the slug' "$page" '<a href="a&amp;b &lt;c&gt;&quot;d&#39;.md">a&amp;b &lt;c&gt;&quot;d&#39;</a></td>'
+	assert_has 'index: the markup characters of a header value are escaped' "$page" '<td>v2&quot;</td>'
+	assert_exit 'index: the kit lint passes on the escaped page' 0 bash "$kit/splice-report.sh" --lint-report "$esc/index.html"
+	index_assert_absent 'index: an escaped file name never reaches the page raw' "$page" '<c>"d' "d'\""
 
 	# Usage.
 	assert_exit 'index: a flag of another sub-command is a usage error' 2 fixture_run index "$app" --all
