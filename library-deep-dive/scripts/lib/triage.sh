@@ -215,7 +215,7 @@ triage_known() {
 triage_reset() {
 	T_LIBS=()
 	T_TIER=() T_REASON=() T_IMPORTED=() T_PACKAGES=() T_SITES=() T_PINNED=() T_TAG=() T_LAG=() T_SIG_FILES=() T_SIG_LINES=() T_SUBMODULES=()
-	T_SOURCE=() T_DECLARED=() T_CONSUMERS=() T_TARGET=()
+	T_SOURCE=() T_DECLARED=() T_CONSUMERS=() T_TARGET=() TR_RANK=()
 	T_PROJECT='' T_SUMMARY=''
 	TR_EMPTY=0
 	triage_facts_reset
@@ -804,14 +804,14 @@ triage_signal_cell() {
 	return 0
 }
 
-# triage_print: the table (own repository first, then tiers A, B, C; inside a tier
-# in the order of the sweep set) and the summary line.
+# triage_print: the table in the order of TR_RANK (own repository, tiers A, B, C, then
+# the libraries outside the sweep set; inside a group in the order of the sweep set) and the summary line.
 triage_print() {
 	local lib rank
 	printf '| Library | Tier | Reason | Sites | Signal | Pinned | Newest tag | Lag |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n'
-	for rank in - A B C; do
+	for rank in 0 1 2 3 4; do
 		for lib in "${T_LIBS[@]}"; do
-			if [[ "${T_TIER[$lib]}" != "$rank" ]]; then continue; fi
+			if [[ "${TR_RANK[$lib]}" != "$rank" ]]; then continue; fi
 			printf '| %s | %s | %s | %s | %s | %s | %s | %s |\n' "$lib" "${T_TIER[$lib]}" "${T_REASON[$lib]}" "$(triage_sites "$lib")" "$(triage_signal_cell "$lib")" "${T_PINNED[$lib]}" "${T_TAG[$lib]}" "${T_LAG[$lib]}"
 		done
 	done
