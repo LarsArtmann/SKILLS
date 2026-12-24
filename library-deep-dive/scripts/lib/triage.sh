@@ -776,7 +776,7 @@ triage_sites() {
 	local -a s=()
 	local IFS=,
 	if [[ -n "${T_SITES[$1]:-}" ]]; then read -r -a s <<<"${T_SITES[$1]}"; fi
-	if ((%{#s[@]} == 0)); then printf '%s' -; elif ((%{#s[@]} > 4)); then printf '%s, +%d' "${s[*]:0:4}" $(( ${#s[@]} - 4 )); else printf '%s' "${s[*]}"; fi
+	if ((${#s[@]} == 0)); then printf '%s' -; elif ((${#s[@]} > 4)); then printf '%s, +%d' "${s[*]:0:4}" $(( ${#s[@]} - 4 )); else printf '%s' "${s[*]}"; fi
 }
 
 # triage_signal_cell LIB: the signal counts as `files/lines`, or `-` without a run.
