@@ -496,7 +496,7 @@ brief_section_api() {
 		done
 		return 0
 	fi
-	name="$(awk -v m="- $BR_MODULE (package " 'index($0, m) == 1 { s = $0; sub(m, "", s); sub(/,.*/, "", s); print s; exit }' "$BR_DOSSIER")"
+	name="$(awk -v m="- $BR_MODULE (package " 'index($0, m) == 1 { s = substr($0, length(m) + 1); sub(/,.*/, "", s); print s; exit }' "$BR_DOSSIER")"
 	if [[ -z "$name" ]]; then
 		printf -- "The project imports no package of this train and its module \`%s\` has no exported package; see the dossier.\n" "${BR_MODULE:-?}"
 		return 0
@@ -763,11 +763,12 @@ self_test_brief() {
 	echo '- #7 Missing Sub [enhancement] (2026-11-30)'
 EOF
 	chmod +x "$bin/meta" "$bin/gh"
-	# The library: the package comment has 520 lines, so the go doc output of the root package outgrows a brief.
+	# The library: the package comment has 1000 lines (go doc re-wraps them into about 520), so the go doc
+	# output of the root package outgrows the share of a brief.
 	printf 'module github.com/larsartmann/fixture-lib\n\ngo 1.22\n' >"$lib/go.mod"
 	{
 		printf '// Package fixturelib is the root package of the fixture library.\n'
-		for ((i = 1; i <= 520; i++)); do printf '// Filler line %d of the package comment.\n' "$i"; done
+		for ((i = 1; i <= 1000; i++)); do printf '// Filler line %d of the package comment.\n' "$i"; done
 		printf 'package fixturelib\n\n// Version is the version.\nvar Version = "0.1.0"\n\n// Add returns the sum.\nfunc Add(a, b int) int { return a + b }\n\n// Counter counts.\ntype Counter struct{ N int }\n\n// Inc raises the counter; a method is never an item.\nfunc (c *Counter) Inc() { c.N++ }\n'
 	} >"$lib/lib.go"
 	printf '# Fixture lib\n\n## Usage\n\n## API\n' >"$lib/README.md"
@@ -868,29 +869,29 @@ EOF
 	assert_has 'brief: the module of the train and the Go version' "$text" $'module: github.com/larsartmann/fixture-lib\ngo: 1.22\n'
 	assert_has 'brief: the nested dossier names the module of the nested go.mod' "$(cat "$dossier/fixture-lib/nested--v0.0.1.md")" $'module: github.com/larsartmann/fixture-lib/nested\n'
 	assert_has 'brief: the root package is marked imported' "$text" $'\n- github.com/larsartmann/fixture-lib (package fixturelib, 3 symbols, imported)\n'
-	assert_eq 'brief: the API block of the imported package carries its line count and the sha256 of the go doc output' 1 "$(brief_count "$text" '^go doc -all \.: [0-9]+ lines, sha256 [0-9a-f]{64}$')"
-	assert_has 'brief: the newest tag with its date, then the unreleased commit' "$text" $'\n- newest tag: v0.1.0 ('"$(date +%F)"$')\n- unreleased: 1 commit(s) since v0.1.0\n'
+	assert_eq 'brief: the API block of the imported package carries its line count and the sha256 of the go doc output' 1 "$(brief_count "$text" '^go doc -all \\.: [0-9]+ lines, sha256 [0-9a-f]{64}$')"
+	assert_has 'brief: the newest tag with its date, then the unreleased commit' "$text" "$(printf '\n- newest tag: v0.1.0 (%s)\n- unreleased: 1 commit(s) since v0.1.0' "$(date +%F)")"
 	assert_has 'brief: the issues of the library' "$text" $'\n- #12 Add is slow [bug] (2026-12-01)\n- #7 Missing Sub [enhancement] (2026-11-30)\n'
 	assert_eq 'brief: gh ran once for the repository of the two trains' 1 "$(cat "$fx/gh-count")"
-	assert_has 'brief: the README headings with their line numbers' "$text" $'README.md, at most 40 lines:\n\n```text\n3:## Usage\n5:## API\n'
+	assert_has 'brief: the README headings with their line numbers' "$text" $'README.md, at most 40 lines:\n\n```text\n1:# Fixture lib\n3:## Usage\n5:## API\n'
 	assert_has 'brief: the changelog keeps Unreleased and three releases' "$text" $'## [Unreleased]\n- unreleased item\n'
-	assert_eq 'brief: the fourth release of the changelog is cut' 0 "$(brief_count "$text" '\[0\.0\.0\]')"
+	assert_eq 'brief: the fourth release of the changelog is cut' 0 "$(brief_count "$text" '\\[0\\.0\\.0\\]')"
 	assert_has 'brief: the open row of the TODO list' "$text" $'| 1 | An open row | TODO |\n'
-	assert_eq 'brief: the struck row and the separator row of the TODO list stay out' 0 "$(brief_count "$text" '~~|\| --- \|')"
+	assert_eq 'brief: the struck row and the separator row of the TODO list stay out' 0 "$(brief_count "$text" '~~|\\| --- \\|')"
 	assert_eq 'brief: the root dossier also under the contract name that check and stub read' same "$(cmp -s "$dossier/fixture-lib/root--v0.1.0.md" "$dossier/fixture-lib/v0.1.0.md" && printf same || printf differs)"
 	assert_eq 'brief: the nested train takes the contract name of its own tag' same "$(cmp -s "$dossier/fixture-lib/nested--v0.0.1.md" "$dossier/fixture-lib/v0.0.1.md" && printf same || printf differs)"
 	text="$(cat "$briefs/fixture-lib.md")"
 	assert_has 'brief: the template and the example of a tier A brief, as absolute paths' "$text" "- template: $BRIEF_TEMPLATE_A"$'\n- example: '"$BRIEF_EXAMPLE_A"$'\n'
-	assert_has 'brief: the report path of the brief' "$text" $'\n- report: '"$app/docs/review/libs/fixture-lib.md\n"
-	assert_eq 'brief: the import site of the root package as file:line' 1 "$(brief_count "$text" '^main\.go:4 +github\.com/larsartmann/fixture-lib$')"
-	assert_eq 'brief: the go.mod require line of the train' 1 "$(brief_count "$text" '^go\.mod:6 +requires github\.com/larsartmann/fixture-lib$')"
-	assert_has 'brief: what the old report left open' "$text" $'- the old gap.\n1. the old opportunity.\n'
+	assert_has 'brief: the report path of the brief' "$text" $'\n- report: '"$app"'/docs/review/libs/fixture-lib.md'$'\n'
+	assert_eq 'brief: the import site of the root package as file:line' 1 "$(brief_count "$text" '^main\\.go:4 +github\\.com/larsartmann/fixture-lib$')"
+	assert_eq 'brief: the go.mod require line of the train' 1 "$(brief_count "$text" '^go\\.mod:6 +requires github\\.com/larsartmann/fixture-lib$')"
+	assert_has 'brief: what the old report left open' "$text" $': the old gap.\n1. the old opportunity.\n'
 	assert_has 'brief: the API block is cut and points at the dossier' "$text" 'lines; the whole output is in the dossier:'
 	assert_has 'brief: the open issues to cite' "$text" $'## Open issues to cite\n\nThe open issues of LarsArtmann/fixture-lib when the dossier was written'
 	assert_eq 'brief: the rules are five lines, the gate order among them' 5 "$(brief_count "$text" "^- (Every claim|The report starts|Gate order: finish the body, run ${bt}bash scripts/libs.sh fresh --stamp${bt}, then ${bt}bash scripts/libs.sh check${bt}|No commit|A file of another)")"
-	assert_eq 'brief: the brief stays at or below 450 lines although the package comment has 520 lines' yes "$([[ $(brief_nlines "$text") -le 450 ]] && printf yes || printf no)"
+	assert_eq 'brief: the brief stays at or below 450 lines although the package comment has 1000 lines' yes "$([[ $(brief_nlines "$text") -le 450 ]] && printf yes || printf no)"
 	text="$(cat "$briefs/fixture-lib-nested.md")"
-	assert_eq 'brief: the nested brief names the import site of the nested package alone' 1 "$(brief_count "$text" '^main\.go:5 +github\.com/larsartmann/fixture-lib/nested$')"
+	assert_eq 'brief: the nested brief names the import site of the nested package alone' 1 "$(brief_count "$text" '^main\\.go:5 +github\\.com/larsartmann/fixture-lib/nested$')"
 	assert_has 'brief: the legacy rule carries the lines after the first heading that names an opportunity' "$text" $'```text\n- legacy opportunity one\n- legacy opportunity two\n'
 
 	printf 'marker\n' >>"$dossier/fixture-lib/root--v0.1.0.md"
@@ -916,7 +917,7 @@ EOF
 	assert_has 'brief: the reason of the triage' "$text" 'The project does not import go-sse: signal fires: 1 files, 6 lines.'
 	assert_has 'brief: the signal sites with their line counts' "$text" $'events.go:6\n'
 	assert_has 'brief: the symbol list of the main package' "$text" $'\n- sse.New\n'
-	assert_has 'brief: an untagged checkout without a remote' "$(cat "$dossier/go-sse/root--none.md")" $'## Open issues\n\nnot checked (no origin remote)\n\n## Tags\n\nuntagged\n'
+	assert_has 'brief: an untagged checkout without a remote' "$(cat "$dossier/go-sse/root--none.md")" $'## Open issues\n\nnot checked (no origin remote)\n\n## Tags\n\nuntagged'
 	assert_exit 'brief: without --lib every tier A and tier B library, tier A first, exits 0' 0 fixture_run brief "$app"
 	assert_eq 'brief: the closing line of the whole project' "brief: 3 brief(s) for $app (2 tier A, 1 tier B)" "${CAPTURED##*$'\n'}"
 	assert_exit 'brief: a tier C library and an unknown name are refused with exit 1' 1 fixture_run brief "$app" --lib go-etag --lib nope
