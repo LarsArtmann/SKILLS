@@ -105,14 +105,21 @@ brief_train_name() {
 	printf '%s' "${d//\//-}"
 }
 
-# brief_train_packages LIBRARY DIR: the imported package paths of the triage
-# (T_PACKAGES) that belong to the train in DIR, one per line.
+# brief_train_packages LIBRARY DIR: the packages of the triage (T_PACKAGES) that
+# belong to the train in DIR and that a Go import line of the project names: a
+# path that only a require line names is the module, not an imported package.
+# BR_SITES must be filled (brief_scan_sites).
 brief_train_packages() {
-	local p
+	local p s
 	local -a all=()
+	local -A imported=()
+	for s in "${BR_SITES[@]}"; do
+		IFS=$'\t' read -r _ _ p <<<"$s"
+		imported["$p"]=1
+	done
 	IFS=, read -r -a all <<<"${T_PACKAGES[$1]:-}"
 	for p in "${all[@]}"; do
-		if [[ "$(brief_train_of "$p")" == "$2" ]]; then printf '%s\n' "$p"; fi
+		if [[ -n "${imported[${p,,}]:-}" && "$(brief_train_of "$p")" == "$2" ]]; then printf '%s\n' "$p"; fi
 	done
 	return 0
 }
