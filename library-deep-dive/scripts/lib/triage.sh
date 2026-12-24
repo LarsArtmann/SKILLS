@@ -422,7 +422,7 @@ triage_gomods() {
 		if [[ "$kind" != mod ]]; then continue; fi
 		triage_prefix "$file" "$root"
 		if [[ "$TR_PRE" == skip ]]; then continue; fi
-		TR_MOD_OF["${file%/*}"]="${path,,}"
+		TR_MOD_OF["${file%/*}"]="$path"
 		rest="${path,,}"
 		if [[ "$rest" == github.com/larsartmann/* ]]; then
 			rest="${rest#github.com/larsartmann/}"
