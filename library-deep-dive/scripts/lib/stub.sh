@@ -34,7 +34,7 @@ readonly STUB_TEMPLATE
 # The files the signal command searches: as the stub runs it and as it prints it.
 readonly -a STUB_GLOBS=(--glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go')
 STUB_GLOB_TEXT=''
-for stub_glob in "${STUB_GLOBS[@]}"; do STUB_GLOB_TEXT+=" --glob '$stub_glob'"; done
+for ((stub_i = 0; stub_i < ${#STUB_GLOBS[@]}; stub_i += 2)); do STUB_GLOB_TEXT+=" ${STUB_GLOBS[stub_i]} '${STUB_GLOBS[stub_i + 1]}'"; done
 readonly STUB_GLOB_TEXT
 # The lib_tag rule of the contract; a tag of the triage that is not a tag
 # (`not checked out`) becomes none.
@@ -42,7 +42,7 @@ readonly STUB_TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+(\.[0-9A-Za-z.-]+)
 # The cells of one stub, filled by stub_absence, stub_signal and stub_issues.
 STUB_ABSENCE_COMMAND='' STUB_ABSENCE_RESULT='' STUB_LABEL='' STUB_COMMAND='' STUB_RESULT='' STUB_ISSUES='' STUB_GO=0 STUB_MOD=0
 STUB_WRITTEN=() # the files of the last --write, validated at the end
-unset stub_glob
+unset stub_i
 
 # ---------- the facts of one library ----------
 
@@ -120,16 +120,18 @@ stub_absence() {
 # pattern runs here, the triage skipped it); the triage found a weak hit (its
 # first site is looked up here); or the pattern found nothing.
 stub_signal() {
-	local lib="$1" pattern hits first=''
+	local lib="$1" pattern hits first='' cover
 	pattern="${AW_PATTERN[$lib]:-}"
 	local line_re='^(.+):([0-9]+):(.*)$'
 	STUB_COMMAND="rg -n -e '$pattern'$STUB_GLOB_TEXT ."
 	if [[ -z "$pattern" || "$pattern" == none ]]; then
 		STUB_LABEL='No signal' STUB_COMMAND="echo 'no signal pattern for this library'" STUB_RESULT='no pattern in the adopt-when table'
 	elif [[ "${T_REASON[$lib]}" == 'covered by'* ]]; then
+		cover="${T_REASON[$lib]#covered by}"
+		cover="${cover%%;*}" # the reason may go on with an indirect require note
 		triage_signal "$project_dir" "$pattern"
 		STUB_LABEL='Signal, covered'
-		STUB_RESULT="$(printf '%d file(s), %d line(s); covered by %s' "$TR_HIT_FILES" "$TR_HIT_LINES" "${T_REASON[$lib]#covered by}")"
+		STUB_RESULT="$(printf '%d file(s), %d line(s); covered by %s' "$TR_HIT_FILES" "$TR_HIT_LINES" "${cover//,/,	}")"
 	elif [[ -n "${T_SIG_FILES[$lib]:-}" ]]; then
 		hits="$(cd "$project_dir" && rg -n --sort path -e "$pattern" "${STUB_GLOBS[@]}" . || true)"
 		first="${hits%%$'\n'*}"
