@@ -387,18 +387,6 @@ triage_gomod_lines() {
 	' "$@"
 }
 
-# triage_prefix FILE ROOT: TR_PRE is the fleet project of FILE (its first directory
-# under ROOT) or skip when FILE lies outside the fleet projects; empty when not in the fleet mode.
-triage_prefix() {
-	TR_PRE=''
-	if [[ -n "$TR_F_ROOT" ]]; then
-		TR_PRE="${1#"$2"/}"
-		TR_PRE="${TR_PRE%%/*}"
-		if [[ -z "${TR_PROJ[$TR_PRE]:-}" ]]; then TR_PRE=skip; fi
-	fi
-	return 0
-}
-
 # triage_gomods ROOT FILE...: the go.mod files (the output of triage_gomod_lines)
 # give their module path to TR_MOD_OF (keyed by directory), the own-repository
 # prefixes, and one fact per first-party require line.
