@@ -198,7 +198,7 @@ stub_carry() {
 			gsub(/\*\*/, "", s)
 			for (;;) {
 				if (match(s, /^[ \t>*_:;,|.()~"-]/)) s = substr(s, RLENGTH + 1)
-				else if (substr(s, 1, 3) == "—" || substr(s, 1, 3) == "–") s = substr(s, 4)
+				else if (substr(s, 1, 3) == "\xe2\x80\x94" || substr(s, 1, 3) == "\xe2\x80\x93") s = substr(s, 4) # an em or en dash, three bytes each under LC_ALL=C
 				else break
 			}
 			return s
