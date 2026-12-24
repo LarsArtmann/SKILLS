@@ -587,7 +587,7 @@ triage_decide() {
 		if [[ -z "${TR_IMP[$lib]:-}" && "$reason" != 'own repository' ]]; then
 			if [[ -n "${TR_IND[$lib]:-}" ]]; then
 				note="; indirect require only (${TR_IND_SITE[$lib]%%,*}"
-				((${TR_IND[$lib]} > 1)) && note+=", +$(( ${TR_IND[$lib]} - 1 ))"
+				((${TR_IND[$lib]} > 1)) && note+=", +$((${TR_IND[$lib]} - 1))"
 				reason+="$note)"
 			fi
 			if [[ -n "${TR_SUB[$lib]:-}" ]]; then reason+=", sub-modules imported: ${TR_SUB[$lib]}"; fi
@@ -777,7 +777,7 @@ triage_sites() {
 	local -a s=()
 	local IFS=,
 	if [[ -n "${T_SITES[$1]:-}" ]]; then read -r -a s <<<"${T_SITES[$1]}"; fi
-	if ((${#s[@]} == 0)); then printf '%s' -; elif ((${#s[@]} > 4)); then printf '%s, +%d' "${s[*]:0:4}" $(( ${#s[@]} - 4 )); else printf '%s' "${s[*]}"; fi
+	if ((${#s[@]} == 0)); then printf '%s' -; elif ((${#s[@]} > 4)); then printf '%s, +%d' "${s[*]:0:4}" $((${#s[@]} - 4)); else printf '%s' "${s[*]}"; fi
 }
 
 # triage_signal_cell LIB: the signal counts as `files/lines`, or `-` without a run.
