@@ -678,12 +678,18 @@ lib_newest_tag() {
 }
 
 # triage_pins: copies the fact lists into the T_* arrays and fills the pin, the
-# target module, the newest tag and the lag of every library of T_LIBS. The pin is
-# the require version of the root module, else of the first sub-module.
+# target module, the newest tag and the lag of every library of T_LIBS that has a
+# tier. The pin is the require version of the root module, else of the first
+# sub-module. A library without a tier (outside the sweep set, the own repository)
+# gets an index line without versions: `-` for all four.
 triage_pins() {
 	local lib pinned target tag first
 	local -a pkgs=()
 	for lib in "${T_LIBS[@]}"; do
+		if [[ "${T_TIER[$lib]}" == - ]]; then
+			T_TARGET[$lib]=root T_PINNED[$lib]=- T_TAG[$lib]=- T_LAG[$lib]=- T_PACKAGES[$lib]=${TR_PKG[$lib]:-} T_SITES[$lib]=${TR_SITE[$lib]:-}
+			continue
+		fi
 		pinned="${TR_PIN[$lib]:-}" target=''
 		if [[ -z "$pinned" && -n "${TR_PKG[$lib]:-}" ]]; then
 			IFS=, read -r -a pkgs <<<"${TR_PKG[$lib]}"
@@ -982,7 +988,7 @@ EOF
 	assert_eq 'triage_project: a declared library without an import is tier B, a drift' 'B declared in STACK.md, not imported (drift)' "${T_TIER["go-health-dashboard"]} ${T_REASON["go-health-dashboard"]}"
 	assert_eq 'triage_project: a weaker hit is a weak signal' 'C weak signal (1 files, 1 lines)' "${T_TIER["go-filewatcher"]} ${T_REASON["go-filewatcher"]}"
 	assert_eq 'triage_project: a named library with nothing at all is tier C' 'C not imported, no signal, not declared' "${T_TIER["go-etag"]} ${T_REASON["go-etag"]}"
-	assert_eq 'triage_project: a tagged library with nothing at all is outside the sweep set, no stub' '- outside sweep set (index line only)' "${T_TIER["fixture-lib"]} ${T_REASON["fixture-lib"]}"
+	assert_eq 'triage_project: a tagged library with nothing at all is outside the sweep set, no versions looked up' '- outside sweep set (index line only) - -' "${T_TIER["fixture-lib"]} ${T_REASON["fixture-lib"]} ${T_PINNED["fixture-lib"]} ${T_TAG["fixture-lib"]}"
 	assert_eq 'triage_project: a first-party module that no list names is tier A when imported' 'A imported' "${T_TIER["go-widget"]} ${T_REASON["go-widget"]}"
 	assert_eq 'triage_project: the three sources of the sweep set' 'prompt meta import' "${T_SOURCE["go-retry"]} ${T_SOURCE["fixture-lib"]} ${T_SOURCE["go-widget"]}"
 	assert_eq 'triage_project: a meta library named in prose is not declared' '' "${T_DECLARED["fixture-lib"]:-}"
@@ -1005,7 +1011,7 @@ EOF
 	assert_exit 'triage: exit 0' 0 fixture_run triage "$app"
 	assert_has 'triage: the row of an imported library' "$CAPTURED" '| go-retry | A | imported | go.mod:6,main.go:4 | - | v0.9.0 | v1.0.0 | behind major |'
 	assert_has 'triage: the row of an indirect require with a firing signal' "$CAPTURED" '| go-sse | B | signal fires: 1 files, 6 lines; indirect require only (go.mod:11) | - | 1/6 | v0.7.0 | not checked out | - |'
-	assert_has 'triage: the row of a library outside the sweep set comes last' "$CAPTURED" '| fixture-lib | - | outside sweep set (index line only) | - | - | not checked out | - |'
+	assert_has 'triage: the row of a library outside the sweep set comes last, without versions' "$CAPTURED" '| fixture-lib | - | outside sweep set (index line only) | - | - | - | - | - |'
 	assert_has 'triage: the summary line' "$CAPTURED" 'triage: A=5 B=2 C=26 outside=1 drift=1 weak=1'
 	assert_exit 'triage: a directory that does not exist exits 1' 1 fixture_run triage "$fx/missing"
 	assert_has 'triage: the error names the directory, on stderr' "$CAPTURED_ERR" "$fx/missing: not a directory, nothing to triage"
