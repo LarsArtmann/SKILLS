@@ -31,12 +31,13 @@ fresh_hash() {
 # fresh_api_text DOSSIER: the `## API` section of a dossier reduced to its go
 # doc text: the inside of every fenced block, in file order. The `### package`
 # headings, the info lines, the fence lines and every other section stay out; a
-# fence of another length inside a block is content (brief_fence).
+# fence of another length inside a block is content (brief_fence), and so is a
+# heading line inside a block.
 fresh_api_text() {
 	awk '
 		/^## API[ \t\r]*$/ { on = 1; next }
 		!on { next }
-		!fence && /^#/ { exit }
+		!fence && /^##? / { exit }
 		!fence && /^`+text[ \t\r]*$/ { match($0, /^`+/); len = RLENGTH; fence = 1; next }
 		fence && /^`+[ \t\r]*$/ { match($0, /^`+/); if (RLENGTH == len) fence = 0; else print; next }
 		fence { print }
@@ -115,12 +116,13 @@ fresh_join() {
 # `contract:` line in the order it is named, quoted as that line is. A carriage
 # return at the end of a rewritten line stays.
 fresh_header() {
-	local keys='' vals='' k
+	local keys='' vals='' news='' k
 	for k in "${FRESH_KEYS[@]}"; do
 		keys+="${keys:+$'\n'}$k"
 		vals+="${vals:+$'\n'}${FRESH_VAL[$k]}"
 	done
-	awk -v keys="$keys" -v vals="$vals" -v new="${FRESH_NEW[*]}" -v dq='"' -v sq="'" '
+	for k in "${FRESH_NEW[@]}"; do news+="${news:+$'\n'}$k"; done
+	awk -v keys="$keys" -v vals="$vals" -v new="$news" -v dq='"' -v sq="'" '
 		function quote(v) { return (substr(v, 1, 1) == dq) ? dq : (substr(v, 1, 1) == sq) ? sq : "" }
 		function line(k, q, c) { return k ": " q value[k] q c }
 		BEGIN {
@@ -158,7 +160,8 @@ fresh_header() {
 # The closing `---` line and every byte after it are copied as they are. Exit 1
 # with the reason in FRESH_WHY when the file cannot be rewritten.
 fresh_write() {
-	local file="$1" head close tmp dir="${file%/*}"
+	local file="$1" head close tmp
+	local dir="${file%/*}"
 	if [[ "$dir" == "$file" ]]; then dir=.; fi
 	close="$(awk 'NR > 1 && /^---[ \t\r]*$/ { print NR; exit }' "$file")"
 	if [[ -z "$close" ]]; then
@@ -173,7 +176,10 @@ fresh_write() {
 		FRESH_WHY="no temporary file could be made in $dir"
 		return 1
 	fi
-	if ! { printf '%s\n' "$head"; tail -n +"$((close + 1))" "$file"; } >"$tmp"; then
+	if ! {
+		printf '%s\n' "$head"
+		tail -n +"$((close + 1))" "$file"
+	} >"$tmp"; then
 		FRESH_WHY="$file could not be rewritten; the unfinished temporary file is $tmp"
 		return 1
 	fi
@@ -251,10 +257,10 @@ fresh_stamp() {
 		fi
 		BR_TAG=none
 	else
-		BR_CHECKOUT="$checkout"
+		BR_CHECKOUT="$checkout" # shellcheck disable=SC2034  # read by brief_dossier and its text functions in brief.sh
 		brief_modules "$checkout"
 		dir="$(brief_train_of "${val[module]:-}")"
-		BR_IMPORT=()
+		BR_IMPORT=() # shellcheck disable=SC2034  # read by brief_train_packages and the dossier text in brief.sh
 		while IFS= read -r key; do BR_IMPORT["$key"]=1; done < <(brief_train_packages "$lib" "$dir")
 		brief_dossier "$lib" "$dir"
 		if [[ "$BR_REUSED" -eq 1 ]]; then printf 'dossier: reused %s\n' "$BR_DOSSIER" >&2; else printf 'dossier: generated %s\n' "$BR_DOSSIER" >&2; fi
@@ -305,12 +311,6 @@ fresh_stamp() {
 
 # ---------- the sub-command ----------
 
-# fresh_abs DIR: DIR as an absolute path, or as given when it is no directory.
-fresh_abs() {
-	local p
-	if p="$(cd "$1" 2>/dev/null && pwd)"; then printf '%s\n' "$p"; else printf '%s\n' "$1"; fi
-}
-
 # fresh_json_stamped SLUG PATH TAG AT: the JSON object of one stamped report.
 fresh_json_stamped() {
 	printf '{"slug":%s,"path":%s,"lib_tag":%s,"reviewed_at":%s}' "$(json_string "$1")" "$(json_string "$2")" "$(json_string "$3")" "$(json_string "$4")"
@@ -321,6 +321,13 @@ fresh_json_refused() {
 	printf '{"slug":%s,"reason":%s}' "$(json_string "$1")" "$(json_string "$2")"
 }
 
+# fresh_short KEY: the first 8 characters of the stamped value of KEY, else `-`
+# (a tier B or C report carries no hash).
+fresh_short() {
+	local v="${FRESH_VAL[$1]:-}"
+	if [[ -z "$v" ]]; then printf -- -; else printf '%s' "${v:0:8}"; fi
+}
+
 # cmd_fresh: `fresh <project-dir> (--plan | --stamp) [--report <file>]... [--json]`.
 # The reports are the --report files, else every contract report of the
 # project; the facts layer runs once. Per report: the stamp of fresh_stamp, or
@@ -328,7 +335,7 @@ fresh_json_refused() {
 # with --json stdout is one object. Exit 0 when every report is stamped and
 # validates, else 1.
 cmd_fresh() {
-	local file slug api imports project rc=0 stamped=0 total=0 s_list='' r_list=''
+	local file slug project rc=0 stamped=0 total=0 s_list='' r_list=''
 	local -A seen=()
 	local -a files=()
 	if [[ "$plan" -eq 1 ]]; then
@@ -340,7 +347,10 @@ cmd_fresh() {
 	PROBLEMS=()
 	if ((${#reports[@]} > 0)); then
 		for file in "${reports[@]}"; do
-			if [[ -z "${seen[$file]:-}" ]]; then seen[$file]=1; files+=("$file"); fi
+			if [[ -z "${seen[$file]:-}" ]]; then
+				seen[$file]=1
+				files+=("$file")
+			fi
 		done
 	else
 		mapfile -t files < <(list_reports "$project_dir")
@@ -360,21 +370,20 @@ cmd_fresh() {
 	triage_meta_libs
 	triage_known
 	triage_project "$project_dir" >&2 || exit 1 # its one stdout line (no Go module) is a notice
-	project_dir="$T_PROJECT" # the canonical absolute path
+	project_dir="$T_PROJECT"                    # the canonical absolute path
 	brief_scan_sites
 	for file in "${files[@]}"; do
 		total=$((total + 1))
 		slug="$(header_get "$file" slug)"
-		if [[ -z "$slug" ]]; then slug="${file##*/}"; slug="${slug%.md}"; fi
+		if [[ -z "$slug" ]]; then
+			slug="${file##*/}"
+			slug="${slug%.md}"
+		fi
 		if fresh_stamp "$file"; then
 			stamped=$((stamped + 1))
 			s_list+="${s_list:+,}$(fresh_json_stamped "$slug" "$file" "${FRESH_VAL[lib_tag]}" "${FRESH_VAL[reviewed_at]}")"
 			if [[ "$json" -eq 0 ]]; then
-				api="${FRESH_VAL[lib_api_hash]:0:8}"
-				imports="${FRESH_VAL[consumer_imports_hash]:0:8}"
-				if [[ -z "$api" ]]; then api=-; fi
-				if [[ -z "$imports" ]]; then imports=-; fi
-				printf 'stamp: %s lib_tag=%s api=%s imports=%s\n' "$slug" "${FRESH_VAL[lib_tag]}" "$api" "$imports"
+				printf 'stamp: %s lib_tag=%s api=%s imports=%s\n' "$slug" "${FRESH_VAL[lib_tag]}" "$(fresh_short lib_api_hash)" "$(fresh_short consumer_imports_hash)"
 			fi
 		else
 			rc=1
@@ -389,4 +398,230 @@ cmd_fresh() {
 	return "$rc"
 }
 
-# SELF_TEST_PLACEHOLDER
+# fresh_fixture_close FILE: the line of the closing `---` line of the frontmatter of FILE.
+fresh_fixture_close() {
+	awk 'NR > 1 && /^---[ \t\r]*$/ { print NR; exit }' "$1"
+}
+
+# self_test_fresh: a fixture library (a root module with one exported function,
+# in a git repository, tagged v0.1.0), a fixture candidate the consumer does not
+# import (tagged v0.2.0) and a fixture consumer in its own git repository that
+# imports the library from one Go file and carries a tier A report whose header
+# is the one of the tier A example and, later on, a tier B report from the tier
+# B example; the helpers in-process, then the sub-command through fixture_run,
+# always under the fixture HOME.
+self_test_fresh() {
+	local fx home lib cand app bin dossier report candrep copies mod cmod imp f n close text at1 at2
+	local exp_api exp_imports exp_files exp_head
+	local re64='^[0-9a-f]{64}$' re40='^[0-9a-f]{40}$' re_ts='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$'
+	local bt=$'\x60'    # a backtick, kept out of the source so no lint takes it for code
+	f="${bt}${bt}${bt}" # the fence of a block
+	mkdir -p "$HOME/.cache/libs-sweep"
+	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/fresh-fixture.XXXXXX")"
+	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
+	SELF_TEST_LOG="$fx/run"
+	# shellcheck disable=SC2034  # read by fixture_run in common.sh
+	FIXTURE_HOME="$fx/home"
+	home="$fx/home"
+	mod=github.com/larsartmann/fixture-lib
+	cmod=github.com/larsartmann/fixture-cand
+	imp=github.com/LarsArtmann/fixture-lib
+	lib="$home/projects/fixture-lib"
+	cand="$home/projects/fixture-cand"
+	app="$home/projects/fixture-app"
+	bin="$fx/bin"
+	copies="$fx/copies"
+	dossier="$home/.cache/libs-dossier"
+	report="$app/docs/review/libs/fixture-lib.md"
+	candrep="$app/docs/review/libs/fixture-cand.md"
+	mkdir -p "$bin" "$lib" "$cand" "$app/docs/review/libs" "$copies" "$fx/empty" "$fx/nogit/docs/review/libs" "$fx/files/sub"
+	PATH="$bin:$PATH"
+	# meta lists the fixture library tagged lib, so it is in the sweep set whatever the host has.
+	printf '#!/usr/bin/env bash\ncat <<JSON\n{"fixture-lib": {"tags": ["lib"]}}\nJSON\n' >"$bin/meta"
+	chmod +x "$bin/meta"
+	# The library: a root module with one exported function, tagged v0.1.0.
+	printf 'module %s\n\ngo 1.22\n' "$mod" >"$lib/go.mod"
+	printf 'package fixturelib\n\n// Add returns the sum of a and b.\nfunc Add(a, b int) int { return a + b }\n' >"$lib/lib.go"
+	printf '# Fixture lib\n' >"$lib/README.md"
+	git -c init.defaultBranch=main init -q "$lib"
+	brief_fixture_git "$lib" add -A
+	brief_fixture_git "$lib" commit -q -m 'the library'
+	brief_fixture_git "$lib" tag -a -m 'v0.1.0' v0.1.0
+	# The candidate: a library the consumer does not import, tagged v0.2.0.
+	printf 'module %s\n\ngo 1.22\n' "$cmod" >"$cand/go.mod"
+	printf 'package cand\n\n// Hello greets.\nfunc Hello() string { return "hello" }\n' >"$cand/cand.go"
+	git -c init.defaultBranch=main init -q "$cand"
+	brief_fixture_git "$cand" add -A
+	brief_fixture_git "$cand" commit -q -m 'the candidate'
+	brief_fixture_git "$cand" tag -a -m 'v0.2.0' v0.2.0
+	# The consumer: one Go file with one import site, in its own git repository.
+	printf 'module github.com/LarsArtmann/fixture-app\n\ngo 1.22\n\nrequire %s v0.1.0\n' "$mod" >"$app/go.mod"
+	cat >"$app/main.go" <<EOF
+package main
+
+import "$imp"
+
+func main() { println(fixturelib.Add(1, 2)) }
+EOF
+	git -c init.defaultBranch=main init -q "$app"
+	brief_fixture_git "$app" add -A
+	brief_fixture_git "$app" commit -q -m 'the consumer'
+	# The tier A report: the header of the tier A example with the module of the fixture; lib_tag and
+	# reviewed_at are left out (the stamp inserts them), lib_api_hash and consumer_head are the SCRIPT
+	# of the template (one quoted, one bare), the counts fit the one exported function.
+	awk 'NR > 1 && /^---[ \t\r]*$/ { exit } { print }' "$BRIEF_EXAMPLE_A" | sed \
+		-e "s|^module: .*|module: $mod|" \
+		-e 's|^slug: .*|slug: fixture-lib|' \
+		-e 's|^verdict: .*|verdict: USED|' \
+		-e 's|^score_leveraged: .*|score_leveraged: 1|' \
+		-e 's|^score_applicable: .*|score_applicable: 1|' \
+		-e 's|^exports_total: .*|exports_total: 1|' \
+		-e 's|^exports_used: .*|exports_used: 1|' \
+		-e 's|^lib_api_hash: .*|lib_api_hash: "SCRIPT"|' \
+		-e 's|^consumer_head: .*|consumer_head: SCRIPT|' \
+		-e '/^lib_tag: /d' \
+		-e '/^reviewed_at: /d' \
+		-e 's|^  - github.com/LarsArtmann/nextd$|  - github.com/LarsArtmann/fixture-app|' \
+		>"$report"
+	{
+		printf -- '---\n\nTier A report: fixture-app imports fixture-lib, so this file reviews how far the project leverages it.\n\n'
+		printf '## Capability coverage\n\nOne row for the one exported declaration of the package.\n\n| Symbol | Kind | Used | Evidence or reason |\n| --- | --- | --- | --- |\n'
+		printf '| %sfixturelib.Add%s | func | yes | %smain.go:5%s |\n\n' "$bt" "$bt" "$bt" "$bt"
+		printf '## How to verify this report\n\n%sbash\n(cd %s && go doc -all . | sha256sum)\n%s\n\n' "$f" "$lib" "$f"
+		# The last line has no final newline: the body must come back byte for byte, its end included.
+		printf '<!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->'
+	} >>"$report"
+	close="$(fresh_fixture_close "$report")"
+	tail -n +"$((close + 1))" "$report" >"$copies/body.before"
+	exp_api="$(cd "$lib" && GOFLAGS=-mod=readonly go doc -all . 2>&1 | fresh_hash)"
+	exp_imports="$(printf 'main.go\t3\t%s\n' "$mod" | fresh_hash)"
+	exp_files="$(cd "$app" && sha256sum main.go | fresh_hash)"
+	exp_head="$(git -C "$app" rev-parse HEAD)"
+
+	assert_exit 'fresh: --stamp exits 0' 0 fixture_run fresh "$app" --stamp
+	assert_eq 'fresh: one stamp line, then the summary' "stamp: fixture-lib lib_tag=v0.1.0 api=${exp_api:0:8} imports=${exp_imports:0:8}"$'\n'"fresh: stamped 1 of 1 report(s) in $app" "$CAPTURED"
+	assert_has 'fresh: the generated dossier is named on stderr' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/root--v0.1.0.md"
+	assert_eq 'fresh: lib_tag is the newest tag of the library, inserted after contract' 'lib_tag: v0.1.0' "$(sed -n '/^lib_tag: /p' "$report")"
+	assert_eq 'fresh: reviewed_at is inserted after lib_tag' $'2:contract\n3:lib_tag\n4:reviewed_at\n5:module' "$(header_lines "$report" | awk -F '\t' 'NR <= 4 { print $1 ":" $2 }')"
+	assert_eq 'fresh: reviewed_at is an RFC 3339 timestamp with a zone offset' yes "$([[ "$(header_get "$report" reviewed_at)" =~ $re_ts ]] && printf yes || printf no)"
+	n=0
+	for key in lib_api_hash consumer_imports_hash consumer_files_hash; do
+		if [[ "$(header_get "$report" "$key")" =~ $re64 ]]; then n=$((n + 1)); fi
+	done
+	assert_eq 'fresh: the three hashes are 64 lowercase hex characters' 3 "$n"
+	assert_eq 'fresh: consumer_head is 40 lowercase hex characters' yes "$([[ "$(header_get "$report" consumer_head)" =~ $re40 ]] && printf yes || printf no)"
+	assert_eq 'fresh: lib_api_hash is the sha256 of the go doc text of the dossier' "$exp_api" "$(header_get "$report" lib_api_hash)"
+	assert_eq 'fresh: a quoted value keeps its quotes' "lib_api_hash: \"$exp_api\"" "$(sed -n '/^lib_api_hash: /p' "$report")"
+	assert_eq 'fresh: consumer_imports_hash is the sha256 of the sorted import sites' "$exp_imports" "$(header_get "$report" consumer_imports_hash)"
+	assert_eq 'fresh: consumer_files_hash is the sha256 over the sums of the importing files' "$exp_files" "$(header_get "$report" consumer_files_hash)"
+	assert_eq 'fresh: consumer_head is the commit of the consumer' "$exp_head" "$(header_get "$report" consumer_head)"
+	assert_eq 'fresh: an unquoted value stays unquoted' "consumer_head: $exp_head" "$(sed -n '/^consumer_head: /p' "$report")"
+	assert_eq 'fresh: the body after the closing line is byte for byte the body before the stamp' same "$(tail -n +"$(($(fresh_fixture_close "$report") + 1))" "$report" | cmp -s - "$copies/body.before" && printf same || printf differs)"
+	assert_eq 'fresh: a body without a final newline keeps it' '-->' "$(tail -c 3 "$report")"
+
+	cp "$report" "$copies/stamped.1"
+	sleep 1 # reviewed_at has a resolution of one second
+	assert_exit 'fresh: the second stamp exits 0' 0 fixture_run fresh "$app" --stamp
+	assert_has 'fresh: the dossier is reused the second time' "$CAPTURED_ERR" "dossier: reused $dossier/fixture-lib/root--v0.1.0.md"
+	assert_eq 'fresh: the second stamp changes reviewed_at only' same "$(sed '/^reviewed_at: /d' "$copies/stamped.1" | cmp -s - <(sed '/^reviewed_at: /d' "$report") && printf same || printf differs)"
+	assert_eq 'fresh: reviewed_at is the time of the second stamp' yes "$([[ "$(header_get "$copies/stamped.1" reviewed_at)" != "$(header_get "$report" reviewed_at)" ]] && printf yes || printf no)"
+	assert_exit 'fresh: check passes after the stamp' 0 fixture_run check "$app"
+	assert_eq 'fresh: check counts the report as valid' 'valid: 1, invalid: 0, legacy: 0' "$CAPTURED"
+	cp "$report" "$copies/stamped.2"
+
+	# An invalid report is refused and stays as it is.
+	sed -i 's/^exports_used: 1$/exports_used: 2/' "$report"
+	cp "$report" "$copies/broken"
+	assert_exit 'fresh: an invalid report is refused with exit 1' 1 fixture_run fresh "$app" --stamp
+	assert_has 'fresh: the problem line of the invalid report' "$CAPTURED" "$report:$(header_lines "$report" | awk -F '\t' '$2 == "exports_used" { print $1; exit }'): exports_used must equal its yes rows: expected 1, found 2"
+	assert_has 'fresh: the invalid report is not stamped' 'fresh: stamped 0 of 1 report(s) in' "$CAPTURED"
+	assert_eq 'fresh: the invalid report is not modified' same "$(cmp -s "$report" "$copies/broken" && printf same || printf differs)"
+	cp "$copies/stamped.2" "$report"
+
+	# A draft is refused: a status outside the contract by validate_report, a partial one by the stamp.
+	sed -i 's/^status: complete$/status: draft/' "$report"
+	cp "$report" "$copies/draft"
+	assert_exit 'fresh: a report with status draft is refused with exit 1' 1 fixture_run fresh "$app" --stamp
+	assert_has 'fresh: the draft is refused by the validation of the contract' "$CAPTURED" "status must be complete or partial (got 'draft')"
+	assert_exit 'fresh: --json refuses the draft with exit 1' 1 fixture_run fresh "$app" --stamp --json
+	assert_eq 'fresh: --json prints one object with the refusal' "{\"project\":\"$app\",\"stamped\":[],\"refused\":[{\"slug\":\"fixture-lib\",\"reason\":\"$report:$(header_lines "$report" | awk -F '\t' '$2 == "status" { print $1; exit }'): status must be complete or partial (got 'draft')\"}]}" "$CAPTURED"
+	assert_eq 'fresh: the draft is not modified' same "$(cmp -s "$report" "$copies/draft" && printf same || printf differs)"
+	cp "$copies/stamped.2" "$report"
+	sed -i 's/^status: complete$/status: partial/' "$report"
+	assert_exit 'fresh: a report with status partial is refused with exit 1' 1 fixture_run fresh "$app" --stamp
+	assert_has 'fresh: the partial report is refused as a draft' "$CAPTURED" ': status is partial: a draft gets no stamp, finish the report first'
+	cp "$copies/stamped.2" "$report"
+
+	# --plan is the work of a later worker; a run without --plan or --stamp is a usage error.
+	assert_exit 'fresh: --plan answers with exit 2' 2 fixture_run fresh "$app" --plan
+	assert_has 'fresh: the --plan message' "$CAPTURED_ERR" 'not implemented yet: fresh --plan'
+	assert_exit 'fresh: without --plan or --stamp it is a usage error' 2 fixture_run fresh "$app"
+	assert_exit 'fresh: a project without a contract report exits 1' 1 fixture_run fresh "$fx/empty" --stamp
+	assert_eq 'fresh: the no-report line' "fresh: no report with a contract header in $fx/empty" "$CAPTURED"
+
+	# A tier B report: the header of the tier B example with the module of the candidate.
+	awk 'NR > 1 && /^---[ \t\r]*$/ { exit } { print }' "$BRIEF_EXAMPLE_B" | sed \
+		-e "s|^module: .*|module: $cmod|" \
+		-e 's|^slug: .*|slug: fixture-cand|' \
+		>"$candrep"
+	printf -- '---\n\nTier B adoption case: fixture-app does not import fixture-cand.\n' >>"$candrep"
+	cp "$candrep" "$copies/cand.orig"
+	assert_exit 'fresh: --report stamps the named file alone' 0 fixture_run fresh "$app" --stamp --report "$report"
+	assert_eq 'fresh: one stamp line for the named file' "stamp: fixture-lib lib_tag=v0.1.0 api=${exp_api:0:8} imports=${exp_imports:0:8}"$'\n'"fresh: stamped 1 of 1 report(s) in $app" "$CAPTURED"
+	assert_eq 'fresh: the other report of the project is not touched' same "$(cmp -s "$candrep" "$copies/cand.orig" && printf same || printf differs)"
+	assert_exit 'fresh: a tier A and a tier B report are both stamped' 0 fixture_run fresh "$app" --stamp
+	assert_eq 'fresh: a stamp line per report, in file order, then the summary' "stamp: fixture-cand lib_tag=v0.2.0 api=- imports=-"$'\n'"stamp: fixture-lib lib_tag=v0.1.0 api=${exp_api:0:8} imports=${exp_imports:0:8}"$'\n'"fresh: stamped 2 of 2 report(s) in $app" "$CAPTURED"
+	assert_eq 'fresh: a tier B report gets the newest tag of its library' 'lib_tag: v0.2.0' "$(sed -n '/^lib_tag: /p' "$candrep")"
+	assert_exit 'fresh: a tier B report carries no lib_api_hash' 1 header_has "$candrep" lib_api_hash
+	assert_exit 'fresh: check counts both reports as valid' 0 fixture_run check "$app"
+	assert_eq 'fresh: two valid reports' 'valid: 2, invalid: 0, legacy: 0' "$CAPTURED"
+	assert_exit 'fresh: --json exits 0' 0 fixture_run fresh "$app" --stamp --json
+	at1="$(header_get "$report" reviewed_at)"
+	at2="$(header_get "$candrep" reviewed_at)"
+	assert_eq 'fresh: --json prints one object with the stamped array' "{\"project\":\"$app\",\"stamped\":[{\"slug\":\"fixture-cand\",\"path\":\"$candrep\",\"lib_tag\":\"v0.2.0\",\"reviewed_at\":\"$at2\"},{\"slug\":\"fixture-lib\",\"path\":\"$report\",\"lib_tag\":\"v0.1.0\",\"reviewed_at\":\"$at1\"}],\"refused\":[]}" "$CAPTURED"
+
+	# Evidence the stamp cannot compute in the shape of the contract refuses the report before anything is written.
+	cp "$report" "$copies/before-root"
+	assert_exit 'fresh: a tier A report without a checkout of its library is refused' 1 fixture_run fresh "$app" --stamp --root "$fx/nowhere" --report "$report"
+	assert_has 'fresh: the refusal names the library and the root' "$CAPTURED" "lib_api_hash cannot be stamped: no checkout of fixture-lib under $fx/nowhere"
+	assert_eq 'fresh: the refused report is not modified' same "$(cmp -s "$report" "$copies/before-root" && printf same || printf differs)"
+	assert_exit 'fresh: a tier B report without a checkout gets lib_tag none' 0 fixture_run fresh "$app" --stamp --root "$fx/nowhere" --report "$candrep"
+	assert_eq 'fresh: lib_tag none is written for a library that is not checked out' 'lib_tag: none' "$(sed -n '/^lib_tag: /p' "$candrep")"
+	cp "$app/go.mod" "$app/main.go" "$fx/nogit/"
+	cp "$report" "$fx/nogit/docs/review/libs/fixture-lib.md"
+	assert_exit 'fresh: a tier A report of a project outside git is refused' 1 fixture_run fresh "$fx/nogit" --stamp
+	assert_has 'fresh: the refusal names the missing repository' "$CAPTURED" "consumer_head cannot be stamped: $fx/nogit is not a git repository, so there is no commit to record"
+
+	# The helpers in-process.
+	{
+		printf '## Exported symbols\n\n- a.A\n\n## API\n\n### package a\n\ngo doc -all .: 3 lines, sha256 x\n\n'
+		printf '%stext\nline one\n# a heading inside the fence\n%s\n\n### package b\n\n%stext\nline two\n%s\n\n## README\n\n%stext\nafter the section\n%s\n' "$f" "$f" "$f" "$f$f" "$f" "$f"
+	} >"$fx/sample-dossier.md"
+	assert_eq 'fresh_api_text: the inside of every fence of the API section, in file order, nothing else' $'line one\n# a heading inside the fence\nline two\n'"$f$f" "$(fresh_api_text "$fx/sample-dossier.md")"
+	BR_SITES=($'main.go\t9\tgithub.com/larsartmann/z' $'a.go\t3\tgithub.com/larsartmann/y')
+	assert_eq 'fresh_imports_hash: the sorted site lines' "$(printf 'a.go\t3\tgithub.com/larsartmann/y\nmain.go\t9\tgithub.com/larsartmann/z\n' | fresh_hash)" "$(fresh_imports_hash)"
+	printf 'one\n' >"$fx/files/sub/a.go"
+	printf 'two\n' >"$fx/files/b.go"
+	BR_SITES=($'sub/a.go\t1\tgithub.com/larsartmann/y' $'b.go\t2\tgithub.com/larsartmann/z' $'sub/a.go\t7\tgithub.com/larsartmann/x')
+	T_PROJECT="$fx/files"
+	assert_eq 'fresh_files_hash: every importing file once, sorted, their sums hashed' "$(cd "$fx/files" && sha256sum b.go sub/a.go | fresh_hash)" "$(fresh_files_hash)"
+	BR_SITES=()
+	FRESH_WHY=''
+	assert_exit 'fresh_files_hash: without an importing file it fails' 1 fresh_files_hash
+	assert_has 'fresh_files_hash: the reason names the missing importing file' "$FRESH_WHY" 'no importing file to sum'
+	assert_exit 'fresh_consumer_head: a directory outside git fails' 1 fresh_consumer_head "$fx/empty"
+	assert_has 'fresh_consumer_head: the reason names the directory' "$FRESH_WHY" "$fx/empty is not a git repository"
+	assert_exit 'fresh_value_ok: a semver tag keeps the rule of lib_tag' 0 fresh_value_ok lib_tag v0.1.0
+	assert_exit 'fresh_value_ok: not checked out breaks the rule of lib_tag' 1 fresh_value_ok lib_tag 'not checked out'
+	assert_exit 'fresh_value_ok: a key without a rule passes' 0 fresh_value_ok slug anything
+	printf -- "---\ncontract: 'libs-report/v1'\nmodule: github.com/x/y\nlib_tag: 'v0.0.1'\nstatus: complete\n---\nbody line\n" >"$fx/sample.md"
+	FRESH_KEYS=(lib_tag reviewed_at)
+	FRESH_NEW=(reviewed_at)
+	FRESH_VAL=([lib_tag]=v9.9.9 [reviewed_at]=2026-01-01T00:00:00Z)
+	assert_eq 'fresh_header: a key is replaced in place with its quoting, a missing one inserted after contract as contract is quoted' "---"$'\n'"contract: 'libs-report/v1'"$'\n'"reviewed_at: '2026-01-01T00:00:00Z'"$'\n'"module: github.com/x/y"$'\n'"lib_tag: 'v9.9.9'"$'\n'"status: complete"$'\n'"---" "$(fresh_header "$fx/sample.md")"
+	cp "$fx/sample.md" "$copies/sample.md"
+	assert_exit 'fresh_write: the copy is rewritten' 0 fresh_write "$copies/sample.md"
+	assert_eq 'fresh_write: the frontmatter is rewritten and the body copied as it was' "---"$'\n'"contract: 'libs-report/v1'"$'\n'"reviewed_at: '2026-01-01T00:00:00Z'"$'\n'"module: github.com/x/y"$'\n'"lib_tag: 'v9.9.9'"$'\n'"status: complete"$'\n'"---"$'\n'"body line" "$(cat "$copies/sample.md")"
+	assert_eq 'fresh_write: no temporary file is left behind' 0 "$(find "$copies" -name '.fresh.*' | wc -l)"
+	[[ "$ASSERT_FAILED" -eq 0 ]]
+}
