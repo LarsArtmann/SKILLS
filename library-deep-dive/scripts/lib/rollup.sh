@@ -222,11 +222,11 @@ rollup_collect() {
 				n=${RU_FILE_ROWS[$file]:-0}
 				RU_FILE_ROWS[$file]=$((n + 1))
 				if [[ "$a" == yes ]]; then
-					n=${RU_SYM_YES[$key]:-0}
-					RU_SYM_YES[$key]=$((n + 1))
+					n=${RU_SYM_YES["$key"]:-0}
+					RU_SYM_YES["$key"]=$((n + 1))
 				else
-					n=${RU_SYM_NO[$key]:-0}
-					RU_SYM_NO[$key]=$((n + 1))
+					n=${RU_SYM_NO["$key"]:-0}
+					RU_SYM_NO["$key"]=$((n + 1))
 				fi
 			fi
 			;;
@@ -299,7 +299,7 @@ rollup_libraries() {
 	for lib in "${!RU_LIBS[@]}"; do
 		line="$lib"
 		for v in "${RU_VERDICTS[@]}" "${RU_COLUMNS[@]}" projects; do
-			line+=$'\t'"${RU_CNT[$lib | $v]:-0}"
+			line+=$'\t'"${RU_CNT["$lib|$v"]:-0}"
 		done
 		rows+=("$line")
 	done
@@ -314,9 +314,9 @@ rollup_least() {
 	local key n
 	local -a rows=()
 	for key in "${!RU_SYM_NO[@]}"; do
-		n=${RU_SYM_NO[$key]}
+		n=${RU_SYM_NO["$key"]}
 		if ((n < 2)); then continue; fi
-		rows+=("${key%%|*}"$'\t'"${key#*|}"$'\t'"$n"$'\t'"${RU_SYM_YES[$key]:-0}")
+		rows+=("${key%%|*}"$'\t'"${key#*|}"$'\t'"$n"$'\t'"${RU_SYM_YES["$key"]:-0}")
 	done
 	if ((${#rows[@]} == 0)); then return 0; fi
 	printf '%s\n' "${rows[@]}" | sort -t $'\t' -k3,3nr -k4,4n -k1,1 -k2,2
@@ -375,6 +375,7 @@ rollup_markdown() {
 		done
 	fi
 	printf '\n## Least-used capabilities\n\n'
+	# shellcheck disable=SC2016  # the backticks mark code in the Markdown, they are no command substitution
 	printf 'Exported symbols that at least 2 tier A coverage ledgers mark as unused (`no`), with the reports that use them (`yes`); the most unused first, then the least used; at most %d rows.\n\n' "$RU_MAX_LEAST"
 	if ((RU_N_CONTRACT == 0)); then
 		printf 'no coverage ledger yet (0 contract reports)\n'
@@ -393,6 +394,7 @@ rollup_markdown() {
 		done
 	fi
 	printf '\n## Open issue by citing reports\n\n'
+	# shellcheck disable=SC2016  # the backticks mark code in the Markdown, they are no command substitution
 	printf 'Issue URLs of the `issues` lists of the contract reports, with the number of citing reports and their projects; the most cited first.\n\n'
 	if ((RU_N_CONTRACT == 0)); then
 		printf 'no issue cited yet (0 contract reports)\n'
@@ -673,7 +675,7 @@ self_test_rollup() {
 	assert_exit 'rollup: --write is not an option of rollup' 2 fixture_run rollup --root "$root" --write
 	assert_exit 'rollup: a --root that is not a directory exits 1' 1 fixture_run rollup --root "$fx/missing"
 	assert_has 'rollup: the missing root is named on stderr' "$CAPTURED_ERR" "rollup: --root is not a directory: $fx/missing"
-	assert_exit 'rollup: without --root the root is $HOME/projects of the caller' 1 fixture_run rollup
+	assert_exit 'rollup: without --root the root is the projects directory under the HOME of the caller' 1 fixture_run rollup
 	assert_has 'rollup: the default root is named' "$CAPTURED_ERR" "rollup: --root is not a directory: $fx/home/projects"
 	[[ "$ASSERT_FAILED" -eq 0 ]]
 }
