@@ -119,14 +119,14 @@ brief_train_packages() {
 
 # ---------- text reductions ----------
 
-# brief_symbols TEXT PACKAGE: one `<package>.<Name>` per exported top-level
+# brief_symbols TEXT PACKAGE: one `- <package>.<Name>` item per exported top-level
 # declaration of the go doc output TEXT: every line that starts with func, type,
 # var or const and an uppercase name, plus every member line of a `const (`,
 # `var (` or `type (` block (one tab, then the name); methods, struct fields and
 # comment lines are indented further and never match.
 brief_symbols() {
 	awk -v pkg="$2" '
-		function item(n) { sub(/[^A-Za-z0-9_].*$/, "", n); print pkg "." n }
+		function item(n) { sub(/[^A-Za-z0-9_].*$/, "", n); print "- " pkg "." n }
 		/^(const|var|type) \($/ { block = 1; next }
 		block && /^\)/ { block = 0; next }
 		block { if ($0 ~ /^\t[A-Z][A-Za-z0-9_]*([ \t=]|$)/) { n = $0; sub(/^\t/, "", n); item(n) } next }
@@ -166,10 +166,11 @@ brief_doc_block() {
 }
 
 # brief_changelog FILE MAX: the [Unreleased] section and the first three release
-# sections of a keep-a-changelog file, blank lines left out, at most MAX lines.
+# sections of a keep-a-changelog file, headings included, blank lines left out,
+# at most MAX lines.
 brief_changelog() {
 	awk -v max="$2" '
-		/^## / { if (tolower($0) ~ /unreleased/) on = 1; else { rel++; on = (rel <= 3) }; next }
+		/^## / { if (tolower($0) ~ /unreleased/) on = 1; else { rel++; on = (rel <= 3) } }
 		on && !/^[ \t]*$/ && n < max { print; n++ }
 	' "$1"
 }
@@ -237,6 +238,7 @@ brief_gh_list() {
 	fi
 	while :; do
 		attempt=$((attempt + 1))
+		rc=0
 		text="$(gh issue list -R "$1" --state open --limit 100 --json number,title,labels,updatedAt --jq "$BRIEF_JQ" 2>&1)" || rc=$?
 		if [[ "$rc" -eq 0 ]]; then
 			text="$(printf '%s\n' "$text" | rg -e '^- #' || true)"
@@ -260,9 +262,12 @@ brief_gh_list() {
 # output keeps its trailing newlines, so the hash of a package is the hash of
 # the bytes go doc wrote.
 brief_dossier_text() {
-	local lib="$1" dir="$2" train="$3" tag="$4" head="$5" td="$BR_CHECKOUT" mod go='-' pkg rel doc name rc i any=0 total=0
+	local lib="$1" dir="$2" train="$3" tag="$4" head="$5" td="$BR_CHECKOUT" sub='' ref mod go='-' pkg rel doc name rc i any=0 total=0
 	local -a pkgs=() keep=() rels=() docs=() errs=() names=() counts=() hashes=() lines=() items=() syms=()
 	[[ -n "$dir" ]] && td="$BR_CHECKOUT/$dir"
+	# The tag as git names it: a sub-module train tags `<directory>/v<n>`.
+	if [[ "$dir" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; else sub="$dir"; fi
+	ref="${sub:+$sub/}$tag"
 	mod="${BR_MODULE:-absent}"
 	if [[ -f "$td/go.mod" ]]; then
 		go="$(awk '/^go[ \t]/ { print $2; exit }' "$td/go.mod")"
@@ -334,11 +339,11 @@ brief_dossier_text() {
 		printf 'untagged\n'
 		return 0
 	fi
-	printf -- '- newest tag: %s (%s)\n' "$tag" "$(git -C "$BR_CHECKOUT" log -1 --format=%cs "$tag" 2>/dev/null || printf unknown)"
-	if [[ "$(git -C "$BR_CHECKOUT" rev-parse --verify -q "$tag^{commit}" 2>/dev/null)" != "$(git -C "$BR_CHECKOUT" rev-parse HEAD 2>/dev/null)" ]]; then
+	printf -- '- newest tag: %s (%s)\n' "$tag" "$(git -C "$BR_CHECKOUT" log -1 --format=%cs "$ref" 2>/dev/null || printf unknown)"
+	if [[ "$(git -C "$BR_CHECKOUT" rev-parse --verify -q "$ref^{commit}" 2>/dev/null)" != "$(git -C "$BR_CHECKOUT" rev-parse HEAD 2>/dev/null)" ]]; then
 		# A sub-module train counts the commits since its tag that touch its directory: the other
 		# modules of the repository move HEAD without moving this train.
-		printf -- '- unreleased: %s commit(s) since %s\n' "$(git -C "$BR_CHECKOUT" rev-list --count "$tag..HEAD" ${dir:+"$dir"} 2>/dev/null || printf unknown)" "$tag"
+		printf -- '- unreleased: %s commit(s) since %s\n' "$(git -C "$BR_CHECKOUT" rev-list --count "$ref..HEAD" ${sub:+"$sub"} 2>/dev/null || printf unknown)" "$tag"
 	fi
 	return 0
 }
@@ -620,8 +625,8 @@ brief_brief() {
 # module) and one brief per train. Without any go.mod at depth 0 or 1 the
 # triage prints its no-module line and nothing else happens.
 cmd_brief() {
-	local lib tier checkout dir p dirs rc=0 n=0 a=0 b=0 name
-	local -A seen=()
+	local lib tier checkout dir p key rc=0 n=0 a=0 b=0 name
+	local -A seen=() trains_seen=()
 	local -a cands=() ta=() tb=() trains=() pkgs=()
 	load_adopt_when
 	triage_meta_libs
@@ -667,13 +672,14 @@ cmd_brief() {
 		fi
 		BR_CHECKOUT="$checkout"
 		brief_modules "$checkout"
-		trains=() dirs=$'\n'
+		trains=() trains_seen=()
 		if [[ "$tier" == A ]]; then
 			IFS=, read -r -a pkgs <<<"${T_PACKAGES[$lib]:-}"
 			for p in "${pkgs[@]}"; do
 				dir="$(brief_train_of "$p")"
-				if ! has_line "$dirs" "$dir"; then
-					dirs+="$dir"$'\n'
+				key="${dir:-.}" # the empty path of the root train is no associative key
+				if [[ -z "${trains_seen[$key]:-}" ]]; then
+					trains_seen[$key]=1
 					trains+=("$dir")
 				fi
 			done
