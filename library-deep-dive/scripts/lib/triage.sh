@@ -541,7 +541,7 @@ triage_covered() {
 # sweep set: tier `-`, `outside sweep set (index line only)`, no stub, one index
 # line. TR_RANK is the print order: own repository, A, B, C, outside.
 triage_decide() {
-	local lib tier reason cover rank
+	local lib tier reason cover rank note
 	T_COUNT_A=0 T_COUNT_B=0 T_COUNT_C=0 T_COUNT_OUTSIDE=0 T_DRIFT=0 T_WEAK=0
 	TR_RANK=()
 	for lib in "${T_LIBS[@]}"; do
