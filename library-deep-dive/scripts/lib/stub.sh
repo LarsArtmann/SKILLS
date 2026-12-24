@@ -277,15 +277,32 @@ stub_fill() {
 	printf '%s' "${head}${text}"
 }
 
+# gfm_cell TEXT: TEXT for a cell of a Markdown table: every pipe becomes `\|`,
+# which GFM renders as a pipe (a bare pipe would end the cell there). The text
+# is split around the pipes, never put into the replacement of a pattern
+# substitution, where `&` would expand to the match (patsub_replacement).
+gfm_cell() {
+	local text="$1" head=''
+	while [[ "$text" == *'|'* ]]; do
+		head+="${text%%|*}"'\|'
+		text="${text#*|}"
+	done
+	printf '%s' "${head}${text}"
+}
+
 # stub_render LIBRARY MODULE SLUG TAG COMMIT CARRY: the stub from the template:
 # its note line, its two comment lines and its trailing comment are gone, the
 # supersedes comment line becomes the key when a commit exists, every
-# placeholder is filled and the three CARRY lines follow the title as the
-# section `## What the previous report said`. The cells come from
-# stub_absence, stub_signal and stub_issues. The stub ends with a newline.
+# placeholder is filled (a cell of the Evidence table goes through gfm_cell)
+# and the three CARRY lines end the section `## Why this project does not use
+# it` as one or two list lines: the previous report with its verdict and its
+# first sentence, and the issues it cites when it cites any. The cells come
+# from stub_absence, stub_signal and stub_issues. The stub ends with a newline
+# and stays at or below 44 lines.
 stub_render() {
 	local lib="$1" module="$2" slug="$3" tag="$4" commit="$5" carry="$6" line text='' reviewed today covered i
 	local -a lines=() pairs=()
+	local paragraph='{{CONCERN}} is not part of this project and nothing hand-writes it.'
 	reviewed="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	today="$(date +%Y-%m-%d)"
 	covered="${AW_COVERED[$lib]:-}"
@@ -301,15 +318,18 @@ stub_render() {
 			;;
 		esac
 		text+="$line"$'\n'
-		if [[ "$line" == '# {{LIB_NAME}}: not used here' && -n "$carry" ]]; then
+		if [[ "$line" == "$paragraph" && -n "$carry" ]]; then
 			mapfile -t pairs <<<"$carry"
-			text+=$'\n## What the previous report said\n\n- Verdict: '"${pairs[0]}"$'\n- Reason: '"${pairs[1]}"$'\n- Issues: '"${pairs[2]}"$'\n'
+			line='uncommitted'
+			if [[ -n "$commit" ]]; then line="${commit:0:7}"; fi
+			text+=$'\n- Previous report ('"$line"$'): '"${pairs[0]}"$'; '"${pairs[1]}"$'\n'
+			if [[ "${pairs[2]}" != 'no issue cited' ]]; then text+=$'- Issues cited: '"${pairs[2]}"$'\n'; fi
 		fi
 	done
 	if [[ "$text" == *$'\n\n<!-- supersedes:'* ]]; then text="${text%$'\n\n<!-- supersedes:'*}"$'\n'; fi # the trailing comment and the blank line before it
 	text="${text%$'\n'}"
 	pairs=(LIB_MODULE "$module" SLUG "$slug" LIB_TAG "$tag" REVIEWED_AT "$reviewed" LIB_NAME "$lib" CONCERN "${AW_CONCERN[$lib]:-}"
-		ABSENCE_COMMAND "$STUB_ABSENCE_COMMAND" ABSENCE_RESULT "$STUB_ABSENCE_RESULT" SIGNAL_LABEL "$STUB_LABEL" SIGNAL_COMMAND "$STUB_COMMAND" SIGNAL_RESULT "$STUB_RESULT"
+		ABSENCE_COMMAND "$(gfm_cell "$STUB_ABSENCE_COMMAND")" ABSENCE_RESULT "$(gfm_cell "$STUB_ABSENCE_RESULT")" SIGNAL_LABEL "$(gfm_cell "$STUB_LABEL")" SIGNAL_COMMAND "$(gfm_cell "$STUB_COMMAND")" SIGNAL_RESULT "$(gfm_cell "$STUB_RESULT")"
 		REVIEWED_DATE "$today" FLIP_TRIGGER "${AW_ADOPT[$lib]:-}" NEVER_WHEN "${AW_NEVER[$lib]:-}" COVERED_BY "$covered" OPEN_ISSUES "$STUB_ISSUES" SUPERSEDES_COMMIT "$commit")
 	for ((i = 0; i < ${#pairs[@]}; i += 2)); do text="$(stub_fill "$text" "${pairs[i]}" "${pairs[i + 1]}")"; done
 	printf '%s\n' "$text"

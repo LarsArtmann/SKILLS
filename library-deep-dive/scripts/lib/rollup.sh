@@ -58,10 +58,16 @@ rollup_stem_library() {
 	local stem="$1" fam
 	RU_STEM_LIB="$stem"
 	for fam in "${RU_FAMILIES[@]}"; do
-		if [[ "$stem" == "$fam" || "$stem" == "$fam"-* ]]; then RU_STEM_LIB="$fam"; return 0; fi
+		if [[ "$stem" == "$fam" || "$stem" == "$fam"-* ]]; then
+			RU_STEM_LIB="$fam"
+			return 0
+		fi
 	done
 	for fam in "${RU_HTTPUTIL_NAMES[@]}"; do
-		if [[ "$stem" == "$fam" ]]; then RU_STEM_LIB=httputil; return 0; fi
+		if [[ "$stem" == "$fam" ]]; then
+			RU_STEM_LIB=httputil
+			return 0
+		fi
 	done
 	return 0
 }
@@ -263,7 +269,7 @@ rollup_collect() {
 			# parse_header joins a block list with commas; a flow list keeps its brackets.
 			urls=()
 			issues="${val[issues]:-}"
-			if [[ "$issues" == \[*\] ]]; then issues="${issues:1:${#issues} - 2}"; fi
+			if [[ "$issues" == \[*\] ]]; then issues="${issues:1:${#issues}-2}"; fi
 			if [[ -n "${issues//[[:space:]]/}" ]]; then
 				IFS=',' read -r -a list <<<"$issues"
 				for url in "${list[@]}"; do
@@ -293,7 +299,7 @@ rollup_libraries() {
 	for lib in "${!RU_LIBS[@]}"; do
 		line="$lib"
 		for v in "${RU_VERDICTS[@]}" "${RU_COLUMNS[@]}" projects; do
-			line+=$'\t'"${RU_CNT[$lib|$v]:-0}"
+			line+=$'\t'"${RU_CNT[$lib | $v]:-0}"
 		done
 		rows+=("$line")
 	done
@@ -326,7 +332,10 @@ rollup_issues() {
 	for url in "${!RU_ISSUE_N[@]}"; do
 		projs='' sep=''
 		for p in "${RU_PROJECT_ORDER[@]}"; do
-			if [[ -n "${RU_ISSUE_P["$url|$p"]:-}" ]]; then projs+="${sep}$p"; sep=', '; fi
+			if [[ -n "${RU_ISSUE_P["$url|$p"]:-}" ]]; then
+				projs+="${sep}$p"
+				sep=', '
+			fi
 		done
 		rows+=("$url"$'\t'"${RU_ISSUE_N[$url]}"$'\t'"$projs")
 	done
@@ -585,7 +594,9 @@ self_test_rollup() {
 	assert_has 'rollup --json: the object closes' "$j" ']}'
 	if [[ "$j" == *$'\n'* ]]; then mark=several; else mark=one; fi
 	assert_eq 'rollup --json: one line' one "$mark"
-	assert_eq 'rollup --json: as many opening as closing braces' "$((${#j} - ${#j//\{}))" "$((${#j} - ${#j//\}))"
+	mark="${j//\{/}"
+	stem="${j//\}/}"
+	assert_eq 'rollup --json: as many opening as closing braces' "$((${#j} - ${#mark}))" "$((${#j} - ${#stem}))"
 	assert_exit 'rollup --json --out: exit 0' 0 fixture_run rollup --root "$root" --json --out "$fx/out-file/json.md"
 	assert_eq 'rollup --json --out: stdout is the same object' "$j" "$CAPTURED"
 	assert_has 'rollup --json --out: the notice goes to stderr' "$CAPTURED_ERR" "rollup: written $fx/out-file/json.md"
