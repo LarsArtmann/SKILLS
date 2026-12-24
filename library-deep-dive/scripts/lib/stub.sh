@@ -131,7 +131,7 @@ stub_signal() {
 		cover="${cover%%;*}" # the reason may go on with an indirect require note
 		triage_signal "$project_dir" "$pattern"
 		STUB_LABEL='Signal, covered'
-		STUB_RESULT="$(printf '%d file(s), %d line(s); covered by %s' "$TR_HIT_FILES" "$TR_HIT_LINES" "${cover//,/,	}")"
+		STUB_RESULT="$(printf '%d file(s), %d line(s); covered by %s' "$TR_HIT_FILES" "$TR_HIT_LINES" "${cover//,/, }")"
 	elif [[ -n "${T_SIG_FILES[$lib]:-}" ]]; then
 		hits="$(cd "$project_dir" && rg -n --sort path -e "$pattern" "${STUB_GLOBS[@]}" . || true)"
 		first="${hits%%$'\n'*}"
@@ -456,18 +456,23 @@ stub_count() {
 	awk -v re="$2" '$0 ~ re { n++ } END { print n + 0 }' <<<"$1"
 }
 
-# stub_text_of OUTPUT [SLUG]: the stub in the captured output of a dry run: from
-# the `stub: would write` line of SLUG.md (the first one without SLUG) up to
-# the next `stub:` line, without both.
+# stub_text_of OUTPUT [SLUG]: the stub in the captured output of a dry run: the
+# lines after the `stub: would write` line of SLUG.md (of the first stub
+# without SLUG) up to the next `stub:` line, without both.
 stub_text_of() {
-	local t="$1" nl=$'\n' mark
-	if [[ -n "${2:-}" ]]; then
-		mark="stub: would write */$2.md"
-		t="${t#*"$nl$mark$nl"}"
-	else
-		t="${t#*"$nl"}"
-	fi
-	printf '%s\n' "${t%%"$nl"stub: *}"
+	local -a lines=()
+	local i start=-1 pat='stub: would write *.md'
+	if [[ -n "${2:-}" ]]; then pat="stub: would write */$2.md"; fi
+	mapfile -t lines <<<"$1"
+	for i in "${!lines[@]}"; do
+		if [[ $start -lt 0 ]]; then
+			if [[ "${lines[i]}" == $pat ]]; then start=$((i + 1)); fi
+		elif [[ "${lines[i]}" == 'stub: '* ]]; then
+			break
+		fi
+	done
+	if [[ $start -lt 0 ]]; then return 0; fi
+	printf '%s\n' "${lines[@]:start:i-start}"
 }
 
 # stub_there PATH: there when PATH exists, else gone.
