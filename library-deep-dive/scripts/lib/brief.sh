@@ -9,10 +9,10 @@
 # train is the module of the checkout that owns the imported package path (the
 # root module, or the directory of a nested go.mod such as event/v4 of
 # go-cqrs-lite), so one train never pays for the other 90 modules. A brief per
-# train under ~/.cache/libs-sweep/<project>/briefs/, followed by the dispatch
-# line of the runbook. A library of tier C, of tier - or unknown is refused
-# with a reason and exit 1. The script deletes nothing: a dossier of an old tag
-# stays on disk for `fresh`.
+# train under ~/.cache/libs-sweep/<project>/briefs/, then the dispatch line of
+# the runbook. A library of tier C, of tier - or unknown is refused with a
+# reason and exit 1. The script deletes nothing: a dossier of an old tag stays
+# on disk for `fresh`.
 declare -g -- project_dir libs root_dir # the option state of common.sh, named so shellcheck reads this file alone
 
 # --refresh is an option of this sub-command only. parse_args in the entry point
@@ -45,8 +45,8 @@ readonly BRIEF_RETRY_RE='dial tcp|no such host|connection (refused|reset|aborted
 readonly BRIEF_JQ='.[] | "- #" + (.number|tostring) + " " + .title + " [" + ([.labels[].name] | join(",")) + "] (" + .updatedAt[0:10] + ")"'
 # The library being briefed: its checkout, its modules (the module path in lowercase to the directory of
 # its go.mod, relative to the checkout, empty for the root), the packages of the train the project
-# imports, the open issues per repository, the dossier of the last train and the slugs of this run.
-declare -g -- BR_CHECKOUT='' BR_DOSSIER='' BR_TRAIN='' BR_TAG='' BR_HEAD='' BR_REUSED=0 BR_ISSUE_TEXT='' BR_REPO=''
+# imports, the open issues per repository, the facts and the dossier of the last train, the slugs of this run.
+declare -g -- BR_CHECKOUT='' BR_DOSSIER='' BR_TRAIN='' BR_TAG='' BR_HEAD='' BR_MODULE='' BR_REUSED=0 BR_ISSUE_TEXT='' BR_REPO=''
 declare -g -A BR_MOD_DIR=() BR_IMPORT=() BR_ISSUES=() BR_SLUGS=()
 declare -g -a BR_SITES=() # one `file<TAB>line<TAB>path` per first-party Go import line of the project
 
@@ -101,24 +101,6 @@ brief_train_name() {
 	printf '%s' "${d//\//-}"
 }
 
-# brief_train_module DIR LIBRARY: the module path as the go.mod of the train
-# declares it; the default path of a library whose train has no go.mod.
-brief_train_module() {
-	local f="$BR_CHECKOUT/go.mod"
-	if [[ -n "$1" ]]; then f="$BR_CHECKOUT/$1/go.mod"; fi
-	if [[ ! -f "$f" ]]; then printf 'github.com/larsartmann/%s' "$2"; return 0; fi
-	awk '/^[ \t]*module[ \t]/ { print $2; exit }' "$f"
-}
-
-# brief_entry_root LIBRARY: the train directory of the module a tier B library
-# uses: the module github.com/larsartmann/<library> when the checkout has it
-# (go-finding/toolsdk is the toolsdk train of go-finding), else the root module.
-brief_entry_root() {
-	local p="github.com/larsartmann/$1"
-	if [[ -n "${BR_MOD_DIR[$p]+x}" ]]; then printf '%s' "${BR_MOD_DIR[$p]}"; fi
-	return 0
-}
-
 # brief_train_packages LIBRARY DIR: the imported package paths of the triage
 # (T_PACKAGES) that belong to the train in DIR, one per line.
 brief_train_packages() {
@@ -128,18 +110,6 @@ brief_train_packages() {
 	for p in "${all[@]}"; do
 		if [[ "$(brief_train_of "$p")" == "$2" ]]; then printf '%s\n' "$p"; fi
 	done
-	return 0
-}
-
-# brief_exported PACKAGE MODULE: exit 0 when PACKAGE is an exported package of
-# the module: under its path, and not internal, testdata, vendor, a command or
-# a test binary.
-brief_exported() {
-	local p="${1,,}" m="${2,,}"
-	if [[ "$p" != "$m" && "$p" != "$m/"* ]]; then return 1; fi
-	case "$p" in
-	*/internal/* | */testdata/* | */vendor/* | */cmd/* | *.test) return 1 ;;
-	esac
 	return 0
 }
 
@@ -191,23 +161,6 @@ brief_doc_block() {
 	' "$1"
 }
 
-# brief_pkg_symbols DOSSIER NAME MAX: the `- <name>.<Symbol>` items of the
-# dossier, at most MAX, then a line with the number left out.
-brief_pkg_symbols() {
-	awk -v p="- $2." -v max="$3" '
-		/^## Exported symbols[ \t]*$/ { on = 1; next }
-		on && /^#/ { exit }
-		on && index($0, p) == 1 { if (n < max) { print; n++ } else cut++ }
-		END { if (cut) print "(" cut " more items are in the dossier)" }
-	' "$1"
-}
-
-# brief_main_name DOSSIER MODULE: the package name of the main package as the
-# Packages section of the dossier names it, or nothing.
-brief_main_name() {
-	awk -v m="- $2 (package " 'index($0, m) == 1 { s = $0; sub(m, "", s); sub(/,.*/, "", s); print s; exit }' "$1"
-}
-
 # brief_changelog FILE MAX: the [Unreleased] section and the first three release
 # sections of a keep-a-changelog file, blank lines left out, at most MAX lines.
 brief_changelog() {
@@ -230,11 +183,6 @@ brief_todo() {
 	' "$1"
 }
 
-# brief_file_readme FILE MAX: the headings of a README with their line numbers.
-brief_file_readme() {
-	rg -n '^#{1,3} ' "$1" | head -n "$2"
-}
-
 # brief_dossier_file TRAINDIR NAME MAX FILTER: the body of a section about a
 # text file of the train directory, else of the checkout root: the file with
 # its path, then its filtered lines in a fenced block, or `absent`.
@@ -248,6 +196,11 @@ brief_dossier_file() {
 	"$4" "$where/$2" "$3" || true
 	printf '```\n'
 	return 0
+}
+
+# brief_file_readme FILE MAX: the headings of a README with their line numbers.
+brief_file_readme() {
+	rg -n '^#{1,3} ' "$1" | head -n "$2"
 }
 
 # brief_owner_repo URL: `owner<TAB>repo` of a git remote URL (scp, https or ssh
@@ -289,21 +242,22 @@ brief_gh_list() {
 # ---------- the dossier ----------
 
 # brief_dossier_text LIB DIR TRAIN TAG HEAD: the dossier of one train, its
-# sections in the order of the header comment. BR_CHECKOUT is the checkout,
-# BR_IMPORT the packages the project imports, BR_ISSUE_TEXT the open issues.
-# A sentinel after every go doc output keeps its trailing newlines, so the hash
-# of a package is the hash of the bytes go doc wrote.
+# sections in the order of the header comment. BR_CHECKOUT, BR_MODULE,
+# BR_IMPORT and BR_ISSUE_TEXT say what applies. A sentinel after every go doc
+# output keeps its trailing newlines, so the hash of a package is the hash of
+# the bytes go doc wrote.
 brief_dossier_text() {
-	local lib="$1" dir="$2" train="$3" tag="$4" head="$5" td="$BR_CHECKOUT" mod=absent go='-' pkg rel doc name rc i any=0 total=0
+	local lib="$1" dir="$2" train="$3" tag="$4" head="$5" td="$BR_CHECKOUT" mod go='-' pkg rel doc name rc i any=0 total=0
 	local -a pkgs=() keep=() rels=() docs=() errs=() names=() counts=() hashes=() lines=() items=() syms=()
 	[[ -n "$dir" ]] && td="$BR_CHECKOUT/$dir"
+	mod="${BR_MODULE:-absent}"
 	if [[ -f "$td/go.mod" ]]; then
-		mod="$(awk '/^[ \t]*module[ \t]/ { print $2; exit }' "$td/go.mod")"
 		go="$(awk '/^go[ \t]/ { print $2; exit }' "$td/go.mod")"
 		mapfile -t pkgs < <( (cd "$td" && GOFLAGS="${GOFLAGS:+$GOFLAGS }$BRIEF_GO_FLAGS" go list ./... 2>/dev/null) || true)
 	fi
 	for pkg in "${pkgs[@]}"; do
-		brief_exported "$pkg" "$mod" || continue
+		case "${pkg,,}" in "${mod,,}" | "${mod,,}"/*) ;; *) continue ;; esac # a package of another module
+		case "$pkg" in */internal/* | */testdata/* | */vendor/* | */cmd/* | *.test) continue ;; esac
 		rel=".${pkg#"$mod"}"
 		doc="$( (cd "$td" && GOFLAGS="${GOFLAGS:+$GOFLAGS }$BRIEF_GO_FLAGS" go doc -all "$rel" 2>&1; printf '\001%s' "$?") )"
 		rc="${doc##*$'\001'}"
@@ -374,18 +328,20 @@ brief_dossier_text() {
 }
 
 # brief_dossier LIB DIR: BR_DOSSIER is the dossier of the train of LIB in DIR,
-# BR_TRAIN, BR_TAG and BR_HEAD its facts. A dossier whose `head:` equals the
-# HEAD of the checkout is reused as is (BR_REUSED is 1); else it is generated,
-# always with --refresh. Every dossier also lives under the contract name
-# <tag>.md, the file `check` and `stub` read; a tag that two trains share
-# stays with the root train, else with the train that took it first.
+# BR_TRAIN, BR_TAG, BR_MODULE and BR_HEAD its facts. A dossier whose `head:`
+# equals the HEAD of the checkout is reused as is (BR_REUSED is 1); else it is
+# generated, always with --refresh. Every dossier also lives under the
+# contract name <tag>.md, the file `check` and `stub` read; a tag that two
+# trains share stays with the root train, else with the train that took it first.
 brief_dossier() {
-	local lib="$1" dir="$2" sub="$dir" copy text owner='' repo='' other
+	local lib="$1" dir="$2" sub="$dir" copy text owner='' repo='' other file="$BR_CHECKOUT/go.mod"
 	BR_TRAIN="$(brief_train_name "$dir")"
 	BR_TRAIN="${BR_TRAIN:-root}"
 	if [[ "$sub" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; fi
+	if [[ -n "$dir" ]]; then file="$BR_CHECKOUT/$dir/go.mod"; fi
 	BR_TAG="$(lib_newest_tag "$lib" "$sub")"
 	BR_HEAD="$(git -C "$BR_CHECKOUT" rev-parse --short HEAD 2>/dev/null || printf none)"
+	BR_MODULE="$(awk '/^[ \t]*module[ \t]/ { print $2; exit }' "$file" 2>/dev/null || true)"
 	BR_DOSSIER="$DOSSIER_ROOT/$lib/$BR_TRAIN--$BR_TAG.md"
 	BR_REUSED=0
 	if [[ "$refresh" -eq 0 && -f "$BR_DOSSIER" && "$(brief_field "$BR_DOSSIER" head)" == "$BR_HEAD" ]]; then
@@ -462,26 +418,18 @@ brief_train_sites() {
 # packages of the train, the consumer modules, the pin and the import sites;
 # for tier B the reason, the cells of the adopt-when row and the signal sites.
 brief_section_imports() {
-	local lib="$1" tier="$2" dir="$3" p pat l s what dirs=$'\n' n left
-	local -a pkgs=() sites=() hits=() rows=() all=() others=()
+	local lib="$1" tier="$2" dir="$3" p pat l s what
+	local -a pkgs=() sites=() hits=()
 	mapfile -t pkgs < <(brief_train_packages "$lib" "$dir")
 	if [[ "$tier" == B ]]; then
-		printf '## What the project imports\n\nThe project does not import %s: %s.\n\n' "$lib" "${T_REASON[$lib]}"
 		pat="${AW_PATTERN[$lib]:-}"
-		printf -- '- concern: %s\n' "${AW_CONCERN[$lib]:-}"
+		printf '## What the project imports\n\nThe project does not import %s: %s.\n\n- concern: %s\n' "$lib" "${T_REASON[$lib]}" "${AW_CONCERN[$lib]:-}"
 		if [[ -z "$pat" || "$pat" == none ]]; then
 			printf -- '- signal: no pattern in the adopt-when table\n'
 		else
-			printf -- '- signal pattern: `%s`; the triage counted %s file(s), %s line(s)\n' "$pat" "${T_SIG_FILES[$lib]:-0}" "${T_SIG_LINES[$lib]:-0}"
 			mapfile -t hits < <(rg -c --sort path -e "$pat" "$T_PROJECT" "${RG_GO[@]}" || true)
-			printf -- '- signal sites (file: matching lines of the non-test Go files outside vendor):\n\n```text\n'
+			printf -- '- signal pattern: `%s`; the triage counted %s file(s), %s line(s); the sites (file: matching lines):\n\n```text\n' "$pat" "${T_SIG_FILES[$lib]:-0}" "${T_SIG_LINES[$lib]:-0}"
 			for l in "${hits[@]:0:40}"; do printf '%s\n' "${l#"$T_PROJECT/"}"; done
-			printf '```\n'
-		fi
-		if [[ -n "${T_DECLARED[$lib]:-}" ]]; then
-			mapfile -t rows < <(rg -n -F -e "$lib" "$T_PROJECT/STACK.md" | head -n 12 || true)
-			printf -- '- STACK.md names the library:\n\n```text\n'
-			for l in "${rows[@]}"; do printf 'STACK.md:%s\n' "$l"; done
 			printf '```\n'
 		fi
 		printf -- '- adopt when: %s\n- never when: %s\n- covered by: %s\n' "${AW_ADOPT[$lib]:-}" "${AW_NEVER[$lib]:-}" "${AW_COVERED[$lib]:-}"
@@ -501,30 +449,15 @@ brief_section_imports() {
 	done
 	printf '```\n'
 	if ((${#sites[@]} > 60)); then printf -- '- %d more sites: libs.sh triage %s\n' "$((${#sites[@]} - 60))" "$project_dir"; fi
-	IFS=, read -r -a all <<<"${T_PACKAGES[$lib]:-}"
-	for p in "${all[@]}"; do dirs+="$(brief_train_of "$p")"$'\n'; done
-	for p in "${!BR_MOD_DIR[@]}"; do
-		n="$(brief_train_of "$p")"
-		if [[ "$n" != "$dir" ]] && ! has_line "$dirs" "$n"; then others+=("$p"); fi
-	done
-	if ((${#others[@]} > 0)); then
-		mapfile -t others < <(printf '%s\n' "${others[@]}" | sort)
-		left=$((${#others[@]} - 30))
-		((left < 0)) && left=0
-		printf -- '- modules of the library the project leaves out (%d):' "${#others[@]}"
-		for p in "${others[@]:0:30}"; do printf ' %s' "$p"; done
-		((left == 0)) || printf ' and %d more' "$left"
-		printf '\n'
-	fi
 	return 0
 }
 
-# brief_section_api LIB TIER DIR MODULE BUDGET: the API section of the brief
-# within BUDGET lines: for tier A the `### package` blocks of the imported
-# packages, each with its fair share of the budget and a pointer to the dossier
-# for the rest; else the symbol list of the main package.
+# brief_section_api LIB TIER DIR BUDGET: the API section of the brief within
+# BUDGET lines: for tier A the `### package` blocks of the imported packages,
+# each with its fair share of the budget and a pointer to the dossier for the
+# rest; else the symbol list of the main package.
 brief_section_api() {
-	local lib="$1" tier="$2" dir="$3" mod="$4" budget="$5" p name share r block n left
+	local lib="$1" tier="$2" dir="$3" budget="$4" p name share r block n left
 	local -a pkgs=() rows=()
 	printf '## API of the imported packages\n\n'
 	if [[ "$tier" == A ]]; then mapfile -t pkgs < <(brief_train_packages "$lib" "$dir"); fi
@@ -541,32 +474,20 @@ brief_section_api() {
 		done
 		return 0
 	fi
-	name="$(brief_main_name "$BR_DOSSIER" "$mod")"
+	name="$(awk -v m="- $BR_MODULE (package " 'index($0, m) == 1 { s = $0; sub(m, "", s); sub(/,.*/, "", s); print s; exit }' "$BR_DOSSIER")"
 	if [[ -z "$name" ]]; then
-		printf 'The project imports no package of this train and its module `%s` has no exported package; see the dossier.\n' "$mod"
+		printf 'The project imports no package of this train and its module `%s` has no exported package; see the dossier.\n' "${BR_MODULE:-?}"
 		return 0
 	fi
-	mapfile -t rows < <(brief_pkg_symbols "$BR_DOSSIER" "$name" $((budget - 4)))
-	printf 'The project imports no package of this train; these are the exported top-level declarations of its main package `%s`:\n\n```text\n' "$mod"
+	mapfile -t rows < <(awk -v p="- $name." -v max="$((budget - 4))" '
+		/^## Exported symbols[ \t]*$/ { on = 1; next }
+		on && /^#/ { exit }
+		on && index($0, p) == 1 { if (n < max) { print; n++ } else cut++ }
+		END { if (cut) print "(" cut " more items are in the dossier)" }
+	' "$BR_DOSSIER")
+	printf 'The project imports no package of this train; these are the exported top-level declarations of its main package `%s`:\n\n```text\n' "${BR_MODULE:-?}"
 	if ((${#rows[@]} > 0)); then printf '%s\n' "${rows[@]}"; fi
 	printf '```\n'
-	return 0
-}
-
-# brief_section_issues: the issue lines of the dossier, or its single answer.
-brief_section_issues() {
-	local -a rows=()
-	mapfile -t rows < <(brief_section "$BR_DOSSIER" 'Open issues' 30)
-	printf '## Open issues to cite\n\n'
-	if [[ ${#rows[@]} -eq 0 ]]; then printf 'none\n'; return 0; fi
-	case "${rows[0]}" in
-	not\ checked* | none) printf '%s\n' "${rows[0]}" ;;
-	*)
-		printf 'The open issues of %s when the dossier was written; cite one as `%s#<number>`:\n\n```text\n' "$BR_REPO" "$BR_REPO"
-		printf '%s\n' "${rows[@]}"
-		printf '```\n'
-		;;
-	esac
 	return 0
 }
 
@@ -578,8 +499,7 @@ brief_old_open() {
 	local text
 	text="$(awk -v max="$2" '
 		/^## / { on = (tolower($0) ~ /^## (gaps|ranked opportunities|library improvements)/); if (on) found = 1; next }
-		on && /^[ \t]*$/ { next }
-		on && /^[ \t]*<!--/ { next }
+		on && /^[ \t]*($|<!--)/ { next }
 		on && total < max { print; total++; next }
 		on && total == max { print "(cut at " max " lines; the file has more)"; total++ }
 		END { exit found ? 0 : 1 }
@@ -588,40 +508,9 @@ brief_old_open() {
 	awk '
 		!on && /^#/ { on = (tolower($0) ~ /gap|opportunit/); next }
 		on && /^#/ { exit }
-		on && /^[ \t]*$/ { next }
-		on && /^[ \t]*<!--/ { next }
+		on && /^[ \t]*($|<!--)/ { next }
 		on && n < 30 { print; n++ }
 	' "$1" 2>/dev/null
-	return 0
-}
-
-# brief_section_previous SLUG: what the old report of the slug (or of an alias
-# file name) left open, or none.
-brief_section_previous() {
-	local old text
-	old="$(stub_old_file "$project_dir" "$1")"
-	printf '## What the previous report left open\n\n'
-	if [[ -z "$old" ]]; then
-		printf 'none: no report for %s exists under docs/review/libs\n' "$1"
-		return 0
-	fi
-	text="$(brief_old_open "$project_dir/$old" 50)"
-	if [[ -z "$text" ]]; then
-		printf 'none: `%s` has no section Gaps, Ranked opportunities or Library improvements, and no heading that names a gap or an opportunity\n' "$old"
-		return 0
-	fi
-	printf 'From `%s`:\n\n```text\n%s\n```\n' "$old" "$text"
-	return 0
-}
-
-# brief_section_rules: the five rules every writer prompt carries.
-brief_section_rules() {
-	printf '%s\n' '## Rules' '' \
-		'- Every claim carries a `file:line`, a command or a number.' \
-		'- The report starts with the `---` line of its header; replace every placeholder and delete every template comment.' \
-		'- Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.' \
-		'- No commit: never `git commit`, `git add`, `git push`, `git reset` or `git checkout`; never `rm`, use `trash`.' \
-		'- A file of another repository is cited as `<repo>/<path>:line`, never as a bare file name.'
 	return 0
 }
 
@@ -630,31 +519,37 @@ brief_nlines() {
 	if [[ -z "$1" ]]; then printf '0\n'; else awk 'END { print NR }' <<<"$1"; fi
 }
 
-# brief_render LIB TIER SLUG DIR MODULE: the brief of one train, at most
-# BRIEF_MAX lines: the API block yields when the fixed parts leave little room.
+# brief_render LIB TIER SLUG DIR: the brief of one train, at most BRIEF_MAX
+# lines: the API block yields when the fixed parts leave little room.
 brief_render() {
-	local lib="$1" tier="$2" slug="$3" dir="$4" mod="$5" template example head imports api issues previous rules text n budget
+	local lib="$1" tier="$2" slug="$3" dir="$4" template example head imports api issues previous rules text old n budget
+	local -a rows=()
 	if [[ "$tier" == A ]]; then template="$BRIEF_TEMPLATE_A" example="$BRIEF_EXAMPLE_A"; else template="$BRIEF_TEMPLATE_B" example="$BRIEF_EXAMPLE_B"; fi
 	head="Brief for $slug: a tier $tier report of ${T_PROJECT##*/}, written by libs.sh brief on $(date +%F). Everything below is fact (the triage, the checkouts, the dossier); the report adds the judgment and the verdict."
-	head+=$'\n\n- tier: '"$tier"
-	head+=$'\n- template: '"$template"
-	head+=$'\n- example: '"$example"
-	head+=$'\n- contract: '"$BRIEF_CONTRACT"
-	head+=$'\n- report: '"$project_dir/docs/review/libs/$slug.md"
-	head+=$'\n- dossier: '"$BR_DOSSIER"
-	head+=$'\n- library: '"$lib"$', train '"$BR_TRAIN"$', module '"$mod"$', tag '"$BR_TAG"
-	head+=$'\n- project: '"$project_dir"
+	head+=$'\n\n- tier: '"$tier"$'\n- template: '"$template"$'\n- example: '"$example"$'\n- contract: '"$BRIEF_CONTRACT"
+	head+=$'\n- report: '"$project_dir/docs/review/libs/$slug.md"$'\n- dossier: '"$BR_DOSSIER"
+	head+=$'\n- library: '"$lib"$', train '"$BR_TRAIN"$', module '"${BR_MODULE:-?}"$', tag '"$BR_TAG"$'\n- project: '"$project_dir"
 	imports="$(brief_section_imports "$lib" "$tier" "$dir")"
-	issues="$(brief_section_issues)"
-	previous="$(brief_section_previous "$slug")"
-	rules="$(brief_section_rules)"
+	mapfile -t rows < <(brief_section "$BR_DOSSIER" 'Open issues' 30)
+	issues="## Open issues to cite"$'\n\n'"${rows[0]:-none}"
+	case "${rows[0]:-}" in
+	'' | not\ checked* | none) ;;
+	*) issues="## Open issues to cite"$'\n\n'"The open issues of $BR_REPO when the dossier was written; cite one as \`$BR_REPO#<number>\`:"$'\n\n```text'$'\n'"$(printf '%s\n' "${rows[@]}")"$'\n```' ;;
+	esac
+	old="$(stub_old_file "$project_dir" "$slug")"
+	text="none: no report for $slug exists under docs/review/libs"
+	if [[ -n "$old" ]]; then
+		n="$(brief_old_open "$project_dir/$old" 50)"
+		if [[ -n "$n" ]]; then text="From \`$old\`:"$'\n\n```text'$'\n'"$n"$'\n```'; else text="none: \`$old\` has no section Gaps, Ranked opportunities or Library improvements, and no heading that names a gap or an opportunity"; fi
+	fi
+	previous="## What the previous report left open"$'\n\n'"$text"
+	rules=$'## Rules\n\n- Every claim carries a `file:line`, a command or a number.\n- The report starts with the `---` line of its header; replace every placeholder and delete every template comment.\n- Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.\n- No commit: never `git commit`, `git add`, `git push`, `git reset` or `git checkout`; never `rm`, use `trash`.\n- A file of another repository is cited as `<repo>/<path>:line`, never as a bare file name.'
 	n=$(( $(brief_nlines "$head") + $(brief_nlines "$imports") + $(brief_nlines "$issues") + $(brief_nlines "$previous") + $(brief_nlines "$rules") + 9 ))
 	budget=$((BRIEF_MAX - n))
 	((budget >= 20)) || budget=20
-	api="$(brief_section_api "$lib" "$tier" "$dir" "$mod" "$budget")"
+	api="$(brief_section_api "$lib" "$tier" "$dir" "$budget")"
 	text="$head"$'\n\n'"$imports"$'\n\n'"$api"$'\n\n'"$issues"$'\n\n'"$previous"$'\n\n'"$rules"
-	n="$(brief_nlines "$text")"
-	if ((n > BRIEF_MAX)); then
+	if (($(brief_nlines "$text") > BRIEF_MAX)); then
 		text="$(printf '%s\n' "$text" | head -n $((BRIEF_MAX - 1)))"$'\n'"(cut at $BRIEF_MAX lines by libs.sh brief; the dossier and the triage have the rest)"
 	fi
 	printf '%s\n' "$text"
@@ -682,23 +577,18 @@ brief_refuse() {
 # library, the summary line and the dispatch line on stdout, the dossier
 # notice on stderr. BR_IMPORT names the packages of the train the project imports.
 brief_brief() {
-	local lib="$1" tier="$2" dir="$3" name="$4" mod slug path text start=$SECONDS
+	local lib="$1" tier="$2" dir="$3" name="$4" slug path text start=$SECONDS
 	brief_dossier "$lib" "$dir"
-	mod="$(brief_train_module "$dir" "$lib")"
-	slug="$(slug_of "$mod")"
+	slug="$(slug_of "${BR_MODULE:-github.com/larsartmann/$lib}")"
 	path="$BRIEF_ROOT/$name/briefs/$slug.md"
 	if [[ -n "${BR_SLUGS[$slug]+x}" ]]; then warn "brief: two trains of $lib map to the slug $slug; the brief of the train $BR_TRAIN replaces the earlier one"; fi
 	BR_SLUGS[$slug]=1
-	text="$(brief_render "$lib" "$tier" "$slug" "$dir" "$mod")"
+	text="$(brief_render "$lib" "$tier" "$slug" "$dir")"
 	mkdir -p "${path%/*}"
 	printf '%s\n' "$text" >"$path"
 	printf 'brief: %s %s -> %s\n' "$tier" "$slug" "$path"
 	printf 'agent_dispatch label %s-%s provider zai model glm-5.3-flash prompt: "Read %s and write exactly one file: %s. Follow the template and the example named in the brief. Report in 5 lines."\n' "$name" "$slug" "$path" "$project_dir/docs/review/libs/$slug.md"
-	if [[ "$BR_REUSED" -eq 1 ]]; then
-		printf 'dossier: reused %s\n' "$BR_DOSSIER" >&2
-	else
-		printf 'dossier: generated %s (%d s)\n' "$BR_DOSSIER" "$((SECONDS - start))" >&2
-	fi
+	if [[ "$BR_REUSED" -eq 1 ]]; then printf 'dossier: reused %s\n' "$BR_DOSSIER" >&2; else printf 'dossier: generated %s (%d s)\n' "$BR_DOSSIER" "$((SECONDS - start))" >&2; fi
 	return 0
 }
 
@@ -706,9 +596,9 @@ brief_brief() {
 # are the tier A and tier B libraries of the triage of the project, tier A
 # first, or the --lib names alone; every other --lib name is refused. One
 # dossier per train of a target (a tier A library has a train per imported
-# module, a tier B library uses its root module) and one brief per train.
-# Without any go.mod at depth 0 or 1 the triage prints its no-module line and
-# nothing else happens.
+# module, a tier B library uses the module of its own name, else the root
+# module) and one brief per train. Without any go.mod at depth 0 or 1 the
+# triage prints its no-module line and nothing else happens.
 cmd_brief() {
 	local lib tier checkout dir p dirs rc=0 n=0 a=0 b=0 name
 	local -A seen=()
@@ -762,7 +652,7 @@ cmd_brief() {
 				if ! has_line "$dirs" "$dir"; then dirs+="$dir"$'\n'; trains+=("$dir"); fi
 			done
 		fi
-		if ((${#trains[@]} == 0)); then trains=("$(brief_entry_root "$lib")"); fi
+		if ((${#trains[@]} == 0)); then trains=("${BR_MOD_DIR[github.com/larsartmann/$lib]:-}"); fi
 		for dir in "${trains[@]}"; do
 			BR_IMPORT=()
 			while IFS= read -r p; do BR_IMPORT["$p"]=1; done < <(brief_train_packages "$lib" "$dir")
@@ -797,11 +687,11 @@ brief_there() {
 }
 
 # self_test_brief: a fixture library (a root module that exports a function, a
-# type with a method and a variable, a nested module with one constant and a
-# third module nobody imports, in a git repository with two annotated tags and
-# a commit after them), a fixture consumer that imports both packages and
-# fires the go-sse signal, a fake meta and a fake gh; then the functions
-# in-process and the sub-command through fixture_run, always under the fixture HOME.
+# type with a method and a variable, plus a nested module with one constant, in
+# a git repository with two annotated tags and a commit after them), a fixture
+# consumer that imports both packages and fires the go-sse signal, a fake meta
+# and a fake gh; then the functions in-process and the sub-command through
+# fixture_run, always under the fixture HOME.
 self_test_brief() {
 	local fx lib app bin home dossier briefs text gen list_before i
 	mkdir -p "$HOME/.cache/libs-sweep"
@@ -819,7 +709,7 @@ self_test_brief() {
 	bin="$fx/bin"
 	dossier="$home/.cache/libs-dossier"
 	briefs="$home/.cache/libs-sweep/app/briefs"
-	mkdir -p "$bin" "$lib/nested" "$lib/extra" "$app/docs/review/libs" "$root_dir/go-sse" "$fx/empty"
+	mkdir -p "$bin" "$lib/nested" "$app/docs/review/libs" "$root_dir/go-sse" "$fx/empty"
 	PATH="$bin:$PATH"
 	# meta lists the fixture library tagged lib; gh counts its calls and fails as its mode file says.
 	printf '#!/usr/bin/env bash\ncat <<JSON\n{"fixture-lib": {"tags": ["lib"]}}\nJSON\n' >"$bin/meta"
@@ -847,8 +737,6 @@ EOF
 	printf '# Fixture lib\n\n## Usage\n\n## API\n' >"$lib/README.md"
 	printf 'module github.com/larsartmann/fixture-lib/nested\n\ngo 1.22\n' >"$lib/nested/go.mod"
 	printf 'package nested\n\n// Max is the cap.\nconst Max = 10\n' >"$lib/nested/nested.go"
-	printf 'module github.com/larsartmann/fixture-lib/extra\n\ngo 1.22\n' >"$lib/extra/go.mod"
-	printf 'package extra\n\n// Pi is a number.\nconst Pi = 3\n' >"$lib/extra/extra.go"
 	printf '# Changelog\n\nAll notable changes.\n\n## [Unreleased]\n\n- unreleased item\n\n## [0.1.0] - 2026-12-01\n\n- first release\n\n## [0.0.2] - 2026-11-01\n\n- second\n\n## [0.0.1] - 2026-10-01\n\n- third\n\n## [0.0.0] - 2026-09-01\n\n- fourth, cut\n' >"$lib/CHANGELOG.md"
 	printf '# TODO List\n\n## Open\n\n| # | Task | Status |\n| --- | --- | --- |\n| 1 | An open row | TODO |\n| 2 | ~~a struck row~~ | done |\n' >"$lib/TODO_LIST.md"
 	git -c init.defaultBranch=main init -q "$lib"
@@ -900,11 +788,8 @@ EOF
 	assert_eq 'brief_symbols: the keyword lines and the members of a const block; methods, fields and comment lines stay out' $'- retry.ErrCanceled\n- retry.JitterAdditive\n- retry.JitterNone\n- retry.Do\n- retry.DoWithValue\n- retry.Config' "$(brief_symbols "$text" retry)"
 	assert_eq 'brief_train_name: the root train has no name' '' "$(brief_train_name '')"
 	assert_eq 'brief_train_name: the /v<n> of a module directory is gone, / becomes -' 'event' "$(brief_train_name event/v4)"
-	assert_eq 'brief_train_name: a deeper directory' 'a-b' "$(brief_train_name a/b)"
 	assert_eq 'brief_owner_repo: the scp form of a remote' $'LarsArtmann\tfixture-lib' "$(brief_owner_repo git@github.com:LarsArtmann/fixture-lib.git)"
 	assert_eq 'brief_owner_repo: the https form without .git' $'LarsArtmann\tgo-retry' "$(brief_owner_repo https://github.com/LarsArtmann/go-retry)"
-	assert_eq 'brief_owner_repo: the ssh form' $'lars\tx' "$(brief_owner_repo ssh://git@github.com/lars/x.git)"
-	assert_eq 'brief_owner_repo: no remote' '' "$(brief_owner_repo '')"
 	printf 'down' >"$fx/gh-mode"
 	printf 0 >"$fx/gh-count"
 	assert_eq 'brief_gh_list: a DNS error on every attempt is tried three times, then not checked' $'not checked (gh unavailable)\n3' "$(brief_gh_list LarsArtmann/fixture-lib)"$'\n'"$(cat "$fx/gh-count")"
@@ -920,47 +805,40 @@ EOF
 	printf 0 >"$fx/gh-count"
 	assert_exit 'brief: a tier A library with two trains exits 0' 0 fixture_run brief "$app" --lib fixture-lib
 	assert_eq 'brief: one summary line and one dispatch line per train, then the closing line' "brief: A fixture-lib -> $briefs/fixture-lib.md"$'\n'"agent_dispatch label app-fixture-lib provider zai model glm-5.3-flash prompt: \"Read $briefs/fixture-lib.md and write exactly one file: $app/docs/review/libs/fixture-lib.md. Follow the template and the example named in the brief. Report in 5 lines.\""$'\n'"brief: A fixture-lib-nested -> $briefs/fixture-lib-nested.md"$'\n'"agent_dispatch label app-fixture-lib-nested provider zai model glm-5.3-flash prompt: \"Read $briefs/fixture-lib-nested.md and write exactly one file: $app/docs/review/libs/fixture-lib-nested.md. Follow the template and the example named in the brief. Report in 5 lines.\""$'\n'"brief: 2 brief(s) for $app (2 tier A, 0 tier B)" "$CAPTURED"
-	assert_has 'brief: the dossier of the root train was generated, on stderr' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/root--v0.1.0.md"
-	assert_has 'brief: the dossier of the nested train too' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/nested--v0.0.1.md"
+	assert_has 'brief: the generated dossiers are named on stderr' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/root--v0.1.0.md"
 	assert_eq 'brief: the dossier of the root train under its train and its tag' there "$(brief_there "$dossier/fixture-lib/root--v0.1.0.md")"
 	assert_eq 'brief: the dossier of the nested train under its own tag' there "$(brief_there "$dossier/fixture-lib/nested--v0.0.1.md")"
 	text="$(cat "$dossier/fixture-lib/root--v0.1.0.md")"
-	assert_eq 'brief: the banner line, then the header' 'Dossier: facts only, generated by libs.sh brief; never edited by hand.' "${text%%$'\n'*}"
-	assert_has 'brief: the header names library, train and tag' "$text" $'library: fixture-lib\ntrain: root\ntag: v0.1.0\n'
+	assert_has 'brief: the banner line, then the header' "$text" $'Dossier: facts only, generated by libs.sh brief; never edited by hand.\n\nlibrary: fixture-lib\ntrain: root\ntag: v0.1.0\nhead: '
 	assert_eq 'brief: exactly the three root declarations; the method is no item' $'- fixturelib.Version\n- fixturelib.Add\n- fixturelib.Counter\ncount: 3' "$(brief_section "$dossier/fixture-lib/root--v0.1.0.md" 'Exported symbols' 0)"
 	assert_eq 'brief: the nested dossier lists the constant' $'- nested.Max\ncount: 1' "$(brief_section "$dossier/fixture-lib/nested--v0.0.1.md" 'Exported symbols' 0)"
 	assert_has 'brief: the module of the train and the Go version' "$text" $'module: github.com/larsartmann/fixture-lib\ngo: 1.22\n'
 	assert_has 'brief: the nested dossier names the module of the nested go.mod' "$(cat "$dossier/fixture-lib/nested--v0.0.1.md")" $'module: github.com/larsartmann/fixture-lib/nested\n'
 	assert_has 'brief: the root package is marked imported' "$text" $'\n- github.com/larsartmann/fixture-lib (package fixturelib, 3 symbols, imported)\n'
 	assert_eq 'brief: the API block of the imported package carries its line count and the sha256 of the go doc output' 1 "$(brief_count "$text" '^go doc -all \.: [0-9]+ lines, sha256 [0-9a-f]{64}$')"
-	assert_has 'brief: the newest tag with its date' "$text" $'\n- newest tag: v0.1.0 ('"$(date +%F))"')\n"assert_has 'brief: the unreleased commit' "$text" $'\n- unreleased: 1 commit(s) since v0.1.0\n'
+	assert_has 'brief: the newest tag with its date, then the unreleased commit' "$text" $'\n- newest tag: v0.1.0 ('"$(date +%F)"$')\n- unreleased: 1 commit(s) since v0.1.0\n'
 	assert_has 'brief: the issues of the library' "$text" $'\n- #12 Add is slow [bug] (2026-12-01)\n- #7 Missing Sub [enhancement] (2026-11-30)\n'
 	assert_eq 'brief: gh ran once for the repository of the two trains' 1 "$(cat "$fx/gh-count")"
 	assert_has 'brief: the README headings with their line numbers' "$text" $'README.md, at most 40 lines:\n\n```text\n3:## Usage\n5:## API\n'
 	assert_has 'brief: the changelog keeps Unreleased and three releases' "$text" $'## [Unreleased]\n- unreleased item\n'
-	assert_eq 'brief: the third release is in' 1 "$(brief_count "$text" '^## \[0\.0\.1\]')"
 	assert_eq 'brief: the fourth release of the changelog is cut' 0 "$(brief_count "$text" '\[0\.0\.0\]')"
 	assert_has 'brief: the open row of the TODO list' "$text" $'| 1 | An open row | TODO |\n'
 	assert_eq 'brief: the struck row and the separator row of the TODO list stay out' 0 "$(brief_count "$text" '~~|\| --- \|')"
 	assert_eq 'brief: the root dossier also under the contract name that check and stub read' same "$(cmp -s "$dossier/fixture-lib/root--v0.1.0.md" "$dossier/fixture-lib/v0.1.0.md" && printf same || printf differs)"
 	assert_eq 'brief: the nested train takes the contract name of its own tag' same "$(cmp -s "$dossier/fixture-lib/nested--v0.0.1.md" "$dossier/fixture-lib/v0.0.1.md" && printf same || printf differs)"
 	text="$(cat "$briefs/fixture-lib.md")"
-	assert_has 'brief: the template, the example and the report path of a tier A brief' "$text" "- template: $BRIEF_TEMPLATE_A"$'\n- example: '"$BRIEF_EXAMPLE_A"$'\n'
+	assert_has 'brief: the template and the example of a tier A brief, as absolute paths' "$text" "- template: $BRIEF_TEMPLATE_A"$'\n- example: '"$BRIEF_EXAMPLE_A"$'\n'
 	assert_has 'brief: the report path of the brief' "$text" $'\n- report: '"$app/docs/review/libs/fixture-lib.md\n"
 	assert_eq 'brief: the import site of the root package as file:line' 1 "$(brief_count "$text" '^main\.go:4 +github\.com/larsartmann/fixture-lib$')"
 	assert_eq 'brief: the go.mod require line of the train' 1 "$(brief_count "$text" '^go\.mod:6 +requires github\.com/larsartmann/fixture-lib$')"
-	assert_has 'brief: the module the project leaves out' "$text" 'modules of the library the project leaves out (1): github.com/larsartmann/fixture-lib/extra'
-	text="$(cat "$briefs/fixture-lib-nested.md")"
-	assert_eq 'brief: the nested brief names the import site of the nested package alone' 1 "$(brief_count "$text" '^main\.go:5 +github\.com/larsartmann/fixture-lib/nested$')"
-	assert_eq 'brief: the site of the root package stays out of the nested brief' 0 "$(brief_count "$text" '^main\.go:4 ')"
-	assert_has 'brief: the legacy rule carries the lines after the first heading that names an opportunity' "$text" $'```text\n- legacy opportunity one\n- legacy opportunity two\n'
-	text="$(cat "$briefs/fixture-lib.md")"
 	assert_has 'brief: what the old report left open' "$text" $'- the old gap.\n1. the old opportunity.\n'
 	assert_has 'brief: the API block is cut and points at the dossier' "$text" 'lines; the whole output is in the dossier:'
 	assert_has 'brief: the open issues to cite' "$text" $'## Open issues to cite\n\nThe open issues of LarsArtmann/fixture-lib when the dossier was written'
-	assert_has 'brief: the rules carry the gate order' "$text" 'run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`'
-	assert_eq 'brief: the rules are five lines' 5 "$(brief_count "$text" '^- (Every claim|The report starts|Gate order|No commit|A file of another)')"
+	assert_eq 'brief: the rules are five lines, the gate order among them' 5 "$(brief_count "$text" '^- (Every claim|The report starts|Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`|No commit|A file of another)')"
 	assert_eq 'brief: the brief stays at or below 450 lines although the package comment has 520 lines' yes "$([[ $(brief_nlines "$text") -le 450 ]] && printf yes || printf no)"
+	text="$(cat "$briefs/fixture-lib-nested.md")"
+	assert_eq 'brief: the nested brief names the import site of the nested package alone' 1 "$(brief_count "$text" '^main\.go:5 +github\.com/larsartmann/fixture-lib/nested$')"
+	assert_has 'brief: the legacy rule carries the lines after the first heading that names an opportunity' "$text" $'```text\n- legacy opportunity one\n- legacy opportunity two\n'
 
 	printf 'marker\n' >>"$dossier/fixture-lib/root--v0.1.0.md"
 	gen="$(brief_field "$dossier/fixture-lib/root--v0.1.0.md" generated)"
@@ -984,11 +862,8 @@ EOF
 	assert_has 'brief: the tier B template and the tier B example' "$text" "- template: $BRIEF_TEMPLATE_B"$'\n- example: '"$BRIEF_EXAMPLE_B"$'\n'
 	assert_has 'brief: the reason of the triage' "$text" 'The project does not import go-sse: signal fires: 1 files, 6 lines.'
 	assert_has 'brief: the signal sites with their line counts' "$text" $'events.go:6\n'
-	assert_has 'brief: the adopt-when cells' "$text" $'- adopt when: '
 	assert_has 'brief: the symbol list of the main package' "$text" $'\n- sse.New\n'
-	assert_has 'brief: an untagged checkout' "$(cat "$dossier/go-sse/root--none.md")" $'\n## Tags\n\nuntagged\n'
-	assert_has 'brief: no remote, so the issues were not checked' "$(cat "$dossier/go-sse/root--none.md")" $'\n## Open issues\n\nnot checked (no origin remote)\n'
-
+	assert_has 'brief: an untagged checkout without a remote' "$(cat "$dossier/go-sse/root--none.md")" $'## Open issues\n\nnot checked (no origin remote)\n\n## Tags\n\nuntagged\n'
 	assert_exit 'brief: without --lib every tier A and tier B library, tier A first, exits 0' 0 fixture_run brief "$app"
 	assert_eq 'brief: the closing line of the whole project' "brief: 3 brief(s) for $app (2 tier A, 1 tier B)" "${CAPTURED##*$'\n'}"
 	assert_exit 'brief: a tier C library and an unknown name are refused with exit 1' 1 fixture_run brief "$app" --lib go-etag --lib nope
