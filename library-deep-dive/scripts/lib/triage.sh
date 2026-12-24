@@ -687,7 +687,7 @@ triage_pins() {
 	local -a pkgs=()
 	for lib in "${T_LIBS[@]}"; do
 		if [[ "${T_TIER[$lib]}" == - ]]; then
-			T_TARGET[$lib]=root T_PINNED[$lib]=- T_TAG[$lib]=- T_LAG[$lib]=- T_PACKAGES[$lib]=${TR_PKG[$lib]:-} T_SITES[$lib]=${TR_SITE[$lib]:-}
+			T_TARGET[$lib]=root T_PINNED[$lib]=- T_TAG[$lib]=- T_LAG[$lib]=- T_PACKAGES[$lib]=${TR_PKG[$lib]:-} T_SITES[$lib]=${TR_SITE[$lib]:-} T_CONSUMERS[$lib]=${TR_CONS[$lib]:-} T_SUBMODULES[$lib]=${TR_SUB[$lib]:-}
 			continue
 		fi
 		pinned="${TR_PIN[$lib]:-}" target=''
