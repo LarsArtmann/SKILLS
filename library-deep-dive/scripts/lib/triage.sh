@@ -3,12 +3,12 @@
 # after lib/common.sh, which owns every helper used here. triage is the facts layer
 # of the sweep: it decides the tier of every library of the sweep set for one
 # project, or for the whole fleet with --all, from three facts. Import: a Go import
-# line or a direct go.mod require line names the module (a require line marked indirect
-# is no import). Declaration: a table row or a list
-# item of STACK.md names the library. Signal: the pattern of the adopt-when table
-# finds the concern built by hand. triage reads only; stub, brief and fresh read the
-# T_* arrays and the AW_* arrays it fills. The fleet mode (--all) lives in
-# lib/triage_fleet.sh, sourced right after this file.
+# line or a direct go.mod require line names the module (an indirect require is no
+# import). Declaration: a table row or a list item of STACK.md names the library.
+# Signal: the pattern of the adopt-when table finds the concern built by hand. triage
+# reads only; stub, brief and fresh read the T_* and AW_* arrays it fills. A library
+# that is not imported, not declared, without a signal and not one of the 32 named
+# is outside the sweep set. The fleet mode lives in lib/triage_fleet.sh.
 declare -g -- project_dir json all root_dir LIB_DIR # option state from common.sh, named so shellcheck reads this file alone
 
 ADOPT_WHEN="$(cd "$LIB_DIR/../../references" && pwd)/adopt-when.md"
@@ -41,8 +41,9 @@ readonly STACK_ROW_RE='^[[:space:]]*(\||([-*+]|[0-9]+\.)[[:space:]])'
 # The facts of the last triage_project: the state the later sub-command files read.
 # T_LIBS is the sweep set: the named libraries, the meta libraries, then the other imported first-party modules.
 declare -g -a T_LIBS=()
-# Per library: tier (A, B, C or - for the own repository), reason, true|false, packages,
-# sites file:line, pin, newest tag, lag, signal counts, sub-modules.
+# Per library: tier (A, B or C; - for the own repository and for a library outside
+# the sweep set), reason, true|false, packages, sites file:line, pin, newest tag, lag,
+# signal counts, sub-modules.
 declare -g -A T_TIER=() T_REASON=() T_IMPORTED=() T_PACKAGES=() T_SITES=() T_PINNED=() T_TAG=() T_LAG=() T_SIG_FILES=() T_SIG_LINES=() T_SUBMODULES=()
 # Per library: prompt|meta|import, 1 when STACK.md names it, its consumer modules, and
 # the module its pin and tag describe (root or a sub-module).
