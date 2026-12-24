@@ -599,7 +599,7 @@ self_test_rollup() {
 	assert_has 'rollup: the go-appkit row: the legacy verdict word, never the ADOPTED beside it' "$out1" $'| go-appkit | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
 	assert_has 'rollup: the rows follow the project count, then the name' "$out1" $'| cmdguard | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |\n| go-appkit | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-rating |'
 	printf -v mark '| --- %.0s' {1..11}
-	assert_has 'rollup: the header carries eleven columns, Skip between Stub and Unknown' "$out1" $'| CANDIDATE | Stub | Skip | Unknown | Projects |\n'"$mark$' |\n'
+	assert_has 'rollup: the header carries eleven columns, Skip between Stub and Unknown' "$out1" $'| CANDIDATE | Stub | Skip | Unknown | Projects |\n'"$mark"$' |\n'
 	rollup_assert_absent 'rollup: a project under a skipped directory name is not read' "$out1" '| go-retry |'
 	rollup_assert_absent 'rollup: a skipped file is no row' "$out1" 'broken'
 	assert_has 'rollup: a symbol unused in both ledgers leads the least-used table' "$out1" $'| cmdguard | DoctorCommand | 2 | 0 |\n'
