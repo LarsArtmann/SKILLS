@@ -336,7 +336,7 @@ fresh_preflight() {
 # in FRESH_WHY when the report is refused (nothing is written) or does not
 # validate after the stamp (its problem lines went through fail).
 fresh_stamp() {
-	local file="$1" before tier lib checkout dir tag key='' line
+	local file="$1" before tier tag key='' line
 	local -A val=() at=()
 	FRESH_WHY='' FRESH_VAL=() FRESH_KEYS=() FRESH_NEW=()
 	if ! fresh_preflight "$file"; then return 1; fi
@@ -348,29 +348,15 @@ fresh_stamp() {
 		fresh_refuse "$file" "${at[status]:-1}" "status is ${val[status]:-?}: a draft gets no stamp, finish the report first"
 		return 1
 	fi
-	lib="$(library_of "${val[module]:-}")"
-	checkout="$(brief_checkout "$lib")"
 	FRESH_KEYS=(lib_tag reviewed_at)
 	if [[ "$tier" == A ]]; then
 		FRESH_KEYS=()
 		while IFS= read -r key; do FRESH_KEYS+=("$key"); done <<<"$EVIDENCE_KEYS"
 	fi
-	if [[ -z "$checkout" ]]; then
-		if [[ "$tier" == A ]]; then
-			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: no checkout of $lib under $root_dir"
-			return 1
-		fi
-		BR_TAG=none
-	else
-		# shellcheck disable=SC2034  # read by brief_dossier and its text functions in brief.sh
-		BR_CHECKOUT="$checkout"
-		brief_modules "$checkout"
-		dir="$(brief_train_of "${val[module]:-}")"
-		BR_IMPORT=()
-		# shellcheck disable=SC2034  # read by brief_train_packages and the dossier text in brief.sh
-		while IFS= read -r key; do BR_IMPORT["$key"]=1; done < <(brief_train_packages "$lib" "$dir")
-		brief_dossier "$lib" "$dir"
-		if [[ "$BR_REUSED" -eq 1 ]]; then printf 'dossier: reused %s\n' "$BR_DOSSIER" >&2; else printf 'dossier: generated %s\n' "$BR_DOSSIER" >&2; fi
+	fresh_facts "${val[module]:-}"
+	if [[ -z "$FRESH_CHECKOUT" && "$tier" == A ]]; then
+		fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: no checkout of $FRESH_LIB under $root_dir"
+		return 1
 	fi
 	tag="$BR_TAG"
 	if ! fresh_value_ok lib_tag "$tag"; then tag=none; fi # not checked out is no tag
@@ -378,14 +364,14 @@ fresh_stamp() {
 	FRESH_VAL[reviewed_at]="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	if [[ "$tier" == A ]]; then
 		# Every helper leaves its value in FRESH_VALUE and the reason of a failure in FRESH_WHY (in this shell, never in a $(...)).
-		if ! fresh_api_hash "$BR_DOSSIER" "$lib"; then
+		if ! fresh_api_hash "$BR_DOSSIER" "$FRESH_LIB"; then
 			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: $FRESH_WHY"
 			return 1
 		fi
 		FRESH_VAL[lib_api_hash]="$FRESH_VALUE"
-		fresh_imports_hash
+		fresh_imports_hash "${val[module]:-}"
 		FRESH_VAL[consumer_imports_hash]="$FRESH_VALUE"
-		if ! fresh_files_hash; then
+		if ! fresh_files_hash "${val[module]:-}"; then
 			fresh_refuse "$file" 1 "consumer_files_hash cannot be stamped: $FRESH_WHY"
 			return 1
 		fi
