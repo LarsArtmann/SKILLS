@@ -153,8 +153,8 @@ rg -c '^\| .* \| (yes|no) +\| ' library-deep-dive/assets/examples/full-cmdguard-
 rg -c '\| yes +\| ' library-deep-dive/assets/examples/full-cmdguard-nextd.md; rg -c '\| no +\| ' library-deep-dive/assets/examples/full-cmdguard-nextd.md
 # newest tags, then the distance, then the API hash of the imported package: expected v5.1.0, v5.0.0, v4.3.1, then v5.1.0-510-gf53ac97, then fa0d130ba06695dea63acf57e2cf8790e51e028edee07575c8615de595cc2d38
 git -C /home/lars/projects/cmdguard tag --sort=-v:refname | head -n 3; git -C /home/lars/projects/cmdguard describe --tags --match 'v[0-9]*'; (cd /home/lars/projects/cmdguard && go doc -all ./pkg/cmdguard/v5 | sha256sum)
-# consumer evidence, in this order the import lines, the files and HEAD: expected b4a630e1a6c8bda7ba6455462c8bf8d2aebc895da23f19c1123c3d1110340a54, 9c9ccce5b8b85d88a29b9e84110417503d3e792ef3226ff00ce281bb915a4228, 73147631897d7b04a3d957753ddcf12ea5890d25
-rg -N -F 'github.com/larsartmann/cmdguard' --glob '*.go' /home/lars/projects/nextd | sort | sha256sum; rg -l -F 'github.com/larsartmann/cmdguard' --glob '*.go' /home/lars/projects/nextd | sort | while read -r f; do cat "$f"; done | sha256sum; git -C /home/lars/projects/nextd rev-parse HEAD
+# consumer evidence, the three keys of the header: expected FRESH while nextd stays at the stamped commit (nextd moved on after the stamp, so a later run names what changed)
+bash /home/lars/projects/SKILLS/library-deep-dive/scripts/libs.sh fresh /home/lars/projects/nextd --plan --report docs/review/libs/cmdguard.md
 # behaviors of the built binary: expected exit 0, then exit 1 three times
 nextd version extra-arg; echo "exit=$?"; nextd refreshh; echo "exit=$?"; nextd query --class nonsense; echo "exit=$?"; nextd done; echo "exit=$?"
 # the linter, run in /home/lars/projects/cmdguard/lint: expected 1 finding, CG010 at main.go:68, exit 1
