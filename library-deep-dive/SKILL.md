@@ -269,8 +269,10 @@ into the vendored dashboard template,
 [./assets/html-report-kit/assets/report-template.html](./assets/html-report-kit/assets/report-template.html),
 and writes `docs/review/libs/index.html` only when its content changes.
 
-Every report a sub-agent writes ends with the gates: `bash scripts/libs.sh fresh --stamp`
-(it validates the header and refuses an invalid one), then `bash scripts/libs.sh check`.
-The script writes the six evidence keys of the
-header (`lib_tag`, `lib_api_hash`, `consumer_imports_hash`, `consumer_files_hash`,
-`consumer_head`, `reviewed_at`); the model never types a hash.
+Every report a sub-agent writes ends with the gates: `bash scripts/libs.sh fresh
+<project> --stamp --report <file>` (it validates the header and refuses an invalid
+one), then `bash scripts/libs.sh check <project> --report <file>`, then
+`bash assets/html-report-kit/scripts/check-report-citations.sh --project <project>
+<file>`. The script writes the six evidence keys of the header (`lib_tag`,
+`lib_api_hash`, `consumer_imports_hash`, `consumer_files_hash`, `consumer_head`,
+`reviewed_at`); the model never types a hash.
