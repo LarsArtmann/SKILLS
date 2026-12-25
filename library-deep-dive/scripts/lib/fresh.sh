@@ -436,17 +436,21 @@ fresh_sites_then() {
 # report, at most three items, nothing when the usage matches. The ledger is
 # read by ledger_stats alone (the parser of check); the Used cell of a row
 # comes from the line ledger_stats names. (1) A row that disagrees with the
-# code: a symbol is used now when a Go file of the project outside vendor and
-# tests names `<package>.<Name>` with the qualifier of its row (`retry.Loop`),
-# which gives `<Name>: yes, now no` or `<Name>: no, now yes`. (2) exports_used
-# against the recomputed ledger. (3) exports_total against the symbols of the
-# dossier, with the names that differ; a report whose body declares
-# `coverage: partial` may leave the set open (rule 7 of check) and skips this.
+# code of the project: a symbol `<package>.<Name>` of a row is used now when
+# a file that imports one of the packages called <package> in the dossier
+# names it through the qualifier of its import line (the alias, else the
+# package name; BR_SITES holds the sites), which gives `<Name>: yes, now no`
+# or `<Name>: no, now yes`. A dot import hides every qualifier, so a report
+# with one gets no row evidence. (2) exports_used against the recomputed
+# ledger. (3) exports_total against the symbols of the dossier, with the names
+# that differ; a report whose body declares `coverage: partial` may leave the
+# set open (rule 7 of check) and skips this.
 fresh_usage_evidence() {
-	local file="$1" dossier="$2" k a b c line used name text pkg item m p pair i ev
-	local -i found_yes=-1 found_rows=-1 declared=0
-	local -A now=() pks=() exported=() listed=()
-	local -a items=() syms=() keys=() useds=() rows=()
+	local file="$1" dossier="$2" k a b c line used name text pkg item m p q s f n l pair i ev re_pkg
+	local -i found_yes=-1 found_rows=-1 declared=0 dot=0
+	re_pkg='^- (github\.com/[^[:space:]]+) \(package ([A-Za-z0-9_-]+), '
+	local -A now=() pks=() known=() pkg_of=() qmap=() fileq=() seenf=() exported=() listed=()
+	local -a items=() syms=() keys=() useds=() rows=() files=()
 	while IFS=$'\t' read -r k a b c; do
 		case "$k" in
 		found)
@@ -471,17 +475,44 @@ fresh_usage_evidence() {
 		keys+=("${pkg,,}.$name") useds+=("$used") pks[$pkg]=1
 	done
 	if ((${#pks[@]} > 0)); then
-		while IFS= read -r m; do
-			p="${m%%.*}"
-			now["${p,,}.${m#*.}"]=1
-		done < <(rg -o --no-filename -e '\b('"$(fresh_join '|' "${!pks[@]}")"')\.[A-Z][A-Za-z0-9_]*' "$T_PROJECT" "${RG_GO[@]}" 2>/dev/null || true)
+		while IFS= read -r l; do
+			if [[ "$l" =~ $re_pkg ]]; then pkg_of["${BASH_REMATCH[1],,}"]="${BASH_REMATCH[2]}"; fi
+		done < <(awk '/^## Packages[ \t\r]*$/ { on = 1; next } on && /^#/ { exit } on && /^- /' "$dossier")
+		for p in "${!pkg_of[@]}"; do known["${pkg_of[$p]}"]=1; done
+		for s in "${BR_SITES[@]}"; do
+			IFS=$'\t' read -r f n p <<<"$s"
+			pkg="${pkg_of[$p]:-}"
+			if [[ -z "$pkg" || -z "${pks[$pkg]:-}" ]]; then continue; fi # not a package this report has rows for
+			l="$(sed -n "${n}p" "$T_PROJECT/$f" 2>/dev/null)"
+			if [[ "$l" != *\"* ]]; then continue; fi
+			q="${l%%\"*}"
+			q="${q#"${q%%[![:space:]]*}"}"
+			q="${q%"${q##*[![:space:]]}"}"
+			if [[ "$q" == . ]]; then dot=1; continue; fi
+			if [[ "$q" == _ ]]; then continue; fi # a blank import references nothing
+			if [[ ! "$q" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then q="$pkg"; fi # no alias: the qualifier is the package name
+			qmap["$f|$q"]="$pkg"
+			if [[ -z "${seenf[$f]:-}" ]]; then seenf[$f]=1 files+=("$f"); fi
+			fileq[$f]+="${fileq[$f]:+|}$q"
+		done
+		if [[ "$dot" -eq 0 ]]; then
+			for f in "${files[@]}"; do
+				while IFS= read -r m; do
+					q="${m%%.*}"
+					now["${qmap[$f|$q]:-?}.${m#*.}"]=1
+				done < <(rg -o --no-filename -e "\b(${fileq[$f]})\.[A-Z][A-Za-z0-9_]*" "$T_PROJECT/$f" 2>/dev/null || true)
+			done
+		fi
+		if [[ "$dot" -eq 0 ]]; then
+			for i in "${!keys[@]}"; do
+				if [[ -z "${known[${keys[$i]%.*}]:-}" ]]; then continue; fi # the qualifier of the row is no package of the dossier
+				case "${useds[$i]}" in
+				yes) if [[ -z "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: yes, now no"); fi ;;
+				no) if [[ -n "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: no, now yes"); fi ;;
+				esac
+			done
+		fi
 	fi
-	for i in "${!keys[@]}"; do
-		case "${useds[$i]}" in
-		yes) if [[ -z "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: yes, now no"); fi ;;
-		no) if [[ -n "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: no, now yes"); fi ;;
-		esac
-	done
 	if [[ "${FRESH_HDR[exports_used]:-}" != "$found_yes" ]]; then items+=("exports_used ${FRESH_HDR[exports_used]:-?}, now $found_yes yes rows"); fi
 	if [[ "$declared" -eq 0 || "${FRESH_HDR[status]:-}" != partial ]] && [[ -f "$dossier" ]]; then
 		for pair in "${syms[@]}"; do
@@ -1101,6 +1132,7 @@ EOF
 	assert_exit 'fresh_value_ok: a key without a rule passes' 0 fresh_value_ok slug anything
 	# fresh_usage_evidence reads the ledger with ledger_stats, the code of the project and the dossier.
 	T_PROJECT="$app"
+	brief_scan_sites # the import sites of the project: the usage of a symbol is searched behind the qualifier of its import line
 	fresh_read_header "$report"
 	assert_eq 'fresh_read_header: the header values keyed by key' v0.2.0 "${FRESH_HDR[lib_tag]}"
 	assert_eq 'fresh_usage_evidence: nothing when the ledger matches the code and the dossier' '' "$(fresh_usage_evidence "$report" "$dossier/fixture-lib/v0.2.0.md")"
