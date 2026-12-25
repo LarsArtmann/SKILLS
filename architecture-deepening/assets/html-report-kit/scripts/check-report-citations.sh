@@ -10,10 +10,13 @@
 #   called done.
 #
 # USAGE
-#   check-report-citations.sh [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]
+#   check-report-citations.sh [--project DIR] [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]
 #   check-report-citations.sh --self-test
 #       Report paths are relative to the cwd. HTML reports have tags stripped
 #       (sed) before extraction; Markdown is scanned as-is.
+#       --project DIR     project root for bare paths (`cmd/bn/csvutil.go:207`).
+#                         Use it for a library report of another project: without
+#                         it, those paths resolve only when the cwd is the project.
 #       --root-base DIR   directory of sibling repositories. Default: $HOME/projects
 #                         when that directory exists. Library reports cite other
 #                         repositories by a leading name (`go-daemon/sse.go:42`),
@@ -31,15 +34,17 @@
 #
 # RESOLUTION (first existing file wins)
 #   1. the report's directory
-#   2. the cwd
-#   3. --roots: the first path segment is a mapped NAME
-#   4. the root base: the first path segment is a directory under it
+#   2. --project DIR: a bare path (no leading mapped name) resolves under DIR
+#   3. the cwd
+#   4. --roots: the first path segment is a mapped NAME
+#   5. the root base: the first path segment is a directory under it
 #      (`go-daemon/sse.go` resolves to $HOME/projects/go-daemon/sse.go)
-#   5. the subject root: a report <lib>.md cites its own library with bare
+#   6. the subject root: a report <lib>.md cites its own library with bare
 #      paths (`stream.go:83`), resolved under the --roots entry named <lib>
 #      or under <root-base>/<lib>/
-#   A citation resolved by 3, 4 or 5 also prints `resolved: <file> (<step>)`, so
-#   the reader sees which checkout was read.
+#   A citation resolved through --project, --roots, the root base or the
+#   subject root also prints `resolved: <file> (<step>)`, so the reader sees
+#   which checkout was read.
 #
 # OUTPUT
 #   stdout: per unique citation, the citation itself, then the cited line(s)
@@ -67,11 +72,12 @@ CITE_SPLIT_RE='^([^:]+):([0-9]+)((-|'"$EN_DASH"'|\.\.)[0-9]+)?(,[0-9]+)?$'
 
 die_usage() {
 	echo "ERROR: $*" >&2
-	echo "usage: $0 [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]" >&2
+	echo "usage: $0 [--project DIR] [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]" >&2
 	echo "       $0 --self-test" >&2
 	exit 2
 }
 
+project_dir=""
 root_base=""
 root_names=()
 root_dirs=()
@@ -124,19 +130,26 @@ parse_citation() {
 	return 0
 }
 
-# Resolve cite_path against the report's directory, the cwd, --roots, the root
-# base and the subject root (in that order); sets resolved_file and
-# resolved_step (globals; resolved_step is empty for the first two), returns 1
-# when no candidate exists.
+# Resolve cite_path against the report's directory, --project, the cwd,
+# --roots, the root base and the subject root (in that order); sets
+# resolved_file and resolved_step (globals; resolved_step is empty for the
+# report directory and the cwd), returns 1 when no candidate exists.
 resolve_cited_file() {
-	local report_dir="$1" report_stem="$2" head rest i candidate
+	local report_dir="$1" report_stem="$2" head rest i
 	resolved_step=""
-	for candidate in "$report_dir/$cite_path" "$cite_path"; do
-		if [[ -f $candidate ]]; then
-			resolved_file="$candidate"
-			return 0
-		fi
-	done
+	if [[ -f "$report_dir/$cite_path" ]]; then
+		resolved_file="$report_dir/$cite_path"
+		return 0
+	fi
+	if [[ -n $project_dir && -f "$project_dir/$cite_path" ]]; then
+		resolved_file="$project_dir/$cite_path"
+		resolved_step="--project"
+		return 0
+	fi
+	if [[ -f $cite_path ]]; then
+		resolved_file="$cite_path"
+		return 0
+	fi
 	head="${cite_path%%/*}"
 	rest="${cite_path#"$head"/}"
 	# --roots: NAME=DIR. The explicit mapping wins over the root base.
@@ -185,12 +198,13 @@ self_test() {
 
 	# Fixture tree: repo/ is the cwd and holds the reports under docs/review/;
 	# projects/ is the root base (libx, and subj for the subject-root probes);
-	# elsewhere/ holds the --roots targets; home-default/projects/ serves the
-	# default-root-base probe.
+	# elsewhere/ holds the --roots targets; else-proj/ is the --project target
+	# with its report in else-docs/ (a third directory, and the cwd holds no
+	# src/); home-default/projects/ serves the default-root-base probe.
 	mkdir -p "$tmp/home" "$tmp/home-default/projects/libx/pkg" \
 		"$tmp/projects/libx/pkg" "$tmp/projects/subj" "$tmp/empty" \
 		"$tmp/elsewhere/libx/pkg" "$tmp/elsewhere/other/pkg" \
-		"$reports_dir" "$tmp/repo/pkg"
+		"$reports_dir" "$tmp/repo/pkg" "$tmp/else-proj/src" "$tmp/else-docs"
 	for word in one two three four five; do
 		echo "line $word"
 	done >"$tmp/repo/pkg/x.go"
@@ -204,6 +218,7 @@ self_test() {
 	for n in 1 2 3 4 5; do
 		echo "subject line $n"
 	done >"$tmp/projects/subj/bare.go"
+	printf 'main one\nmain two\nmain three\n' >"$tmp/else-proj/src/main.go"
 
 	# report NAME TEXT: write one fixture report.
 	report() {
@@ -306,6 +321,17 @@ self_test() {
 		$'bare.go:3\nresolved: '"$tmp"$'/projects/subj/bare.go (--roots subj, subject root)\n3: subject line 3' \
 		-- --root-base "$tmp/empty" --roots "subj=$tmp/projects/subj" docs/review/subj.md
 
+	# --project: a bare path from a report kept in a third directory resolves
+	# under the given project root, though the cwd ($tmp/repo) holds no src/;
+	# without --project the same citation fails off the project's cwd.
+	printf '%s' $'see src/main.go:2\n' >"$tmp/else-docs/r.md"
+	check "bare path through --project from another cwd" 0 "1 unique, 1 resolved, 0 failed" \
+		$'src/main.go:2\nresolved: '"$tmp"$'/else-proj/src/main.go (--project)\n2: main two' \
+		-- --root-base "$tmp/empty" --project "$tmp/else-proj" "$tmp/else-docs/r.md"
+	check "bare path without --project fails off the project cwd" 1 "1 unique, 0 resolved, 1 failed" \
+		$'src/main.go:2\nMISSING FILE' \
+		-- --root-base "$tmp/empty" "$tmp/else-docs/r.md"
+
 	report r.html "<html><body><p>hub at <code>pkg/x.go:2</code>; range <b>pkg/x.go:3${EN_DASH}5</b>; entity <i>pkg/x.go:1&ndash;2</i>; numeric <i>pkg/x.go:4&#8211;5</i></p></body></html>"
 	check "HTML input with tags stripped" 0 "4 unique, 4 resolved, 0 failed" \
 		$'pkg/x.go:2\n2: line two\npkg/x.go:3'"$EN_DASH"$'5\n3: line three\n4: line four\n5: line five\npkg/x.go:1'"$EN_DASH"$'2\n1: line one\n2: line two\npkg/x.go:4'"$EN_DASH"$'5\n4: line four\n5: line five' \
@@ -337,6 +363,12 @@ run_self_test=false
 while [[ $# -gt 0 ]]; do
 	case "$1" in
 	--self-test) run_self_test=true ;;
+	--project)
+		[[ $# -ge 2 ]] || die_usage "--project needs a directory"
+		[[ -d $2 ]] || die_usage "--project is not a directory: $2"
+		project_dir="$(cd "$2" && pwd)"
+		shift
+		;;
 	--root-base)
 		[[ $# -ge 2 ]] || die_usage "--root-base needs a directory"
 		[[ -d $2 ]] || die_usage "--root-base is not a directory: $2"
