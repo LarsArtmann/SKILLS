@@ -9,9 +9,12 @@
 # (consumer_imports_hash, consumer_files_hash, consumer_head) from the project,
 # and reviewed_at from the clock. A report that is invalid, not complete, or
 # whose evidence cannot be computed in the shape the contract demands is refused
-# with a reason and stays as it is; the body is never touched. `--plan`, the
-# freshness states of the contract (STALE-LIB, STALE-IMPORTS, STALE-USAGE,
-# UNREACHABLE-BASE, FRESH), is the work of a later worker: it answers and exits 2.
+# with a reason and stays as it is; the body is never touched. `--plan` recomputes
+# the same evidence, touches no report and decides the state of every report in
+# the order of the contract (STALE-LIB, STALE-IMPORTS, STALE-USAGE,
+# UNREACHABLE-BASE, FRESH; UNKNOWN when a value cannot be recomputed): one line
+# per report with the action of its state, the state table the index reads
+# (~/.cache/libs-sweep/<project>/fresh.tsv), exit 0 when every report is FRESH.
 declare -g -- project_dir json plan stamp reports root_dir # the option state of common.sh, named so shellcheck reads this file alone
 
 # The evidence of the report being stamped: the new values keyed by header key,
@@ -20,6 +23,14 @@ declare -g -- project_dir json plan stamp reports root_dir # the option state of
 declare -g -A FRESH_VAL=()
 declare -g -a FRESH_KEYS=() FRESH_NEW=()
 declare -g -- FRESH_WHY='' FRESH_VALUE=''
+
+# The current facts of the report at hand, read by both halves: its library and
+# checkout (fresh_facts), the import sites of its module (fresh_module_sites),
+# its header (fresh_read_header) and the decision of the plan (fresh_plan).
+declare -g -A FRESH_HDR=() FRESH_COUNT=()
+declare -g -a FRESH_SITES=()
+declare -g -- FRESH_LIB='' FRESH_CHECKOUT='' FRESH_STATE='' FRESH_EVIDENCE='' FRESH_ACTION=''
+readonly -a FRESH_STATES=(STALE-LIB STALE-IMPORTS STALE-USAGE UNREACHABLE-BASE FRESH UNKNOWN)
 
 # ---------- the evidence values ----------
 
