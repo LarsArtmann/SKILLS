@@ -403,6 +403,192 @@ fresh_stamp() {
 	return 0
 }
 
+# ---------- the plan ----------
+
+# fresh_set STATE EVIDENCE ACTION: the decision of fresh_plan.
+fresh_set() {
+	FRESH_STATE="$1" FRESH_EVIDENCE="$2" FRESH_ACTION="$3"
+}
+
+# fresh_sites_then HEAD MODULE: the number of import sites of MODULE in the
+# tree of HEAD of the project (git grep with the pass and the expression of
+# the triage, the site rule of fresh_site_in), or ? when git cannot answer:
+# the project is no repository, or the commit is gone.
+fresh_sites_then() {
+	local head="$1" module="$2" out l p rc=0 n=0
+	local -a sites=()
+	out="$(git -C "$T_PROJECT" grep -n -i -o -E -e "$OWNER_RE" "$head" -- ':(glob)**/*.go' ':(exclude,glob)**/vendor/**' ':(exclude,glob)**/*_test.go' 2>/dev/null)" || rc=$?
+	if [[ "$rc" -gt 1 ]]; then printf '?'; return 0; fi
+	while IFS= read -r l; do
+		if [[ "$l" =~ ^[^:]+:(.+):([0-9]+):(.*)$ ]]; then sites+=("${BASH_REMATCH[1]}"$'\t'"${BASH_REMATCH[2]}"$'\t'"${BASH_REMATCH[3]//\"/}"); fi
+	done <<<"$out"
+	for l in "${sites[@]}"; do
+		IFS=$'\t' read -r _ _ p <<<"$l"
+		if fresh_site_in "$module" "$p"; then n=$((n + 1)); fi
+	done
+	printf '%d' "$n"
+}
+
+# fresh_usage_evidence FILE DOSSIER: the evidence of STALE-USAGE of a tier A
+# report, at most three items, nothing when the usage matches. The ledger is
+# read by ledger_stats alone (the parser of check); the Used cell of a row
+# comes from the line ledger_stats names. (1) A row that disagrees with the
+# code: a symbol is used now when a Go file of the project outside vendor and
+# tests names `<package>.<Name>` with the qualifier of its row (`retry.Loop`),
+# which gives `<Name>: yes, now no` or `<Name>: no, now yes`. (2) exports_used
+# against the recomputed ledger. (3) exports_total against the symbols of the
+# dossier, with the names that differ; a report whose body declares
+# `coverage: partial` may leave the set open (rule 7 of check) and skips this.
+fresh_usage_evidence() {
+	local file="$1" dossier="$2" k a b c line used name text pkg item m p pair i ev
+	local -i found_yes=-1 found_rows=-1 declared=0
+	local -A now=() pks=() exported=() listed=()
+	local -a items=() syms=() keys=() useds=() rows=()
+	while IFS=$'\t' read -r k a b c; do
+		case "$k" in
+		found)
+			case "$a" in yes) found_yes="$b" ;; rows) found_rows="$b" ;; declared) declared="$b" ;; esac
+			;;
+		sym) syms+=("$a"$'\t'"$b"$'\t'"$c") ;;
+		esac
+	done < <(ledger_stats "$file")
+	if [[ "$found_rows" -lt 0 ]]; then
+		printf 'no coverage table'
+		return 0
+	fi
+	mapfile -t rows <"$file"
+	for pair in "${syms[@]}"; do
+		IFS=$'\t' read -r line name text <<<"$pair"
+		IFS='|' read -r _ _ _ used _ <<<"${rows[$((line - 1))]}"
+		used="${used#"${used%%[![:space:]]*}"}"
+		used="${used%%[![:space:]]*}"
+		pkg="${text%.*}"
+		if [[ "$used" != yes && "$used" != no ]] || [[ ! "$text" == *.* ]]; then continue; fi
+		if [[ ! "$pkg" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then continue; fi # no package qualifier in the row: nothing to search for
+		keys+=("${pkg,,}.$name") useds+=("$used") pks[$pkg]=1
+	done
+	if ((${#pks[@]} > 0)); then
+		while IFS= read -r m; do
+			p="${m%%.*}"
+			now["${p,,}.${m#*.}"]=1
+		done < <(rg -o --no-filename -e '\b('"$(fresh_join '|' "${!pks[@]}")"')\.[A-Z][A-Za-z0-9_]*' "$T_PROJECT" "${RG_GO[@]}" 2>/dev/null || true)
+	fi
+	for i in "${!keys[@]}"; do
+		case "${useds[$i]}" in
+		yes) if [[ -z "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: yes, now no"); fi ;;
+		no) if [[ -n "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: no, now yes"); fi ;;
+		esac
+	done
+	if [[ "${FRESH_HDR[exports_used]:-}" != "$found_yes" ]]; then items+=("exports_used ${FRESH_HDR[exports_used]:-?}, now $found_yes yes rows"); fi
+	if [[ "$declared" -eq 0 || "${FRESH_HDR[status]:-}" != partial ]] && [[ -f "$dossier" ]]; then
+		for pair in "${syms[@]}"; do
+			IFS=$'\t' read -r _ name _ <<<"$pair"
+			listed[$name]=1
+		done
+		while IFS= read -r item; do
+			name="$(symbol_name "$item")"
+			[[ -z "$name" ]] || exported[$name]=1
+		done < <(dossier_symbols "$dossier")
+		if [[ "${FRESH_HDR[exports_total]:-}" != "${#exported[@]}" ]]; then
+			ev="exports_total ${FRESH_HDR[exports_total]:-?}, now ${#exported[@]} exported"
+			for name in "${!exported[@]}"; do if [[ -z "${listed[$name]:-}" ]]; then ev+="; $name: absent, now exported"; fi; done
+			for name in "${!listed[@]}"; do if [[ -z "${exported[$name]:-}" ]]; then ev+="; $name: listed, now gone"; fi; done
+			items+=("$ev")
+		fi
+	fi
+	if ((${#items[@]} == 0)); then return 0; fi
+	items=("${items[@]:0:3}")
+	fresh_join '; ' "${items[@]}"
+}
+
+# fresh_plan FILE: the state of one report in FRESH_STATE: the first state of
+# the contract whose condition holds, in the order of its table; UNKNOWN when
+# the header cannot be read, an evidence key is not stamped, or a value cannot
+# be recomputed while nothing else differs. The evidence is in FRESH_EVIDENCE,
+# the action of the state in FRESH_ACTION (empty for FRESH). Nothing is written.
+fresh_plan() {
+	local file="$1" tier module tag old head key n api='' ev=''
+	local -a keys missing=() reasons=()
+	FRESH_STATE='' FRESH_EVIDENCE='' FRESH_ACTION=''
+	if ! fresh_read_header "$file"; then
+		fresh_set UNKNOWN "invalid report: $FRESH_WHY" 'fix the header, then run: libs.sh check'
+		return 0
+	fi
+	tier="${FRESH_HDR[tier]:-}" module="${FRESH_HDR[module]:-}"
+	if [[ "$tier" != [ABC] || -z "$module" ]]; then
+		fresh_set UNKNOWN 'tier or module is missing from the header' 'fix the header, then run: libs.sh check'
+		return 0
+	fi
+	keys=(lib_tag)
+	if [[ "$tier" == A ]]; then keys+=(lib_api_hash consumer_imports_hash consumer_head); fi
+	for key in "${keys[@]}"; do
+		if [[ -z "${FRESH_HDR[$key]:-}" || "${FRESH_HDR[$key]}" == SCRIPT ]]; then missing+=("$key"); fi
+	done
+	if ((${#missing[@]} > 0)); then
+		fresh_set UNKNOWN "$(fresh_join ', ' "${missing[@]}") not stamped" 'stamp the report: libs.sh fresh --stamp'
+		return 0
+	fi
+	fresh_facts "$module"
+	tag="$BR_TAG"
+	if ! fresh_value_ok lib_tag "$tag"; then tag=none; fi # not checked out is no tag
+	api=''
+	if [[ "$tier" != A ]]; then
+		: # tier B and C reports carry no API hash
+	elif [[ -z "$FRESH_CHECKOUT" ]]; then
+		reasons+=("lib_api_hash cannot be recomputed: no checkout of $FRESH_LIB under $root_dir")
+	elif fresh_api_hash "$BR_DOSSIER" "$FRESH_LIB"; then
+		api="$FRESH_VALUE"
+	else
+		reasons+=("lib_api_hash cannot be recomputed: $FRESH_WHY")
+	fi
+	# STALE-LIB: the newest tag of the train differs, or the API hash.
+	old="${FRESH_HDR[lib_tag]}"
+	if [[ "$old" != "$tag" ]]; then
+		FRESH_EVIDENCE="lib_tag $old, newest $tag"
+		if [[ -z "$FRESH_CHECKOUT" ]]; then
+			FRESH_EVIDENCE+=" ($FRESH_LIB is not checked out under $root_dir)"
+		elif [[ "$old" != none && "$tag" != none ]] && n="$(git -C "$FRESH_CHECKOUT" rev-list --count "$old..$tag" 2>/dev/null)" && [[ "$n" =~ ^[0-9]+$ ]]; then
+			FRESH_EVIDENCE+=", $n commit$( ((n == 1)) || printf s) between the two tags"
+		fi
+		if [[ -n "$api" && "$api" != "${FRESH_HDR[lib_api_hash]}" ]]; then FRESH_EVIDENCE+=", api changed at $tag"; fi
+		fresh_set STALE-LIB "$FRESH_EVIDENCE" "re-review the library at $tag"
+		return 0
+	fi
+	if [[ "$tier" != A ]]; then
+		fresh_set FRESH "lib_tag $tag, nothing differs" ''
+		return 0
+	fi
+	if [[ -n "$api" && "$api" != "${FRESH_HDR[lib_api_hash]}" ]]; then
+		fresh_set STALE-LIB "api changed at $tag" "re-review the library at $tag"
+		return 0
+	fi
+	# STALE-IMPORTS: the import lines that name the module.
+	head="${FRESH_HDR[consumer_head]}"
+	fresh_imports_hash "$module"
+	if [[ "$FRESH_VALUE" != "${FRESH_HDR[consumer_imports_hash]}" ]]; then
+		fresh_set STALE-IMPORTS "import sites: $(fresh_sites_then "$head" "$module") at ${head:0:8}, ${#FRESH_SITES[@]} now" 're-verify the import sites, then stamp'
+		return 0
+	fi
+	# STALE-USAGE: the coverage ledger against the code and the dossier.
+	ev="$(fresh_usage_evidence "$file" "$BR_DOSSIER")"
+	if [[ -n "$ev" ]]; then
+		fresh_set STALE-USAGE "$ev" 'recount the coverage ledger, then stamp'
+		return 0
+	fi
+	# UNREACHABLE-BASE: the commit of the stamp is gone from the history of the project.
+	if [[ "$head" != none ]] && ! git -C "$T_PROJECT" merge-base --is-ancestor "$head" HEAD 2>/dev/null; then
+		n="$(git -C "$T_PROJECT" rev-parse --verify HEAD 2>/dev/null || printf none)"
+		fresh_set UNREACHABLE-BASE "consumer_head ${head:0:8}, HEAD ${n:0:8}" 'rebase is not possible: the base commit is gone, compare consumer_files_hash by hand'
+		return 0
+	fi
+	if ((${#reasons[@]} > 0)); then
+		fresh_set UNKNOWN "$(fresh_join '; ' "${reasons[@]}")" 'recompute the evidence by hand, then stamp'
+		return 0
+	fi
+	fresh_set FRESH "lib_tag $tag, nothing differs" ''
+	return 0
+}
+
 # ---------- the sub-command ----------
 
 # fresh_json_stamped SLUG PATH TAG AT: the JSON object of one stamped report.
