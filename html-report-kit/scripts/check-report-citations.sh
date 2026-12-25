@@ -198,12 +198,13 @@ self_test() {
 
 	# Fixture tree: repo/ is the cwd and holds the reports under docs/review/;
 	# projects/ is the root base (libx, and subj for the subject-root probes);
-	# elsewhere/ holds the --roots targets; home-default/projects/ serves the
-	# default-root-base probe.
+	# elsewhere/ holds the --roots targets; else-proj/ is the --project target
+	# with its report in else-docs/ (a third directory, and the cwd holds no
+	# src/); home-default/projects/ serves the default-root-base probe.
 	mkdir -p "$tmp/home" "$tmp/home-default/projects/libx/pkg" \
 		"$tmp/projects/libx/pkg" "$tmp/projects/subj" "$tmp/empty" \
 		"$tmp/elsewhere/libx/pkg" "$tmp/elsewhere/other/pkg" \
-		"$reports_dir" "$tmp/repo/pkg"
+		"$reports_dir" "$tmp/repo/pkg" "$tmp/else-proj/src" "$tmp/else-docs"
 	for word in one two three four five; do
 		echo "line $word"
 	done >"$tmp/repo/pkg/x.go"
@@ -217,6 +218,7 @@ self_test() {
 	for n in 1 2 3 4 5; do
 		echo "subject line $n"
 	done >"$tmp/projects/subj/bare.go"
+	printf 'main one\nmain two\nmain three\n' >"$tmp/else-proj/src/main.go"
 
 	# report NAME TEXT: write one fixture report.
 	report() {
@@ -318,6 +320,17 @@ self_test() {
 	check "subject library bare path through --roots" 0 "1 unique, 1 resolved, 0 failed" \
 		$'bare.go:3\nresolved: '"$tmp"$'/projects/subj/bare.go (--roots subj, subject root)\n3: subject line 3' \
 		-- --root-base "$tmp/empty" --roots "subj=$tmp/projects/subj" docs/review/subj.md
+
+	# --project: a bare path from a report kept in a third directory resolves
+	# under the given project root, though the cwd ($tmp/repo) holds no src/;
+	# without --project the same citation fails off the project's cwd.
+	printf '%s' $'see src/main.go:2\n' >"$tmp/else-docs/r.md"
+	check "bare path through --project from another cwd" 0 "1 unique, 1 resolved, 0 failed" \
+		$'src/main.go:2\nresolved: '"$tmp"$'/else-proj/src/main.go (--project)\n2: main two' \
+		-- --root-base "$tmp/empty" --project "$tmp/else-proj" "$tmp/else-docs/r.md"
+	check "bare path without --project fails off the project cwd" 1 "1 unique, 0 resolved, 1 failed" \
+		$'src/main.go:2\nMISSING FILE' \
+		-- --root-base "$tmp/empty" "$tmp/else-docs/r.md"
 
 	report r.html "<html><body><p>hub at <code>pkg/x.go:2</code>; range <b>pkg/x.go:3${EN_DASH}5</b>; entity <i>pkg/x.go:1&ndash;2</i>; numeric <i>pkg/x.go:4&#8211;5</i></p></body></html>"
 	check "HTML input with tags stripped" 0 "4 unique, 4 resolved, 0 failed" \
