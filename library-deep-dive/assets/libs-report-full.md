@@ -1,4 +1,4 @@
-<!-- Template of a tier A report (the project imports the library): a sub-agent fills it for one library and one project, and the result lands at <project>/docs/review/libs/<slug>.md. The model never types a hash: bash scripts/libs.sh fresh --stamp writes the six evidence keys, the lines marked SCRIPT. -->
+<!-- Template of a tier A report (the project imports the library): a sub-agent fills it for one library and one project, and the result lands at <project>/docs/review/libs/<slug>.md. The model never types a hash: bash scripts/libs.sh fresh <project> --stamp --report <project>/docs/review/libs/<slug>.md writes the six evidence keys, the lines marked SCRIPT. -->
 
 ---
 contract: libs-report/v1
@@ -25,7 +25,7 @@ supersedes: <40 lowercase hex characters of the commit that last changed the bod
 status: <complete or partial>
 ---
 
-Tier A report: <project> imports <lib>, so this file reviews how far the project leverages it. Verified <date> against <lib> <tag>; freshness: see the stamp line at the end.
+Tier A report: <project> imports <lib>, so this file reviews how far the project leverages it. Verified <date> against <lib> <tag>; freshness: see `reviewed_at` in the header.
 
 ## Bottom line
 
@@ -117,24 +117,22 @@ rg -o '^- n/a \([0-9]+\): .*' docs/review/libs/<slug>.md | rg -o '`[^`]+`' | wc 
 # its yes rows: expected <exports_used>
 rg -c '\| yes +\| ' docs/review/libs/<slug>.md
 # header keys and counts: expected exit 0
-bash scripts/libs.sh check
+bash scripts/libs.sh check <project> --report docs/review/libs/<slug>.md
 # freshness of the evidence: expected FRESH when nothing moved since the stamp
-bash scripts/libs.sh fresh
+bash scripts/libs.sh fresh <project> --plan --report docs/review/libs/<slug>.md
 ```
 
 ## Re-review history
 
-<!-- One row per review of this file, newest first; Commit is the consumer_head the stamp wrote for that review (the current one for a first report); a re-review adds a row at the top and never rewrites an older one. -->
+<!-- One row per review of this file, newest first; a re-review adds a row at the top and never rewrites an older one. The stamp writes reviewed_at into the header and leaves this table to the author. -->
 
 | Date         | Commit   | Change                                        |
 | ------------ | -------- | --------------------------------------------- |
 | <YYYY-MM-DD> | <commit> | <first report, or what the re-review changed> |
 
-<!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
-
 ## Rules for the writer
 
-<!-- Read before filling, follow to the end, then delete this section; the filled report keeps only the stamp comment above. -->
+<!-- Read before filling, follow to the end, then delete this section; the filled report deletes every HTML comment. -->
 
 - Every claim carries a `file:line`, a command or a number; a claim about a library capability cites the dossier (`go doc` output, `README.md`, `CHANGELOG.md`); a file of another repository is cited as `<repo>/<path>:line` (for example `cmdguard/root.go:120`), never as a bare file name.
 - No paragraph above 5 lines; write a list or a table instead.
@@ -143,5 +141,5 @@ bash scripts/libs.sh fresh
 - `Used` in the table is `yes` or `no` only; a symbol marked `n/a` in a table row fails `check`.
 - Cite a deeper HTML report through `review_of` instead of copying it.
 - No em dashes in the report body (commas, periods, parentheses, colons).
-- Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.
-- The filled report carries no template text: replace every `<...>` placeholder, delete every HTML comment except the stamp line, start the report with the `---` line of its header, add the first row of Re-review history.
+- Gate order: finish the body, run `bash scripts/libs.sh fresh <project> --stamp --report <project>/docs/review/libs/<slug>.md`, then `bash scripts/libs.sh check <project> --report <project>/docs/review/libs/<slug>.md`; fix what each names and run both again.
+- The filled report carries no template text: replace every `<...>` placeholder, delete every HTML comment, start the report with the `---` line of its header, add the first row of Re-review history.
