@@ -432,6 +432,19 @@ fresh_sites_then() {
 	printf '%d' "$n"
 }
 
+# fresh_evidence_has CELL NAME: exit 0 when the project file that CELL, the
+# last cell of a `yes` row of the coverage table, names as `file:line` still
+# exists and mentions NAME anywhere: a type is used through its constructor
+# (`NewBuilder` names `Builder`), a method chain never spells the type.
+fresh_evidence_has() {
+	local f text
+	if [[ ! "$1" =~ ([^[:space:]|]+\.go):[0-9]+ ]]; then return 1; fi
+	f="${BASH_REMATCH[1]#./}"
+	[[ -f "$T_PROJECT/$f" ]] || return 1
+	text="$(<"$T_PROJECT/$f")"
+	[[ "$text" == *"$2"* ]]
+}
+
 # fresh_usage_evidence FILE DOSSIER: the evidence of STALE-USAGE of a tier A
 # report, at most three items, nothing when the usage matches. The ledger is
 # read by ledger_stats alone (the parser of check); the Used cell of a row
@@ -439,18 +452,20 @@ fresh_sites_then() {
 # code of the project: a symbol `<package>.<Name>` of a row is used now when
 # a file that imports one of the packages called <package> in the dossier
 # names it through the qualifier of its import line (the alias, else the
-# package name; BR_SITES holds the sites), which gives `<Name>: yes, now no`
-# or `<Name>: no, now yes`. A dot import hides every qualifier, so a report
-# with one gets no row evidence. (2) exports_used against the recomputed
-# ledger. (3) exports_total against the symbols of the dossier, with the names
-# that differ; a report whose body declares `coverage: partial` may leave the
-# set open (rule 7 of check) and skips this.
+# package name; BR_SITES holds the sites); a `yes` row is also kept when the
+# file of its evidence cell still mentions the name (fresh_evidence_has). A
+# row that disagrees gives `<Name>: yes, now no` or `<Name>: no, now yes`.
+# A dot import hides every qualifier, so a report with one gets no row
+# evidence. (2) exports_used against the recomputed ledger. (3) exports_total
+# against the symbols of the dossier, with the names that differ; a report
+# whose body declares `coverage: partial` may leave the set open (rule 7 of
+# check) and skips this.
 fresh_usage_evidence() {
 	local file="$1" dossier="$2" k a b c line used name text pkg item m p q s f n l pair i ev re_pkg
 	local -i found_yes=-1 found_rows=-1 declared=0 dot=0
 	re_pkg='^- (github\.com/[^[:space:]]+) \(package ([A-Za-z0-9_-]+), '
 	local -A now=() pks=() known=() pkg_of=() qmap=() fileq=() seenf=() exported=() listed=()
-	local -a items=() syms=() keys=() useds=() rows=() files=()
+	local -a items=() syms=() keys=() useds=() evs=() rows=() files=()
 	while IFS=$'\t' read -r k a b c; do
 		case "$k" in
 		found)
@@ -466,13 +481,13 @@ fresh_usage_evidence() {
 	mapfile -t rows <"$file"
 	for pair in "${syms[@]}"; do
 		IFS=$'\t' read -r line name text <<<"$pair"
-		IFS='|' read -r _ _ _ used _ <<<"${rows[$((line - 1))]}"
+		IFS='|' read -r _ _ _ used ev _ <<<"${rows[$((line - 1))]}"
 		used="${used#"${used%%[![:space:]]*}"}"
 		used="${used%"${used##*[![:space:]]}"}"
 		pkg="${text%.*}"
 		if [[ "$used" != yes && "$used" != no ]] || [[ ! "$text" == *.* ]]; then continue; fi
 		if [[ ! "$pkg" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then continue; fi # no package qualifier in the row: nothing to search for
-		keys+=("${pkg,,}.$name") useds+=("$used") pks[$pkg]=1
+		keys+=("${pkg,,}.$name") useds+=("$used") evs+=("$ev") pks[$pkg]=1
 	done
 	if ((${#pks[@]} > 0)); then
 		while IFS= read -r l; do
@@ -507,12 +522,10 @@ fresh_usage_evidence() {
 					now["${qmap[$k]:-?}.${m#*.}"]=1
 				done < <(rg -o --no-filename -e "\b(${fileq[$f]})\.[A-Z][A-Za-z0-9_]*" "$T_PROJECT/$f" 2>/dev/null || true)
 			done
-		fi
-		if [[ "$dot" -eq 0 ]]; then
 			for i in "${!keys[@]}"; do
 				if [[ -z "${known[${keys[$i]%.*}]:-}" ]]; then continue; fi # the qualifier of the row is no package of the dossier
 				case "${useds[$i]}" in
-				yes) if [[ -z "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: yes, now no"); fi ;;
+				yes) if [[ -z "${now[${keys[$i]}]:-}" ]] && ! fresh_evidence_has "${evs[$i]}" "${keys[$i]#*.}"; then items+=("${keys[$i]#*.}: yes, now no"); fi ;;
 				no) if [[ -n "${now[${keys[$i]}]:-}" ]]; then items+=("${keys[$i]#*.}: no, now yes"); fi ;;
 				esac
 			done
