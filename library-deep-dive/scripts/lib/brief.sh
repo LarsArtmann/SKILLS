@@ -781,7 +781,6 @@ brief_there() {
 # fixture_run, always under the fixture HOME.
 self_test_brief() {
 	local fx lib app bin home dossier briefs text gen list_before i
-	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/brief-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
