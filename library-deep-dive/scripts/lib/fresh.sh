@@ -774,6 +774,14 @@ fresh_fixture_close() {
 self_test_fresh() {
 	local fx home lib cand app bin dossier report candrep gonerep copies mod cmod imp f f4 n close at1 at2
 	local exp_api exp_imports exp_files exp_head
+	local tsv c1 c2 c3 # the state table of the plan, the heads of the consumer before and after its commits
+	local sum_all_fresh='fresh: 3 report(s): FRESH 3, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 0'
+	local sum_lib='fresh: 1 report(s): FRESH 0, STALE-LIB 1, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 0'
+	local sum_imp='fresh: 1 report(s): FRESH 0, STALE-LIB 0, STALE-IMPORTS 1, STALE-USAGE 0, UNREACHABLE-BASE 0'
+	local sum_use='fresh: 1 report(s): FRESH 0, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 1, UNREACHABLE-BASE 0'
+	local sum_base='fresh: 1 report(s): FRESH 0, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 1'
+	local sum_unknown='fresh: 1 report(s): FRESH 0, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 0, UNKNOWN 1'
+	local sum_fresh='fresh: 1 report(s): FRESH 1, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 0'
 	local re64='^[0-9a-f]{64}$' re40='^[0-9a-f]{40}$' re_ts='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$'
 	local bt=$'\x60'    # a backtick, kept out of the source so no lint takes it for code
 	f="${bt}${bt}${bt}" # the fence of a block
@@ -922,12 +930,13 @@ EOF
 	assert_has 'fresh: the partial report is refused as a draft' "$CAPTURED" ': status is partial: a draft gets no stamp, finish the report first'
 	cp "$copies/stamped.2" "$report"
 
-	# --plan is the work of a later worker; a run without --plan or --stamp is a usage error.
-	assert_exit 'fresh: --plan answers with exit 2' 2 fixture_run fresh "$app" --plan
-	assert_has 'fresh: the --plan message' "$CAPTURED_ERR" 'not implemented yet: fresh --plan'
+	# A run without --plan or --stamp, or with both, is a usage error; a project without a report has nothing to plan.
 	assert_exit 'fresh: without --plan or --stamp it is a usage error' 2 fixture_run fresh "$app"
+	assert_exit 'fresh: with --plan and --stamp it is a usage error' 2 fixture_run fresh "$app" --plan --stamp
 	assert_exit 'fresh: a project without a contract report exits 1' 1 fixture_run fresh "$fx/empty" --stamp
 	assert_eq 'fresh: the no-report line' "fresh: no report with a contract header in $fx/empty" "$CAPTURED"
+	assert_exit 'fresh: --plan without a report exits 1' 1 fixture_run fresh "$fx/empty" --plan
+	assert_eq 'fresh: --plan --json without a report prints the empty object' "{\"project\":\"$fx/empty\",\"reports\":[],\"summary\":{\"total\":0,\"STALE-LIB\":0,\"STALE-IMPORTS\":0,\"STALE-USAGE\":0,\"UNREACHABLE-BASE\":0,\"FRESH\":0}}" "$CAPTURED"
 
 	# A tier B report: the header of the tier B example with the module of the candidate.
 	awk 'NR > 1 && /^---[ \t\r]*$/ { exit } { print }' "$BRIEF_EXAMPLE_B" | sed \
