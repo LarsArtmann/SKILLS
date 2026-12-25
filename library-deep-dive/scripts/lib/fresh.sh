@@ -494,7 +494,8 @@ fresh_usage_evidence() {
 			fi
 			if [[ "$q" == _ ]]; then continue; fi                          # a blank import references nothing
 			if [[ ! "$q" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then q="$pkg"; fi # no alias: the qualifier is the package name
-			qmap["$f|$q"]="$pkg"
+			k="$f|$q" # the key is built apart: shfmt would space the pipe inside the subscript
+			qmap["$k"]="$pkg"
 			if [[ -z "${seenf[$f]:-}" ]]; then seenf[$f]=1 files+=("$f"); fi
 			fileq[$f]+="${fileq[$f]:+|}$q"
 		done
@@ -502,7 +503,8 @@ fresh_usage_evidence() {
 			for f in "${files[@]}"; do
 				while IFS= read -r m; do
 					q="${m%%.*}"
-					now["${qmap[$f | $q]:-?}.${m#*.}"]=1
+					k="$f|$q"
+					now["${qmap[$k]:-?}.${m#*.}"]=1
 				done < <(rg -o --no-filename -e "\b(${fileq[$f]})\.[A-Z][A-Za-z0-9_]*" "$T_PROJECT/$f" 2>/dev/null || true)
 			done
 		fi
