@@ -1016,7 +1016,7 @@ EOF
 	cp "$report" "$copies/plan.fresh"
 
 	# STALE-USAGE: one ledger row flipped; the header stays consistent, so check alone sees nothing.
-	sed -i -e 's/^verdict: ADOPTED$/verdict: USED/' -e 's/^score_leveraged: 1$/score_leveraged: 2/' -e 's/^exports_used: 1$/exports_used: 2/' -e "s#^| $btfixturelib.Mul$bt | func | no | not used |\$#| $btfixturelib.Mul$bt | func | yes | $btmain.go:5$bt |#" "$report"
+	sed -i -e 's/^verdict: ADOPTED$/verdict: USED/' -e 's/^score_leveraged: 1$/score_leveraged: 2/' -e 's/^exports_used: 1$/exports_used: 2/' -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}main.go:5${bt} |#" "$report"
 	assert_exit 'fresh: check alone passes the flipped row' 0 fixture_run check "$app"
 	assert_eq 'fresh: check counts the flipped report as valid' 'valid: 3, invalid: 0, legacy: 0' "$CAPTURED"
 	assert_exit 'fresh: --plan exits 1 after a ledger row is flipped' 1 fixture_run fresh "$app" --plan --report "$report"
