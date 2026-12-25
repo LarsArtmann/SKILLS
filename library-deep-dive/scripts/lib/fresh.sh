@@ -438,7 +438,7 @@ fresh_sites_then() {
 # (`NewBuilder` names `Builder`), a method chain never spells the type.
 fresh_evidence_has() {
 	local f text
-	if [[ ! "$1" =~ ([^[:space:]|]+\.go):[0-9]+ ]]; then return 1; fi
+	if [[ ! "$1" =~ ([A-Za-z0-9_./-]+\.go):[0-9]+ ]]; then return 1; fi
 	f="${BASH_REMATCH[1]#./}"
 	[[ -f "$T_PROJECT/$f" ]] || return 1
 	text="$(<"$T_PROJECT/$f")"
