@@ -68,7 +68,7 @@ rg -n -i -F -e 'github.com/larsartmann/go-sse' --glob '*.go' /home/lars/projects
 rg -n -F -e 'larsartmann/go-sse' /home/lars/projects/nextd/go.mod; (cd /home/lars/projects/nextd && go mod why github.com/larsartmann/go-sse)  # expect: one hit, the `// indirect` require at go.mod:84, then the chain ui, cqrs-htmx/v4, go-sse
 rg -n -F -e 'text/event-stream' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' /home/lars/projects/nextd  # expect: exactly daemon.go:127 and watch.go:199, exit 0
 cd /home/lars/projects/go-sse && go doc -all . | rg -n 'NewBroadcaster|NewStream|WriteEvent|WithBufferSize|Health|OnDrop'; git tag --list --sort=-v:refname | head -n 1  # expect: the symbols of the replace section, then v0.7.0
-bash scripts/libs.sh fresh; bash scripts/libs.sh check  # expect: FRESH for go-sse (tier B compares lib_tag only), then exit 0
+bash scripts/libs.sh fresh /home/lars/projects/nextd --plan --report docs/review/libs/go-sse.md; bash scripts/libs.sh check /home/lars/projects/nextd --report docs/review/libs/go-sse.md  # expect: FRESH for go-sse (tier B compares lib_tag only), then exit 0
 ```
 
 ## Re-review history
@@ -76,5 +76,3 @@ bash scripts/libs.sh fresh; bash scripts/libs.sh check  # expect: FRESH for go-s
 | Date       | Commit  | Change                                                                                        |
 | ---------- | ------- | --------------------------------------------------------------------------------------------- |
 | 2026-12-23 | 66f971b | first report in this format; it replaces the free-text audit last changed in commit `66f971b` |
-
-<!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
