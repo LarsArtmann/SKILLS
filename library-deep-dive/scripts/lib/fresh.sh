@@ -464,7 +464,7 @@ fresh_usage_evidence() {
 		IFS=$'\t' read -r line name text <<<"$pair"
 		IFS='|' read -r _ _ _ used _ <<<"${rows[$((line - 1))]}"
 		used="${used#"${used%%[![:space:]]*}"}"
-		used="${used%%[![:space:]]*}"
+		used="${used%"${used##*[![:space:]]}"}"
 		pkg="${text%.*}"
 		if [[ "$used" != yes && "$used" != no ]] || [[ ! "$text" == *.* ]]; then continue; fi
 		if [[ ! "$pkg" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then continue; fi # no package qualifier in the row: nothing to search for
@@ -531,7 +531,12 @@ fresh_plan() {
 		fresh_set UNKNOWN "$(fresh_join ', ' "${missing[@]}") not stamped" 'stamp the report: libs.sh fresh --stamp'
 		return 0
 	fi
-	fresh_facts "$module"
+	# The facts run as a condition: the dossier generation of brief_dossier tolerates its failing helpers
+	# only where errexit is ignored (the stamp calls it the same way, inside its own condition).
+	if ! fresh_facts "$module"; then
+		fresh_set UNKNOWN "the facts of $module could not be computed" "run: libs.sh brief $project_dir"
+		return 0
+	fi
 	tag="$BR_TAG"
 	if ! fresh_value_ok lib_tag "$tag"; then tag=none; fi # not checked out is no tag
 	api=''
@@ -573,7 +578,7 @@ fresh_plan() {
 		return 0
 	fi
 	# STALE-USAGE: the coverage ledger against the code and the dossier.
-	ev="$(fresh_usage_evidence "$file" "$BR_DOSSIER")"
+	ev="$(fresh_usage_evidence "$file" "$BR_DOSSIER")" || ev="the usage could not be recomputed"
 	if [[ -n "$ev" ]]; then
 		fresh_set STALE-USAGE "$ev" 'recount the coverage ledger, then stamp'
 		return 0
@@ -938,7 +943,7 @@ EOF
 	assert_exit 'fresh: with --plan and --stamp it is a usage error' 2 fixture_run fresh "$app" --plan --stamp
 	assert_exit 'fresh: a project without a contract report exits 1' 1 fixture_run fresh "$fx/empty" --stamp
 	assert_eq 'fresh: the no-report line' "fresh: no report with a contract header in $fx/empty" "$CAPTURED"
-	assert_exit 'fresh: --plan without a report exits 1' 1 fixture_run fresh "$fx/empty" --plan
+	assert_exit 'fresh: --plan --json without a report exits 1' 1 fixture_run fresh "$fx/empty" --plan --json
 	assert_eq 'fresh: --plan --json without a report prints the empty object' "{\"project\":\"$fx/empty\",\"reports\":[],\"summary\":{\"total\":0,\"STALE-LIB\":0,\"STALE-IMPORTS\":0,\"STALE-USAGE\":0,\"UNREACHABLE-BASE\":0,\"FRESH\":0}}" "$CAPTURED"
 
 	# A tier B report: the header of the tier B example with the module of the candidate.
@@ -1094,6 +1099,14 @@ EOF
 	assert_exit 'fresh_value_ok: a semver tag keeps the rule of lib_tag' 0 fresh_value_ok lib_tag v0.1.0
 	assert_exit 'fresh_value_ok: not checked out breaks the rule of lib_tag' 1 fresh_value_ok lib_tag 'not checked out'
 	assert_exit 'fresh_value_ok: a key without a rule passes' 0 fresh_value_ok slug anything
+	# fresh_usage_evidence reads the ledger with ledger_stats, the code of the project and the dossier.
+	T_PROJECT="$app"
+	fresh_read_header "$report"
+	assert_eq 'fresh_read_header: the header values keyed by key' v0.2.0 "${FRESH_HDR[lib_tag]}"
+	assert_eq 'fresh_usage_evidence: nothing when the ledger matches the code and the dossier' '' "$(fresh_usage_evidence "$report" "$dossier/fixture-lib/v0.2.0.md")"
+	sed -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}main.go:5${bt} |#" -e 's/^exports_total: 2$/exports_total: 1/' "$report" >"$copies/usage.md"
+	fresh_read_header "$copies/usage.md"
+	assert_eq 'fresh_usage_evidence: a flipped row, the count, the total' 'Mul: yes, now no; exports_used 1, now 2 yes rows; exports_total 1, now 2 exported' "$(fresh_usage_evidence "$copies/usage.md" "$dossier/fixture-lib/v0.2.0.md")"
 	printf -- "---\ncontract: 'libs-report/v1'\nmodule: github.com/x/y\nlib_tag: 'v0.0.1'\nstatus: complete\n---\nbody line\n" >"$fx/sample.md"
 	FRESH_KEYS=(lib_tag reviewed_at)
 	FRESH_NEW=(reviewed_at)
