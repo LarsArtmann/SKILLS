@@ -10,10 +10,13 @@
 #   called done.
 #
 # USAGE
-#   check-report-citations.sh [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]
+#   check-report-citations.sh [--project DIR] [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]
 #   check-report-citations.sh --self-test
 #       Report paths are relative to the cwd. HTML reports have tags stripped
 #       (sed) before extraction; Markdown is scanned as-is.
+#       --project DIR     project root for bare paths (`cmd/bn/csvutil.go:207`).
+#                         Use it for a library report of another project: without
+#                         it, those paths resolve only when the cwd is the project.
 #       --root-base DIR   directory of sibling repositories. Default: $HOME/projects
 #                         when that directory exists. Library reports cite other
 #                         repositories by a leading name (`go-daemon/sse.go:42`),
@@ -31,15 +34,17 @@
 #
 # RESOLUTION (first existing file wins)
 #   1. the report's directory
-#   2. the cwd
-#   3. --roots: the first path segment is a mapped NAME
-#   4. the root base: the first path segment is a directory under it
+#   2. --project DIR: a bare path (no leading mapped name) resolves under DIR
+#   3. the cwd
+#   4. --roots: the first path segment is a mapped NAME
+#   5. the root base: the first path segment is a directory under it
 #      (`go-daemon/sse.go` resolves to $HOME/projects/go-daemon/sse.go)
-#   5. the subject root: a report <lib>.md cites its own library with bare
+#   6. the subject root: a report <lib>.md cites its own library with bare
 #      paths (`stream.go:83`), resolved under the --roots entry named <lib>
 #      or under <root-base>/<lib>/
-#   A citation resolved by 3, 4 or 5 also prints `resolved: <file> (<step>)`, so
-#   the reader sees which checkout was read.
+#   A citation resolved through --project, --roots, the root base or the
+#   subject root also prints `resolved: <file> (<step>)`, so the reader sees
+#   which checkout was read.
 #
 # OUTPUT
 #   stdout: per unique citation, the citation itself, then the cited line(s)
@@ -67,11 +72,12 @@ CITE_SPLIT_RE='^([^:]+):([0-9]+)((-|'"$EN_DASH"'|\.\.)[0-9]+)?(,[0-9]+)?$'
 
 die_usage() {
 	echo "ERROR: $*" >&2
-	echo "usage: $0 [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]" >&2
+	echo "usage: $0 [--project DIR] [--root-base DIR] [--roots NAME=DIR[,NAME=DIR ...]] <report.md | report.html> [...]" >&2
 	echo "       $0 --self-test" >&2
 	exit 2
 }
 
+project_dir=""
 root_base=""
 root_names=()
 root_dirs=()
@@ -124,19 +130,26 @@ parse_citation() {
 	return 0
 }
 
-# Resolve cite_path against the report's directory, the cwd, --roots, the root
-# base and the subject root (in that order); sets resolved_file and
-# resolved_step (globals; resolved_step is empty for the first two), returns 1
-# when no candidate exists.
+# Resolve cite_path against the report's directory, --project, the cwd,
+# --roots, the root base and the subject root (in that order); sets
+# resolved_file and resolved_step (globals; resolved_step is empty for the
+# report directory and the cwd), returns 1 when no candidate exists.
 resolve_cited_file() {
 	local report_dir="$1" report_stem="$2" head rest i candidate
 	resolved_step=""
-	for candidate in "$report_dir/$cite_path" "$cite_path"; do
-		if [[ -f $candidate ]]; then
-			resolved_file="$candidate"
-			return 0
-		fi
-	done
+	if [[ -f "$report_dir/$cite_path" ]]; then
+		resolved_file="$report_dir/$cite_path"
+		return 0
+	fi
+	if [[ -n $project_dir && -f "$project_dir/$cite_path" ]]; then
+		resolved_file="$project_dir/$cite_path"
+		resolved_step="--project"
+		return 0
+	fi
+	if [[ -f $cite_path ]]; then
+		resolved_file="$cite_path"
+		return 0
+	fi
 	head="${cite_path%%/*}"
 	rest="${cite_path#"$head"/}"
 	# --roots: NAME=DIR. The explicit mapping wins over the root base.
@@ -337,6 +350,12 @@ run_self_test=false
 while [[ $# -gt 0 ]]; do
 	case "$1" in
 	--self-test) run_self_test=true ;;
+	--project)
+		[[ $# -ge 2 ]] || die_usage "--project needs a directory"
+		[[ -d $2 ]] || die_usage "--project is not a directory: $2"
+		project_dir="$(cd "$2" && pwd)"
+		shift
+		;;
 	--root-base)
 		[[ $# -ge 2 ]] || die_usage "--root-base needs a directory"
 		[[ -d $2 ]] || die_usage "--root-base is not a directory: $2"
