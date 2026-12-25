@@ -99,13 +99,16 @@ path segment naming another repository (`go-daemon/sse.go:42-107`) resolves unde
 `--roots NAME=DIR` (repeatable or comma-separated, wins over the root base) or under
 `--root-base DIR` (default `$HOME/projects` when it exists). A report named `<lib>.md`
 additionally resolves bare paths (`stream.go:83`) under `<root-base>/<lib>/`, so a library
-report can cite its own checkout. A line range is `42-107`, `42–107` (en dash) or `42..107`:
+report can cite its own checkout. Pass `--project DIR` for a library report of another
+project: bare paths (`cmd/bn/csvutil.go:207`) then resolve under DIR right after the report's
+directory, so the check runs from any cwd. A line range is `42-107`, `42–107` (en dash) or
+`42..107`:
 
 ```bash
 ./scripts/check-report-citations.sh docs/status/<date>_<slug>.html
 # cross-repository citations: map names to checkouts, or rely on the root base
 # ./scripts/check-report-citations.sh --root-base ~/projects --roots go-daemon=~/src/go-daemon docs/status/<date>_<slug>.html
-./scripts/check-report-citations.sh --self-test   # 21 hermetic probes on fixtures
+./scripts/check-report-citations.sh --self-test   # 23 hermetic probes on fixtures
 ```
 
 Ship the report only at exit 0: exit 1 means at least one citation did not resolve, exit 2 a
