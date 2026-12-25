@@ -418,7 +418,10 @@ fresh_sites_then() {
 	local head="$1" module="$2" out l p rc=0 n=0
 	local -a sites=()
 	out="$(git -C "$T_PROJECT" grep -n -i -o -E -e "$OWNER_RE" "$head" -- ':(glob)**/*.go' ':(exclude,glob)**/vendor/**' ':(exclude,glob)**/*_test.go' 2>/dev/null)" || rc=$?
-	if [[ "$rc" -gt 1 ]]; then printf '?'; return 0; fi
+	if [[ "$rc" -gt 1 ]]; then
+		printf '?'
+		return 0
+	fi
 	while IFS= read -r l; do
 		if [[ "$l" =~ ^[^:]+:(.+):([0-9]+):(.*)$ ]]; then sites+=("${BASH_REMATCH[1]}"$'\t'"${BASH_REMATCH[2]}"$'\t'"${BASH_REMATCH[3]//\"/}"); fi
 	done <<<"$out"
@@ -1076,7 +1079,10 @@ EOF
 	T_PROJECT="$fx/files"
 	fresh_files_hash github.com/larsartmann/y
 	assert_eq 'fresh_files_hash: every importing file of the module once, sorted, their sums hashed' "$(cd "$fx/files" && sha256sum b.go sub/a.go | fresh_hash)" "$FRESH_VALUE"
-	assert_eq 'fresh_files_hash: only the files of the module' "$(cd "$fx/files" && sha256sum b.go | fresh_hash)" "$(fresh_files_hash github.com/larsartmann/z; printf '%s' "$FRESH_VALUE")"
+	assert_eq 'fresh_files_hash: only the files of the module' "$(cd "$fx/files" && sha256sum b.go | fresh_hash)" "$(
+		fresh_files_hash github.com/larsartmann/z
+		printf '%s' "$FRESH_VALUE"
+	)"
 	BR_SITES=($'b.go\t5\tgithub.com/larsartmann/z')
 	FRESH_WHY=''
 	assert_exit 'fresh_files_hash: without an importing file of the module it fails' 1 fresh_files_hash github.com/larsartmann/y
