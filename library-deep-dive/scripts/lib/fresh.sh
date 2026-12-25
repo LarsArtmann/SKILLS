@@ -999,7 +999,7 @@ EOF
 	assert_eq 'fresh: STALE-LIB names both tags, the commits between them and the API' "fresh: STALE-LIB fixture-lib: lib_tag v0.1.0, newest v0.2.0, 1 commit between the two tags, api changed at v0.2.0"$'\n'"  action: re-review the library at v0.2.0"$'\n'"$sum_lib" "$CAPTURED"
 	# The re-review: the ledger lists the new symbol with its counts, and the tag line names the new tag, because
 	# the preflight of the stamp checks the ledger against the dossier of the lib_tag the header carries.
-	sed -i -e 's/^verdict: USED$/verdict: ADOPTED/' -e 's/^score_applicable: 1$/score_applicable: 2/' -e 's/^exports_total: 1$/exports_total: 2/' -e 's/^lib_tag: .*/lib_tag: v0.2.0/' -e "s#^| $btfixturelib.Add$bt | func | yes | $btmain.go:5$bt |\$#&\\n| $btfixturelib.Mul$bt | func | no | not used |#" "$report"
+	sed -i -e 's/^verdict: USED$/verdict: ADOPTED/' -e 's/^score_applicable: 1$/score_applicable: 2/' -e 's/^exports_total: 1$/exports_total: 2/' -e 's/^lib_tag: .*/lib_tag: v0.2.0/' -e "s#^| ${bt}fixturelib.Add${bt} | func | yes | ${bt}main.go:5${bt} |\$#&\\n| ${bt}fixturelib.Mul${bt} | func | no | not used |#" "$report"
 	assert_exit 'fresh: the re-reviewed report is stamped at the new tag' 0 fixture_run fresh "$app" --stamp --report "$report"
 	assert_exit 'fresh: --plan exits 0 again after the stamp' 0 fixture_run fresh "$app" --plan --report "$report"
 	assert_eq 'fresh: a re-stamped report is FRESH' "fresh: FRESH fixture-lib: lib_tag v0.2.0, nothing differs"$'\n'"$sum_fresh" "$CAPTURED"
@@ -1061,7 +1061,7 @@ EOF
 	assert_eq 'fresh_imports_hash: the sorted site lines of the module alone' "$(printf 'a.go\t3\tgithub.com/larsartmann/y\n' | fresh_hash)" "$FRESH_VALUE"
 	assert_eq 'fresh_module_sites: the sites of the module' 1 "${#FRESH_SITES[@]}"
 	# A nested module is another module: its sites do not count for the parent (the longest match rule of the contract).
-	BR_MOD_DIR=([github.com/larsartmann/httputil]= [github.com/larsartmann/httputil/server_timing]=server_timing)
+	BR_MOD_DIR=(["github.com/larsartmann/httputil"]='' ["github.com/larsartmann/httputil/server_timing"]=server_timing)
 	BR_SITES=($'a.go\t3\tgithub.com/larsartmann/httputil/client' $'b.go\t3\tgithub.com/larsartmann/httputil/server_timing/x' $'b.go\t9\tgithub.com/larsartmann/httputil')
 	fresh_imports_hash github.com/larsartmann/httputil
 	assert_eq 'fresh_imports_hash: the sites of a nested module are left out' "$(printf 'a.go\t3\tgithub.com/larsartmann/httputil/client\nb.go\t9\tgithub.com/larsartmann/httputil\n' | fresh_hash)" "$FRESH_VALUE"
