@@ -974,6 +974,76 @@ EOF
 	assert_eq 'fresh: the stamp line of a report whose library is not checked out' 'stamp: fixture-gone lib_tag=none api=- imports=-' "${CAPTURED%%$'\n'*}"
 	assert_eq 'fresh: lib_tag none is written for a library that is not checked out' 'lib_tag: none' "$(sed -n '/^lib_tag: /p' "$gonerep")"
 
+	# --plan: the states of the contract in its order. Most runs plan the tier A report alone (--report);
+	# the other reports keep their state in fresh.tsv. Nothing is written into a report.
+	tsv="$home/.cache/libs-sweep/fixture-app/fresh.tsv"
+	assert_exit 'fresh: --plan exits 0 when every report is FRESH' 0 fixture_run fresh "$app" --plan
+	assert_eq 'fresh: --plan prints one line per report, then the summary' "fresh: FRESH fixture-cand: lib_tag v0.2.0, nothing differs"$'\n'"fresh: FRESH fixture-gone: lib_tag none, nothing differs"$'\n'"fresh: FRESH fixture-lib: lib_tag v0.1.0, nothing differs"$'\n'"$sum_all_fresh" "$CAPTURED"
+	assert_eq 'fresh: fresh.tsv has one line per report with its state' $'fixture-cand\tFRESH\nfixture-gone\tFRESH\nfixture-lib\tFRESH' "$(cat "$tsv")"
+	cp "$candrep" "$copies/cand.stamped"
+	sed -i '/^lib_tag: /d' "$candrep"
+	assert_exit 'fresh: --plan exits 1 for a report without a stamp' 1 fixture_run fresh "$app" --plan --report "$candrep"
+	assert_eq 'fresh: an unstamped report is UNKNOWN with the way out' "fresh: UNKNOWN fixture-cand: lib_tag not stamped"$'\n'"  action: stamp the report: libs.sh fresh --stamp"$'\n'"$sum_unknown" "$CAPTURED"
+	cp "$copies/cand.stamped" "$candrep"
+
+	# STALE-LIB: the API hash alone, then the tag of the library, which moves to v0.2.0 with a new function.
+	sed -i 's/^lib_api_hash: .*/lib_api_hash: 0000000000000000000000000000000000000000000000000000000000000000/' "$report"
+	assert_exit 'fresh: --plan exits 1 for a changed API hash' 1 fixture_run fresh "$app" --plan --report "$report"
+	assert_eq 'fresh: STALE-LIB on the API hash alone' "fresh: STALE-LIB fixture-lib: api changed at v0.1.0"$'\n'"  action: re-review the library at v0.1.0"$'\n'"$sum_lib" "$CAPTURED"
+	cp "$copies/stamped.2" "$report"
+	printf 'package fixturelib\n\n// Mul returns the product of a and b.\nfunc Mul(a, b int) int { return a * b }\n' >"$lib/mul.go"
+	brief_fixture_git "$lib" add -A
+	brief_fixture_git "$lib" commit -q -m 'the second function'
+	brief_fixture_git "$lib" tag -a -m 'v0.2.0' v0.2.0
+	assert_exit 'fresh: --plan exits 1 after the tag of the library moved' 1 fixture_run fresh "$app" --plan --report "$report"
+	assert_eq 'fresh: STALE-LIB names both tags, the commits between them and the API' "fresh: STALE-LIB fixture-lib: lib_tag v0.1.0, newest v0.2.0, 1 commit between the two tags, api changed at v0.2.0"$'\n'"  action: re-review the library at v0.2.0"$'\n'"$sum_lib" "$CAPTURED"
+	# The re-review: the ledger lists the new symbol with its counts, and the tag line names the new tag, because
+	# the preflight of the stamp checks the ledger against the dossier of the lib_tag the header carries.
+	sed -i -e 's/^verdict: USED$/verdict: ADOPTED/' -e 's/^score_applicable: 1$/score_applicable: 2/' -e 's/^exports_total: 1$/exports_total: 2/' -e 's/^lib_tag: .*/lib_tag: v0.2.0/' -e "s#^| $btfixturelib.Add$bt | func | yes | $btmain.go:5$bt |\$#&\\n| $btfixturelib.Mul$bt | func | no | not used |#" "$report"
+	assert_exit 'fresh: the re-reviewed report is stamped at the new tag' 0 fixture_run fresh "$app" --stamp --report "$report"
+	assert_exit 'fresh: --plan exits 0 again after the stamp' 0 fixture_run fresh "$app" --plan --report "$report"
+	assert_eq 'fresh: a re-stamped report is FRESH' "fresh: FRESH fixture-lib: lib_tag v0.2.0, nothing differs"$'\n'"$sum_fresh" "$CAPTURED"
+
+	# STALE-IMPORTS: a second import site of the module, then its commit and the stamp.
+	printf 'package main\n\nimport "%s"\n\nvar _ = fixturelib.Add\n' "$imp" >"$app/extra.go"
+	c1="$(git -C "$app" rev-parse HEAD)"
+	assert_exit 'fresh: --plan exits 1 after a new import site of the module' 1 fixture_run fresh "$app" --plan --report "$report"
+	assert_eq 'fresh: STALE-IMPORTS names the sites then and now' "fresh: STALE-IMPORTS fixture-lib: import sites: 1 at ${c1:0:8}, 2 now"$'\n'"  action: re-verify the import sites, then stamp"$'\n'"$sum_imp" "$CAPTURED"
+	brief_fixture_git "$app" add -A
+	brief_fixture_git "$app" commit -q -m 'the second site'
+	c2="$(git -C "$app" rev-parse HEAD)"
+	assert_exit 'fresh: the report is stamped with the second site' 0 fixture_run fresh "$app" --stamp --report "$report"
+	cp "$report" "$copies/plan.fresh"
+
+	# STALE-USAGE: one ledger row flipped; the header stays consistent, so check alone sees nothing.
+	sed -i -e 's/^verdict: ADOPTED$/verdict: USED/' -e 's/^score_leveraged: 1$/score_leveraged: 2/' -e 's/^exports_used: 1$/exports_used: 2/' -e "s#^| $btfixturelib.Mul$bt | func | no | not used |\$#| $btfixturelib.Mul$bt | func | yes | $btmain.go:5$bt |#" "$report"
+	assert_exit 'fresh: check alone passes the flipped row' 0 fixture_run check "$app"
+	assert_eq 'fresh: check counts the flipped report as valid' 'valid: 3, invalid: 0, legacy: 0' "$CAPTURED"
+	assert_exit 'fresh: --plan exits 1 after a ledger row is flipped' 1 fixture_run fresh "$app" --plan --report "$report"
+	assert_eq 'fresh: STALE-USAGE names the symbol' "fresh: STALE-USAGE fixture-lib: Mul: yes, now no"$'\n'"  action: recount the coverage ledger, then stamp"$'\n'"$sum_use" "$CAPTURED"
+	cp "$copies/plan.fresh" "$report"
+
+	# UNREACHABLE-BASE: the commit of the stamp is amended away.
+	brief_fixture_git "$app" commit -q --amend -m 'the second site, amended'
+	c3="$(git -C "$app" rev-parse HEAD)"
+	assert_exit 'fresh: --plan exits 1 after an amend in the consumer' 1 fixture_run fresh "$app" --plan --report "$report"
+	assert_eq 'fresh: UNREACHABLE-BASE names both heads' "fresh: UNREACHABLE-BASE fixture-lib: consumer_head ${c2:0:8}, HEAD ${c3:0:8}"$'\n'"  action: rebase is not possible: the base commit is gone, compare consumer_files_hash by hand"$'\n'"$sum_base" "$CAPTURED"
+
+	# The order of the contract: a report stale on both sides reads STALE-LIB.
+	sed -i -e 's/^lib_tag: .*/lib_tag: v0.1.0/' -e 's/^consumer_imports_hash: .*/consumer_imports_hash: 0000000000000000000000000000000000000000000000000000000000000000/' "$report"
+	assert_exit 'fresh: --plan exits 1 for a report stale on both sides' 1 fixture_run fresh "$app" --plan --report "$report"
+	assert_eq 'fresh: a report stale on both sides reads STALE-LIB, the first state of the contract' 'fresh: STALE-LIB fixture-lib: lib_tag v0.1.0, newest v0.2.0, 1 commit between the two tags' "${CAPTURED%%$'\n'*}"
+	cp "$copies/plan.fresh" "$report"
+
+	# Every report at once: the state table, the JSON object, the index.
+	assert_exit 'fresh: --plan over every report exits 1 while one is not FRESH' 1 fixture_run fresh "$app" --plan
+	assert_eq 'fresh: fresh.tsv carries the state of every report' $'fixture-cand\tFRESH\nfixture-gone\tFRESH\nfixture-lib\tUNREACHABLE-BASE' "$(cat "$tsv")"
+	assert_exit 'fresh: --stamp after the amend exits 0' 0 fixture_run fresh "$app" --stamp
+	assert_exit 'fresh: --plan --json exits 0' 0 fixture_run fresh "$app" --plan --json
+	assert_eq 'fresh: --plan --json prints the reports array and the summary' "{\"project\":\"$app\",\"reports\":[{\"slug\":\"fixture-cand\",\"state\":\"FRESH\",\"evidence\":\"lib_tag v0.2.0, nothing differs\",\"action\":\"\"},{\"slug\":\"fixture-gone\",\"state\":\"FRESH\",\"evidence\":\"lib_tag none, nothing differs\",\"action\":\"\"},{\"slug\":\"fixture-lib\",\"state\":\"FRESH\",\"evidence\":\"lib_tag v0.2.0, nothing differs\",\"action\":\"\"}],\"summary\":{\"total\":3,\"STALE-LIB\":0,\"STALE-IMPORTS\":0,\"STALE-USAGE\":0,\"UNREACHABLE-BASE\":0,\"FRESH\":3}}" "$CAPTURED"
+	assert_exit 'fresh: index --write exits 0 over the state table' 0 fixture_run index "$app" --write
+	assert_eq 'fresh: the index shows the Freshness column from fresh.tsv' 3 "$(rg -c '<td>FRESH</td>' "$app/docs/review/libs/index.html")"
+
 	# The helpers in-process.
 	{
 		printf '## Exported symbols\n\n- a.A\n\n## API\n\n### package a\n\ngo doc -all .: 3 lines, sha256 x\n\n'
@@ -984,18 +1054,35 @@ EOF
 	assert_exit 'fresh_api_text: a section without a fence fails' 1 fresh_api_text "$fx/sample-nofence.md"
 	assert_exit 'fresh_api_text: a section with a fence exits 0' 0 fresh_api_text "$fx/sample-dossier.md"
 	BR_SITES=($'main.go\t9\tgithub.com/larsartmann/z' $'a.go\t3\tgithub.com/larsartmann/y')
-	fresh_imports_hash
-	assert_eq 'fresh_imports_hash: the sorted site lines' "$(printf 'a.go\t3\tgithub.com/larsartmann/y\nmain.go\t9\tgithub.com/larsartmann/z\n' | fresh_hash)" "$FRESH_VALUE"
+	BR_MOD_DIR=()
+	assert_exit 'fresh_site_in: a sub-package of the module belongs to it, whatever the case' 0 fresh_site_in github.com/LarsArtmann/y github.com/larsartmann/y/sub
+	assert_exit 'fresh_site_in: a module that only shares the prefix does not' 1 fresh_site_in github.com/larsartmann/y github.com/larsartmann/yx
+	fresh_imports_hash github.com/larsartmann/y
+	assert_eq 'fresh_imports_hash: the sorted site lines of the module alone' "$(printf 'a.go\t3\tgithub.com/larsartmann/y\n' | fresh_hash)" "$FRESH_VALUE"
+	assert_eq 'fresh_module_sites: the sites of the module' 1 "${#FRESH_SITES[@]}"
+	# A nested module is another module: its sites do not count for the parent (the longest match rule of the contract).
+	BR_MOD_DIR=([github.com/larsartmann/httputil]= [github.com/larsartmann/httputil/server_timing]=server_timing)
+	BR_SITES=($'a.go\t3\tgithub.com/larsartmann/httputil/client' $'b.go\t3\tgithub.com/larsartmann/httputil/server_timing/x' $'b.go\t9\tgithub.com/larsartmann/httputil')
+	fresh_imports_hash github.com/larsartmann/httputil
+	assert_eq 'fresh_imports_hash: the sites of a nested module are left out' "$(printf 'a.go\t3\tgithub.com/larsartmann/httputil/client\nb.go\t9\tgithub.com/larsartmann/httputil\n' | fresh_hash)" "$FRESH_VALUE"
+	fresh_imports_hash github.com/larsartmann/httputil/server_timing
+	assert_eq 'fresh_imports_hash: a module of its own counts its sites' "$(printf 'b.go\t3\tgithub.com/larsartmann/httputil/server_timing/x\n' | fresh_hash)" "$FRESH_VALUE"
+	fresh_imports_hash github.com/larsartmann/nothing
+	assert_eq 'fresh_imports_hash: without a site the hash is the one of the empty text' "$(fresh_hash </dev/null)" "$FRESH_VALUE"
+	BR_MOD_DIR=()
 	printf 'one\n' >"$fx/files/sub/a.go"
 	printf 'two\n' >"$fx/files/b.go"
-	BR_SITES=($'sub/a.go\t1\tgithub.com/larsartmann/y' $'b.go\t2\tgithub.com/larsartmann/z' $'sub/a.go\t7\tgithub.com/larsartmann/x')
+	BR_SITES=($'sub/a.go\t1\tgithub.com/larsartmann/y' $'b.go\t2\tgithub.com/larsartmann/y' $'sub/a.go\t7\tgithub.com/larsartmann/y' $'b.go\t5\tgithub.com/larsartmann/z')
 	T_PROJECT="$fx/files"
-	fresh_files_hash
-	assert_eq 'fresh_files_hash: every importing file once, sorted, their sums hashed' "$(cd "$fx/files" && sha256sum b.go sub/a.go | fresh_hash)" "$FRESH_VALUE"
-	BR_SITES=()
+	fresh_files_hash github.com/larsartmann/y
+	assert_eq 'fresh_files_hash: every importing file of the module once, sorted, their sums hashed' "$(cd "$fx/files" && sha256sum b.go sub/a.go | fresh_hash)" "$FRESH_VALUE"
+	assert_eq 'fresh_files_hash: only the files of the module' "$(cd "$fx/files" && sha256sum b.go | fresh_hash)" "$(fresh_files_hash github.com/larsartmann/z; printf '%s' "$FRESH_VALUE")"
+	BR_SITES=($'b.go\t5\tgithub.com/larsartmann/z')
 	FRESH_WHY=''
-	assert_exit 'fresh_files_hash: without an importing file it fails' 1 fresh_files_hash
+	assert_exit 'fresh_files_hash: without an importing file of the module it fails' 1 fresh_files_hash github.com/larsartmann/y
 	assert_has 'fresh_files_hash: the reason names the missing importing file' "$FRESH_WHY" 'no importing file to sum'
+	BR_SITES=()
+	assert_exit 'fresh_files_hash: without any import site it fails too' 1 fresh_files_hash github.com/larsartmann/y
 	assert_exit 'fresh_consumer_head: a directory outside git fails' 1 fresh_consumer_head "$fx/empty"
 	assert_has 'fresh_consumer_head: the reason names the directory' "$FRESH_WHY" "$fx/empty is not a git repository"
 	assert_exit 'fresh_value_ok: a semver tag keeps the rule of lib_tag' 0 fresh_value_ok lib_tag v0.1.0
