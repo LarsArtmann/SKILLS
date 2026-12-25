@@ -422,22 +422,47 @@ fresh_short() {
 	if [[ -z "$v" ]]; then printf -- -; else printf '%s' "${v:0:8}"; fi
 }
 
+# fresh_json_state SLUG: the JSON object of the planned report (the FRESH_* decision of fresh_plan).
+fresh_json_state() {
+	printf '{"slug":%s,"state":%s,"evidence":%s,"action":%s}' "$(json_string "$1")" "$(json_string "$FRESH_STATE")" "$(json_string "$FRESH_EVIDENCE")" "$(json_string "$FRESH_ACTION")"
+}
+
+# fresh_count_reset: FRESH_COUNT, one zero per state.
+fresh_count_reset() {
+	local s
+	FRESH_COUNT=()
+	for s in "${FRESH_STATES[@]}"; do FRESH_COUNT[$s]=0; done
+}
+
+# fresh_summary_line TOTAL: the summary line of the plan from FRESH_COUNT;
+# UNKNOWN, the state outside the contract, is named only when a report has it.
+fresh_summary_line() {
+	printf 'fresh: %d report(s): FRESH %d, STALE-LIB %d, STALE-IMPORTS %d, STALE-USAGE %d, UNREACHABLE-BASE %d' "$1" "${FRESH_COUNT[FRESH]}" "${FRESH_COUNT["STALE-LIB"]}" "${FRESH_COUNT["STALE-IMPORTS"]}" "${FRESH_COUNT["STALE-USAGE"]}" "${FRESH_COUNT["UNREACHABLE-BASE"]}"
+	[[ "${FRESH_COUNT[UNKNOWN]}" -eq 0 ]] || printf ', UNKNOWN %d' "${FRESH_COUNT[UNKNOWN]}"
+	printf '\n'
+}
+
+# fresh_summary_json TOTAL: the same counts as a JSON object keyed by state.
+fresh_summary_json() {
+	local s text="{\"total\":$1"
+	for s in "${FRESH_STATES[@]}"; do
+		if [[ "$s" != UNKNOWN || "${FRESH_COUNT[$s]}" -ne 0 ]]; then text+=",$(json_string "$s"):${FRESH_COUNT[$s]}"; fi
+	done
+	printf '%s}' "$text"
+}
+
 # cmd_fresh: `fresh <project-dir> (--plan | --stamp) [--report <file>]... [--json]`.
 # The reports are the --report files, else every contract report of the
-# project; the facts layer runs once. Per report: the stamp of fresh_stamp, or
-# the refusal. Findings and the summary line go to stdout, notices to stderr;
-# with --json stdout is one object. Exit 0 when every report is stamped and
-# validates, else 1.
+# project; the facts layer runs once (its only writes are the dossiers of the
+# cache). Then cmd_fresh_plan or cmd_fresh_stamp. Findings and the summary
+# line go to stdout, notices to stderr; with --json stdout is one object.
+# Exit 0 when every report is FRESH, or stamped and validates; else 1.
 cmd_fresh() {
-	local file slug project rc=0 stamped=0 total=0 s_list='' r_list=''
+	local file project
 	local -A seen=()
 	local -a files=()
-	if [[ "$plan" -eq 1 ]]; then
-		if [[ "$stamp" -eq 1 ]]; then die_usage 'fresh takes --plan or --stamp, not both'; fi
-		printf 'not implemented yet: fresh --plan\n' >&2
-		exit 2
-	fi
-	if [[ "$stamp" -ne 1 ]]; then die_usage 'fresh takes --plan or --stamp'; fi
+	if [[ "$plan" -eq 1 && "$stamp" -eq 1 ]]; then die_usage 'fresh takes --plan or --stamp, not both'; fi
+	if [[ "$plan" -ne 1 && "$stamp" -ne 1 ]]; then die_usage 'fresh takes --plan or --stamp'; fi
 	PROBLEMS=()
 	if ((${#reports[@]} > 0)); then
 		for file in "${reports[@]}"; do
@@ -452,11 +477,12 @@ cmd_fresh() {
 	project="$project_dir"
 	if [[ -d "$project" ]]; then project="$(cd "$project" && pwd)"; fi
 	if ((${#files[@]} == 0)); then
-		if [[ "$json" -eq 1 ]]; then
-			printf 'fresh: no report with a contract header in %s\n' "$project" >&2
+		if [[ "$json" -eq 1 ]]; then printf 'fresh: no report with a contract header in %s\n' "$project" >&2; else printf 'fresh: no report with a contract header in %s\n' "$project"; fi
+		if [[ "$plan" -eq 1 ]]; then
+			fresh_count_reset
+			if [[ "$json" -eq 1 ]]; then printf '{"project":%s,"reports":[],"summary":%s}\n' "$(json_string "$project")" "$(fresh_summary_json 0)"; else fresh_summary_line 0; fi
+		elif [[ "$json" -eq 1 ]]; then
 			printf '{"project":%s,"stamped":[],"refused":[]}\n' "$(json_string "$project")"
-		else
-			printf 'fresh: no report with a contract header in %s\n' "$project"
 		fi
 		return 1
 	fi
@@ -466,8 +492,15 @@ cmd_fresh() {
 	triage_project "$project_dir" >&2 || exit 1 # its one stdout line (no Go module) is a notice
 	project_dir="$T_PROJECT"                    # the canonical absolute path
 	brief_scan_sites
-	for file in "${files[@]}"; do
-		total=$((total + 1))
+	if [[ "$plan" -eq 1 ]]; then cmd_fresh_plan "${files[@]}"; else cmd_fresh_stamp "${files[@]}"; fi
+}
+
+# cmd_fresh_stamp FILES...: the stamp of every report (fresh_stamp) or its
+# refusal; one stamp line per report, then the summary line, or one object
+# with --json. Exit 0 when every report is stamped and validates, else 1.
+cmd_fresh_stamp() {
+	local file slug rc=0 stamped=0 s_list='' r_list=''
+	for file in "$@"; do
 		slug="$(header_get "$file" slug)"
 		if [[ -z "$slug" ]]; then
 			slug="${file##*/}"
@@ -487,7 +520,55 @@ cmd_fresh() {
 	if [[ "$json" -eq 1 ]]; then
 		printf '{"project":%s,"stamped":[%s],"refused":[%s]}\n' "$(json_string "$project_dir")" "$s_list" "$r_list"
 	else
-		printf 'fresh: stamped %d of %d report(s) in %s\n' "$stamped" "$total" "$project_dir"
+		printf 'fresh: stamped %d of %d report(s) in %s\n' "$stamped" "$#" "$project_dir"
+	fi
+	return "$rc"
+}
+
+# cmd_fresh_plan FILES...: the plan over the reports: one line per report with
+# the action line of its state, then the summary line; with --json one object.
+# The state table of the index, <cache>/libs-sweep/<project>/fresh.tsv, is
+# rewritten atomically in both modes: the states of this run, then the lines
+# of the last run for the reports it did not plan (a --report run plans a
+# part). Exit 0 when every report is FRESH, else 1.
+cmd_fresh_plan() {
+	local file slug state tsv tmp rc=0 j_list=''
+	local -A planned=()
+	local -a lines=() rows=() order=()
+	fresh_count_reset
+	for file in "$@"; do
+		fresh_plan "$file"
+		state="$FRESH_STATE"
+		slug="$(header_get "$file" slug)"
+		if [[ -z "$slug" ]]; then
+			slug="${file##*/}"
+			slug="${slug%.md}"
+		fi
+		FRESH_COUNT[$state]=$((${FRESH_COUNT[$state]} + 1))
+		if [[ "$state" != FRESH ]]; then rc=1; fi
+		lines+=("fresh: $state $slug: $FRESH_EVIDENCE")
+		if [[ -n "$FRESH_ACTION" ]]; then lines+=("  action: $FRESH_ACTION"); fi
+		j_list+="${j_list:+,}$(fresh_json_state "$slug")"
+		planned[$slug]="$state"
+		order+=("$slug")
+	done
+	tsv="$HOME/.cache/libs-sweep/${project_dir##*/}/fresh.tsv"
+	if [[ -f "$tsv" ]]; then
+		while IFS=$'\t' read -r slug state; do
+			if [[ -n "$slug" && -z "${planned[$slug]+x}" && "$state" == [A-Z]* ]]; then rows+=("$slug"$'\t'"$state"); fi
+		done <"$tsv"
+	fi
+	for slug in "${order[@]}"; do rows+=("$slug"$'\t'"${planned[$slug]}"); done
+	if mkdir -p "${tsv%/*}" && tmp="$(mktemp "${tsv%/*}/.fresh.XXXXXX")" && printf '%s\n' "${rows[@]}" >"$tmp" && mv -f "$tmp" "$tsv"; then
+		:
+	else
+		warn "fresh: $tsv could not be written"
+	fi
+	if [[ "$json" -eq 1 ]]; then
+		printf '{"project":%s,"reports":[%s],"summary":%s}\n' "$(json_string "$project_dir")" "$j_list" "$(fresh_summary_json "$#")"
+	else
+		if ((${#lines[@]} > 0)); then printf '%s\n' "${lines[@]}"; fi
+		fresh_summary_line "$#"
 	fi
 	return "$rc"
 }
