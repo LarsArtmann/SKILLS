@@ -135,7 +135,7 @@ parse_citation() {
 # resolved_file and resolved_step (globals; resolved_step is empty for the
 # report directory and the cwd), returns 1 when no candidate exists.
 resolve_cited_file() {
-	local report_dir="$1" report_stem="$2" head rest i candidate
+	local report_dir="$1" report_stem="$2" head rest i
 	resolved_step=""
 	if [[ -f "$report_dir/$cite_path" ]]; then
 		resolved_file="$report_dir/$cite_path"
