@@ -436,11 +436,12 @@ fresh_fixture_close() {
 # B example; the helpers in-process, then the sub-command through fixture_run,
 # always under the fixture HOME.
 self_test_fresh() {
-	local fx home lib cand app bin dossier report candrep copies mod cmod imp f n close text at1 at2
+	local fx home lib cand app bin dossier report candrep gonerep copies mod cmod imp f f4 n close at1 at2
 	local exp_api exp_imports exp_files exp_head
 	local re64='^[0-9a-f]{64}$' re40='^[0-9a-f]{40}$' re_ts='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$'
 	local bt=$'\x60'    # a backtick, kept out of the source so no lint takes it for code
 	f="${bt}${bt}${bt}" # the fence of a block
+	f4="${f}${bt}"      # a fence one backtick longer: content inside a block
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/fresh-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -459,19 +460,12 @@ self_test_fresh() {
 	dossier="$home/.cache/libs-dossier"
 	report="$app/docs/review/libs/fixture-lib.md"
 	candrep="$app/docs/review/libs/fixture-cand.md"
-	mkdir -p "$bin" "$lib" "$cand" "$app/docs/review/libs" "$copies" "$fx/empty" "$fx/nogit/docs/review/libs" "$fx/files/sub"
+	gonerep="$app/docs/review/libs/fixture-gone.md"
+	mkdir -p "$bin" "$cand" "$app/docs/review/libs" "$copies" "$fx/empty" "$fx/nogit/docs/review/libs" "$fx/files/sub"
 	PATH="$bin:$PATH"
 	# meta lists the fixture library tagged lib, so it is in the sweep set whatever the host has.
 	printf '#!/usr/bin/env bash\ncat <<JSON\n{"fixture-lib": {"tags": ["lib"]}}\nJSON\n' >"$bin/meta"
 	chmod +x "$bin/meta"
-	# The library: a root module with one exported function, tagged v0.1.0.
-	printf 'module %s\n\ngo 1.22\n' "$mod" >"$lib/go.mod"
-	printf 'package fixturelib\n\n// Add returns the sum of a and b.\nfunc Add(a, b int) int { return a + b }\n' >"$lib/lib.go"
-	printf '# Fixture lib\n' >"$lib/README.md"
-	git -c init.defaultBranch=main init -q "$lib"
-	brief_fixture_git "$lib" add -A
-	brief_fixture_git "$lib" commit -q -m 'the library'
-	brief_fixture_git "$lib" tag -a -m 'v0.1.0' v0.1.0
 	# The candidate: a library the consumer does not import, tagged v0.2.0.
 	printf 'module %s\n\ngo 1.22\n' "$cmod" >"$cand/go.mod"
 	printf 'package cand\n\n// Hello greets.\nfunc Hello() string { return "hello" }\n' >"$cand/cand.go"
@@ -518,10 +512,25 @@ EOF
 	} >>"$report"
 	close="$(fresh_fixture_close "$report")"
 	tail -n +"$((close + 1))" "$report" >"$copies/body.before"
-	exp_api="$(cd "$lib" && GOFLAGS=-mod=readonly go doc -all . 2>&1 | fresh_hash)"
 	exp_imports="$(printf 'main.go\t3\t%s\n' "$mod" | fresh_hash)"
 	exp_files="$(cd "$app" && sha256sum main.go | fresh_hash)"
 	exp_head="$(git -C "$app" rev-parse HEAD)"
+
+	# Without a checkout of the library under the projects directory the tier A report is refused before anything is written.
+	cp "$report" "$copies/before-checkout"
+	assert_exit 'fresh: a tier A report without a checkout of its library is refused' 1 fixture_run fresh "$app" --stamp
+	assert_has 'fresh: the refusal names the library and the projects directory' "$CAPTURED" "lib_api_hash cannot be stamped: no checkout of fixture-lib under $home/projects"
+	assert_eq 'fresh: the refused report is not modified' same "$(cmp -s "$report" "$copies/before-checkout" && printf same || printf differs)"
+	# The library: a root module with one exported function, tagged v0.1.0.
+	mkdir -p "$lib"
+	printf 'module %s\n\ngo 1.22\n' "$mod" >"$lib/go.mod"
+	printf 'package fixturelib\n\n// Add returns the sum of a and b.\nfunc Add(a, b int) int { return a + b }\n' >"$lib/lib.go"
+	printf '# Fixture lib\n' >"$lib/README.md"
+	git -c init.defaultBranch=main init -q "$lib"
+	brief_fixture_git "$lib" add -A
+	brief_fixture_git "$lib" commit -q -m 'the library'
+	brief_fixture_git "$lib" tag -a -m 'v0.1.0' v0.1.0
+	exp_api="$(cd "$lib" && GOFLAGS=-mod=readonly go doc -all . 2>&1 | fresh_hash)"
 
 	assert_exit 'fresh: --stamp exits 0' 0 fixture_run fresh "$app" --stamp
 	assert_eq 'fresh: one stamp line, then the summary' "stamp: fixture-lib lib_tag=v0.1.0 api=${exp_api:0:8} imports=${exp_imports:0:8}"$'\n'"fresh: stamped 1 of 1 report(s) in $app" "$CAPTURED"
@@ -606,33 +615,38 @@ EOF
 	assert_eq 'fresh: --json prints one object with the stamped array' "{\"project\":\"$app\",\"stamped\":[{\"slug\":\"fixture-cand\",\"path\":\"$candrep\",\"lib_tag\":\"v0.2.0\",\"reviewed_at\":\"$at2\"},{\"slug\":\"fixture-lib\",\"path\":\"$report\",\"lib_tag\":\"v0.1.0\",\"reviewed_at\":\"$at1\"}],\"refused\":[]}" "$CAPTURED"
 
 	# Evidence the stamp cannot compute in the shape of the contract refuses the report before anything is written.
-	cp "$report" "$copies/before-root"
-	assert_exit 'fresh: a tier A report without a checkout of its library is refused' 1 fixture_run fresh "$app" --stamp --root "$fx/nowhere" --report "$report"
-	assert_has 'fresh: the refusal names the library and the root' "$CAPTURED" "lib_api_hash cannot be stamped: no checkout of fixture-lib under $fx/nowhere"
-	assert_eq 'fresh: the refused report is not modified' same "$(cmp -s "$report" "$copies/before-root" && printf same || printf differs)"
-	assert_exit 'fresh: a tier B report without a checkout gets lib_tag none' 0 fixture_run fresh "$app" --stamp --root "$fx/nowhere" --report "$candrep"
-	assert_eq 'fresh: lib_tag none is written for a library that is not checked out' 'lib_tag: none' "$(sed -n '/^lib_tag: /p' "$candrep")"
 	cp "$app/go.mod" "$app/main.go" "$fx/nogit/"
 	cp "$report" "$fx/nogit/docs/review/libs/fixture-lib.md"
 	assert_exit 'fresh: a tier A report of a project outside git is refused' 1 fixture_run fresh "$fx/nogit" --stamp
 	assert_has 'fresh: the refusal names the missing repository' "$CAPTURED" "consumer_head cannot be stamped: $fx/nogit is not a git repository, so there is no commit to record"
+	# A tier B report of a library without a checkout gets lib_tag none, the value the contract allows for a library without a tag.
+	awk 'NR > 1 && /^---[ \t\r]*$/ { exit } { print }' "$BRIEF_EXAMPLE_B" | sed \
+		-e 's|^module: .*|module: github.com/larsartmann/fixture-gone|' \
+		-e 's|^slug: .*|slug: fixture-gone|' \
+		>"$gonerep"
+	printf -- '---\n\nTier B adoption case: fixture-app does not import fixture-gone.\n' >>"$gonerep"
+	assert_exit 'fresh: a tier B report without a checkout is stamped' 0 fixture_run fresh "$app" --stamp --report "$gonerep"
+	assert_eq 'fresh: the stamp line of a report whose library is not checked out' 'stamp: fixture-gone lib_tag=none api=- imports=-' "${CAPTURED%%$'\n'*}"
+	assert_eq 'fresh: lib_tag none is written for a library that is not checked out' 'lib_tag: none' "$(sed -n '/^lib_tag: /p' "$gonerep")"
 
 	# The helpers in-process.
 	{
 		printf '## Exported symbols\n\n- a.A\n\n## API\n\n### package a\n\ngo doc -all .: 3 lines, sha256 x\n\n'
-		printf '%stext\nline one\n# a heading inside the fence\n%s\n\n### package b\n\n%stext\nline two\n%s\n\n## README\n\n%stext\nafter the section\n%s\n' "$f" "$f" "$f" "$f$f" "$f" "$f"
+		printf '%stext\nline one\n# a heading inside the fence\n%s\n\n### package b\n\n%stext\nline two\n%s\n%s\n\n## README\n\n%stext\nafter the section\n%s\n' "$f" "$f" "$f" "$f4" "$f" "$f" "$f"
 	} >"$fx/sample-dossier.md"
-	assert_eq 'fresh_api_text: the inside of every fence of the API section, in file order, nothing else' $'line one\n# a heading inside the fence\nline two\n'"$f$f" "$(fresh_api_text "$fx/sample-dossier.md")"
+	assert_eq 'fresh_api_text: the inside of every fence of the API section, in file order, nothing else' $'line one\n# a heading inside the fence\nline two\n'"$f4" "$(fresh_api_text "$fx/sample-dossier.md")"
 	printf '## API\n\nThe project imports no package of this train: the surface is the symbol list above.\n\n## README\n\n' >"$fx/sample-nofence.md"
 	assert_exit 'fresh_api_text: a section without a fence fails' 1 fresh_api_text "$fx/sample-nofence.md"
 	assert_exit 'fresh_api_text: a section with a fence exits 0' 0 fresh_api_text "$fx/sample-dossier.md"
 	BR_SITES=($'main.go\t9\tgithub.com/larsartmann/z' $'a.go\t3\tgithub.com/larsartmann/y')
-	assert_eq 'fresh_imports_hash: the sorted site lines' "$(printf 'a.go\t3\tgithub.com/larsartmann/y\nmain.go\t9\tgithub.com/larsartmann/z\n' | fresh_hash)" "$(fresh_imports_hash)"
+	fresh_imports_hash
+	assert_eq 'fresh_imports_hash: the sorted site lines' "$(printf 'a.go\t3\tgithub.com/larsartmann/y\nmain.go\t9\tgithub.com/larsartmann/z\n' | fresh_hash)" "$FRESH_VALUE"
 	printf 'one\n' >"$fx/files/sub/a.go"
 	printf 'two\n' >"$fx/files/b.go"
 	BR_SITES=($'sub/a.go\t1\tgithub.com/larsartmann/y' $'b.go\t2\tgithub.com/larsartmann/z' $'sub/a.go\t7\tgithub.com/larsartmann/x')
 	T_PROJECT="$fx/files"
-	assert_eq 'fresh_files_hash: every importing file once, sorted, their sums hashed' "$(cd "$fx/files" && sha256sum b.go sub/a.go | fresh_hash)" "$(fresh_files_hash)"
+	fresh_files_hash
+	assert_eq 'fresh_files_hash: every importing file once, sorted, their sums hashed' "$(cd "$fx/files" && sha256sum b.go sub/a.go | fresh_hash)" "$FRESH_VALUE"
 	BR_SITES=()
 	FRESH_WHY=''
 	assert_exit 'fresh_files_hash: without an importing file it fails' 1 fresh_files_hash
