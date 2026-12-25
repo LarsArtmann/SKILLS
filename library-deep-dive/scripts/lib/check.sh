@@ -137,8 +137,8 @@ EOF
 	printf -- '- retry.HTTPTransport\n' >>"$dossier"
 	assert_exit 'check: the restored dossier passes again' 0 fixture_run check "$fx/good" --report "$good/go-retry.md"
 
-	assert_exit 'a later sub-command exits 2' 2 fixture_run fresh "$fx/good" --plan
-	assert_has 'not implemented names the sub-command, on stderr' "$CAPTURED_ERR" 'not implemented yet: fresh'
+	assert_exit 'an unknown sub-command exits 2' 2 fixture_run no-such-mode "$fx/good"
+	assert_has 'the usage error names the sub-command, on stderr' "$CAPTURED_ERR" "unknown subcommand 'no-such-mode'"
 	assert_exit '--help exits 0' 0 fixture_run --help
 	assert_has '--help prints the grammar' "$CAPTURED" 'libs.sh <subcommand> [options]'
 	assert_exit '--version exits 0' 0 fixture_run --version
