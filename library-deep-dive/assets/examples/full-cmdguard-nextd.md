@@ -23,7 +23,7 @@ status: complete
 
 <!-- Example report (tier A), filled from assets/libs-report-full.md on 2026-12-23: project nextd, library cmdguard. Not a report of nextd; its commands use absolute paths, a report inside a project uses paths relative to its root and names its own file under docs/review/libs/. -->
 
-Tier A report: nextd imports cmdguard, so this file reviews how far the project leverages it. Verified 2026-12-23 against cmdguard v5.1.0 (the checkout is 510 commits past that tag, so the ledger counts the surface at commit `f53ac97`); freshness: see the stamp line at the end.
+Tier A report: nextd imports cmdguard, so this file reviews how far the project leverages it. Verified 2026-12-23 against cmdguard v5.1.0 (the checkout is 510 commits past that tag, so the ledger counts the surface at commit `f53ac97`); freshness: see `reviewed_at` in the header.
 
 ## Bottom line
 
@@ -166,5 +166,3 @@ go run ./cmd/cmdguard-lint lint --dir /home/lars/projects/nextd
 | Date       | Commit                                   | Change                                                                                                                                                                                                      |
 | ---------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-23 | 73147631897d7b04a3d957753ddcf12ea5890d25 | first report in this format; it replaces the free-text report last changed in commit `fa9b8325564b09b3055c0a59869b2af821e7f698` (audit 2026-11-17, re-review 2026-11-18, deep-dive and adoption 2026-11-19) |
-
-<!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
