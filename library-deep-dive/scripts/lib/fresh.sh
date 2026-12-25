@@ -72,29 +72,54 @@ fresh_api_hash() {
 	return 0
 }
 
-# fresh_imports_hash: the sha256 of the import sites of the project, one
-# `file<TAB>line<TAB>path` line per first-party import line (BR_SITES), sorted;
-# the value is in FRESH_VALUE.
-fresh_imports_hash() {
-	FRESH_VALUE="$({ if ((${#BR_SITES[@]} > 0)); then printf '%s\n' "${BR_SITES[@]}"; fi; } | sort | fresh_hash)"
+# fresh_site_in MODULE PATH: exit 0 when the import site PATH belongs to MODULE:
+# the module path itself or a sub-package of it, never the path of a nested
+# module (the longest match rule of the contract; the modules of the checkout
+# are known once fresh_facts ran). Case does not matter.
+fresh_site_in() {
+	local m="${1,,}" p="${2,,}"
+	[[ "$p" == "$m" || "$p" == "$m"/* ]] || return 1
+	((${#BR_MOD_DIR[@]} > 0)) || return 0
+	[[ "$(brief_train_of "$p")" == "$(brief_train_of "$m")" ]]
 }
 
-# fresh_files_hash: the sha256 over the sha256 sum of every importing file: the
-# files of BR_SITES, once each and sorted, summed relative to the project; the
-# value is in FRESH_VALUE. Exit 1 with the reason in FRESH_WHY without an
-# importing file, or when one of them cannot be read.
+# fresh_module_sites MODULE: FRESH_SITES, the lines of BR_SITES whose path
+# belongs to MODULE (fresh_site_in), in file order.
+fresh_module_sites() {
+	local s p
+	FRESH_SITES=()
+	for s in "${BR_SITES[@]}"; do
+		IFS=$'\t' read -r _ _ p <<<"$s"
+		if fresh_site_in "$1" "$p"; then FRESH_SITES+=("$s"); fi
+	done
+	return 0
+}
+
+# fresh_imports_hash MODULE: the sha256 of the import sites of MODULE in the
+# project, one `file<TAB>line<TAB>path` line per first-party import line that
+# names the module (fresh_module_sites), sorted; the value is in FRESH_VALUE.
+fresh_imports_hash() {
+	fresh_module_sites "$1"
+	FRESH_VALUE="$({ if ((${#FRESH_SITES[@]} > 0)); then printf '%s\n' "${FRESH_SITES[@]}"; fi; } | sort | fresh_hash)"
+}
+
+# fresh_files_hash MODULE: the sha256 over the sha256 sum of every importing
+# file of MODULE: the files of its import sites, once each and sorted, summed
+# relative to the project; the value is in FRESH_VALUE. Exit 1 with the reason
+# in FRESH_WHY without an importing file, or when one of them cannot be read.
 fresh_files_hash() {
 	local -A seen=()
 	local -a files=()
 	local s f sums
-	for s in "${BR_SITES[@]}"; do
+	fresh_module_sites "$1"
+	for s in "${FRESH_SITES[@]}"; do
 		IFS=$'\t' read -r f _ <<<"$s"
 		if [[ -z "$f" || -n "${seen[$f]:-}" ]]; then continue; fi
 		seen[$f]=1
 		files+=("$f")
 	done
 	if ((${#files[@]} == 0)); then
-		FRESH_WHY='no Go file of the project imports a first-party module, so there is no importing file to sum'
+		FRESH_WHY='no Go file of the project imports a package of the module, so there is no importing file to sum'
 		return 1
 	fi
 	mapfile -t files < <(printf '%s\n' "${files[@]}" | sort)
@@ -138,6 +163,53 @@ fresh_join() {
 	shift
 	for p in "$@"; do s+="${s:+$sep}$p"; done
 	printf '%s' "$s"
+}
+
+# ---------- the facts of a report ----------
+
+# fresh_facts MODULE: the current library side of a report, for both halves:
+# FRESH_LIB the library of MODULE and FRESH_CHECKOUT its checkout (empty
+# without one, BR_TAG none then: not checked out is no tag); with a checkout
+# the dossier of the train that owns MODULE comes from brief_dossier (BR_DOSSIER,
+# BR_TAG, BR_MOD_DIR, BR_IMPORT), with its notice on stderr.
+fresh_facts() {
+	local dir key
+	FRESH_LIB="$(library_of "$1")"
+	FRESH_CHECKOUT="$(brief_checkout "$FRESH_LIB")"
+	if [[ -z "$FRESH_CHECKOUT" ]]; then
+		BR_MOD_DIR=() BR_TAG=none
+		return 0
+	fi
+	# shellcheck disable=SC2034  # read by brief_dossier and its text functions in brief.sh
+	BR_CHECKOUT="$FRESH_CHECKOUT"
+	brief_modules "$FRESH_CHECKOUT"
+	dir="$(brief_train_of "$1")"
+	BR_IMPORT=()
+	# shellcheck disable=SC2034  # read by brief_train_packages and the dossier text in brief.sh
+	while IFS= read -r key; do BR_IMPORT["$key"]=1; done < <(brief_train_packages "$FRESH_LIB" "$dir")
+	brief_dossier "$FRESH_LIB" "$dir"
+	if [[ "$BR_REUSED" -eq 1 ]]; then printf 'dossier: reused %s\n' "$BR_DOSSIER" >&2; else printf 'dossier: generated %s\n' "$BR_DOSSIER" >&2; fi
+	return 0
+}
+
+# fresh_read_header FILE: FRESH_HDR, the header values of FILE keyed by header
+# key (the first line of a key wins, as header_get reads); exit 1 with the
+# reason in FRESH_WHY when the file cannot be read or has no frontmatter.
+fresh_read_header() {
+	local parsed='' key value
+	FRESH_HDR=() FRESH_WHY=''
+	if [[ ! -f "$1" || ! -r "$1" ]]; then
+		FRESH_WHY="invalid report: $1 is not a readable file"
+		return 1
+	fi
+	if ! parsed="$(header_lines "$1")"; then
+		FRESH_WHY="invalid report: ${parsed:-$1 has no YAML frontmatter}"
+		return 1
+	fi
+	while IFS=$'\t' read -r _ key value; do
+		if [[ -n "$key" && -z "${FRESH_HDR[$key]+x}" ]]; then FRESH_HDR[$key]="$value"; fi
+	done <<<"$parsed"
+	return 0
 }
 
 # ---------- the frontmatter ----------
