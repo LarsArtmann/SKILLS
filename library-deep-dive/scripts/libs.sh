@@ -11,7 +11,7 @@
 #     triage <project-dir> [--all] [--json] [--root <dir>]   tiers of the sweep set; --all: every project of the fleet
 #     stub   <project-dir> [--lib <name>]... [--issues] [--write]   script-written tier C stubs
 #     brief  <project-dir> [--lib <name>]... [--refresh]   dossier per library and tag, one brief per report to write
-#     fresh  <project-dir> (--plan | --stamp) [--report <file>] [--json]   (later worker)
+#     fresh  <project-dir> (--plan | --stamp) [--report <file>] [--json]   freshness states, or the six evidence keys
 #     index  <project-dir> [--write] [--json]                generates docs/review/libs/index.html
 #     rollup [--root <dir>] [--json] [--out <file>]        fleet roll-up; --root defaults to ~/projects
 #   Global: --help, --version (prints `libs.sh 1.0.0 (libs-report/v1)`), --self-test
