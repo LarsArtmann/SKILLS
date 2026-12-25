@@ -620,7 +620,7 @@ brief_render() {
 		if [[ -n "$n" ]]; then text="From \`$old\`:"$'\n\n'"$(brief_fence text "$n")"$'\n'"$n"$'\n'"$(brief_fence '' "$n")"; else text="none: \`$old\` has no section Gaps, Ranked opportunities or Library improvements, and no heading that names a gap or an opportunity"; fi
 	fi
 	previous="## What the previous report left open"$'\n\n'"$text"
-	rules=$'## Rules\n\n- Every claim carries a `file:line`, a command or a number.\n- The report starts with the `---` line of its header; replace every placeholder and delete every template comment.\n- Gate order: finish the body, run `bash scripts/libs.sh fresh --stamp`, then `bash scripts/libs.sh check`; fix what each names and run both again.\n- No commit: never `git commit`, `git add`, `git push`, `git reset` or `git checkout`; never `rm`, use `trash`.\n- A file of another repository is cited as `<repo>/<path>:line`, never as a bare file name.'
+	rules=$'## Rules\n\n- Every claim carries a `file:line`, a command or a number.\n- The report starts with the `---` line of its header; replace every placeholder and delete every template comment.\n- Gate order: finish the body, then run these three commands from any directory and fix what each names: `bash '"$BRIEF_SKILL_DIR/scripts/libs.sh fresh $project_dir --stamp --report $project_dir/docs/review/libs/$slug.md"$'`, `bash '"$BRIEF_SKILL_DIR/scripts/libs.sh check $project_dir --report $project_dir/docs/review/libs/$slug.md"$'`, `bash '"$BRIEF_SKILL_DIR/assets/html-report-kit/scripts/check-report-citations.sh $project_dir/docs/review/libs/$slug.md"$'`.\n- No commit: never `git commit`, `git add`, `git push`, `git reset` or `git checkout`; never `rm`, use `trash`.\n- A file of another repository is cited as `<repo>/<path>:line`, never as a bare file name.'
 	n=$(($(brief_nlines "$head") + $(brief_nlines "$imports") + $(brief_nlines "$issues") + $(brief_nlines "$previous") + $(brief_nlines "$rules") + 9))
 	budget=$((BRIEF_MAX - n))
 	((budget >= 20)) || budget=20
@@ -950,7 +950,7 @@ EOF
 	assert_has 'brief: the fenced block of the old report gets an outer fence of four backticks' "$text" $'\n````text\n- `main.go:20`: the old gap.\n1. the old opportunity.\n```go\nold()\n'
 	assert_has 'brief: the API block is cut and points at the dossier' "$text" 'lines; the whole output is in the dossier:'
 	assert_has 'brief: the open issues to cite' "$text" $'## Open issues to cite\n\nThe open issues of LarsArtmann/fixture-lib when the dossier was written'
-	assert_eq 'brief: the rules are five lines, the gate order among them' 5 "$(brief_count "$text" "^- (Every claim|The report starts|Gate order: finish the body, run ${bt}bash scripts/libs.sh fresh --stamp${bt}, then ${bt}bash scripts/libs.sh check${bt}|No commit|A file of another)")"
+	assert_eq 'brief: the rules are five lines, the gate order among them' 5 "$(brief_count "$text" "^- (Every claim|The report starts|Gate order: finish the body, then run these three commands from any directory|No commit|A file of another)")"
 	assert_eq 'brief: the brief stays at or below 450 lines although the package comment has 1000 lines' yes "$([[ $(brief_nlines "$text") -le 450 ]] && printf yes || printf no)"
 	text="$(cat "$briefs/fixture-lib-nested.md")"
 	assert_eq 'brief: the nested brief names the import site of the nested package alone' 1 "$(brief_count "$text" '^main\\.go:5 +github\\.com/larsartmann/fixture-lib/nested$')"
