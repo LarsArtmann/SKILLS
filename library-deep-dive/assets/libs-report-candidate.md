@@ -1,5 +1,5 @@
-<!-- Template: tier B adoption case. Filled by: a sub-agent, then bash scripts/libs.sh fresh --stamp, then bash scripts/libs.sh check. Placeholders in angle brackets. Filled length: at most 70 lines. -->
-<!-- The keys marked SCRIPT are written by the script, never typed: bash scripts/libs.sh fresh --stamp fills lib_tag and reviewed_at; a tier B header carries no other script keys. -->
+<!-- Template: tier B adoption case. Filled by: a sub-agent, then bash scripts/libs.sh fresh <project> --stamp --report <project>/docs/review/libs/<slug>.md, then bash scripts/libs.sh check <project> --report <project>/docs/review/libs/<slug>.md. Placeholders in angle brackets. Filled length: at most 70 lines. -->
+<!-- The keys marked SCRIPT are written by the script, never typed: bash scripts/libs.sh fresh <project> --stamp --report <project>/docs/review/libs/<slug>.md fills lib_tag and reviewed_at; a tier B header carries no other script keys. -->
 
 ---
 contract: libs-report/v1
@@ -88,19 +88,17 @@ Flip trigger: <the condition that changes the decision, concrete enough to test>
 ```
 rg -l -e '<signal pattern of the adopt-when row>' <project> --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go'  # expect: the files cited in The signal, exit 0
 rg -l -F -e '<module path>' <project> --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go'  # expect: no output, exit 1; one hit means tier A, not B
-bash scripts/libs.sh check  # expect: exit 0
-bash scripts/libs.sh fresh  # expect: FRESH; a tier B report is compared on lib_tag only
+bash scripts/libs.sh check <project> --report docs/review/libs/<slug>.md  # expect: exit 0
+bash scripts/libs.sh fresh <project> --plan --report docs/review/libs/<slug>.md  # expect: FRESH; a tier B report is compared on lib_tag only
 ```
 
 ## Re-review history
 
-<!-- One row per re-verification; libs.sh fresh --stamp appends the dated line. -->
+<!-- One row per review of this file, newest first; a re-review adds a row at the top and never rewrites an older one. The stamp writes reviewed_at into the header and leaves this table to the author. -->
 
 | Date   | Commit         | Change                                |
 | ------ | -------------- | ------------------------------------- |
 | <date> | <short commit> | <what changed since the previous row> |
-
-<!-- stamp: bash scripts/libs.sh fresh --stamp writes the dated re-verification line here -->
 
 ## Rules for the writer
 
