@@ -406,18 +406,20 @@ brief_dossier() {
 	BR_MODULE="$(awk '/^[ \t]*module[ \t]/ { print $2; exit }' "$file" 2>/dev/null || true)"
 	BR_DOSSIER="$DOSSIER_ROOT/$lib/$BR_TRAIN--$BR_TAG.md"
 	BR_REUSED=0
+	BR_ISSUE_TEXT='not checked (no origin remote)'
+	BR_REPO="$(git -C "$BR_CHECKOUT" remote get-url origin 2>/dev/null || true)"
+	if [[ -n "$BR_REPO" ]] && IFS=$'\t' read -r owner repo <<<"$(brief_owner_repo "$BR_REPO")" && [[ -n "$owner" ]]; then
+		BR_REPO="$owner/$repo"
+	else
+		BR_REPO=''
+	fi
+	if [[ -n "$BR_REPO" ]]; then
+		if [[ -z "${BR_ISSUES[$BR_REPO]+x}" ]]; then BR_ISSUES["$BR_REPO"]="$(brief_gh_list "$BR_REPO")"; fi
+		BR_ISSUE_TEXT="${BR_ISSUES[$BR_REPO]}"
+	fi
 	if [[ "$refresh" -eq 0 && -f "$BR_DOSSIER" && "$(brief_field "$BR_DOSSIER" head)" == "$BR_HEAD" ]]; then
 		BR_REUSED=1
 	else
-		BR_ISSUE_TEXT='not checked (no origin remote)'
-		BR_REPO="$(git -C "$BR_CHECKOUT" remote get-url origin 2>/dev/null || true)"
-		if [[ -n "$BR_REPO" ]] && IFS=$'\t' read -r owner repo <<<"$(brief_owner_repo "$BR_REPO")" && [[ -n "$owner" ]]; then
-			BR_REPO="$owner/$repo"
-			if [[ -z "${BR_ISSUES[$BR_REPO]+x}" ]]; then BR_ISSUES["$BR_REPO"]="$(brief_gh_list "$BR_REPO")"; fi
-			BR_ISSUE_TEXT="${BR_ISSUES[$BR_REPO]}"
-		else
-			BR_REPO=''
-		fi
 		text="$(brief_dossier_text "$lib" "$dir" "$BR_TRAIN" "$BR_TAG" "$BR_HEAD")"
 		mkdir -p "${BR_DOSSIER%/*}"
 		printf '%s\n' "$text" >"$BR_DOSSIER"
