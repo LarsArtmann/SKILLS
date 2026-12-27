@@ -472,19 +472,20 @@ fresh_sites_then() {
 	printf '%d' "$n"
 }
 
-# fresh_evidence_has CELL NAME: exit 0 when the project file that CELL, the
-# last cell of a `yes` row of the coverage table, names as `file:line` still
-# exists and mentions NAME anywhere: a type is used through its constructor
-# (`NewBuilder` names `Builder`), a method chain never spells the type. A file
-# that is missing and untracked (generated, such as the output of `templ
-# generate`) is no evidence of absence: exit 2, the row is skipped; a missing
-# tracked file still exits 1.
+# fresh_evidence_has CELL NAME: exit 0 when the `yes` row that cites CELL, the
+# last cell of a `yes` row of the coverage table, still stands: the project file
+# CELL names as `file:line` exists and mentions NAME anywhere (a type is used
+# through its constructor, `NewBuilder` names `Builder`; a method chain never
+# spells the type), or the file is missing and git does not track it (generated,
+# the output of `templ generate`, absent on a fresh clone): a generated file is
+# no evidence of absence, so the row is kept. Exit 1 when the file exists and
+# does not name NAME, or is missing and tracked: the symbol is gone.
 fresh_evidence_has() {
 	local f text
 	if [[ ! "$1" =~ ([A-Za-z0-9_./-]+\.go):[0-9]+ ]]; then return 1; fi
 	f="${BASH_REMATCH[1]#./}"
 	[[ -f "$T_PROJECT/$f" ]] || ! git -C "$T_PROJECT" ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || return 1 # missing and tracked: the symbol is gone
-	[[ -f "$T_PROJECT/$f" ]] || return 2                                                                           # missing and untracked (generated): the row is skipped
+	[[ -f "$T_PROJECT/$f" ]] || return 0 # missing and untracked (generated): the row stands
 	text="$(<"$T_PROJECT/$f")"
 	[[ "$text" == *"$2"* ]]
 }
@@ -498,7 +499,7 @@ fresh_evidence_has() {
 # names it through the qualifier of its import line (the alias, else the
 # package name; BR_SITES holds the sites); a `yes` row is also kept when the
 # file of its evidence cell still mentions the name, or is missing and untracked
-# (fresh_evidence_has skips the row for a generated file). A row that disagrees
+# (fresh_evidence_has keeps the row for a generated file). A row that disagrees
 # gives `<Name>: yes, now no` or `<Name>: no, now yes`.
 # A dot import hides every qualifier, so a report with one gets no row
 # evidence. (2) exports_used against the recomputed ledger. (3) exports_total
