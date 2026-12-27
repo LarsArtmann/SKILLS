@@ -81,8 +81,8 @@ brief_train_of() {
 	return 0
 }
 
-# brief_train_tag LIB DIR: the newest tag of the train of LIB in DIR as lib_newest_tag reads it (the module
-# directory without its /v<n>: event/v4 is tagged event/v4.1.0); brief_dossier and fresh_facts of lib/fresh.sh use it.
+# brief_train_tag LIB DIR: the newest tag of the train of LIB in DIR as lib_newest_tag reads it: a module
+# directory without its /v<n> (event/v4 is tagged event/v4.1.0). brief_dossier and fresh_facts call it.
 brief_train_tag() {
 	local sub="$2"
 	if [[ "$sub" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; fi
@@ -388,7 +388,7 @@ brief_dossier_text() {
 # contract name <tag>.md, the file `check` and `stub` read; a tag that two
 # trains share stays with the root train, else with the train that took it first.
 brief_dossier() {
-	local lib="$1" dir="$2" copy text owner='' repo='' other file="$BR_CHECKOUT/${dir:+$dir/}go.mod"
+	local lib="$1" dir="$2" copy text owner='' repo='' other file="$BR_CHECKOUT/${2:+$2/}go.mod"
 	BR_TRAIN="$(brief_train_name "$dir")"
 	BR_TRAIN="${BR_TRAIN:-root}"
 	BR_TAG="$(brief_train_tag "$lib" "$dir")"
