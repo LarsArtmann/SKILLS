@@ -101,7 +101,8 @@ rollup_cell() {
 # verdict of the first of the first 60 lines that carries a verdict expression.
 # On that line the expressions are tried in this order: `NOT USED` or `NOT
 # ADOPTED`, whole words with a blank, a hyphen or an underscore between, read as
-# NOT-ADOPTED; then the leftmost of the words USED, ADOPTED, UNDERUSED,
+# NOT-ADOPTED; then `ADOPT-LATER` (a hyphen, a blank or an underscore between)
+# as NOT-ADOPTED; then the leftmost of the words USED, ADOPTED, UNDERUSED,
 # NOT-ADOPTED and NOT-APPLICABLE, each a whole word where a hyphen belongs to
 # the word, with or without a hyphen and an uppercase suffix behind it
 # (NOT-ADOPTED-JUSTIFIED is NOT-ADOPTED); then SKIP as a whole word; UNKNOWN
@@ -405,7 +406,7 @@ rollup_markdown() {
 	local rec lib used adopted underused not_adopted not_applicable candidate stub skip unknown projects sym n_no n_yes url n projs
 	printf '## Library by projects and verdict\n\n'
 	# shellcheck disable=SC2016  # the backticks mark code in the Markdown, they are no command substitution
-	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a legacy SKIP line as Skip, a legacy `NOT USED` or `NOT ADOPTED`, in either spelling, counts as NOT-ADOPTED, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
+	printf 'One row per library: its reports under each verdict (a tier C stub counts as Stub, a legacy SKIP line as Skip, a legacy `NOT USED` or `NOT ADOPTED`, in either spelling, and a legacy `ADOPT-LATER` count as NOT-ADOPTED, a file without a verdict word as Unknown) and the number of projects that hold a report of it; the most projects first, then by name.\n\n'
 	if ((${#RU_TABLE1[@]} == 0)); then
 		printf 'no report found\n'
 	else
@@ -656,14 +657,14 @@ self_test_rollup() {
 
 	# The legacy rules on a second root: a verdict word with an uppercase suffix
 	# counts under its word, a lowercase suffix does not, SKIP is its own column,
-	# NOT USED is NOT-ADOPTED (also before a Fit: SKIP line) while a real USED
-	# stays USED, and documentation files beside the reports are no reports. Then
-	# the one-line notices of the empty tables.
+	# NOT USED and ADOPT-LATER are NOT-ADOPTED (also before a Fit: SKIP line) while
+	# a real USED stays USED, and documentation files beside the reports are no reports.
 	mkdir -p "$legacy" "$fx/one-root/solo/docs/review/libs"
 	printf '# go-retry\n\nADOPTED after the first read\n' >"$legacy/go-retry.md"
 	printf '# go-htmx\n\n**Verdict:** UNDERUSED-MODERATE, 2 of 9 rows leveraged\n' >"$legacy/go-htmx.md"
 	printf '# go-daemon\n\n## Verdict: NOT-ADOPTED-JUSTIFIED, the flip trigger follows\n' >"$legacy/go-daemon.md"
 	printf '# go-etag\n\n> Verdict: **SKIP**, a run-and-exit CLI has no HTTP surface\n' >"$legacy/go-etag.md"
+	printf '# go-eventstore\n\n> **Verdict:** ADOPT-LATER, when a second write model appears\n' >"$legacy/go-eventstore.md"
 	printf '# go-output\n\n**Verdict:** UNDERUSED-moderate, the suffix is not uppercase\n' >"$legacy/go-output.md"
 	printf '# go-atomic-write\n\nUtilization audit\n\n> **Verdict:** NOT USED and correct\n> **Fit: SKIP** (revisit trigger below)\n' >"$legacy/go-atomic-write.md"
 	printf '# go-sql\n\n**Verdict:** USED by the parser\n' >"$legacy/go-sql.md"
@@ -672,7 +673,7 @@ self_test_rollup() {
 	printf '# notes beside the reports\n' >"$legacy/template.md"
 	cp "$examples/candidate-go-sse-nextd.md" "$fx/one-root/solo/docs/review/libs/go-sse.md"
 	assert_exit 'rollup: a root of legacy files only exits 0' 0 fixture_run rollup --root "$fx/legacy-root"
-	assert_eq 'rollup: the summary counts the non-report files apart from the reports' 'rollup: 1 project(s), 7 report(s) (0 with contract, 7 legacy, 0 skipped, 3 non-report)' "${CAPTURED##*$'\n'}"
+	assert_eq 'rollup: the summary counts the non-report files apart from the reports' 'rollup: 1 project(s), 8 report(s) (0 with contract, 8 legacy, 0 skipped, 3 non-report)' "${CAPTURED##*$'\n'}"
 	assert_has 'rollup: the non-report files are counted on stderr' "$CAPTURED_ERR" 'non-report: 3 file(s)'
 	assert_has 'rollup: a verdict word with an uppercase suffix counts under its word' "$CAPTURED" $'| go-htmx | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-output | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |\n'
 	assert_has 'rollup: NOT-ADOPTED with an uppercase suffix counts under NOT-ADOPTED' "$CAPTURED" $'| go-daemon | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-etag |'
@@ -681,6 +682,7 @@ self_test_rollup() {
 	assert_has 'rollup: NOT USED is not USED: it counts as NOT-ADOPTED' "$CAPTURED" $'| go-atomic-write | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-daemon |'
 	rollup_assert_absent 'rollup: a NOT USED report never counts under USED or Skip' "$CAPTURED" $'| go-atomic-write | 1 |'
 	assert_has 'rollup: NOT USED on line 4 wins over Fit: SKIP on line 5' "$CAPTURED" $'| go-atomic-write | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |'
+	assert_has 'rollup: a legacy ADOPT-LATER line counts as NOT-ADOPTED' "$CAPTURED" $'| go-eventstore | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-htmx |'
 	assert_has 'rollup: a real Verdict: USED stays USED' "$CAPTURED" $'| go-sql | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
 	# shellcheck disable=SC2016  # the backticks mark code in the Markdown, they are no command substitution
 	assert_has 'rollup: the intro line names the spellings of NOT-ADOPTED' "$CAPTURED" 'a legacy `NOT USED` or `NOT ADOPTED`, in either spelling, counts as NOT-ADOPTED'
@@ -690,7 +692,7 @@ self_test_rollup() {
 	assert_has 'rollup: without a contract report the least-used table says so' "$CAPTURED" 'no coverage ledger yet (0 contract reports)'
 	assert_has 'rollup: without a contract report the issue table says so' "$CAPTURED" 'no issue cited yet (0 contract reports)'
 	assert_exit 'rollup --json: the legacy rules exit 0' 0 fixture_run rollup --root "$fx/legacy-root" --json
-	assert_has 'rollup --json: the summary with the non-report count and the first rows' "$CAPTURED" '"legacy":7,"skipped":0,"non_report":3},"libraries":[{"library":"go-atomic-write","used":0,"adopted":0,"underused":0,"not_adopted":1,"not_applicable":0,"candidate":0,"stub":0,"skip":0,"unknown":0,"projects":1},{"library":"go-daemon","used":0,"adopted":0,"underused":0,"not_adopted":1,"not_applicable":0,"candidate":0,"stub":0,"skip":0,"unknown":0,"projects":1},{"library":"go-etag","used":0,"adopted":0,"underused":0,"not_adopted":0,"not_applicable":0,"candidate":0,"stub":0,"skip":1,"unknown":0,"projects":1}'
+	assert_has 'rollup --json: the summary with the non-report count and the first rows' "$CAPTURED" '"legacy":8,"skipped":0,"non_report":3},"libraries":[{"library":"go-atomic-write","used":0,"adopted":0,"underused":0,"not_adopted":1,"not_applicable":0,"candidate":0,"stub":0,"skip":0,"unknown":0,"projects":1},{"library":"go-daemon","used":0,"adopted":0,"underused":0,"not_adopted":1,"not_applicable":0,"candidate":0,"stub":0,"skip":0,"unknown":0,"projects":1},{"library":"go-etag","used":0,"adopted":0,"underused":0,"not_adopted":0,"not_applicable":0,"candidate":0,"stub":0,"skip":1,"unknown":0,"projects":1}'
 	assert_has 'rollup --json: the record of a NOT USED report carries NOT-ADOPTED' "$CAPTURED" '{"project":"solo","slug":"go-atomic-write","kind":"legacy","library":"go-atomic-write","tier":null,"verdict":"NOT-ADOPTED","exports_total":null,"exports_used":null,"status":null,"version":null,"issues":[]}'
 	assert_has 'rollup --json: the record of a real USED report carries USED' "$CAPTURED" '{"project":"solo","slug":"go-sql","kind":"legacy","library":"go-sql","tier":null,"verdict":"USED","exports_total":null,"exports_used":null,"status":null,"version":null,"issues":[]}'
 	assert_has 'rollup --json: the record of a suffixed verdict carries its word' "$CAPTURED" '{"project":"solo","slug":"go-daemon","kind":"legacy","library":"go-daemon","tier":null,"verdict":"NOT-ADOPTED","exports_total":null,"exports_used":null,"status":null,"version":null,"issues":[]}'
