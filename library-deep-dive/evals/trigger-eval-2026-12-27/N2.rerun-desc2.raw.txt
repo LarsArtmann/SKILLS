@@ -1,0 +1,3 @@
+go-ecosystem-upgrade
+Its description explicitly owns "bump X to vY" and "upgrade all consumers" — enumerating consumers, baselining, executing, and verifying the bump across projects.
+go-release
