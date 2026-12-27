@@ -1,0 +1,3 @@
+data-model-review
+It owns redesigning data models and types from first principles, making impossible states unrepresentable, which is exactly what a data model redesign demands.
+naming-review
