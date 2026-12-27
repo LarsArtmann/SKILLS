@@ -345,32 +345,28 @@ fresh_preflight() {
 }
 
 # fresh_symbols FILE DOSSIER TAG: rule 7 of the contract (validate_report)
-# against DOSSIER, the dossier of TAG that the stamp writes, in place of the
-# dossier of the old lib_tag of the header: every exported symbol of the dossier
-# is in the coverage ledger of FILE once and every ledger name is exported, so a
-# re-review at the new tag passes and a name of no tag is refused. Exit 0 when
-# the sets agree or no dossier file exists (as validate_report); else 1 with
-# the reason in FRESH_WHY, naming the symbols.
+# against DOSSIER, the dossier of TAG that the stamp writes, not the one of the
+# old lib_tag of the header: every exported symbol of the dossier is in the
+# coverage ledger of FILE once and every ledger name is exported. Exit 0 when
+# the sets agree or no dossier file exists (as validate_report); else the
+# refusal line (fresh_refuse) and exit 1.
 fresh_symbols() {
-	local k name item symbols='' missing='' unknown=''
-	local -a items=()
+	local name item missing='' unknown=''
+	local -a items=() syms=()
 	local -A exported=() listed=()
 	[[ -f "$2" ]] || return 0
-	while IFS=$'\t' read -r k _ name _; do
-		[[ "$k" == sym ]] || continue
-		listed["$name"]=1
-		symbols+="$name"$'\n'
-	done < <(ledger_stats "$1")
+	mapfile -t syms < <(ledger_stats "$1" | awk -F '\t' '$1 == "sym" { print $3 }') # the ledger names, in file order
+	for name in "${syms[@]}"; do listed["$name"]=1; done
 	while IFS= read -r item; do
 		name="$(symbol_name "$item")"
 		if [[ -n "$name" ]]; then exported[$name]=1; fi
 		[[ -z "$name" || -n "${listed[$name]:-}" ]] || missing+="$item, "
 	done < <(dossier_symbols "$2")
-	while IFS= read -r name; do [[ -n "${exported[$name]:-}" ]] || unknown+="$name, "; done <<<"$symbols"
+	for name in "${syms[@]}"; do [[ -n "${exported[$name]:-}" ]] || unknown+="$name, "; done
 	[[ -z "$missing" ]] || items+=("symbols missing from the coverage table: ${missing%, }")
 	[[ -z "$unknown" ]] || items+=("symbols unknown to the dossier: ${unknown%, }")
 	((${#items[@]} == 0)) && return 0
-	FRESH_WHY="the coverage ledger against the dossier of $3, the newest tag: $(fresh_join '; ' "${items[@]}")"
+	fresh_refuse "$1" 1 "the coverage ledger against the dossier of $3, the newest tag: $(fresh_join '; ' "${items[@]}")"
 	return 1
 }
 
@@ -407,10 +403,7 @@ fresh_stamp() {
 	FRESH_VAL[reviewed_at]="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	if [[ "$tier" == A ]]; then
 		# Every helper leaves its value in FRESH_VALUE and the reason of a failure in FRESH_WHY (in this shell, never in a $(...)).
-		if ! fresh_symbols "$file" "$DOSSIER_ROOT/$FRESH_LIB/$tag.md" "$tag"; then
-			fresh_refuse "$file" 1 "$FRESH_WHY"
-			return 1
-		fi
+		fresh_symbols "$file" "$DOSSIER_ROOT/$FRESH_LIB/$tag.md" "$tag" || return 1 # the ledger against the dossier of the newest tag
 		if ! fresh_api_hash "$BR_DOSSIER" "$FRESH_LIB"; then
 			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: $FRESH_WHY"
 			return 1
