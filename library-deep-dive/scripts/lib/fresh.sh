@@ -317,27 +317,59 @@ fresh_refuse() {
 
 # fresh_preflight FILE: validate_report before the stamp, with the six evidence
 # keys left out of the verdict: SCRIPT, a missing key or an old value of one of
-# them is what the stamp replaces. Any other problem (a missing judgment key, a
-# ledger count, a status outside the contract) refuses the report: those lines
-# are printed unless --json and the reason lands in FRESH_WHY. Exit 0 when
-# nothing else is wrong.
+# them is what the stamp replaces. The symbol set of the ledger (rule 7) is left
+# out too: validate_report judges it against the dossier of the lib_tag of the
+# header, the old tag, and the stamp judges it against the newest tag instead
+# (fresh_symbols). Any other problem (a missing judgment key, a ledger count, a
+# status outside the contract) refuses the report: those lines are printed
+# unless --json and the reason lands in FRESH_WHY. Exit 0 when nothing else is
+# wrong.
 fresh_preflight() {
 	local file="$1" before=${#PROBLEMS[@]} keep="$json" good=0 p msg
 	local -a rest=()
 	local re='^[0-9]+: (missing key )?(lib_tag|lib_api_hash|consumer_imports_hash|consumer_files_hash|consumer_head|reviewed_at)([ :]|$)'
+	local re7='^[0-9]+: symbols (missing from the coverage table|unknown to the dossier): '
 	json=1 # fail only collects here; the verdict below decides what is printed
 	if validate_report "$file"; then good=1; fi
 	json="$keep"
 	if [[ "$good" -eq 1 ]]; then return 0; fi
 	for p in "${PROBLEMS[@]:before}"; do
 		msg="${p#"$file":}"
-		if [[ ! "$msg" =~ $re ]]; then rest+=("$p"); fi
+		if [[ ! "$msg" =~ $re && ! "$msg" =~ $re7 ]]; then rest+=("$p"); fi
 	done
 	if ((${#rest[@]} == 0)); then return 0; fi
 	for p in "${rest[@]}"; do
 		if [[ "$json" -eq 0 ]]; then printf '%s\n' "$p"; fi
 	done
 	FRESH_WHY="invalid report: $(fresh_join '; ' "${rest[@]}")"
+	return 1
+}
+
+# fresh_symbols FILE DOSSIER TAG: rule 7 of the contract (validate_report)
+# against DOSSIER, the dossier of TAG that the stamp writes, in place of the
+# dossier of the old lib_tag of the header: every exported symbol of the dossier
+# is in the coverage ledger of FILE once and every ledger name is exported, so a
+# re-review at the new tag passes and a name of no tag is refused. Exit 0 when
+# the sets agree or no dossier file exists (as validate_report); else 1 with the
+# reason in FRESH_WHY, naming the symbols.
+fresh_symbols() {
+	local k name item symbols='' missing='' unknown=''
+	local -a items=()
+	local -A exported=() listed=()
+	[[ -f "$2" ]] || return 0
+	while IFS=$'\t' read -r k _ name _; do
+		if [[ "$k" == sym ]]; then listed["$name"]=1; symbols+="$name"$'\n'; fi
+	done < <(ledger_stats "$1")
+	while IFS= read -r item; do
+		name="$(symbol_name "$item")"
+		if [[ -n "$name" ]]; then exported[$name]=1; fi
+		[[ -z "$name" || -n "${listed[$name]:-}" ]] || missing+="$item, "
+	done < <(dossier_symbols "$2")
+	while IFS= read -r name; do [[ -n "${exported[$name]:-}" ]] || unknown+="$name, "; done <<<"$symbols"
+	[[ -z "$missing" ]] || items+=("symbols missing from the coverage table: ${missing%, }")
+	[[ -z "$unknown" ]] || items+=("symbols unknown to the dossier: ${unknown%, }")
+	((${#items[@]} == 0)) && return 0
+	FRESH_WHY="the coverage ledger against the dossier of $3, the newest tag: $(fresh_join '; ' "${items[@]}")"
 	return 1
 }
 
@@ -449,12 +481,19 @@ fresh_sites_then() {
 # fresh_evidence_has CELL NAME: exit 0 when the project file that CELL, the
 # last cell of a `yes` row of the coverage table, names as `file:line` still
 # exists and mentions NAME anywhere: a type is used through its constructor
-# (`NewBuilder` names `Builder`), a method chain never spells the type.
+# (`NewBuilder` names `Builder`), a method chain never spells the type. Exit 2
+# when the file is missing and git does not track it (a generated file, such as
+# the output of `templ generate`, absent on a fresh clone): a generated file is
+# no evidence of absence, so the row is skipped, not counted as gone; a missing
+# tracked file still exits 1.
 fresh_evidence_has() {
 	local f text
 	if [[ ! "$1" =~ ([A-Za-z0-9_./-]+\.go):[0-9]+ ]]; then return 1; fi
 	f="${BASH_REMATCH[1]#./}"
-	[[ -f "$T_PROJECT/$f" ]] || return 1
+	if [[ ! -f "$T_PROJECT/$f" ]]; then
+		git -C "$T_PROJECT" ls-files --error-unmatch -- "$f" >/dev/null 2>&1 && return 1
+		return 2
+	fi
 	text="$(<"$T_PROJECT/$f")"
 	[[ "$text" == *"$2"* ]]
 }
