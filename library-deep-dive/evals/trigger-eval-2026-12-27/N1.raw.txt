@@ -1,0 +1,3 @@
+stack-selection
+It owns whole-foundation selection for a NEW Go service (first-party libraries, third-party picks, STACK.md output), per its trigger for "new project" / "what should I build this on".
+how-to-golang

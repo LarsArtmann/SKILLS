@@ -1,0 +1,3 @@
+go-ecosystem-upgrade
+It owns bumping a single Go library across all consumer projects end to end: enumerating consumers, baseline, executing the bump, verifying build and tests, and tagging without poisoning the module proxy.
+go-cqrs-lite
