@@ -684,7 +684,7 @@ self_test_rollup() {
 	assert_has 'rollup: a legacy ADOPT-LATER line counts as NOT-ADOPTED' "$CAPTURED" $'| go-eventstore | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |\n| go-htmx |'
 	assert_has 'rollup: a real Verdict: USED stays USED' "$CAPTURED" $'| go-sql | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n'
 	# shellcheck disable=SC2016  # the backticks mark code in the Markdown, they are no command substitution
-	assert_has 'rollup: the intro line names the spellings of NOT-ADOPTED' "$CAPTURED" 'a legacy `NOT USED` or `NOT ADOPTED`, in either spelling, counts as NOT-ADOPTED'
+	assert_has 'rollup: the intro line names the spellings and ADOPT-LATER' "$CAPTURED" 'a legacy `NOT USED` or `NOT ADOPTED`, in either spelling, and a legacy `ADOPT-LATER` count as NOT-ADOPTED'
 	rollup_assert_absent 'rollup: a file with an uppercase name is no row' "$CAPTURED" '| FLEET-POSTURE |'
 	rollup_assert_absent 'rollup: README is no row' "$CAPTURED" '| README |'
 	rollup_assert_absent 'rollup: a lowercase documentation name is no row' "$CAPTURED" '| template |'
