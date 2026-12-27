@@ -1,0 +1,3 @@
+1. how-to-golang
+2. It is the decision guide for choosing Go libraries (WHAT to use), including JSON library policy.
+3. stack-selection
