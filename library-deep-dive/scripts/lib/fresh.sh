@@ -172,9 +172,9 @@ fresh_join() {
 # without one, BR_TAG none then: not checked out is no tag). With a checkout
 # BR_TAG is the newest tag of the train that owns MODULE (lib_newest_tag, as
 # brief_dossier reads it). A tier A report also gets the dossier of the train
-# from brief_dossier (BR_DOSSIER, BR_MOD_DIR, BR_IMPORT) with its notice on
-# stderr; a tier B or C report compares its tag alone and builds no dossier
-# (BR_DOSSIER stays empty): the go doc pass of a dossier is the cost of a plan.
+# from brief_dossier (BR_DOSSIER, BR_MOD_DIR, BR_IMPORT); a tier B or C report
+# compares its tag alone and builds none (BR_DOSSIER stays empty): the go doc
+# pass of a dossier is the cost of a plan.
 fresh_facts() {
 	local dir sub key
 	FRESH_LIB="$(library_of "$1")"
@@ -318,12 +318,11 @@ fresh_refuse() {
 # fresh_preflight FILE: validate_report before the stamp, with the six evidence
 # keys left out of the verdict: SCRIPT, a missing key or an old value of one of
 # them is what the stamp replaces. The symbol set of the ledger (rule 7) is left
-# out too: validate_report judges it against the dossier of the lib_tag of the
-# header, the old tag, and the stamp judges it against the newest tag instead
-# (fresh_symbols). Any other problem (a missing judgment key, a ledger count, a
-# status outside the contract) refuses the report: those lines are printed
-# unless --json and the reason lands in FRESH_WHY. Exit 0 when nothing else is
-# wrong.
+# out too: validate_report judges it against the dossier of the old lib_tag of
+# the header, the stamp against the dossier of the newest tag (fresh_symbols).
+# Any other problem (a missing judgment key, a ledger count, a status outside
+# the contract) refuses the report: those lines are printed unless --json and
+# the reason lands in FRESH_WHY. Exit 0 when nothing else is wrong.
 fresh_preflight() {
 	local file="$1" before=${#PROBLEMS[@]} keep="$json" good=0 p msg
 	local -a rest=()
@@ -350,15 +349,17 @@ fresh_preflight() {
 # dossier of the old lib_tag of the header: every exported symbol of the dossier
 # is in the coverage ledger of FILE once and every ledger name is exported, so a
 # re-review at the new tag passes and a name of no tag is refused. Exit 0 when
-# the sets agree or no dossier file exists (as validate_report); else 1 with the
-# reason in FRESH_WHY, naming the symbols.
+# the sets agree or no dossier file exists (as validate_report); else 1 with
+# the reason in FRESH_WHY, naming the symbols.
 fresh_symbols() {
 	local k name item symbols='' missing='' unknown=''
 	local -a items=()
 	local -A exported=() listed=()
 	[[ -f "$2" ]] || return 0
 	while IFS=$'\t' read -r k _ name _; do
-		if [[ "$k" == sym ]]; then listed["$name"]=1; symbols+="$name"$'\n'; fi
+		[[ "$k" == sym ]] || continue
+		listed["$name"]=1
+		symbols+="$name"$'\n'
 	done < <(ledger_stats "$1")
 	while IFS= read -r item; do
 		name="$(symbol_name "$item")"
@@ -481,10 +482,9 @@ fresh_sites_then() {
 # fresh_evidence_has CELL NAME: exit 0 when the project file that CELL, the
 # last cell of a `yes` row of the coverage table, names as `file:line` still
 # exists and mentions NAME anywhere: a type is used through its constructor
-# (`NewBuilder` names `Builder`), a method chain never spells the type. Exit 2
-# when the file is missing and git does not track it (a generated file, such as
-# the output of `templ generate`, absent on a fresh clone): a generated file is
-# no evidence of absence, so the row is skipped, not counted as gone; a missing
+# (`NewBuilder` names `Builder`), a method chain never spells the type. A file
+# that is missing and untracked (generated, such as the output of `templ
+# generate`) is no evidence of absence: exit 2, the row is skipped; a missing
 # tracked file still exits 1.
 fresh_evidence_has() {
 	local f text
@@ -506,10 +506,9 @@ fresh_evidence_has() {
 # a file that imports one of the packages called <package> in the dossier
 # names it through the qualifier of its import line (the alias, else the
 # package name; BR_SITES holds the sites); a `yes` row is also kept when the
-# file of its evidence cell still mentions the name, or when that file is
-# missing and untracked, a generated file (fresh_evidence_has exits 2 then: the
-# row is skipped). A row that disagrees gives `<Name>: yes, now no` or
-# `<Name>: no, now yes`.
+# file of its evidence cell still mentions the name, or is missing and untracked
+# (fresh_evidence_has skips the row for a generated file). A row that disagrees
+# gives `<Name>: yes, now no` or `<Name>: no, now yes`.
 # A dot import hides every qualifier, so a report with one gets no row
 # evidence. (2) exports_used against the recomputed ledger. (3) exports_total
 # against the symbols of the dossier, with the names that differ; a report
