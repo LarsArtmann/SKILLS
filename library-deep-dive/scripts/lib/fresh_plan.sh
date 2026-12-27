@@ -266,6 +266,7 @@ fresh_plan() {
 	# STALE-IMPORTS: the import lines that name the module.
 	head="${FRESH_HDR[consumer_head]}"
 	fresh_imports_hash "$module"
+	# shellcheck disable=SC2153  # FRESH_SITES is filled by fresh_module_sites in lib/fresh.sh
 	if [[ "$FRESH_VALUE" != "${FRESH_HDR[consumer_imports_hash]}" ]]; then
 		fresh_set STALE-IMPORTS "import sites: $(fresh_sites_then "$head" "$module") at ${head:0:8}, ${#FRESH_SITES[@]} now" 're-verify the import sites, then stamp'
 		return 0
@@ -386,7 +387,7 @@ self_test_fresh_plan() {
 	local sum_base='fresh: 1 report(s): FRESH 0, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 1'
 	local sum_unknown='fresh: 1 report(s): FRESH 0, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 0, UNKNOWN 1'
 	local sum_fresh='fresh: 1 report(s): FRESH 1, STALE-LIB 0, STALE-IMPORTS 0, STALE-USAGE 0, UNREACHABLE-BASE 0'
-	local bt=$'\x60'    # a backtick, kept out of the source so no lint takes it for code
+	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	# --plan: the states of the contract in its order. Most runs plan the tier A report alone (--report);
 	# the other reports keep their state in fresh.tsv. Nothing is written into a report.
 	tsv="$home/.cache/libs-sweep/fixture-app/fresh.tsv"

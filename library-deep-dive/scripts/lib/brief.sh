@@ -81,10 +81,8 @@ brief_train_of() {
 	return 0
 }
 
-# brief_train_tag LIB DIR: the newest tag of the train of LIB in DIR (the root
-# train, or a sub-module), as lib_newest_tag reads it: the module directory
-# without its major version (event/v4 is tagged event/v4.1.0). brief_dossier
-# and fresh_facts of lib/fresh.sh read the same tag through it.
+# brief_train_tag LIB DIR: the newest tag of the train of LIB in DIR as lib_newest_tag reads it (the module
+# directory without its /v<n>: event/v4 is tagged event/v4.1.0); brief_dossier and fresh_facts of lib/fresh.sh use it.
 brief_train_tag() {
 	local sub="$2"
 	if [[ "$sub" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; fi
@@ -390,22 +388,16 @@ brief_dossier_text() {
 # contract name <tag>.md, the file `check` and `stub` read; a tag that two
 # trains share stays with the root train, else with the train that took it first.
 brief_dossier() {
-	local lib="$1" dir="$2" copy text owner='' repo='' other file="$BR_CHECKOUT/go.mod"
+	local lib="$1" dir="$2" copy text owner='' repo='' other file="$BR_CHECKOUT/${dir:+$dir/}go.mod"
 	BR_TRAIN="$(brief_train_name "$dir")"
 	BR_TRAIN="${BR_TRAIN:-root}"
-	if [[ -n "$dir" ]]; then file="$BR_CHECKOUT/$dir/go.mod"; fi
 	BR_TAG="$(brief_train_tag "$lib" "$dir")"
 	BR_HEAD="$(git -C "$BR_CHECKOUT" rev-parse --short HEAD 2>/dev/null || printf none)"
 	BR_MODULE="$(awk '/^[ \t]*module[ \t]/ { print $2; exit }' "$file" 2>/dev/null || true)"
 	BR_DOSSIER="$DOSSIER_ROOT/$lib/$BR_TRAIN--$BR_TAG.md"
-	BR_REUSED=0
-	BR_ISSUE_TEXT='not checked (no origin remote)'
+	BR_REUSED=0 BR_ISSUE_TEXT='not checked (no origin remote)'
 	BR_REPO="$(git -C "$BR_CHECKOUT" remote get-url origin 2>/dev/null || true)"
-	if [[ -n "$BR_REPO" ]] && IFS=$'\t' read -r owner repo <<<"$(brief_owner_repo "$BR_REPO")" && [[ -n "$owner" ]]; then
-		BR_REPO="$owner/$repo"
-	else
-		BR_REPO=''
-	fi
+	if [[ -n "$BR_REPO" ]] && IFS=$'\t' read -r owner repo <<<"$(brief_owner_repo "$BR_REPO")" && [[ -n "$owner" ]]; then BR_REPO="$owner/$repo"; else BR_REPO=''; fi
 	if [[ -n "$BR_REPO" ]]; then
 		if [[ -z "${BR_ISSUES[$BR_REPO]+x}" ]]; then BR_ISSUES["$BR_REPO"]="$(brief_gh_list "$BR_REPO")"; fi
 		BR_ISSUE_TEXT="${BR_ISSUES[$BR_REPO]}"
