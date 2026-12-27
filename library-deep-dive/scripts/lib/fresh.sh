@@ -165,12 +165,12 @@ fresh_join() {
 # fresh_facts MODULE TIER: the current library side of a report, for both
 # halves: FRESH_LIB the library of MODULE and FRESH_CHECKOUT its checkout (empty
 # without one, BR_TAG none then: not checked out is no tag). With a checkout
-# BR_TAG is the newest tag of the train that owns MODULE (lib_newest_tag, as
-# brief_dossier reads it); a tier A report also gets the dossier of the train
+# BR_TAG is the newest tag of the train that owns MODULE (brief_train_tag of
+# lib/brief.sh, as brief_dossier reads it); a tier A report also gets the dossier of the train
 # from brief_dossier (BR_DOSSIER, BR_MOD_DIR, BR_IMPORT), a tier B or C report
 # compares its tag alone and builds none: the go doc pass is the cost of a plan.
 fresh_facts() {
-	local dir sub key
+	local dir key
 	FRESH_LIB="$(library_of "$1")"
 	FRESH_CHECKOUT="$(brief_checkout "$FRESH_LIB")"
 	if [[ -z "$FRESH_CHECKOUT" ]]; then
@@ -180,9 +180,7 @@ fresh_facts() {
 	brief_modules "$FRESH_CHECKOUT"
 	dir="$(brief_train_of "$1")"
 	if [[ "$2" != A ]]; then
-		sub="$dir" # the module directory without its major version (event/v4 is tagged event/v4.1.0), as brief_dossier reads it
-		if [[ "$sub" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; fi
-		BR_TAG="$(lib_newest_tag "$FRESH_LIB" "$sub")" BR_DOSSIER=''
+		BR_TAG="$(brief_train_tag "$FRESH_LIB" "$dir")" BR_DOSSIER=''
 		printf 'dossier: skipped (tier %s compares its tag only)\n' "$2" >&2
 		return 0
 	fi
