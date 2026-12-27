@@ -363,7 +363,7 @@ fresh_stamp() {
 		FRESH_KEYS=()
 		while IFS= read -r key; do FRESH_KEYS+=("$key"); done <<<"$EVIDENCE_KEYS"
 	fi
-	fresh_facts "${val[module]:-}"
+	fresh_facts "${val[module]:-}" "$tier"
 	if [[ -z "$FRESH_CHECKOUT" && "$tier" == A ]]; then
 		fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: no checkout of $FRESH_LIB under $root_dir"
 		return 1
@@ -374,6 +374,10 @@ fresh_stamp() {
 	FRESH_VAL[reviewed_at]="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	if [[ "$tier" == A ]]; then
 		# Every helper leaves its value in FRESH_VALUE and the reason of a failure in FRESH_WHY (in this shell, never in a $(...)).
+		if ! fresh_symbols "$file" "$DOSSIER_ROOT/$FRESH_LIB/$tag.md" "$tag"; then
+			fresh_refuse "$file" 1 "$FRESH_WHY"
+			return 1
+		fi
 		if ! fresh_api_hash "$BR_DOSSIER" "$FRESH_LIB"; then
 			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: $FRESH_WHY"
 			return 1
@@ -592,7 +596,7 @@ fresh_plan() {
 	fi
 	# The facts run as a condition: the dossier generation of brief_dossier tolerates its failing helpers
 	# only where errexit is ignored (the stamp calls it the same way, inside its own condition).
-	if ! fresh_facts "$module"; then
+	if ! fresh_facts "$module" "$tier"; then
 		fresh_set UNKNOWN "the facts of $module could not be computed" "run: libs.sh brief $project_dir"
 		return 0
 	fi
