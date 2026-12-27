@@ -171,8 +171,8 @@ fresh_join() {
 # halves: FRESH_LIB the library of MODULE and FRESH_CHECKOUT its checkout (empty
 # without one, BR_TAG none then: not checked out is no tag). With a checkout
 # BR_TAG is the newest tag of the train that owns MODULE (lib_newest_tag, as
-# brief_dossier reads it). A tier A report also gets the dossier of the train
-# from brief_dossier (BR_DOSSIER, BR_MOD_DIR, BR_IMPORT); a tier B or C report
+# brief_dossier reads it); a tier A report also gets the dossier of the train
+# from brief_dossier (BR_DOSSIER, BR_MOD_DIR, BR_IMPORT), a tier B or C report
 # compares its tag alone and builds none (BR_DOSSIER stays empty): the go doc
 # pass of a dossier is the cost of a plan.
 fresh_facts() {
@@ -348,8 +348,7 @@ fresh_preflight() {
 # against DOSSIER, the dossier of TAG that the stamp writes, not the one of the
 # old lib_tag of the header: every exported symbol of the dossier is in the
 # coverage ledger of FILE once and every ledger name is exported. Exit 0 when
-# the sets agree or no dossier file exists (as validate_report); else the
-# refusal line (fresh_refuse) and exit 1.
+# the sets agree or no dossier file exists; else the refusal line, exit 1.
 fresh_symbols() {
 	local name item missing='' unknown=''
 	local -a items=() syms=()
@@ -475,10 +474,9 @@ fresh_sites_then() {
 # fresh_evidence_has CELL NAME: exit 0 when the `yes` row that cites CELL, the
 # last cell of a `yes` row of the coverage table, still stands: the project file
 # CELL names as `file:line` exists and mentions NAME anywhere (a type is used
-# through its constructor, `NewBuilder` names `Builder`; a method chain never
-# spells the type), or the file is missing and git does not track it (generated,
-# the output of `templ generate`, absent on a fresh clone): a generated file is
-# no evidence of absence, so the row is kept. Exit 1 when the file exists and
+# through its constructor, `NewBuilder` names `Builder`), or is missing and
+# untracked (generated, the output of `templ generate`, absent on a fresh clone):
+# a generated file is no evidence of absence. Exit 1 when the file exists and
 # does not name NAME, or is missing and tracked: the symbol is gone.
 fresh_evidence_has() {
 	local f text
@@ -1068,7 +1066,6 @@ EOF
 	cp "$report" "$fx/nogit/docs/review/libs/fixture-lib.md"
 	assert_exit 'fresh: a tier A report of a project outside git is refused' 1 fixture_run fresh "$fx/nogit" --stamp
 	assert_has 'fresh: the refusal names the missing repository' "$CAPTURED" "consumer_head cannot be stamped: $fx/nogit is not a git repository, so there is no commit to record"
-	# A tier C report, a stub, compares its tag alone as well: its stamp builds no dossier.
 	printf -- "---\ncontract: libs-report/v1\nmodule: %s\nslug: fixture-cand\ntier: C\nlib_tag: v0.2.0\nreviewed_at: 2026-01-01T00:00:00Z\nstatus: complete\n---\n\nTier C stub.\n" "$cmod" >"$fx/nogit/docs/review/libs/fixture-cand.md"
 	assert_exit 'fresh: a tier C report is stamped' 0 fixture_run fresh "$fx/nogit" --stamp --report "$fx/nogit/docs/review/libs/fixture-cand.md"
 	assert_has 'fresh: a tier C report builds no dossier, it compares its tag only' "$CAPTURED_ERR" 'dossier: skipped (tier C compares its tag only)'
@@ -1110,8 +1107,7 @@ EOF
 	# The re-review: the ledger lists the new symbol with its counts and lib_tag stays at the old tag, because the stamp
 	# judges the ledger against the dossier of the newest tag (fresh_symbols); a ledger name of no tag is still refused.
 	sed -i -e 's/^verdict: USED$/verdict: ADOPTED/' -e 's/^score_applicable: 1$/score_applicable: 2/' -e 's/^exports_total: 1$/exports_total: 2/' -e "s#^| ${bt}fixturelib.Add${bt} | func | yes | ${bt}main.go:5${bt} |\$#&\\n| ${bt}fixturelib.Mul${bt} | func | no | not used |#" "$report"
-	mkdir -p "$copies/nowhere"
-	sed 's/fixturelib.Mul/fixturelib.Nop/' "$report" >"$copies/nowhere/fixture-lib.md"
+	mkdir -p "$copies/nowhere" && sed 's/fixturelib.Mul/fixturelib.Nop/' "$report" >"$copies/nowhere/fixture-lib.md"
 	assert_exit 'fresh: a ledger name that exists at no tag is refused' 1 fixture_run fresh "$app" --stamp --report "$copies/nowhere/fixture-lib.md"
 	assert_has 'fresh: the refusal names the symbol unknown to the dossier of the newest tag' "$CAPTURED" 'the coverage ledger against the dossier of v0.2.0, the newest tag: symbols missing from the coverage table: fixturelib.Mul; symbols unknown to the dossier: Nop'
 	assert_exit 'fresh: the re-reviewed report is stamped with the old lib_tag still in its header' 0 fixture_run fresh "$app" --stamp --report "$report"
@@ -1215,8 +1211,7 @@ EOF
 	sed -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}main.go:5${bt} |#" -e 's/^exports_total: 2$/exports_total: 1/' "$report" >"$copies/usage.md"
 	fresh_read_header "$copies/usage.md"
 	assert_eq 'fresh_usage_evidence: a flipped row, the count, the total' 'Mul: yes, now no; exports_used 1, now 2 yes rows; exports_total 1, now 2 exported' "$(fresh_usage_evidence "$copies/usage.md" "$dossier/fixture-lib/v0.2.0.md")"
-	# A generated evidence file is no evidence of absence: a yes row whose file is missing and untracked is skipped; a missing tracked one (extra.go, moved away) counts as gone.
-	mv "$app/extra.go" "$fx/extra.go.away"
+	mv "$app/extra.go" "$fx/extra.go.away" # a tracked file that is missing; gen/templ.go below is untracked and missing
 	sed -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}gen/templ.go:5${bt} |#" -e 's/^exports_used: 1$/exports_used: 2/' "$report" >"$copies/usage.gen.md"
 	sed 's#gen/templ.go#extra.go#' "$copies/usage.gen.md" >"$copies/usage.tracked.md"
 	fresh_read_header "$copies/usage.gen.md" # the header of both variants: the counts of their two yes rows
