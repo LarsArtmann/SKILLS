@@ -167,23 +167,33 @@ fresh_join() {
 
 # ---------- the facts of a report ----------
 
-# fresh_facts MODULE: the current library side of a report, for both halves:
-# FRESH_LIB the library of MODULE and FRESH_CHECKOUT its checkout (empty
-# without one, BR_TAG none then: not checked out is no tag); with a checkout
-# the dossier of the train that owns MODULE comes from brief_dossier (BR_DOSSIER,
-# BR_TAG, BR_MOD_DIR, BR_IMPORT), with its notice on stderr.
+# fresh_facts MODULE TIER: the current library side of a report, for both
+# halves: FRESH_LIB the library of MODULE and FRESH_CHECKOUT its checkout (empty
+# without one, BR_TAG none then: not checked out is no tag). With a checkout
+# BR_TAG is the newest tag of the train that owns MODULE (lib_newest_tag, as
+# brief_dossier reads it). A tier A report also gets the dossier of the train
+# from brief_dossier (BR_DOSSIER, BR_MOD_DIR, BR_IMPORT) with its notice on
+# stderr; a tier B or C report compares its tag alone and builds no dossier
+# (BR_DOSSIER stays empty): the go doc pass of a dossier is the cost of a plan.
 fresh_facts() {
-	local dir key
+	local dir sub key
 	FRESH_LIB="$(library_of "$1")"
 	FRESH_CHECKOUT="$(brief_checkout "$FRESH_LIB")"
 	if [[ -z "$FRESH_CHECKOUT" ]]; then
 		BR_MOD_DIR=() BR_TAG=none
 		return 0
 	fi
-	# shellcheck disable=SC2034  # read by brief_dossier and its text functions in brief.sh
-	BR_CHECKOUT="$FRESH_CHECKOUT"
 	brief_modules "$FRESH_CHECKOUT"
 	dir="$(brief_train_of "$1")"
+	if [[ "$2" != A ]]; then
+		sub="$dir" # the module directory without its major version (event/v4 is tagged event/v4.1.0), as brief_dossier reads it
+		if [[ "$sub" =~ ^(.*)/v[0-9]+$ ]]; then sub="${BASH_REMATCH[1]}"; fi
+		BR_TAG="$(lib_newest_tag "$FRESH_LIB" "$sub")" BR_DOSSIER=''
+		printf 'dossier: skipped (tier %s compares its tag only)\n' "$2" >&2
+		return 0
+	fi
+	# shellcheck disable=SC2034  # read by brief_dossier and its text functions in brief.sh
+	BR_CHECKOUT="$FRESH_CHECKOUT"
 	BR_IMPORT=()
 	# shellcheck disable=SC2034  # read by brief_train_packages and the dossier text in brief.sh
 	while IFS= read -r key; do BR_IMPORT["$key"]=1; done < <(brief_train_packages "$FRESH_LIB" "$dir")
