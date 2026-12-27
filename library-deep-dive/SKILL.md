@@ -4,16 +4,15 @@ description: >
   Use when the user asks "are we using <library> to the max", "do we use <library> to
   its full potential", "are we fully leveraging <library>", "are we using <library>
   correctly", "what features of <library> are we missing", "deep dive into <library>",
-  "library utilization audit", "library usage review", "library adoption review",
-  "library capabilities audit", "library maximization", "library deep dive", or
-  whether a dependency is underutilized, misused or behind on features, in any
-  language. Also for a sweep: "libs sweep", "library sweep", "use my SDKs and libraries
-  to the max", "docs/review/libs", "Do we use/leverage <lib> SUPERBLY", "fleet libs
-  review", "which of my libraries should this project adopt". One library named by name
-  gives a deep-dive HTML report; a sweep gives one Markdown report per library under
-  docs/review/libs. Not this skill: library-policy is the machine scanner and policy
-  gate, stack-selection owns the choice of a foundation at project start,
-  code-quality-scan runs linters.
+  "library utilization audit", "library adoption review", "library deep dive", or
+  whether a dependency is underutilized, misused or behind on features. A deep dive
+  into how a project uses a named library (go-cqrs-lite, cmdguard, ...) is this skill,
+  not the library's own skill. Also for a sweep: "libs sweep", "library sweep", "use my
+  SDKs and libraries to the max", "docs/review/libs", "Do we use/leverage <lib>
+  SUPERBLY", "fleet libs review", "which of my libraries should this project adopt".
+  One library gives a deep-dive HTML report; a sweep gives one Markdown report per
+  library under docs/review/libs. Not this skill: library-policy scans and gates,
+  stack-selection picks a foundation at project start, code-quality-scan runs linters.
 user-invocable: true
 metadata:
   tags: library, dependency, utilization, adoption, audit, deep-dive, research, maximization, coverage, gap-analysis, sweep

@@ -13,22 +13,7 @@
 # line and exit 1, never a stub. The dry run prints; --write writes under
 # <project>/docs/review/libs/ only and renames an alias file name with git mv,
 # its one write to git. The script never deletes a file.
-declare -g -- project_dir write libs root_dir # the option state of common.sh, named so shellcheck reads this file alone
-
-# --issues is an option of this sub-command only. parse_args in the entry point
-# does not know it and would stop with `unknown option` before flag_ok runs, so
-# the flag is taken out of the arguments here (this file is sourced ahead of
-# the dispatch) and kept in `issues`. When parse_args learns --issues, delete
-# this block and add the variable to the declare line above.
-issues=0
-if [[ "${1:-}" == stub ]]; then
-	stub_args=()
-	for stub_arg in "$@"; do
-		if [[ "$stub_arg" == --issues ]]; then issues=1; else stub_args+=("$stub_arg"); fi
-	done
-	set -- "${stub_args[@]}"
-	unset stub_args stub_arg
-fi
+declare -g -- project_dir write libs root_dir issues # the option state of common.sh, named so shellcheck reads this file alone
 
 STUB_TEMPLATE="$(cd "$LIB_DIR/../../assets" && pwd)/libs-report-stub.md"
 readonly STUB_TEMPLATE
@@ -174,7 +159,8 @@ stub_issues() {
 
 # stub_carry FILE: three lines about an old report, read from its first 60
 # lines: its verdict (the first whole-word token of the six verdict words of
-# the contract or of the legacy SKIP, else `no verdict word`; without one, the
+# the contract or of the legacy SKIP and ADOPT-LATER, else `no verdict word`;
+# without one, the
 # sentence follows a `Verdict:` label, so a legacy word stays at its start),
 # the first sentence after it with every em dash as a comma and a space
 # (`no reason sentence` without either) and the issue URLs it cites (`no issue
@@ -182,7 +168,7 @@ stub_issues() {
 # there reads the reason after its closing line.
 stub_carry() {
 	awk '
-		BEGIN { n = split("USED ADOPTED UNDERUSED NOT-ADOPTED NOT-APPLICABLE SKIP", words, " "); for (i = 1; i <= n; i++) isverdict[words[i]] = 1 }
+		BEGIN { n = split("USED ADOPTED UNDERUSED NOT-ADOPTED NOT-APPLICABLE SKIP ADOPT-LATER", words, " "); for (i = 1; i <= n; i++) isverdict[words[i]] = 1 }
 		NR > 60 { exit }
 		{
 			sub(/\r$/, "")
@@ -633,8 +619,10 @@ EOF
 	assert_eq 'gfm_cell: text without a pipe is unchanged' 'a & b' "$(gfm_cell 'a & b')"
 	assert_eq 'stub_carry: a verdict word, the sentence after it, the issue URLs' $'NOT-ADOPTED\napp serves nothing large, so no validator pays off.\nhttps://github.com/LarsArtmann/go-etag/issues/12' "$(stub_carry "$libsdir/go-etag.md")"
 	assert_eq 'stub_carry: SKIP is a verdict word; its sentence keeps the ampersand and the pipe, an em dash inside it becomes a comma' $'SKIP\napp serves no HTML & registers no HTTP route (a|b), nothing else.\nno issue cited' "$(stub_carry "$libsdir/server_timing.md")"
+	printf '# go-x -- adoption review for app\n\n> Verdict: **MAYBE** \xe2\x80\x94 keep the option \xe2\x80\x94 revisit in Q2.\n' >"$fx/legacy-maybe.md"
+	assert_eq 'stub_carry: a word that is no verdict stays in the sentence, both dashes become commas' $'no verdict word\nMAYBE, keep the option, revisit in Q2.\nno issue cited' "$(stub_carry "$fx/legacy-maybe.md")"
 	printf '# go-x -- adoption review for app\n\n> Verdict: **ADOPT-LATER** \xe2\x80\x94 keep the option \xe2\x80\x94 revisit in Q2.\n' >"$fx/legacy-later.md"
-	assert_eq 'stub_carry: a word that is no verdict stays in the sentence, both dashes become commas' $'no verdict word\nADOPT-LATER, keep the option, revisit in Q2.\nno issue cited' "$(stub_carry "$fx/legacy-later.md")"
+	assert_eq 'stub_carry: ADOPT-LATER is a verdict word too (a legacy one); the dash after it is dropped, the one inside the sentence becomes a comma' $'ADOPT-LATER\nkeep the option, revisit in Q2.\nno issue cited' "$(stub_carry "$fx/legacy-later.md")"
 	assert_eq 'stub_carry: a report without a verdict carries its issue URLs' $'no verdict word\nno reason sentence\nhttps://github.com/LarsArtmann/go-daemon/issues/3, https://github.com/LarsArtmann/go-daemon/issues/4' "$(stub_carry "$libsdir/go-daemon.md")"
 	fixture_report "$fx/tier-a.md" A github.com/larsartmann/go-retry
 	assert_eq 'stub_carry: a verdict in the frontmatter, the reason after the header' $'ADOPTED\ntier: not read after the closing line\nno issue cited' "$(stub_carry "$fx/tier-a.md")"

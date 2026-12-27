@@ -13,22 +13,7 @@
 # the runbook. A library of tier C, of tier - or unknown is refused with a
 # reason and exit 1. The script deletes nothing: a dossier of an old tag stays
 # on disk for `fresh`.
-declare -g -- project_dir libs root_dir # the option state of common.sh, named so shellcheck reads this file alone
-
-# --refresh is an option of this sub-command only. parse_args in the entry point
-# does not know it and would stop with `unknown option` before flag_ok runs, so
-# the flag is taken out of the arguments here (this file is sourced ahead of the
-# dispatch) and kept in `refresh`; flag_ok lists it for the day parse_args
-# learns it. Then delete this block and add the variable to the declare line above.
-refresh=0
-if [[ "${1:-}" == brief ]]; then
-	brief_args=()
-	for brief_arg in "$@"; do
-		if [[ "$brief_arg" == --refresh ]]; then refresh=1; else brief_args+=("$brief_arg"); fi
-	done
-	set -- "${brief_args[@]}"
-	unset brief_args brief_arg
-fi
+declare -g -- project_dir libs root_dir refresh # the option state of common.sh, named so shellcheck reads this file alone
 
 readonly BRIEF_ROOT="${HOME}/.cache/libs-sweep" # the briefs go under <project>/briefs; the fixture HOME of the self-test redirects it
 BRIEF_SKILL_DIR="$(cd "$LIB_DIR/../.." && pwd)"

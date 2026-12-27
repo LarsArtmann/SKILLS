@@ -30,8 +30,8 @@ readonly KEY_RULES
 # The tiers a verdict is allowed for.
 readonly -A VERDICT_TIERS=([USED]=A [ADOPTED]=A [UNDERUSED]=A ["NOT-ADOPTED"]=AB ["NOT-APPLICABLE"]=B [CANDIDATE]=B)
 declare -g script_file # the entry point sets its own path after it sources this file
-# The options, filled by parse_args.
-mode='' project_dir='.' json=0 write=0 all=0 plan=0 stamp=0 root_dir="$HOME/projects" out_file=''
+# The options, filled by parse_args (issues belongs to stub, refresh to brief).
+mode='' project_dir='.' json=0 write=0 all=0 plan=0 stamp=0 issues=0 refresh=0 root_dir="$HOME/projects" out_file=''
 reports=() libs=()
 PROBLEMS=() # the problem lines of validate_report
 # Self-test state: the last captured exit code and output, the failure count, the logs.
@@ -410,7 +410,7 @@ validate_report() {
 # not_implemented NAME: a sub-command of a later worker. Reading the option
 # variables keeps them defined (and shellcheck's unused-variable warning quiet).
 not_implemented() {
-	: "${all}" "${plan}" "${stamp}" "${write}" "${root_dir}" "${out_file}" "${libs[@]}" "${reports[@]}" "${project_dir}"
+	: "${all}" "${plan}" "${stamp}" "${write}" "${issues}" "${refresh}" "${root_dir}" "${out_file}" "${libs[@]}" "${reports[@]}" "${project_dir}"
 	printf 'not implemented yet: %s\n' "$1" >&2
 	exit 2
 }

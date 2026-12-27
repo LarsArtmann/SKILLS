@@ -29,8 +29,9 @@
 #     sub-command. The entry point sources common.sh, then the seven lib files.
 #   A sub-command worker edits lib/<name>.sh only: it replaces the two placeholder
 #     functions there and never this file.
-#   parse_args fills mode project_dir json write all plan stamp reports libs
-#     root_dir out_file; flag_ok FLAG exits 2 on a flag the sub-command does not take.
+#   parse_args fills mode project_dir json write all plan stamp issues refresh reports
+#     libs root_dir out_file (issues for stub, refresh for brief); flag_ok FLAG exits 2
+#     on a flag the sub-command does not take.
 #   Messages: die_usage MSG (exit 2, never inside $(...)), warn MSG (stderr),
 #     fail MSG (one problem line `FILE:LINE: message`, collected in PROBLEMS and
 #     printed unless --json), ok MSG.
@@ -97,7 +98,10 @@ help_text() {
 # parse_args SUBCOMMAND [options] [project-dir]: fills the option variables.
 parse_args() {
 	local positionals=()
-	local -A target=(["--out"]=out_file ["--root"]=root_dir ["--json"]=json ["--write"]=write ["--all"]=all ["--plan"]=plan ["--stamp"]=stamp)
+	local -A target=(
+		["--out"]=out_file ["--root"]=root_dir ["--json"]=json ["--write"]=write ["--all"]=all ["--plan"]=plan ["--stamp"]=stamp
+		["--issues"]=issues ["--refresh"]=refresh
+	)
 	mode="$1"
 	case "$mode" in
 	check | triage | stub | brief | fresh | index | rollup) ;;
@@ -116,7 +120,7 @@ parse_args() {
 			esac
 			shift 2
 			;;
-		--json | --write | --all | --plan | --stamp)
+		--json | --write | --all | --plan | --stamp | --issues | --refresh)
 			flag_ok "$1"
 			printf -v "${target[$1]}" '%s' 1
 			shift
