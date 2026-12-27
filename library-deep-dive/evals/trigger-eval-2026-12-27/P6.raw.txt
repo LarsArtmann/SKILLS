@@ -1,0 +1,3 @@
+library-deep-dive
+Its description explicitly owns "library utilization audit" / "library usage review" triggers, producing a per-library report (docs/review/libs) for a sweep over a project like invoices.
+code-quality-scan

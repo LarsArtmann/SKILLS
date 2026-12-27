@@ -1,0 +1,3 @@
+`library-deep-dive`
+It sweeps a project by import fact (tiers A/B/C, `scripts/libs.sh`) and reports which first-party libraries are imported, underused, or replaced by hand-rolled code.
+`stack-selection`

@@ -1,0 +1,3 @@
+library-deep-dive
+Its trigger covers exactly this: a fleet-wide "libs sweep" that audits every repo's LarsArtmann libraries for underutilization and emits one Markdown report per library under docs/review/libs.
+none
