@@ -13,7 +13,7 @@ status: complete
 
 ## Why this project does not use it
 
-Rating algorithms behind one contract (Elo, Glicko, Glicko-2, TrueSkill, OpenSkill, WHR, Bradley-Terry, Plackett-Luce) is not part of this project and nothing hand-writes it.
+Nothing in this project needs Rating algorithms behind one contract (Elo, Glicko, Glicko-2, TrueSkill, OpenSkill, WHR, Bradley-Terry, Plackett-Luce), and nothing hand-writes it.
 
 ## Evidence
 

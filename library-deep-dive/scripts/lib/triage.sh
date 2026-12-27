@@ -7,7 +7,7 @@
 # import). Declaration: a table row or a list item of STACK.md names the library.
 # Signal: the pattern of the adopt-when table finds the concern built by hand. triage
 # reads only; stub, brief and fresh read the T_* and AW_* arrays it fills. A library
-# that is not imported, not declared, without a signal and not one of the 32 named
+# that is not imported, not declared, without a signal and not one of the 35 named
 # is outside the sweep set. The fleet mode lives in lib/triage_fleet.sh.
 declare -g -- project_dir json all root_dir LIB_DIR # option state from common.sh, named so shellcheck reads this file alone
 
@@ -19,8 +19,10 @@ readonly OWNER_RE='"github\.com/larsartmann/[a-z0-9_./-]+"'
 readonly -a RG_GO=(--glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go')
 # A wildcard library is imported by any path under its name; any other library by its root path only.
 readonly -A WILDCARD_LIBS=(["go-appkit"]=1 ["go-cqrs-lite"]=1 ["cqrs-htmx"]=1 ["templ-components"]=1)
-# The 32 named libraries, in the order of the adopt-when table.
-readonly NAMED=$'go-error-family\ngo-idempotency\ngo-retry\ngo-business-rules\ngo-etag\nhttputil\ngo-codec\ngo-sse\ngo-htmx\ngo-datastar\ngo-atomic-write\ngo-filewatcher\ngo-daemon\ngo-output\ngo-health\ngo-health-dashboard\ngo-aichat\ngo-rating\ngo-birthday\ngo-credentials-store\ncmdguard\ntempl-components\ngo-appkit\ngo-cqrs-lite\ncqrs-htmx\ngo-finding\nlinter-autoconfigure-sdk\ngo-policy-dsl\ngo-dag-app\ngo-linter-sdk\ngo-compliance\ngo-finding/toolsdk'
+# The 32 named libraries in the order of the adopt-when table, then the three
+# sub-module entries of the contract (httputil/server_timing, httputil/endpoints,
+# go-appkit/appshell): each has a row and a tier of its own, like a named library.
+readonly NAMED=$'go-error-family\ngo-idempotency\ngo-retry\ngo-business-rules\ngo-etag\nhttputil\ngo-codec\ngo-sse\ngo-htmx\ngo-datastar\ngo-atomic-write\ngo-filewatcher\ngo-daemon\ngo-output\ngo-health\ngo-health-dashboard\ngo-aichat\ngo-rating\ngo-birthday\ngo-credentials-store\ncmdguard\ntempl-components\ngo-appkit\ngo-cqrs-lite\ncqrs-htmx\ngo-finding\nlinter-autoconfigure-sdk\ngo-policy-dsl\ngo-dag-app\ngo-linter-sdk\ngo-compliance\ngo-finding/toolsdk\nhttputil/server_timing\nhttputil/endpoints\ngo-appkit/appshell'
 mapfile -t NAMED_LIBS <<<"$NAMED"
 readonly NAMED_LIBS
 # A semver tag as the lib_tag rule of the contract allows it: its three numbers are
@@ -231,13 +233,14 @@ triage_list() {
 
 # triage_sub_ok LIB SUB: exit 0 when SUB is a module of the library: a go.mod at
 # <lib>/<sub>/ or <lib>/<sub>/v<n>/ in the checkout under root_dir. A wildcard
-# library keeps every path, and so does a library without a checkout.
+# library keeps every path, and so does a library without a checkout; an entry of
+# the sweep set is a module by definition.
 triage_sub_ok() {
 	local lib="$1" sub="$2" f k="$1|$2"
 	if [[ -z "$sub" ]]; then return 0; fi
 	if [[ -z "${TR_SUB_OK[$k]:-}" ]]; then
 		TR_SUB_OK[$k]=0
-		if [[ -n "${WILDCARD_LIBS[$lib]:-}" || ! -d "$root_dir/$lib" || -f "$root_dir/$lib/$sub/go.mod" ]]; then
+		if [[ -n "${WILDCARD_LIBS[$lib]:-}" || -n "${KNOWN_SEEN[$lib / $sub]:-}" || ! -d "$root_dir/$lib" || -f "$root_dir/$lib/$sub/go.mod" ]]; then
 			TR_SUB_OK[$k]=1
 		else
 			for f in "$root_dir/$lib/$sub"/v*/go.mod; do
@@ -274,14 +277,22 @@ triage_split() {
 	return 0
 }
 
-# triage_entry: after triage_split, a `lib/sub` path that is itself an entry of the
-# sweep set (go-finding/toolsdk) counts for that entry, not for the parent.
-triage_entry() {
-	local pair="$TR_SPLIT_LIB/$TR_SPLIT_SUB"
-	if [[ -n "$TR_SPLIT_SUB" && -n "${KNOWN_SEEN[$pair]:-}" ]]; then
-		TR_SPLIT_LIB="$pair"
-		TR_SPLIT_SUB=''
+# triage_fact PRE KIND PIN SITE: records, after triage_split, one use of the split
+# path for its library. When `lib/sub` is itself an entry of the sweep set
+# (go-finding/toolsdk, httputil/server_timing, httputil/endpoints, go-appkit/appshell),
+# the entry is imported by its own path and the parent keeps its rule: a wildcard
+# library is imported by any path under its name, any other library lists the
+# sub-module and stays not imported by it. The pin belongs to the entry only.
+triage_fact() {
+	local pair="$TR_SPLIT_LIB/$TR_SPLIT_SUB" lib="$TR_SPLIT_LIB" sub="$TR_SPLIT_SUB"
+	if [[ -z "$sub" || -z "${KNOWN_SEEN[$pair]:-}" ]]; then
+		triage_import "$1" "$lib" "$sub" "$2" "$3" "$4"
+		return 0
 	fi
+	TR_SPLIT_LIB="$pair" TR_SPLIT_SUB=''
+	triage_import "$1" "$pair" '' "$2" "$3" "$4"
+	TR_SPLIT_LIB="$lib" TR_SPLIT_SUB="$sub"
+	triage_import "$1" "$lib" "$sub" "$2" '' "$4"
 	return 0
 }
 
@@ -421,15 +432,10 @@ triage_gomods() {
 		if [[ "$TR_PRE" == skip ]]; then continue; fi
 		if [[ "$path" != [Gg]it[Hh]ub.com/[Ll]ars[Aa]rtmann/* ]]; then continue; fi
 		triage_split "$path"
-		triage_entry
 		TR_CONSUMER="${TR_MOD_OF[${file%/*}]:-}"
 		kind=req
 		if [[ "$ind" == i ]]; then kind=ind; fi
-		if [[ -n "$TR_F_ROOT" ]]; then
-			triage_import "$TR_PRE" "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" "$kind" ''
-		else
-			triage_import '' "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" "$kind" "$ver" "${file#"$root"/}:$ln"
-		fi
+		if [[ -n "$TR_F_ROOT" ]]; then triage_fact "$TR_PRE" "$kind" '' ''; else triage_fact '' "$kind" "$ver" "${file#"$root"/}:$ln"; fi
 	done
 	return 0
 }
@@ -454,12 +460,7 @@ triage_scan_imports() {
 			TR_CONSUMER="${TR_MOD_OF[$dir]:-}"
 		fi
 		triage_split "$m"
-		triage_entry
-		if [[ -n "$TR_F_ROOT" ]]; then
-			triage_import "$TR_PRE" "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" go ''
-		else
-			triage_import '' "$TR_SPLIT_LIB" "$TR_SPLIT_SUB" go '' "${file#"$root"/}:$ln"
-		fi
+		if [[ -n "$TR_F_ROOT" ]]; then triage_fact "$TR_PRE" go '' ''; else triage_fact '' go '' "${file#"$root"/}:$ln"; fi
 	done < <(rg -n -i -o -e "$OWNER_RE" "$@" "${RG_GO[@]}" || true)
 	return 0
 }
@@ -537,8 +538,9 @@ triage_covered() {
 # triage_decide: the tier and the reason of every library of T_LIBS, and the summary
 # line. Order: own repository (-); imported (A); declared in STACK.md (B, drift);
 # covered by an imported library (C); signal fires at 2 or more files or 5 or more
-# lines (B); a weaker hit is a weak signal (C, recorded); else C. One of the 32 named
-# libraries always gets A, B or C. Any other library that ends as C is outside the
+# lines (B); a weaker hit is a weak signal (C, recorded); else C. A named entry
+# (32 libraries, three sub-module entries) always gets A, B or C. Any other library
+# that ends as C is outside the
 # sweep set: tier `-`, `outside sweep set (index line only)`, no stub, one index
 # line. TR_RANK is the print order: own repository, A, B, C, outside.
 triage_decide() {
@@ -576,7 +578,7 @@ triage_decide() {
 					reason='not imported, no signal, not declared'
 				fi
 			else
-				reason='not imported, no signal pattern, not declared'
+				reason='not imported, no signal, not declared'
 			fi
 		fi
 		if [[ "$tier" == C && -z "${NAMED_SEEN[$lib]:-}" ]]; then
@@ -874,7 +876,7 @@ self_test_triage() {
 	app="$root_dir/app"
 	cov="$root_dir/cov"
 	own="$root_dir/self"
-	mkdir -p "$fx/bin" "$app/sub" "$app/docs/review/libs" "$cov" "$own" "$root_dir/httputil/server_timing" "$fx/empty"
+	mkdir -p "$fx/bin" "$app/sub" "$app/docs/review/libs" "$cov" "$own" "$root_dir/httputil/server_timing" "$root_dir/httputil/endpoints" "$fx/empty"
 	PATH="$fx/bin:$PATH"
 	# The inventory of the fixture, printed on one line to show that its format does
 	# not matter: two names tagged lib, one tagged lib? and one tagged docs.
@@ -921,9 +923,10 @@ EOF
 	printf -- '---\ncontract: libs-report/v1\nmodule: github.com/larsartmann/go-retry\n---\n' >"$app/docs/review/libs/go-retry.md"
 	printf '# Old notes\n\nNo frontmatter here.\n' >"$app/docs/review/libs/old-notes.md"
 	# cov imports a wildcard library through its versioned path and hand-writes the ETag concern it covers.
+	# cov imports a wildcard library through its versioned path, two sub-module entries, and hand-writes the ETag concern it covers.
 	printf 'module github.com/larsArtmann/cov\n\ngo 1.22\n\nrequire github.com/larsartmann/cqrs-htmx/v4 v4.19.1\n' >"$cov/go.mod"
 	{
-		printf 'package main\n\nimport "github.com/larsartmann/cqrs-htmx/v4"\n\n'
+		printf 'package main\n\nimport (\n\t"github.com/larsartmann/cqrs-htmx/v4"\n\t"github.com/larsartmann/httputil/endpoints"\n\t"github.com/larsartmann/go-appkit/appshell"\n)\n\n'
 		for i in 1 2 3 4 5 6; do printf '// If-None-Match check %d\n' "$i"; done
 	} >"$cov/x.go"
 	# self is the go-retry repository itself: its own signal must not count.
@@ -933,6 +936,7 @@ EOF
 		for i in 1 2 3 4 5 6; do printf '// backoff step %d\n' "$i"; done
 	} >"$own/r.go"
 	printf 'module github.com/larsartmann/httputil/server_timing\n\ngo 1.22\n' >"$root_dir/httputil/server_timing/go.mod"
+	printf 'module github.com/larsartmann/httputil/endpoints\n\ngo 1.22\n' >"$root_dir/httputil/endpoints/go.mod"
 	# Three checkouts as git repositories: tags for two, none for the third.
 	for i in "$root_dir/go-retry" "$root_dir/httputil" "$root_dir/go-health"; do git init -q "$i"; done
 	triage_fixture_tag "$root_dir/go-retry" v1.0.0
@@ -950,7 +954,7 @@ EOF
 	assert_eq 'triage_meta_libs: exactly the names tagged lib' 11 "${META_LIBS["go-retry"]:-}${META_LIBS["fixture-lib"]:-}"
 	assert_eq 'triage_meta_libs: lib? and docs are not lib' '' "${META_LIBS["a-tool"]:-}${META_LIBS[docs]:-}"
 	triage_known
-	assert_eq 'triage_known: the named list plus the meta names' '33 fixture-lib' "${#KNOWN_LIBS[@]} ${KNOWN_LIBS[32]}"
+	assert_eq 'triage_known: the 35 named entries plus the meta names' '36 fixture-lib' "${#KNOWN_LIBS[@]} ${KNOWN_LIBS[35]}"
 	triage_cover_names
 	assert_eq 'triage_cover_names: the libraries a Covered by cell names' 'go-datastar,go-health-dashboard,go-aichat,go-appkit,cqrs-htmx' "${AW_COVER_NAMES["go-sse"]}"
 	assert_eq 'triage_cover_names: a cell that starts with none names none' '' "${AW_COVER_NAMES["go-error-family"]:-}"
@@ -966,7 +970,7 @@ EOF
 	assert_eq 'lib_newest_tag: a library without a checkout' 'not checked out' "$(lib_newest_tag go-widget)"
 
 	triage_project "$app"
-	assert_eq 'triage_project: the summary line' 'triage: A=5 B=2 C=26 outside=1 drift=1 weak=1' "$T_SUMMARY"
+	assert_eq 'triage_project: the summary line counts the sub-module entries among the named' 'triage: A=6 B=2 C=28 outside=1 drift=1 weak=1' "$T_SUMMARY"
 	assert_eq 'triage_project: an imported library is tier A with the reason imported' 'A imported' "${T_TIER["go-retry"]} ${T_REASON["go-retry"]}"
 	assert_eq 'triage_project: the owner spelled LarsArtmann is the same module' true "${T_IMPORTED["go-retry"]}"
 	assert_has 'triage_project: the site of the import line is file:line' "${T_SITES["go-retry"]}" 'main.go:4'
@@ -977,6 +981,7 @@ EOF
 	assert_eq 'triage_project: a Go import makes a library imported, whatever its require line says' 'A imported' "${T_TIER["go-output"]} ${T_REASON["go-output"]}"
 	assert_eq 'triage_project: the root and the sub-module of httputil' 'server_timing github.com/larsartmann/httputil/server_timing' "${T_SUBMODULES[httputil]} ${T_PACKAGES[httputil]#*,}"
 	assert_eq 'triage_project: the pin, the tag and the lag of the root module' 'v1.9.0 v1.9.1 behind patch' "${T_PINNED[httputil]} ${T_TAG[httputil]} ${T_LAG[httputil]}"
+	assert_eq 'triage_project: a sub-module entry is imported by its own path, with its own pin and tag' 'A imported v1.0.3 v1.0.3 current' "${T_TIER["httputil/server_timing"]} ${T_REASON["httputil/server_timing"]} ${T_PINNED["httputil/server_timing"]} ${T_TAG["httputil/server_timing"]} ${T_LAG["httputil/server_timing"]}"
 	assert_eq 'triage_project: a direct require line without an import is imported' 'A imported (go.mod require only)' "${T_TIER["go-health"]} ${T_REASON["go-health"]}"
 	assert_eq 'triage_project: a checkout without a tag gives the lag unknown' 'none -' "${T_TAG["go-health"]} ${T_LAG["go-health"]}"
 	assert_eq 'triage_project: an indirect require is no import, a firing signal gives tier B' 'B signal fires: 1 files, 6 lines; indirect require only (go.mod:11)' "${T_TIER["go-sse"]} ${T_REASON["go-sse"]}"
@@ -993,24 +998,32 @@ EOF
 	assert_eq 'triage_project: no signal runs for an imported library' '' "${T_SIG_FILES["go-health"]:-}"
 
 	triage_project "$cov"
-	assert_eq 'triage_project: a library covered by an imported one is tier C' 'C covered by cqrs-htmx' "${T_TIER["go-etag"]} ${T_REASON["go-etag"]}"
+	assert_eq 'triage_project: a library covered by an imported one is tier C' 'C covered by go-appkit,cqrs-htmx' "${T_TIER["go-etag"]} ${T_REASON["go-etag"]}"
 	assert_eq 'triage_project: the versioned path imports the wildcard root module' 'A imported v4.19.1 github.com/larsartmann/cqrs-htmx/v4' "${T_TIER["cqrs-htmx"]} ${T_REASON["cqrs-htmx"]} ${T_PINNED["cqrs-htmx"]} ${T_PACKAGES["cqrs-htmx"]}"
+	assert_eq 'triage_project: a wildcard sub-module entry is A and its parent keeps the wildcard rule' 'A imported A imported (sub-modules: appshell)' "${T_TIER["go-appkit/appshell"]} ${T_REASON["go-appkit/appshell"]} ${T_TIER["go-appkit"]} ${T_REASON["go-appkit"]}"
+	assert_has 'triage_project: the site of a sub-module entry import' "${T_SITES["go-appkit/appshell"]}" 'x.go:6'
+	assert_eq 'triage_project: an imported sub-module entry is A and does not make its parent A' 'A imported C covered by go-appkit,cqrs-htmx, sub-modules imported: endpoints' "${T_TIER["httputil/endpoints"]} ${T_REASON["httputil/endpoints"]} ${T_TIER[httputil]} ${T_REASON[httputil]}"
+	assert_eq 'triage_project: an unimported sub-module entry is C, never outside' 'C not imported, no signal, not declared' "${T_TIER["httputil/server_timing"]} ${T_REASON["httputil/server_timing"]}"
 	triage_project "$own"
 	assert_eq 'triage_project: the project that is the library is skipped' '- own repository' "${T_TIER["go-retry"]} ${T_REASON["go-retry"]}"
 	assert_eq 'triage_project: no signal runs for the own repository' '' "${T_SIG_FILES["go-retry"]:-}"
 
 	triage_fleet >"$fx/fleet.txt"
-	assert_has 'triage_fleet: the first row ranks imported plus fired' "$(cat "$fx/fleet.txt")" '| 1 | app | 5 | 2 | 1 | 1 | 1 | 2 (1 contract) |'
-	assert_has 'triage_fleet: the second row' "$(cat "$fx/fleet.txt")" '| 2 | cov | 1 | 0 | 0 | 0 | 0 | 0 (0 contract) |'
+	assert_has 'triage_fleet: the first row ranks imported plus fired' "$(cat "$fx/fleet.txt")" '| 1 | app | 6 | 2 | 1 | 1 | 1 | 2 (1 contract) |'
+	assert_has 'triage_fleet: the second row counts an imported sub-module entry' "$(cat "$fx/fleet.txt")" '| 2 | cov | 4 | 0 | 0 | 0 | 0 | 0 (0 contract) |'
 	assert_has 'triage_fleet: the own repository imports nothing' "$(cat "$fx/fleet.txt")" '| 3 | self | 0 | 0 | 0 | 0 | 0 | 0 (0 contract) |'
-	assert_has 'triage_fleet: an indirect require is no import in the fleet either' "$(cat "$fx/fleet.txt")" 'fleet: 3 project(s), imported 6, declared 2, fired 1, weak 1, drift 1, reports 2 (1 contract),'
-	assert_has 'triage_fleet: the dated file under the fleet directory' "$(cat "$FLEET_DIR/triage-$(date +%F).md")" '| 1 | app | 5 | 2 |'
+	assert_has 'triage_fleet: an indirect require is no import in the fleet either' "$(cat "$fx/fleet.txt")" 'fleet: 3 project(s), imported 10, declared 2, fired 1, weak 1, drift 1, reports 2 (1 contract),'
+	assert_has 'triage_fleet: the dated file under the fleet directory' "$(cat "$FLEET_DIR/triage-$(date +%F).md")" '| 1 | app | 6 | 2 |'
 
 	assert_exit 'triage: exit 0' 0 fixture_run triage "$app"
 	assert_has 'triage: the row of an imported library' "$CAPTURED" '| go-retry | A | imported | go.mod:6,main.go:4 | - | v0.9.0 | v1.0.0 | behind major |'
 	assert_has 'triage: the row of an indirect require with a firing signal' "$CAPTURED" '| go-sse | B | signal fires: 1 files, 6 lines; indirect require only (go.mod:11) | - | 1/6 | v0.7.0 | not checked out | - |'
+	assert_has 'triage: the rows of the sub-module entries' "$CAPTURED" '| httputil/server_timing | A | imported | sub/go.mod:5,sub/x.go:5 | - | v1.0.3 | v1.0.3 | current |'
 	assert_has 'triage: the row of a library outside the sweep set comes last, without versions' "$CAPTURED" '| fixture-lib | - | outside sweep set (index line only) | - | - | - | - | - |'
-	assert_has 'triage: the summary line' "$CAPTURED" 'triage: A=5 B=2 C=26 outside=1 drift=1 weak=1'
+	assert_has 'triage: the summary line' "$CAPTURED" 'triage: A=6 B=2 C=28 outside=1 drift=1 weak=1'
+	assert_exit 'triage on the second project: exit 0' 0 fixture_run triage "$cov"
+	assert_has 'triage: the rows of a wildcard sub-module entry and its parent' "$CAPTURED" '| go-appkit/appshell | A | imported | x.go:6 | - | - | not checked out | - |'
+	assert_has 'triage: an unimported sub-module entry is tier C' "$CAPTURED" '| httputil/server_timing | C | not imported, no signal, not declared |'
 	assert_exit 'triage: a directory that does not exist exits 1' 1 fixture_run triage "$fx/missing"
 	assert_has 'triage: the error names the directory, on stderr' "$CAPTURED_ERR" "$fx/missing: not a directory, nothing to triage"
 	assert_exit 'triage: a directory without a Go module exits 0' 0 fixture_run triage "$fx/empty"
@@ -1018,10 +1031,11 @@ EOF
 	assert_exit 'triage --json: exit 0' 0 fixture_run triage "$app" --json
 	assert_has 'triage --json: the object starts with the project and the sweep set' "$CAPTURED" "{\"project\":\"$app\",\"libraries\":[{\"library\":\"go-error-family\",\"tier\":\"C\""
 	assert_has 'triage --json: an indirect require is not imported, the reason names the signal' "$CAPTURED" '"library":"go-sse","tier":"B","reason":"signal fires: 1 files, 6 lines; indirect require only (go.mod:11)","imported":false'
+	assert_has 'triage --json: a sub-module entry is an object of its own' "$CAPTURED" '"library":"httputil/server_timing","tier":"A","reason":"imported","imported":true'
 	assert_has 'triage --json: a library outside the sweep set' "$CAPTURED" '"library":"fixture-lib","tier":"-","reason":"outside sweep set (index line only)"'
 	assert_has 'triage --json: the sub-modules of a library' "$CAPTURED" '"sub_modules":["server_timing"]}'
 	assert_eq 'triage --json: the object closes after the last library' '"sub_modules":[]}]}' "${CAPTURED: -19}"
 	assert_exit 'triage --all: exit 0' 0 fixture_run triage --all
-	assert_has 'triage --all: the fleet table on stdout' "$CAPTURED" '| 1 | app | 5 | 2 | 1 | 1 | 1 | 2 (1 contract) |'
+	assert_has 'triage --all: the fleet table on stdout' "$CAPTURED" '| 1 | app | 6 | 2 | 1 | 1 | 1 | 2 (1 contract) |'
 	[[ "$ASSERT_FAILED" -eq 0 ]]
 }

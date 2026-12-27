@@ -16,7 +16,7 @@ status: complete
 
 ## Why this project does not use it
 
-{{CONCERN}} is not part of this project and nothing hand-writes it.
+Nothing in this project needs {{CONCERN}}, and nothing hand-writes it.
 
 ## Evidence
 

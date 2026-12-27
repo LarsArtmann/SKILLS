@@ -6,12 +6,13 @@
 # AW_ADOPT, AW_NEVER, AW_COVERED). A stub is assets/libs-report-stub.md filled
 # for one library: the evidence that the project does not import it, the signal
 # that did not fire, the reason, the flip trigger and the open issues, and,
-# when an old report exists, the commit it supersedes and what it said. A
-# library that is imported (tier A), declared or has a firing signal (tier B),
-# or lies outside the sweep set gets one refusal line and exit 1, never a
-# stub. The dry run prints; --write writes under <project>/docs/review/libs/
-# only and renames an alias file name with git mv, its one write to git. The
-# script never deletes a file.
+# when an old report exists, the commit it supersedes and, in one list line,
+# its verdict and its first sentence (a stub that replaces a stub of the same
+# kind carries nothing). A library that is imported (tier A), declared or has
+# a firing signal (tier B), or lies outside the sweep set gets one refusal
+# line and exit 1, never a stub. The dry run prints; --write writes under
+# <project>/docs/review/libs/ only and renames an alias file name with git mv,
+# its one write to git. The script never deletes a file.
 declare -g -- project_dir write libs root_dir # the option state of common.sh, named so shellcheck reads this file alone
 
 # --issues is an option of this sub-command only. parse_args in the entry point
@@ -173,14 +174,15 @@ stub_issues() {
 
 # stub_carry FILE: three lines about an old report, read from its first 60
 # lines: its verdict (the first whole-word token of the six verdict words of
-# the contract, else `no verdict word`), the first sentence after it (after a
-# `Verdict:` label when no verdict word appears, so a report that says SKIP
-# still carries its reason; `no reason sentence` without either) and the issue
-# URLs it cites (`no issue cited` without one). The frontmatter holds keys,
-# not prose: a verdict found there reads the reason after its closing line.
+# the contract or of the legacy SKIP, else `no verdict word`; without one, the
+# sentence follows a `Verdict:` label, so a legacy word stays at its start),
+# the first sentence after it with every em dash as a comma and a space
+# (`no reason sentence` without either) and the issue URLs it cites (`no issue
+# cited` without one). The frontmatter holds keys, not prose: a verdict found
+# there reads the reason after its closing line.
 stub_carry() {
 	awk '
-		BEGIN { n = split("USED ADOPTED UNDERUSED NOT-ADOPTED NOT-APPLICABLE", words, " "); for (i = 1; i <= n; i++) isverdict[words[i]] = 1 }
+		BEGIN { n = split("USED ADOPTED UNDERUSED NOT-ADOPTED NOT-APPLICABLE SKIP", words, " "); for (i = 1; i <= n; i++) isverdict[words[i]] = 1 }
 		NR > 60 { exit }
 		{
 			sub(/\r$/, "")
@@ -257,6 +259,7 @@ stub_carry() {
 					if (feed(L[i])) done = 1
 				}
 			}
+			gsub(/[ \t]*\xe2\x80\x94[ \t]*/, ", ", sent) # an em dash inside the sentence, with the spaces around it, reads as a comma and a space; the one after the verdict word was never part of it
 			print (verdict == "" ? "no verdict word" : verdict)
 			print (sent == "" ? "no reason sentence" : tail(sent))
 			print (issues == "" ? "no issue cited" : issues)
@@ -293,22 +296,27 @@ gfm_cell() {
 # stub_render LIBRARY MODULE SLUG TAG COMMIT CARRY: the stub from the template:
 # its note line, its two comment lines and its trailing comment are gone, the
 # supersedes comment line becomes the key when a commit exists, every
-# placeholder is filled (a cell of the Evidence table goes through gfm_cell)
-# and the three CARRY lines end the section `## Why this project does not use
-# it` as one or two list lines: the previous report with its verdict and its
-# first sentence, and the issues it cites when it cites any. The cells come
-# from stub_absence, stub_signal and stub_issues. The stub ends with a newline
-# and stays at or below 44 lines.
+# placeholder is filled (a cell of the Evidence table goes through gfm_cell),
+# the sentence of the concern names the module when the adopt-when table has
+# no row for the library, and the three CARRY lines end the section `## Why
+# this project does not use it` as one or two list lines: the previous report
+# with its verdict and its first sentence, and the issues it cites when it
+# cites any. The cells come from stub_absence, stub_signal and stub_issues.
+# The stub ends with a newline and stays at or below 44 lines.
 stub_render() {
-	local lib="$1" module="$2" slug="$3" tag="$4" commit="$5" carry="$6" line text='' reviewed today covered i
+	local lib="$1" module="$2" slug="$3" tag="$4" commit="$5" carry="$6" line text='' reviewed today covered concern at_paragraph i
 	local -a lines=() pairs=()
-	local paragraph='{{CONCERN}} is not part of this project and nothing hand-writes it.'
+	local paragraph='Nothing in this project needs {{CONCERN}}, and nothing hand-writes it.'
+	# shellcheck disable=SC2016  # the placeholder in backticks is filled by stub_fill, not by the shell
+	local no_row='Nothing in this project needs what `{{LIB_MODULE}}` offers, and nothing hand-writes it.'
 	reviewed="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	today="$(date +%Y-%m-%d)"
+	concern="${AW_CONCERN[$lib]:-}"
 	covered="${AW_COVERED[$lib]:-}"
 	if [[ "$covered" == [Nn]one ]]; then covered='nothing first-party'; fi
 	mapfile -t lines <"$STUB_TEMPLATE"
 	for line in "${lines[@]}"; do
+		at_paragraph=0
 		case "$line" in
 		'<!-- Template:'*) continue ;; # the note of the template
 		'# lib_tag and reviewed_at are header keys'* | '# review_of: optional key'*) continue ;;
@@ -316,9 +324,17 @@ stub_render() {
 			if [[ -n "$commit" ]]; then text+=$'supersedes: "{{SUPERSEDES_COMMIT}}"\n'; fi
 			continue
 			;;
+		"$paragraph")
+			# the carry lines follow this sentence
+			at_paragraph=1
+			if [[ -z "$concern" ]]; then
+				# no adopt-when row: the sentence names the module instead
+				line="$no_row"
+			fi
+			;;
 		esac
 		text+="$line"$'\n'
-		if [[ "$line" == "$paragraph" && -n "$carry" ]]; then
+		if [[ "$at_paragraph" -eq 1 && -n "$carry" ]]; then
 			mapfile -t pairs <<<"$carry"
 			line='uncommitted'
 			if [[ -n "$commit" ]]; then line="${commit:0:7}"; fi
@@ -328,7 +344,7 @@ stub_render() {
 	done
 	if [[ "$text" == *$'\n\n<!-- supersedes:'* ]]; then text="${text%$'\n\n<!-- supersedes:'*}"$'\n'; fi # the trailing comment and the blank line before it
 	text="${text%$'\n'}"
-	pairs=(LIB_MODULE "$module" SLUG "$slug" LIB_TAG "$tag" REVIEWED_AT "$reviewed" LIB_NAME "$lib" CONCERN "${AW_CONCERN[$lib]:-}"
+	pairs=(LIB_MODULE "$module" SLUG "$slug" LIB_TAG "$tag" REVIEWED_AT "$reviewed" LIB_NAME "$lib" CONCERN "$concern"
 		ABSENCE_COMMAND "$(gfm_cell "$STUB_ABSENCE_COMMAND")" ABSENCE_RESULT "$(gfm_cell "$STUB_ABSENCE_RESULT")" SIGNAL_LABEL "$(gfm_cell "$STUB_LABEL")" SIGNAL_COMMAND "$(gfm_cell "$STUB_COMMAND")" SIGNAL_RESULT "$(gfm_cell "$STUB_RESULT")"
 		REVIEWED_DATE "$today" FLIP_TRIGGER "${AW_ADOPT[$lib]:-}" NEVER_WHEN "${AW_NEVER[$lib]:-}" COVERED_BY "$covered" OPEN_ISSUES "$STUB_ISSUES" SUPERSEDES_COMMIT "$commit")
 	for ((i = 0; i < ${#pairs[@]}; i += 2)); do text="$(stub_fill "$text" "${pairs[i]}" "${pairs[i + 1]}")"; done
@@ -365,13 +381,23 @@ stub_refuse() {
 	esac
 }
 
+# stub_is_stub FILE: 0 when FILE is itself a stub of the contract (its header
+# says `contract: libs-report/` and `tier: C`), 1 otherwise.
+stub_is_stub() {
+	awk 'NR > 1 && /^---[ \t]*$/ { exit } /^contract: libs-report\// { c = 1 } /^tier: C$/ { t = 1 } END { exit !(c && t) }' "$1" 2>/dev/null
+}
+
 # stub_library LIBRARY: the stub of the tier C library LIBRARY: printed (dry
 # run) or written under docs/review/libs/ (--write). Exit 1 after one line when
 # an old report conflicts with the import fact, when an alias file name cannot
-# be renamed, or when the old report has no commit that keeps its body (the
-# stub would replace its only copy).
+# be renamed, or when an old report has no commit that keeps its body (the
+# stub would replace its only copy). A re-stub, where the old file is itself a
+# stub of the contract, replaces it without a carry line and whatever commit
+# it has: nothing of a stub is carried, its body comes from the same facts
+# again, and supersedes keeps naming the commit of the report the chain
+# started from.
 stub_library() {
-	local lib="$1" module slug tag old='' commit='' carry='' verdict text rel
+	local lib="$1" module slug tag old='' commit='' carry='' verdict text rel restub=0
 	module="$(stub_module "$lib")"
 	slug="$(slug_of "$module")"
 	tag="${T_TAG[$lib]:-}"
@@ -381,15 +407,20 @@ stub_library() {
 	fi
 	old="$(stub_old_file "$project_dir" "$slug")"
 	if [[ -n "$old" ]]; then
-		commit="$(stub_last_commit "$project_dir" "$old")"
-		[[ -r "$project_dir/$old" ]] && carry="$(stub_carry "$project_dir/$old")"
-		verdict="${carry%%$'\n'*}"
-		case "$verdict" in
-		USED | ADOPTED | UNDERUSED)
-			printf '%s: previous verdict %s conflicts with the import fact (not imported), review by hand\n' "$slug" "$verdict"
-			return 1
-			;;
-		esac
+		if [[ -r "$project_dir/$old" ]] && stub_is_stub "$project_dir/$old"; then
+			restub=1
+			commit="$(awk '/^supersedes: "/ { sub(/^supersedes: "/, ""); sub(/"[ \t]*$/, ""); print; exit }' "$project_dir/$old")" # the pointer the stub keeps, empty without one
+		else
+			commit="$(stub_last_commit "$project_dir" "$old")"
+			carry="$(stub_carry "$project_dir/$old")"
+			verdict="${carry%%$'\n'*}"
+			case "$verdict" in
+			USED | ADOPTED | UNDERUSED)
+				printf '%s: previous verdict %s conflicts with the import fact (not imported), review by hand\n' "$slug" "$verdict"
+				return 1
+				;;
+			esac
+		fi
 	fi
 	stub_absence "$lib"
 	stub_signal "$lib"
@@ -398,14 +429,14 @@ stub_library() {
 	rel="docs/review/libs/$slug.md"
 	if [[ "$write" -eq 0 ]]; then
 		if [[ -n "$old" && "$old" != "$rel" ]]; then printf 'stub: --write renames %s to %s first (git mv)\n' "$old" "$rel"; fi
-		if [[ -n "$old" && -z "$commit" ]]; then printf 'stub: --write refuses %s: the old report %s has no commit in this project\n' "$slug" "$old"; fi
+		if [[ "$restub" -eq 0 && -n "$old" && -z "$commit" ]]; then printf 'stub: --write refuses %s: the old report %s has no commit in this project\n' "$slug" "$old"; fi
 		printf 'stub: would write %s/%s\n%s\n' "$project_dir" "$rel" "$text"
 		return 0
 	fi
 	if [[ -n "$old" && "$old" != "$rel" ]]; then
 		stub_rename "$old" "$rel" "$slug" || return 1
 	fi
-	if [[ -n "$old" && -z "$commit" ]]; then
+	if [[ "$restub" -eq 0 && -n "$old" && -z "$commit" ]]; then
 		printf '%s: the old report %s has no commit in this project, so nothing would keep its body; commit it or move it away by hand, then run stub --write again\n' "$slug" "$old"
 		return 1
 	fi
@@ -518,7 +549,7 @@ stub_there() {
 # file named server_timing for the httputil/server_timing entry); then the
 # functions in-process and the sub-command through fixture_run.
 self_test_stub() {
-	local fx app libsdir bin old_commit short text text2 status=0 lib dash=$'\xe2\x80\x94' entry name i longest
+	local fx app libsdir bin old_commit short text text2 status=0 lib entry name i longest
 	local bt=$'\x60' # a backtick, kept out of the source so no lint takes it for code
 	local -a tagged=(go-retry:1.0.0 go-cqrs-lite:4.15.3 go-business-rules:2.2.1 go-etag:0.8.0 go-daemon:0.5.0 go-rating:1.2.0) files=()
 	mkdir -p "$HOME/.cache/libs-sweep"
@@ -576,13 +607,13 @@ EOF
 	} >"$app/cmd/app/events.go"
 	printf 'package main\n\n// http.Server{ on loopback\n' >"$app/cmd/app/server.go"
 	printf '# STACK\n\n## Chosen foundation\n\n| Category | Choice | Why |\n| --- | --- | --- |\n| Status page | go-health-dashboard v0.1.0 | one operator |\n' >"$app/STACK.md"
-	# Four old reports, one commit: the reason of go-etag ends before its issue URL; the one of server_timing holds an ampersand and a pipe.
+	# Four old reports, one commit: the reason of go-etag ends before its issue URL; the one of server_timing holds an ampersand, a pipe and a second dash.
 	{
 		printf '# go-etag -- adoption review for app\n\n> Review date: 2026-11-10, module github.com/larsartmann/go-etag\n'
 		printf '> Verdict: **NOT-ADOPTED** \xe2\x80\x94 app serves nothing large, so no validator pays off. The follow-up question is https://github.com/LarsArtmann/go-etag/issues/12.\n\n## What the library is\n\nETag middleware.\n'
 	} >"$libsdir/go-etag.md"
 	printf '# go-birthday -- adoption review for app\n\n> Verdict: **ADOPTED** \xe2\x80\x94 the birth date parsing is worth it.\n' >"$libsdir/go-birthday.md"
-	printf '# server_timing -- adoption review for app\n\n> Verdict: **SKIP** \xe2\x80\x94 app serves no HTML & registers no HTTP route (a|b).\n' >"$libsdir/server_timing.md"
+	printf '# server_timing -- adoption review for app\n\n> Verdict: **SKIP** \xe2\x80\x94 app serves no HTML & registers no HTTP route (a|b) \xe2\x80\x94 nothing else.\n' >"$libsdir/server_timing.md"
 	printf '# go-daemon -- adoption review for app\n\nNo unix socket in app, see https://github.com/LarsArtmann/go-daemon/issues/3 and https://github.com/LarsArtmann/go-daemon/issues/4.\n' >"$libsdir/go-daemon.md"
 	git -c init.defaultBranch=main init -q "$app"
 	stub_fixture_git "$app" add -A
@@ -601,17 +632,19 @@ EOF
 	assert_eq 'gfm_cell: a pipe in a table cell is escaped; an ampersand and a backslash stay' 'rg -n -e (y\|ies) a & b \1' "$(gfm_cell 'rg -n -e (y|ies) a & b \1')"
 	assert_eq 'gfm_cell: text without a pipe is unchanged' 'a & b' "$(gfm_cell 'a & b')"
 	assert_eq 'stub_carry: a verdict word, the sentence after it, the issue URLs' $'NOT-ADOPTED\napp serves nothing large, so no validator pays off.\nhttps://github.com/LarsArtmann/go-etag/issues/12' "$(stub_carry "$libsdir/go-etag.md")"
-	assert_eq 'stub_carry: a label without a verdict word keeps the sentence after it, an ampersand and a pipe stay' $'no verdict word\nSKIP '"$dash"$' app serves no HTML & registers no HTTP route (a|b).\nno issue cited' "$(stub_carry "$libsdir/server_timing.md")"
+	assert_eq 'stub_carry: SKIP is a verdict word; its sentence keeps the ampersand and the pipe, an em dash inside it becomes a comma' $'SKIP\napp serves no HTML & registers no HTTP route (a|b), nothing else.\nno issue cited' "$(stub_carry "$libsdir/server_timing.md")"
+	printf '# go-x -- adoption review for app\n\n> Verdict: **ADOPT-LATER** \xe2\x80\x94 keep the option \xe2\x80\x94 revisit in Q2.\n' >"$fx/legacy-later.md"
+	assert_eq 'stub_carry: a word that is no verdict stays in the sentence, both dashes become commas' $'no verdict word\nADOPT-LATER, keep the option, revisit in Q2.\nno issue cited' "$(stub_carry "$fx/legacy-later.md")"
 	assert_eq 'stub_carry: a report without a verdict carries its issue URLs' $'no verdict word\nno reason sentence\nhttps://github.com/LarsArtmann/go-daemon/issues/3, https://github.com/LarsArtmann/go-daemon/issues/4' "$(stub_carry "$libsdir/go-daemon.md")"
 	fixture_report "$fx/tier-a.md" A github.com/larsartmann/go-retry
 	assert_eq 'stub_carry: a verdict in the frontmatter, the reason after the header' $'ADOPTED\ntier: not read after the closing line\nno issue cited' "$(stub_carry "$fx/tier-a.md")"
 
 	assert_exit 'stub: a dry run of the project, one conflict among the tier C libraries, exits 1' 1 fixture_run stub "$app"
 	assert_has 'stub: the conflict line' "$CAPTURED" 'go-birthday: previous verdict ADOPTED conflicts with the import fact (not imported), review by hand'
-	assert_has 'stub: the summary line' "$CAPTURED" "stub: 27 stub(s) for $app (dry run; --write writes them)"
-	assert_eq 'stub: one would-write line per stub' 27 "$(stub_count "$CAPTURED" '^stub: would write ')"
-	assert_eq 'stub: every stub opens and closes its header' 54 "$(stub_count "$CAPTURED" '^---$')"
-	assert_eq 'stub: no placeholder in 27 stubs' 0 "$(stub_count "$CAPTURED" '[{][{]')"
+	assert_has 'stub: the summary line' "$CAPTURED" "stub: 30 stub(s) for $app (dry run; --write writes them)"
+	assert_eq 'stub: one would-write line per stub' 30 "$(stub_count "$CAPTURED" '^stub: would write ')"
+	assert_eq 'stub: every stub opens and closes its header' 60 "$(stub_count "$CAPTURED" '^---$')"
+	assert_eq 'stub: no placeholder in 30 stubs' 0 "$(stub_count "$CAPTURED" '[{][{]')"
 	assert_eq 'stub: the longest stub of the dry run has 43 lines' 43 "$(stub_longest "$CAPTURED")"
 	files=("$libsdir"/*)
 	assert_eq 'stub: the dry run leaves the four old reports as they were' 4 "${#files[@]}"
@@ -626,6 +659,7 @@ EOF
 	assert_has 'stub: the absence command and its result' "$text" "| Not imported | ${bt}rg -n -i -F -e 'github.com/larsartmann/go-business-rules' --glob '*.go' --glob 'go.mod' .${bt} | no import in 3 Go files and 1 go.mod files |"
 	assert_has 'stub: the signal command with the pattern of the table, its pipes escaped for the cell, and no match' "$text" "| No signal | ${bt}rg -n -e '(?i)(validat(e\|ion))\w*.{0,40}\bwarn\|warn\w*.{0,40}validat(e\|ion)' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt}  | no match  |"
 	assert_has 'stub: the flip trigger' "$text" 'Validation needs more than pass/fail'
+	assert_has 'stub: the sentence of the template carries the concern of the adopt-when row' "$text" $'\nNothing in this project needs Severity-aware validation (error, warning, info) behind one rule builder with a typed result, and nothing hand-writes it.\n'
 	assert_has 'stub: the Covered by cell of the row' "$text" "Covered by: cqrs-htmx ${bt}ValidateCommand${bt} (pass/fail only)."
 	assert_has 'stub: open issues not checked names the command' "$text" "not checked (run: libs.sh brief $app --lib go-business-rules)"
 	assert_eq 'stub: no comment line of the template and no placeholder left' 0 "$(($(stub_count "$text" '^# (lib_tag|review_of|supersedes)') + $(stub_count "$text" '[{][{]')))"
@@ -710,12 +744,19 @@ EOF
 	text="$(cat "$libsdir/httputil-server-timing.md")"
 	assert_has 'stub_library: the commit of the alias file' "$text" "supersedes: \"$old_commit\""
 	assert_has 'stub_library: module and slug of the sub-module, the canonical file name' "$text" $'\nmodule: "github.com/larsartmann/httputil/server_timing"\nslug: "httputil-server-timing"\n'
-	assert_has 'stub_library: the carried line holds the old sentence; its pipe stays bare outside a table cell, its ampersand stays' "$text" $'\n- Previous report ('"$short"$'): no verdict word; SKIP '"$dash"$' app serves no HTML & registers no HTTP route (a|b).\n'
+	assert_has 'stub_library: the carried line reads SKIP with the old sentence; its pipe stays bare outside a table cell, its ampersand stays, its inner dash is a comma' "$text" $'\n- Previous report ('"$short"$'): SKIP; app serves no HTML & registers no HTTP route (a|b), nothing else.\n'
 	assert_eq 'stub_library: no issues line without an issue URL' 0 "$(stub_count "$text" '^- Issues cited')"
 	assert_has 'stub_library: a signal pattern with a pipe is escaped in the cell' "$text" "| No signal | ${bt}rg -n -e 'servertiming\|server_timing' --glob '*.go' --glob '!**/vendor/**' --glob '!**/*_test.go' .${bt}  | no match  |"
 	assert_has 'stub_library: an ampersand in a paragraph of the table stays' "$text" 'Never when: No HTTP response is served & no header is timed.'
 	assert_has 'stub_library: a Covered by cell that says None' "$text" 'Covered by: nothing first-party.'
 	assert_exit 'validate_report: the renamed stub is valid' 0 validate_report "$libsdir/httputil-server-timing.md"
+	# Without an adopt-when row (a sub-module entry) the concern is empty: the sentence names the module instead.
+	lib='go-appkit/appshell'
+	# shellcheck disable=SC2004  # same
+	T_TIER[$lib]=C AW_CONCERN[$lib]='' AW_ADOPT[$lib]='' AW_NEVER[$lib]='' AW_COVERED[$lib]=''
+	text="$(stub_render "$lib" 'github.com/larsartmann/go-appkit/appshell' go-appkit-appshell v0.2.0 '' '')"
+	assert_has 'stub_render: without an adopt-when row the sentence names the module' "$text" $'\nNothing in this project needs what `github.com/larsartmann/go-appkit/appshell` offers, and nothing hand-writes it.\n'
+	assert_eq 'stub_render: the sentence never starts with a blank' 0 "$(stub_count "$text" '^Nothing in this project needs ,')"
 	# The rename committed as it stands (the index holds the old body under the new name) keeps the history: git log --follow walks through it to the old commit. A commit of the rename together with the new body is a delete plus an add for git, and the walk stops there.
 	stub_fixture_git "$app" commit -q -m 'the rename'
 	text="$(stub_fixture_git "$app" log --follow --format=%H -- docs/review/libs/httputil-server-timing.md)"
@@ -729,6 +770,25 @@ EOF
 	assert_eq 'stub: every written stub stays at or below 44 lines, the longest has 43' 43 "$longest"
 	assert_exit 'check: the invalid go-policy-dsl stub makes the project exit 1' 1 fixture_run check "$app"
 	assert_has 'check: three valid, one invalid, two legacy' "$CAPTURED" 'valid: 3, invalid: 1, legacy: 2'
+
+	# A re-stub: the files on disk are stubs of the contract, two of them without a commit.
+	assert_exit 'stub --write: a re-stub replaces written stubs, also ones without a commit' 0 fixture_run stub "$app" --lib go-etag --lib go-business-rules --write
+	assert_eq 'stub --write: the re-stub writes the two files again' "stub: written $app/docs/review/libs/go-etag.md"$'\n'"stub: written $app/docs/review/libs/go-business-rules.md"$'\n'"stub: 2 stub(s) written for $app" "$CAPTURED"
+	text="$(cat "$libsdir/go-etag.md")"
+	assert_eq 'stub --write: a re-stub carries no previous report line and no issues line' 0 "$(stub_count "$text" '^- (Previous report|Issues cited)')"
+	assert_has 'stub --write: a re-stub keeps supersedes at the commit of the report the chain started from' "$text" "supersedes: \"$old_commit\""
+	assert_eq 'stub --write: a re-stub with supersedes has 40 lines' 40 "$(wc -l <"$libsdir/go-etag.md")"
+	text="$(cat "$libsdir/go-business-rules.md")"
+	assert_eq 'stub --write: a re-stub of a stub without supersedes has 39 lines and no key' '39 0' "$(wc -l <"$libsdir/go-business-rules.md") $(stub_count "$text" '^supersedes:')"
+	assert_exit 'check: the re-stubs pass the sub-command' 1 fixture_run check "$app"
+	assert_has 'check: still three valid, one invalid, two legacy' "$CAPTURED" 'valid: 3, invalid: 1, legacy: 2'
+	# The guard stays for an old report that is no stub and has no commit.
+	printf '# go-rating -- adoption review for app\n\nNo verdict here, the body must survive.\n' >"$libsdir/go-rating.md"
+	assert_exit 'stub --write: an old report without a commit is not overwritten, exit 1' 1 fixture_run stub "$app" --lib go-rating --write
+	assert_has 'stub --write: the guard names the report and the way out' "$CAPTURED" 'go-rating: the old report docs/review/libs/go-rating.md has no commit in this project, so nothing would keep its body; commit it or move it away by hand, then run stub --write again'
+	assert_has 'stub --write: the body of the report is still there' "$(cat "$libsdir/go-rating.md")" 'the body must survive'
+	assert_exit 'stub: the dry run names the coming refusal' 0 fixture_run stub "$app" --lib go-rating
+	assert_has 'stub: the refusal notice of the dry run' "$CAPTURED" 'stub: --write refuses go-rating: the old report docs/review/libs/go-rating.md has no commit in this project'
 
 	assert_exit 'stub --write: a directory without go.mod exits 0' 0 fixture_run stub "$fx/empty" --write
 	assert_eq 'stub --write: the no-module line, nothing else' "$fx/empty: no Go module, nothing to sweep" "$CAPTURED"
