@@ -173,8 +173,7 @@ fresh_join() {
 # BR_TAG is the newest tag of the train that owns MODULE (lib_newest_tag, as
 # brief_dossier reads it); a tier A report also gets the dossier of the train
 # from brief_dossier (BR_DOSSIER, BR_MOD_DIR, BR_IMPORT), a tier B or C report
-# compares its tag alone and builds none (BR_DOSSIER stays empty): the go doc
-# pass of a dossier is the cost of a plan.
+# compares its tag alone and builds none: the go doc pass is the cost of a plan.
 fresh_facts() {
 	local dir sub key
 	FRESH_LIB="$(library_of "$1")"
