@@ -160,12 +160,11 @@ stub_issues() {
 # stub_carry FILE: three lines about an old report, read from its first 60
 # lines: its verdict (the first whole-word token of the six verdict words of
 # the contract or of the legacy SKIP and ADOPT-LATER, else `no verdict word`;
-# without one, the
-# sentence follows a `Verdict:` label, so a legacy word stays at its start),
-# the first sentence after it with every em dash as a comma and a space
-# (`no reason sentence` without either) and the issue URLs it cites (`no issue
-# cited` without one). The frontmatter holds keys, not prose: a verdict found
-# there reads the reason after its closing line.
+# without one, the sentence follows a `Verdict:` label, so a legacy word stays
+# at its start), the first sentence after it with every em dash as a comma and
+# a space (`no reason sentence` without either) and the issue URLs it cites
+# (`no issue cited` without one). The frontmatter holds keys, not prose: a
+# verdict found there reads the reason after its closing line.
 stub_carry() {
 	awk '
 		BEGIN { n = split("USED ADOPTED UNDERUSED NOT-ADOPTED NOT-APPLICABLE SKIP ADOPT-LATER", words, " "); for (i = 1; i <= n; i++) isverdict[words[i]] = 1 }
