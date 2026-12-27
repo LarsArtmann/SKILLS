@@ -1061,6 +1061,7 @@ EOF
 	assert_eq 'fresh: the other report of the project is not touched' same "$(cmp -s "$candrep" "$copies/cand.orig" && printf same || printf differs)"
 	assert_exit 'fresh: a tier A and a tier B report are both stamped' 0 fixture_run fresh "$app" --stamp
 	assert_eq 'fresh: a stamp line per report, in file order, then the summary' "stamp: fixture-cand lib_tag=v0.2.0 api=- imports=-"$'\n'"stamp: fixture-lib lib_tag=v0.1.0 api=${exp_api:0:8} imports=${exp_imports:0:8}"$'\n'"fresh: stamped 2 of 2 report(s) in $app" "$CAPTURED"
+	assert_has 'fresh: a tier B report builds no dossier, it compares its tag only' "$CAPTURED_ERR" 'dossier: skipped (tier B compares its tag only)'
 	assert_eq 'fresh: a tier B report gets the newest tag of its library' 'lib_tag: v0.2.0' "$(sed -n '/^lib_tag: /p' "$candrep")"
 	assert_exit 'fresh: a tier B report carries no lib_api_hash' 1 header_has "$candrep" lib_api_hash
 	assert_exit 'fresh: check counts both reports as valid' 0 fixture_run check "$app"
@@ -1075,6 +1076,11 @@ EOF
 	cp "$report" "$fx/nogit/docs/review/libs/fixture-lib.md"
 	assert_exit 'fresh: a tier A report of a project outside git is refused' 1 fixture_run fresh "$fx/nogit" --stamp
 	assert_has 'fresh: the refusal names the missing repository' "$CAPTURED" "consumer_head cannot be stamped: $fx/nogit is not a git repository, so there is no commit to record"
+	# A tier C report, a stub, compares its tag alone as well: its stamp builds no dossier.
+	printf -- "---\ncontract: libs-report/v1\nmodule: %s\nslug: fixture-cand\ntier: C\nlib_tag: v0.2.0\nreviewed_at: 2026-01-01T00:00:00Z\nstatus: complete\n---\n\nTier C stub.\n" "$cmod" >"$fx/nogit/docs/review/libs/fixture-cand.md"
+	assert_exit 'fresh: a tier C report is stamped' 0 fixture_run fresh "$fx/nogit" --stamp --report "$fx/nogit/docs/review/libs/fixture-cand.md"
+	assert_has 'fresh: a tier C report builds no dossier, it compares its tag only' "$CAPTURED_ERR" 'dossier: skipped (tier C compares its tag only)'
+	assert_exit 'fresh: the library of the tier B and the tier C report has no dossier on disk' 1 test -e "$dossier/fixture-cand"
 	# A tier B report of a library without a checkout gets lib_tag none, the value the contract allows for a library without a tag.
 	awk 'NR > 1 && /^---[ \t\r]*$/ { exit } { print }' "$BRIEF_EXAMPLE_B" | sed \
 		-e 's|^module: .*|module: github.com/larsartmann/fixture-gone|' \
@@ -1090,6 +1096,7 @@ EOF
 	tsv="$home/.cache/libs-sweep/fixture-app/fresh.tsv"
 	assert_exit 'fresh: --plan exits 0 when every report is FRESH' 0 fixture_run fresh "$app" --plan
 	assert_eq 'fresh: --plan prints one line per report, then the summary' "fresh: FRESH fixture-cand: lib_tag v0.2.0, nothing differs"$'\n'"fresh: FRESH fixture-gone: lib_tag none, nothing differs"$'\n'"fresh: FRESH fixture-lib: lib_tag v0.1.0, nothing differs"$'\n'"$sum_all_fresh" "$CAPTURED"
+	assert_has 'fresh: --plan builds no dossier for a tier B report either' "$CAPTURED_ERR" 'dossier: skipped (tier B compares its tag only)'
 	assert_eq 'fresh: fresh.tsv has one line per report with its state' $'fixture-cand\tFRESH\nfixture-gone\tFRESH\nfixture-lib\tFRESH' "$(cat "$tsv")"
 	cp "$candrep" "$copies/cand.stamped"
 	sed -i '/^lib_tag: /d' "$candrep"
@@ -1108,10 +1115,15 @@ EOF
 	brief_fixture_git "$lib" tag -a -m 'v0.2.0' v0.2.0
 	assert_exit 'fresh: --plan exits 1 after the tag of the library moved' 1 fixture_run fresh "$app" --plan --report "$report"
 	assert_eq 'fresh: STALE-LIB names both tags, the commits between them and the API' "fresh: STALE-LIB fixture-lib: lib_tag v0.1.0, newest v0.2.0, 1 commit between the two tags, api changed at v0.2.0"$'\n'"  action: re-review the library at v0.2.0"$'\n'"$sum_lib" "$CAPTURED"
-	# The re-review: the ledger lists the new symbol with its counts, and the tag line names the new tag, because
-	# the preflight of the stamp checks the ledger against the dossier of the lib_tag the header carries.
-	sed -i -e 's/^verdict: USED$/verdict: ADOPTED/' -e 's/^score_applicable: 1$/score_applicable: 2/' -e 's/^exports_total: 1$/exports_total: 2/' -e 's/^lib_tag: .*/lib_tag: v0.2.0/' -e "s#^| ${bt}fixturelib.Add${bt} | func | yes | ${bt}main.go:5${bt} |\$#&\\n| ${bt}fixturelib.Mul${bt} | func | no | not used |#" "$report"
-	assert_exit 'fresh: the re-reviewed report is stamped at the new tag' 0 fixture_run fresh "$app" --stamp --report "$report"
+	# The re-review: the ledger lists the new symbol with its counts and lib_tag stays at the old tag, because the stamp
+	# judges the ledger against the dossier of the newest tag (fresh_symbols); a ledger name of no tag is still refused.
+	sed -i -e 's/^verdict: USED$/verdict: ADOPTED/' -e 's/^score_applicable: 1$/score_applicable: 2/' -e 's/^exports_total: 1$/exports_total: 2/' -e "s#^| ${bt}fixturelib.Add${bt} | func | yes | ${bt}main.go:5${bt} |\$#&\\n| ${bt}fixturelib.Mul${bt} | func | no | not used |#" "$report"
+	mkdir -p "$copies/nowhere"
+	sed 's/fixturelib.Mul/fixturelib.Nop/' "$report" >"$copies/nowhere/fixture-lib.md"
+	assert_exit 'fresh: a ledger name that exists at no tag is refused' 1 fixture_run fresh "$app" --stamp --report "$copies/nowhere/fixture-lib.md"
+	assert_has 'fresh: the refusal names the symbol unknown to the dossier of the newest tag' "$CAPTURED" 'the coverage ledger against the dossier of v0.2.0, the newest tag: symbols missing from the coverage table: fixturelib.Mul; symbols unknown to the dossier: Nop'
+	assert_exit 'fresh: the re-reviewed report is stamped with the old lib_tag still in its header' 0 fixture_run fresh "$app" --stamp --report "$report"
+	assert_eq 'fresh: the stamp moves lib_tag to the newest tag' 'lib_tag: v0.2.0' "$(sed -n '/^lib_tag: /p' "$report")"
 	assert_exit 'fresh: --plan exits 0 again after the stamp' 0 fixture_run fresh "$app" --plan --report "$report"
 	assert_eq 'fresh: a re-stamped report is FRESH' "fresh: FRESH fixture-lib: lib_tag v0.2.0, nothing differs"$'\n'"$sum_fresh" "$CAPTURED"
 
@@ -1211,6 +1223,13 @@ EOF
 	sed -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}main.go:5${bt} |#" -e 's/^exports_total: 2$/exports_total: 1/' "$report" >"$copies/usage.md"
 	fresh_read_header "$copies/usage.md"
 	assert_eq 'fresh_usage_evidence: a flipped row, the count, the total' 'Mul: yes, now no; exports_used 1, now 2 yes rows; exports_total 1, now 2 exported' "$(fresh_usage_evidence "$copies/usage.md" "$dossier/fixture-lib/v0.2.0.md")"
+	# A generated evidence file is no evidence of absence: a yes row whose file is missing and untracked is skipped; a missing tracked one (extra.go, moved away) counts as gone.
+	mv "$app/extra.go" "$fx/extra.go.away"
+	sed -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}gen/templ.go:5${bt} |#" -e 's/^exports_used: 1$/exports_used: 2/' "$report" >"$copies/usage.gen.md"
+	sed 's#gen/templ.go#extra.go#' "$copies/usage.gen.md" >"$copies/usage.tracked.md"
+	fresh_read_header "$copies/usage.gen.md" # the header of both variants: the counts of their two yes rows
+	assert_eq 'fresh_usage_evidence: a yes row whose evidence file is missing and untracked (generated) is skipped, not gone' '' "$(fresh_usage_evidence "$copies/usage.gen.md" "$dossier/fixture-lib/v0.2.0.md")"
+	assert_eq 'fresh_usage_evidence: a yes row whose evidence file is missing but tracked counts as gone' 'Mul: yes, now no' "$(fresh_usage_evidence "$copies/usage.tracked.md" "$dossier/fixture-lib/v0.2.0.md")"
 	printf -- "---\ncontract: 'libs-report/v1'\nmodule: github.com/x/y\nlib_tag: 'v0.0.1'\nstatus: complete\n---\nbody line\n" >"$fx/sample.md"
 	FRESH_KEYS=(lib_tag reviewed_at)
 	FRESH_NEW=(reviewed_at)
