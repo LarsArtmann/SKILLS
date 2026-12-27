@@ -13,6 +13,59 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
+### Added (2026-12-27: library-deep-dive sweeps a whole project by import fact; T240 nearly done)
+
+_Before this sweep the owner's prompt took hours per project and returned free
+text nobody could re-check: no header a script could validate, no gate on the
+citations. Triage by import fact and the `libs-report/v1` contract make the
+sweep mechanical: the script measures, the model judges, `check` rejects what
+does not match._
+
+- **The skill runs two modes.** `library-deep-dive/SKILL.md` (278 lines, was
+  373) keeps the single-library deep dive and adds a whole-project library
+  sweep. Doctrine: triage by import fact. Tier A (the project imports the
+  library) gets a full report with a coverage ledger over every exported
+  symbol; tier B (not imported, but a signal fires or `STACK.md` declares it)
+  gets an adoption case; tier C (not imported, no signal, not declared) gets a
+  script-written stub of at most 44 lines. Libraries outside the sweep set
+  (the 35 named entries, every `meta`-tagged library with a signal, the
+  `STACK.md` entries) get one line in the index.
+- **Contract `libs-report/v1`**
+  (`library-deep-dive/references/report-contract.md`): every report opens with
+  a YAML header of 20 keys; the model writes the judgment keys, the script
+  stamps the six evidence keys (`lib_tag`, `lib_api_hash`,
+  `consumer_imports_hash`, `consumer_files_hash`, `consumer_head`,
+  `reviewed_at`).
+- **One script drives the sweep**, `library-deep-dive/scripts/libs.sh` (about
+  4,900 lines with its `lib/` files): `triage` (1.2 s per project, about 95 s
+  for the fleet of 226 projects), `stub`, `brief` (a dossier per library,
+  train and tag under `~/.cache/libs-dossier/`, built once and reused),
+  `fresh` (`--plan`: five states FRESH, STALE-LIB, STALE-IMPORTS,
+  STALE-USAGE, UNREACHABLE-BASE; `--stamp`), `check`, `index` (generates
+  `docs/review/libs/index.html` through the vendored kit, byte-identical on a
+  second run), `rollup` (three fleet tables in 0.4 s); `--self-test` runs 590+
+  assertions in about 35 s.
+- **`references/adopt-when.md`**: one row per library (concern, signal
+  pattern, adopt when, never when, covered by), every pattern run over the
+  fleet. **`references/fleet-run.md`**: the runbook (order, budget, sub-agent
+  protocol, 17 lessons and what enforces them).
+- **Templates and examples**: `assets/libs-report-full.md`,
+  `libs-report-candidate.md`, `libs-report-stub.md`; three filled examples
+  under `assets/examples/`.
+- **The kit gate grew with the sweep**: `html-report-kit/scripts/check-report-citations.sh`
+  grew from 146 to 480 lines (resolution of cross-repository citations with
+  `--root-base`, `--roots` and `--project`, line ranges, `--self-test` with 23
+  probes); `scripts/check-skills.sh` check 21 runs that self-test; the kit's
+  variant table gives `library-deep-dive` two rows (editorial for the deep
+  dive, dark for the generated index).
+- **Pilot on business-networking** (2026-12-25 to 2026-12-27): triage
+  `A=3 B=4 C=25`; 25 stubs written in 3 s, 7 briefs in 10 s, seven writer
+  sub-agents wrote 7 reports of 851 lines; `check` validates 32 headers with 0
+  invalid; the citation gate resolves 472 of 474 unique citations; two days
+  later `fresh --plan` reads 30 FRESH and 2 STALE-LIB. The old reports of that
+  project were 23 free-text files of 2,022 lines with no machine-readable
+  header.
+
 ### Changed (2026-12-19 — html-report-kit meets WCAG 2.1 AA and prints as one light report; the measurement became a gate; T237 done)
 
 _Closing T237 (three paper-on-red pairs of the light template) showed the

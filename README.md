@@ -78,9 +78,9 @@ Skills organized by domain — live count via `scripts/check-skills.sh` (never h
 
 ### Library & Dependency Research
 
-| Skill                 | What It Does                                                                         | Status           |
-| --------------------- | ------------------------------------------------------------------------------------ | ---------------- |
-| **library-deep-dive** | Deep-dive audit: is the project using a library to its full potential? → HTML report | 🟢 Comprehensive |
+| Skill                 | What It Does                                                                                                                                                                                | Status           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| **library-deep-dive** | Two modes: whole-project sweep (`scripts/libs.sh` triages by import fact → stub, adoption case or full report per library + one generated index) and single-library deep dive (HTML report) | 🟢 Comprehensive |
 
 ### Version Control & Open Source
 
