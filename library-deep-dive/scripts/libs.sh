@@ -26,9 +26,10 @@
 #   Files: this entry point holds usage, help_text, parse_args, the dispatch and
 #     the --self-test runner only. lib/common.sh holds every shared helper and all
 #     shared state; lib/<name>.sh holds cmd_<name> and self_test_<name> of one
-#     sub-command. The entry point sources common.sh, then the seven lib files.
-#   A sub-command worker edits lib/<name>.sh only: it replaces the two placeholder
-#     functions there and never this file.
+#     sub-command (fresh has two: lib/fresh.sh holds the facts and the stamp,
+#     lib/fresh_plan.sh holds --plan). The entry point sources common.sh, then
+#     the nine lib files in dependency order (a file uses only files sourced
+#     before it).
 #   parse_args fills mode project_dir json write all plan stamp issues refresh reports
 #     libs root_dir out_file (issues for stub, refresh for brief); flag_ok FLAG exits 2
 #     on a flag the sub-command does not take.
