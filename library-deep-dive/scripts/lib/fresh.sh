@@ -506,8 +506,10 @@ fresh_evidence_has() {
 # a file that imports one of the packages called <package> in the dossier
 # names it through the qualifier of its import line (the alias, else the
 # package name; BR_SITES holds the sites); a `yes` row is also kept when the
-# file of its evidence cell still mentions the name (fresh_evidence_has). A
-# row that disagrees gives `<Name>: yes, now no` or `<Name>: no, now yes`.
+# file of its evidence cell still mentions the name, or when that file is
+# missing and untracked, a generated file (fresh_evidence_has exits 2 then: the
+# row is skipped). A row that disagrees gives `<Name>: yes, now no` or
+# `<Name>: no, now yes`.
 # A dot import hides every qualifier, so a report with one gets no row
 # evidence. (2) exports_used against the recomputed ledger. (3) exports_total
 # against the symbols of the dossier, with the names that differ; a report
