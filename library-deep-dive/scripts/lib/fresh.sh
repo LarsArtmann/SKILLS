@@ -483,10 +483,8 @@ fresh_evidence_has() {
 	local f text
 	if [[ ! "$1" =~ ([A-Za-z0-9_./-]+\.go):[0-9]+ ]]; then return 1; fi
 	f="${BASH_REMATCH[1]#./}"
-	if [[ ! -f "$T_PROJECT/$f" ]]; then
-		git -C "$T_PROJECT" ls-files --error-unmatch -- "$f" >/dev/null 2>&1 && return 1
-		return 2
-	fi
+	[[ -f "$T_PROJECT/$f" ]] || ! git -C "$T_PROJECT" ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || return 1 # missing and tracked: the symbol is gone
+	[[ -f "$T_PROJECT/$f" ]] || return 2                                                                           # missing and untracked (generated): the row is skipped
 	text="$(<"$T_PROJECT/$f")"
 	[[ "$text" == *"$2"* ]]
 }
