@@ -762,12 +762,13 @@ brief_there() {
 
 # self_test_brief: a fixture library (a root module that exports a function, a
 # type with a method and a variable, plus a nested module with one constant, in
-# a git repository with two annotated tags and a commit after them), a fixture
-# consumer that imports both packages and fires the go-sse signal, a fake meta
-# and a fake gh; then the functions in-process and the sub-command through
-# fixture_run, always under the fixture HOME.
+# a git repository with two annotated tags and a commit after them), a second
+# library with a remote of its own (fixture-two), a fixture consumer that
+# imports both and fires the go-sse signal, a fake meta and a fake gh; then the
+# functions in-process and the sub-command through fixture_run, always under
+# the fixture HOME.
 self_test_brief() {
-	local fx lib app bin home dossier briefs text gen list_before i
+	local fx lib app bin home dossier briefs text gen list_before i two
 	mkdir -p "$HOME/.cache/libs-sweep"
 	fx="$(mktemp -d "${HOME}/.cache/libs-sweep/brief-fixture.XXXXXX")"
 	# shellcheck disable=SC2034  # read by fixture_run and run_capture in common.sh
@@ -783,7 +784,7 @@ self_test_brief() {
 	bin="$fx/bin"
 	dossier="$home/.cache/libs-dossier"
 	briefs="$home/.cache/libs-sweep/app/briefs"
-	mkdir -p "$bin" "$lib/nested" "$app/docs/review/libs" "$root_dir/go-sse" "$fx/empty"
+	mkdir -p "$bin" "$lib/nested" "$app/docs/review/libs" "$root_dir/go-sse" "$root_dir/fixture-two" "$fx/empty"
 	PATH="$bin:$PATH"
 	# meta lists the fixture library tagged lib; gh counts its calls and fails as its mode file says.
 	printf '#!/usr/bin/env bash\ncat <<JSON\n{"fixture-lib": {"tags": ["lib"]}}\nJSON\n' >"$bin/meta"
@@ -826,6 +827,15 @@ EOF
 	brief_fixture_git "$lib" add -A
 	brief_fixture_git "$lib" commit -q -m 'after the tags'
 	git -C "$lib" remote add origin git@github.com:LarsArtmann/fixture-lib.git
+	# fixture-two has a repository label of its own: one run that briefs the two libraries one after the
+	# other shows that a reused dossier keeps the label of its own repository (the regression of 2026-12-26).
+	two="$root_dir/fixture-two"
+	printf 'module github.com/larsartmann/fixture-two\n\ngo 1.22\n' >"$two/go.mod"
+	printf 'package two\n\n// Two is exported.\nfunc Two() {}\n' >"$two/two.go"
+	git -c init.defaultBranch=main init -q "$two"
+	brief_fixture_git "$two" add -A
+	brief_fixture_git "$two" commit -q -m 'the second library'
+	git -C "$two" remote add origin https://github.com/LarsArtmann/fixture-two
 	# go-sse is the tier B library of the fixture: a checkout without git and without a remote.
 	printf 'module github.com/larsartmann/go-sse\n\ngo 1.22\n' >"$root_dir/go-sse/go.mod"
 	printf 'package sse\n\n// New makes a stream.\nfunc New() {}\n' >"$root_dir/go-sse/sse.go"
@@ -838,6 +848,7 @@ go 1.22
 require (
 	github.com/larsartmann/fixture-lib v0.1.0
 	github.com/larsartmann/fixture-lib/nested v0.0.1
+	github.com/larsartmann/fixture-two v0.1.0
 )
 EOF
 	cat >"$app/main.go" <<'EOF'
@@ -846,6 +857,7 @@ package main
 import (
 	"github.com/LarsArtmann/fixture-lib"
 	"github.com/LarsArtmann/fixture-lib/nested"
+	"github.com/LarsArtmann/fixture-two"
 )
 
 func main() {
@@ -951,6 +963,12 @@ EOF
 	assert_exit 'brief: --refresh exits 0' 0 fixture_run brief "$app" --lib fixture-lib --refresh
 	assert_has 'brief: --refresh regenerates the dossier' "$CAPTURED_ERR" "dossier: generated $dossier/fixture-lib/root--v0.1.0.md"
 	assert_eq 'brief: the regenerated dossier lost the hand-written marker' 0 "$(brief_count "$(cat "$dossier/fixture-lib/root--v0.1.0.md")" '^marker$')"
+	# The regression of 2026-12-26: the repository lookup ran after the reuse-or-generate branch of
+	# brief_dossier, so a reused dossier kept the label of the repository of the library briefed before
+	# it. The dossiers of fixture-lib carry the issue lines of their repository since the --refresh run.
+	run_capture fixture_run brief "$app" --lib fixture-two --lib fixture-lib
+	text="$(cat "$briefs/fixture-lib.md")"
+	assert_eq 'brief: two libraries in one run, the dossiers of the second one reused: its brief names its own repository once and the one of the library before it never' '1 0' "$(brief_count "$text" $'^The open issues of LarsArtmann/fixture-lib when the dossier was written; cite one as `LarsArtmann/fixture-lib#<number>`:$') $(brief_count "$text" 'fixture-two')"
 	printf 'down' >"$fx/gh-mode"
 	printf 0 >"$fx/gh-count"
 	assert_exit 'brief: gh down exits 0 all the same' 0 fixture_run brief "$app" --lib fixture-lib --refresh
@@ -967,7 +985,7 @@ EOF
 	assert_has 'brief: the symbol list of the main package' "$text" $'\n- sse.New\n'
 	assert_has 'brief: an untagged checkout without a remote' "$(cat "$dossier/go-sse/root--none.md")" $'## Open issues\n\nnot checked (no origin remote)\n\n## Tags\n\nuntagged'
 	assert_exit 'brief: without --lib every tier A and tier B library, tier A first, exits 0' 0 fixture_run brief "$app"
-	assert_eq 'brief: the closing line of the whole project' "brief: 3 brief(s) for $app (2 tier A, 1 tier B)" "${CAPTURED##*$'\n'}"
+	assert_eq 'brief: the closing line of the whole project' "brief: 4 brief(s) for $app (3 tier A, 1 tier B)" "${CAPTURED##*$'\n'}"
 	assert_exit 'brief: a tier C library and an unknown name are refused with exit 1' 1 fixture_run brief "$app" --lib go-etag --lib nope
 	assert_has 'brief: the refusal of tier C names the reason' "$CAPTURED" 'go-etag: not imported, no signal, not declared (tier C: a stub from libs.sh stub, not a brief)'
 	assert_has 'brief: a name the triage does not know' "$CAPTURED" "nope: not a library of the triage of this project, no brief; the candidates are in: libs.sh triage $app"
