@@ -80,6 +80,8 @@ source "$LIB_DIR/stub.sh"
 source "$LIB_DIR/brief.sh"
 # shellcheck source=lib/fresh.sh disable=SC1091  # linted alone, as every lib file
 source "$LIB_DIR/fresh.sh"
+# shellcheck source=lib/fresh_plan.sh disable=SC1091  # linted alone, as every lib file
+source "$LIB_DIR/fresh_plan.sh"
 # shellcheck source=lib/index.sh disable=SC1091  # linted alone, as every lib file
 source "$LIB_DIR/index.sh"
 # shellcheck source=lib/rollup.sh disable=SC1091  # linted alone, as every lib file

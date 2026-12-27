@@ -517,8 +517,11 @@ fresh_fixture_close() {
 # import (tagged v0.2.0) and a fixture consumer in its own git repository that
 # imports the library from one Go file and carries a tier A report whose header
 # is the one of the tier A example and, later on, a tier B report from the tier
-# B example; the helpers in-process, then the sub-command through fixture_run,
-# always under the fixture HOME.
+# B example; the stamp through fixture_run, then the plan on the same fixture
+# (self_test_fresh_plan and self_test_fresh_plan_usage of lib/fresh_plan.sh,
+# called where the order of the tests needs them, a local of this function is
+# invisible to them, so their paths go as parameters), then the helpers
+# in-process, always under the fixture HOME.
 self_test_fresh() {
 	local fx home lib cand app bin dossier report candrep gonerep copies mod cmod imp f f4 n close at1 at2
 	local exp_api exp_imports exp_files exp_head
@@ -719,6 +722,8 @@ EOF
 	assert_eq 'fresh: the stamp line of a report whose library is not checked out' 'stamp: fixture-gone lib_tag=none api=- imports=-' "${CAPTURED%%$'\n'*}"
 	assert_eq 'fresh: lib_tag none is written for a library that is not checked out' 'lib_tag: none' "$(sed -n '/^lib_tag: /p' "$gonerep")"
 
+	self_test_fresh_plan "$home" "$lib" "$app" "$imp" "$report" "$candrep" "$copies"
+
 	# The helpers in-process.
 	{
 		printf '## Exported symbols\n\n- a.A\n\n## API\n\n### package a\n\ngo doc -all .: 3 lines, sha256 x\n\n'
@@ -766,6 +771,7 @@ EOF
 	assert_exit 'fresh_value_ok: a semver tag keeps the rule of lib_tag' 0 fresh_value_ok lib_tag v0.1.0
 	assert_exit 'fresh_value_ok: not checked out breaks the rule of lib_tag' 1 fresh_value_ok lib_tag 'not checked out'
 	assert_exit 'fresh_value_ok: a key without a rule passes' 0 fresh_value_ok slug anything
+	self_test_fresh_plan_usage "$fx" "$app" "$dossier" "$report" "$copies"
 	printf -- "---\ncontract: 'libs-report/v1'\nmodule: github.com/x/y\nlib_tag: 'v0.0.1'\nstatus: complete\n---\nbody line\n" >"$fx/sample.md"
 	FRESH_KEYS=(lib_tag reviewed_at)
 	FRESH_NEW=(reviewed_at)
