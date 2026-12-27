@@ -1,0 +1,3 @@
+naming-review
+Vague Go identifiers (Manager/Data-style names, lying names) are exactly its trigger, with automated detection via scripts and linter integration.
+data-model-review
