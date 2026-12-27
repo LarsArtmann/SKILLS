@@ -1,20 +1,17 @@
 # shellcheck shell=bash
 # fresh.sh: the `fresh` sub-command and its self-test, sourced by scripts/libs.sh
 # after lib/brief.sh (the dossiers, the trains and the import sites) and the
-# facts layer of lib/triage.sh. fresh answers whether a report header still
-# describes the code. `--stamp` writes the six evidence keys of the contract
-# into the frontmatter of the complete reports of a project, so the model never
-# types a hash: the library side (lib_tag, lib_api_hash) comes from the dossier
-# of the train that owns the module of the report, the consumer side
-# (consumer_imports_hash, consumer_files_hash, consumer_head) from the project,
-# and reviewed_at from the clock. A report that is invalid, not complete, or
-# whose evidence cannot be computed in the shape the contract demands is refused
-# with a reason and stays as it is; the body is never touched. `--plan` recomputes
-# the same evidence, touches no report and decides the state of every report in
-# the order of the contract (STALE-LIB, STALE-IMPORTS, STALE-USAGE,
-# UNREACHABLE-BASE, FRESH; UNKNOWN when a value cannot be recomputed): one line
-# per report with the action of its state, the state table the index reads
-# (~/.cache/libs-sweep/<project>/fresh.tsv), exit 0 when every report is FRESH.
+# facts layer of lib/triage.sh, and before lib/fresh_plan.sh, the `--plan` half.
+# fresh answers whether a report header still describes the code. `--stamp` writes
+# the six evidence keys of the contract into the frontmatter of the complete
+# reports of a project, so the model never types a hash: the library side
+# (lib_tag, lib_api_hash) comes from the dossier of the train that owns the
+# module of the report, the consumer side (consumer_imports_hash,
+# consumer_files_hash, consumer_head) from the project, and reviewed_at from the
+# clock. A report that is invalid, not complete, or whose evidence cannot be
+# computed in the shape the contract demands is refused with a reason and stays
+# as it is; the body is never touched. cmd_fresh dispatches `--plan` to
+# cmd_fresh_plan of lib/fresh_plan.sh; the plan half of the self-test is there too.
 declare -g -- project_dir json plan stamp reports root_dir # the option state of common.sh, named so shellcheck reads this file alone
 
 # The evidence of the report being stamped: the new values keyed by header key,
@@ -25,12 +22,10 @@ declare -g -a FRESH_KEYS=() FRESH_NEW=()
 declare -g -- FRESH_WHY='' FRESH_VALUE=''
 
 # The current facts of the report at hand, read by both halves: its library and
-# checkout (fresh_facts), the import sites of its module (fresh_module_sites),
-# its header (fresh_read_header) and the decision of the plan (fresh_plan).
-declare -g -A FRESH_HDR=() FRESH_COUNT=()
+# checkout (fresh_facts) and the import sites of its module (fresh_module_sites);
+# the header values of the plan (FRESH_HDR) and its decision live in fresh_plan.sh.
 declare -g -a FRESH_SITES=()
-declare -g -- FRESH_LIB='' FRESH_CHECKOUT='' FRESH_STATE='' FRESH_EVIDENCE='' FRESH_ACTION=''
-readonly -a FRESH_STATES=(STALE-LIB STALE-IMPORTS STALE-USAGE UNREACHABLE-BASE FRESH UNKNOWN)
+declare -g -- FRESH_LIB='' FRESH_CHECKOUT=''
 
 # ---------- the evidence values ----------
 
