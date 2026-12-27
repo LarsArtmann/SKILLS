@@ -15,28 +15,28 @@ sessions were re-run; their answers are `<id>.rerun-desc2.raw.txt` and
 
 ## Results: 19/20 before the description fix, 20/20 after
 
-| #   | expect            | query (abridged)                                                | routed to         | second            | verdict                  |
-| --- | ----------------- | --------------------------------------------------------------- | ----------------- | ----------------- | ------------------------ |
-| P1  | library-deep-dive | do we use/leverage go-atomic-write SUPERBLY, detailed report    | library-deep-dive | none              | pass                     |
-| P2  | library-deep-dive | which of my own libraries should this project adopt?            | library-deep-dive | stack-selection   | pass                     |
-| P3  | library-deep-dive | is nextd using cmdguard to its full potential?                  | library-deep-dive | cmdguard          | pass                     |
-| P4  | library-deep-dive | deep dive into how go-cqrs-lite is used in business-networking. | go-cqrs-lite      | library-deep-dive | FAIL, pass after the fix |
-| P5  | library-deep-dive | which first-party libraries does pim-sync import, hand-rolled?  | library-deep-dive | stack-selection   | pass                     |
-| P6  | library-deep-dive | library utilization audit for invoices.                         | library-deep-dive | code-quality-scan | pass                     |
-| P7  | library-deep-dive | sweep all my repos for underused LarsArtmann libraries.         | library-deep-dive | none              | pass                     |
-| P8  | library-deep-dive | write stubs for the libraries this project does not use.        | library-deep-dive | stack-selection   | pass                     |
-| P9  | library-deep-dive | is docs/review/libs/go-sse.md up to date? which reports stale?  | library-deep-dive | docs-health       | pass                     |
-| P10 | library-deep-dive | audit how far this project leverages go-health.                 | library-deep-dive | go-health         | pass                     |
-| N1  | other             | new Go HTTP service: which of my own libraries to build on      | stack-selection   | how-to-golang     | pass                     |
-| N2  | other             | bump go-cqrs-lite to v5 in all consumers.                       | go-ecosystem-upgrade | go-cqrs-lite   | pass                     |
-| N3  | other             | lint my project and list every quality problem.                 | buildflow         | code-quality-scan | pass                     |
-| N4  | other             | which JSON library should I use in Go?                          | how-to-golang     | stack-selection   | pass                     |
-| N5  | other             | split this Go project into modules.                             | go-modularize     | go-release        | pass                     |
-| N6  | other             | release go-etag v0.8.0.                                         | go-release        | go-ecosystem-upgrade | pass                  |
-| N7  | other             | review the naming in this Go package; the names are vague.      | naming-review     | data-model-review | pass                     |
-| N8  | other             | review the architecture of this service.                        | architecture-review | architecture-deepening | pass              |
-| N9  | other             | redesign this package's data model.                             | data-model-review | naming-review     | pass                     |
-| N10 | other             | harvest the latest status reports into TODO_LIST.               | docs-health       | pareto-planning   | pass                     |
+| #   | expect            | query (abridged)                                                | routed to            | second                 | verdict                  |
+| --- | ----------------- | --------------------------------------------------------------- | -------------------- | ---------------------- | ------------------------ |
+| P1  | library-deep-dive | do we use/leverage go-atomic-write SUPERBLY, detailed report    | library-deep-dive    | none                   | pass                     |
+| P2  | library-deep-dive | which of my own libraries should this project adopt?            | library-deep-dive    | stack-selection        | pass                     |
+| P3  | library-deep-dive | is nextd using cmdguard to its full potential?                  | library-deep-dive    | cmdguard               | pass                     |
+| P4  | library-deep-dive | deep dive into how go-cqrs-lite is used in business-networking. | go-cqrs-lite         | library-deep-dive      | FAIL, pass after the fix |
+| P5  | library-deep-dive | which first-party libraries does pim-sync import, hand-rolled?  | library-deep-dive    | stack-selection        | pass                     |
+| P6  | library-deep-dive | library utilization audit for invoices.                         | library-deep-dive    | code-quality-scan      | pass                     |
+| P7  | library-deep-dive | sweep all my repos for underused LarsArtmann libraries.         | library-deep-dive    | none                   | pass                     |
+| P8  | library-deep-dive | write stubs for the libraries this project does not use.        | library-deep-dive    | stack-selection        | pass                     |
+| P9  | library-deep-dive | is docs/review/libs/go-sse.md up to date? which reports stale?  | library-deep-dive    | docs-health            | pass                     |
+| P10 | library-deep-dive | audit how far this project leverages go-health.                 | library-deep-dive    | go-health              | pass                     |
+| N1  | other             | new Go HTTP service: which of my own libraries to build on      | stack-selection      | how-to-golang          | pass                     |
+| N2  | other             | bump go-cqrs-lite to v5 in all consumers.                       | go-ecosystem-upgrade | go-cqrs-lite           | pass                     |
+| N3  | other             | lint my project and list every quality problem.                 | buildflow            | code-quality-scan      | pass                     |
+| N4  | other             | which JSON library should I use in Go?                          | how-to-golang        | stack-selection        | pass                     |
+| N5  | other             | split this Go project into modules.                             | go-modularize        | go-release             | pass                     |
+| N6  | other             | release go-etag v0.8.0.                                         | go-release           | go-ecosystem-upgrade   | pass                     |
+| N7  | other             | review the naming in this Go package; the names are vague.      | naming-review        | data-model-review      | pass                     |
+| N8  | other             | review the architecture of this service.                        | architecture-review  | architecture-deepening | pass                     |
+| N9  | other             | redesign this package's data model.                             | data-model-review    | naming-review          | pass                     |
+| N10 | other             | harvest the latest status reports into TODO_LIST.               | docs-health          | pareto-planning        | pass                     |
 
 Five positives echo the description nearly verbatim: P1 ("Do we use/leverage
 `<lib>` SUPERBLY"), P2 ("which of my libraries should this project adopt", only
