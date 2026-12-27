@@ -101,8 +101,7 @@ rollup_cell() {
 # verdict of the first of the first 60 lines that carries a verdict expression.
 # On that line the expressions are tried in this order: `NOT USED` or `NOT
 # ADOPTED`, whole words with a blank, a hyphen or an underscore between, read as
-# NOT-ADOPTED; then `ADOPT-LATER` (a hyphen, a blank or an underscore between)
-# as NOT-ADOPTED; then the leftmost of the words USED, ADOPTED, UNDERUSED,
+# NOT-ADOPTED; `ADOPT-LATER` (a hyphen, a blank or an underscore between) reads as NOT-ADOPTED too; then the leftmost of the words USED, ADOPTED, UNDERUSED,
 # NOT-ADOPTED and NOT-APPLICABLE, each a whole word where a hyphen belongs to
 # the word, with or without a hyphen and an uppercase suffix behind it
 # (NOT-ADOPTED-JUSTIFIED is NOT-ADOPTED); then SKIP as a whole word; UNKNOWN
@@ -172,9 +171,9 @@ rollup_scan() {
 			}
 			if (FNR > 80) next
 			# The first line with an expression decides; a later line never replaces it.
-			# On that line: NOT USED or NOT ADOPTED in either spelling, the leftmost word, then SKIP.
+			# On that line: NOT USED or NOT ADOPTED in either spelling, ADOPT-LATER, the leftmost word, then SKIP.
 			if (FNR <= 60 && verdict == "UNKNOWN") {
-				if ($0 ~ /(^|[^A-Za-z0-9_-])NOT[-_ \t]+(USED|ADOPTED)([^A-Za-z0-9_-]|$)/) verdict = "NOT-ADOPTED"
+				if ($0 ~ /(^|[^A-Za-z0-9_-])(NOT[-_ \t]+(USED|ADOPTED)|ADOPT[-_ \t]+LATER)([^A-Za-z0-9_-]|$)/) verdict = "NOT-ADOPTED"
 				else {
 					best = 0
 					for (i = 1; i < nw; i++) {
