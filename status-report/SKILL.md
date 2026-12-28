@@ -81,12 +81,21 @@ an override).
 1. Run: `date` (cli) to get the current date-time
 2. Write a full status report at `docs/status/<YYYY-MM-DD_HH-MM_WELL-NAMED>.md`
    (`.html` only for dashboard-shaped content, per **Output** above)
-3. Run `git status`, then commit the report with a very detailed message —
-   UNLESS the harness forbids commits without an explicit user request
-   (Crush: "NEVER COMMIT unless the user says commit"). In that case skip
-   the manual commit: the auto-commit daemon picks the file up within
-   seconds, and forcing a commit here would violate the harness contract.
-4. WAIT FOR FURTHER INSTRUCTIONS!
+3. Index the report: add a row for it to `docs/status/README.md` near the
+   top of the current month's table, and mark the previous "Latest snapshot"
+   row as "Superseded as Latest by the <new report> report" — exactly one
+   row may claim "Latest snapshot" at any time.
+4. Run `scripts/docs-index-check.sh` and require it to pass: it verifies the
+   report is referenced from the index, exactly one "Latest snapshot" claim
+   exists, no duplicate heading or doubled row, and all links resolve.
+5. Run `git status`, then commit the report and index row with a very
+   detailed message — UNLESS the harness forbids commits without an explicit
+   user request (Crush: "NEVER COMMIT unless the user says commit"). In that
+   case skip the manual commit: the auto-commit daemon picks the files up
+   within seconds, and forcing a commit here would violate the harness
+   contract. When an auto-commit daemon is present, leave the report and
+   index row to it — never sweep unrelated dirty files into a manual commit.
+6. WAIT FOR FURTHER INSTRUCTIONS!
 
 > Status reports are point-in-time snapshots that go stale. When a later task
 > asks to bring old status reports current, use
