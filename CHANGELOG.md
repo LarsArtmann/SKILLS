@@ -13,7 +13,7 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
-### Added (2026-12-29: the Indexer reads the libs-report header; T242 done)
+### Added (2026-12-29: the Indexer parses the libs-report header; T242 done)
 
 _The Indexer (repository `index`) judged a library report by its prose. A
 contract report states its tier, its verdict and its review date in the
@@ -25,7 +25,7 @@ header, so the summary counts them instead of guessing._
   word that occurs) and `Stale` (contract reports older than the cutoff, by
   `reviewed_at`); each project section gained one line with the same facts. A
   tier C stub counts as a deliberate skip, not as a gap, and a report without
-  the contract header is read as before. A run over a scratch fleet
+  the contract header is judged as before. A run over a scratch fleet
   (`internal/readmeindexer/lib_review_contract.go`,
   `summary_libreviews.go`) names business-networking `A 3 / B 4 / C 28`,
   `ADOPTED 1, UNDERUSED 2, CANDIDATE 4`, stale 0, and two runs differ only in
