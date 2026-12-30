@@ -13,6 +13,24 @@ Skill counts cited below are verifiable with `scripts/check-skills.sh`.
 
 ## [Unreleased]
 
+### Added (2026-12-29: the Indexer reads the libs-report header; T242 done)
+
+_The Indexer (repository `index`) judged a library report by its prose. A
+contract report states its tier, its verdict and its review date in the
+header, so the summary counts them instead of guessing._
+
+- **`LIB_REVIEWS_SUMMARY.md` counts verdicts and stale reports.** The project
+  table gained three columns: `Contract reports` (`A n / B n / C n`, with
+  `? n` for a tier the file does not name), `Verdicts` (the count per verdict
+  word that occurs) and `Stale` (contract reports older than the cutoff, by
+  `reviewed_at`); each project section gained one line with the same facts. A
+  tier C stub counts as a deliberate skip, not as a gap, and a report without
+  the contract header is read as before. A run over a scratch fleet
+  (`internal/readmeindexer/lib_review_contract.go`,
+  `summary_libreviews.go`) names business-networking `A 3 / B 4 / C 28`,
+  `ADOPTED 1, UNDERUSED 2, CANDIDATE 4`, stale 0, and two runs differ only in
+  the timestamp line.
+
 ### Added (2026-12-27: library-deep-dive sweeps a whole project by import fact; T240 nearly done)
 
 _Before this sweep the owner's prompt took hours per project and returned free
