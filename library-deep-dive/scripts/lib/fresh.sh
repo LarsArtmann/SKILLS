@@ -60,6 +60,14 @@ fresh_api_text() {
 fresh_api_hash() {
 	local h
 	if ! h="$(fresh_api_text "$1" | fresh_hash)"; then
+		# A direct require can be the only import fact for a module whose Go
+		# files import it in _test.go files only (scenario, ssetest, ...).
+		# The dossier then states that the project imports no package of the
+		# train; the API surface of that empty set is the empty text.
+		if grep -qF 'The project imports no package of this train' "$1" 2>/dev/null; then
+			FRESH_VALUE="$(fresh_hash </dev/null)"
+			return 0
+		fi
 		FRESH_WHY="the dossier of $2 has no go doc text of an imported package ($1); run: libs.sh brief $project_dir"
 		return 1
 	fi
@@ -113,6 +121,18 @@ fresh_files_hash() {
 		seen[$f]=1
 		files+=("$f")
 	done
+	if ((${#files[@]} == 0)); then
+		# A test-only direct require has no non-test Go import site; the
+		# go.mod require line is then the importing file to sum.
+		local modf rel
+		for modf in "$T_PROJECT/go.mod" "$T_PROJECT"/*/go.mod; do
+			[[ -f "$modf" ]] || continue
+			if awk -v m="$1" '$1 == m { found = 1 } END { exit !found }' "$modf"; then
+				rel="${modf#"$T_PROJECT"/}"
+				if [[ -z "${seen[$rel]:-}" ]]; then seen[$rel]=1; files+=("$rel"); fi
+			fi
+		done
+	fi
 	if ((${#files[@]} == 0)); then
 		FRESH_WHY='no Go file of the project imports a package of the module, so there is no importing file to sum'
 		return 1
