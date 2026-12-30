@@ -157,7 +157,7 @@ fresh_usage_evidence() {
 			fi
 			if [[ "$q" == _ ]]; then continue; fi                          # a blank import references nothing
 			if [[ ! "$q" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then q="$pkg"; fi # no alias: the qualifier is the package name
-			if [[ "$q" == import ]]; then q="$pkg"; fi # the single-line `import "path"` of a generated templ file names no alias
+			if [[ "$q" == import ]]; then q="$pkg"; fi                     # the single-line `import "path"` of a generated templ file names no alias
 			k="$f|$q"                                                      # the key is built apart: shfmt would space the pipe inside the subscript
 			qmap["$k"]="$pkg"
 			if [[ -z "${seenf[$f]:-}" ]]; then seenf[$f]=1 files+=("$f"); fi
