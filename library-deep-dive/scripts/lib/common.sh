@@ -407,16 +407,6 @@ validate_report() {
 	((${#PROBLEMS[@]} == before))
 }
 
-# not_implemented NAME: the guard of a mode without a cmd_ function (none is
-# left, every sub-command is implemented). The sub-commands call it once to
-# read the option variables, which keeps them defined under `set -u` and
-# shellcheck's unused-variable warning quiet.
-not_implemented() {
-	: "${all}" "${plan}" "${stamp}" "${write}" "${issues}" "${refresh}" "${root_dir}" "${out_file}" "${libs[@]}" "${reports[@]}" "${project_dir}"
-	printf 'not implemented yet: %s\n' "$1" >&2
-	exit 2
-}
-
 # run_capture CMD...: runs CMD with stdout and stderr captured into CAPTURED and
 # CAPTURED_ERR and its exit code into STATUS; a non-zero code never aborts the caller.
 run_capture() {
