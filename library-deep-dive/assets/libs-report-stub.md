@@ -20,9 +20,9 @@ Nothing in this project needs {{CONCERN}}, and nothing hand-writes it.
 
 ## Evidence
 
-| Check        | Command               | Result             |
-| ------------ | --------------------- | ------------------ |
-| Not imported | `{{ABSENCE_COMMAND}}` | {{ABSENCE_RESULT}} |
+| Check            | Command               | Result             |
+| ---------------- | --------------------- | ------------------ |
+| Not imported     | `{{ABSENCE_COMMAND}}` | {{ABSENCE_RESULT}} |
 | {{SIGNAL_LABEL}} | `{{SIGNAL_COMMAND}}`  | {{SIGNAL_RESULT}}  |
 
 Both commands were re-run on {{REVIEWED_DATE}} by the script; a reader re-runs them from the project root.

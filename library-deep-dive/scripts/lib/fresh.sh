@@ -129,7 +129,10 @@ fresh_files_hash() {
 			[[ -f "$modf" ]] || continue
 			if awk -v m="$1" '$1 == m { found = 1 } END { exit !found }' "$modf"; then
 				rel="${modf#"$T_PROJECT"/}"
-				if [[ -z "${seen[$rel]:-}" ]]; then seen[$rel]=1; files+=("$rel"); fi
+				if [[ -z "${seen[$rel]:-}" ]]; then
+					seen[$rel]=1
+					files+=("$rel")
+				fi
 			fi
 		done
 	fi
