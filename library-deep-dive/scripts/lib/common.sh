@@ -33,6 +33,7 @@ declare -g script_file # the entry point sets its own path after it sources this
 # The options, filled by parse_args (issues belongs to stub, refresh to brief).
 # shellcheck disable=SC2034  # each option is read by the sourced lib/<command>.sh files, not in this one
 mode='' project_dir='.' json=0 write=0 all=0 plan=0 stamp=0 issues=0 refresh=0 root_dir="$HOME/projects" out_file=''
+# shellcheck disable=SC2034  # the two lists are read by the sourced lib/<command>.sh files, not in this one
 reports=() libs=()
 PROBLEMS=() # the problem lines of validate_report
 # Self-test state: the last captured exit code and output, the failure count, the logs.
