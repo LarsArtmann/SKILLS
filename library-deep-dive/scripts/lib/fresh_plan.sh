@@ -73,14 +73,16 @@ fresh_sites_then() {
 
 # fresh_evidence_has CELL NAME: exit 0 when the `yes` row that cites CELL, the
 # last cell of a `yes` row of the coverage table, still stands: the project file
-# CELL names as `file:line` exists and mentions NAME anywhere (a type is used
-# through its constructor, `NewBuilder` names `Builder`), or is missing and
-# untracked (generated, the output of `templ generate`, absent on a fresh clone):
-# a generated file is no evidence of absence. Exit 1 when the file exists and
-# does not name NAME, or is missing and tracked: the symbol is gone.
+# CELL names as `file:line`, a `.go` file or a hand-written `.templ` source (the
+# site scan reads `.go` files only, so a templ source reaches a row only through
+# its evidence cell), exists and mentions NAME anywhere (a type is used through
+# its constructor, `NewBuilder` names `Builder`), or is missing and untracked
+# (generated, the output of `templ generate`, absent on a fresh clone): a
+# generated file is no evidence of absence. Exit 1 when the file exists and does
+# not name NAME, or is missing and tracked: the symbol is gone.
 fresh_evidence_has() {
 	local f text
-	if [[ ! "$1" =~ ([A-Za-z0-9_./-]+\.go):[0-9]+ ]]; then return 1; fi
+	if [[ ! "$1" =~ ([A-Za-z0-9_./-]+\.(go|templ)):[0-9]+ ]]; then return 1; fi
 	f="${BASH_REMATCH[1]#./}"
 	[[ -f "$T_PROJECT/$f" ]] || ! git -C "$T_PROJECT" ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || return 1 # missing and tracked: the symbol is gone
 	[[ -f "$T_PROJECT/$f" ]] || return 0                                                                           # missing and untracked (generated): the row stands
@@ -95,9 +97,11 @@ fresh_evidence_has() {
 # code of the project: a symbol `<package>.<Name>` of a row is used now when
 # a file that imports one of the packages called <package> in the dossier
 # names it through the qualifier of its import line (the alias, else the
-# package name; BR_SITES holds the sites); a `yes` row is also kept when the
-# file of its evidence cell still mentions the name, or is missing and untracked
-# (fresh_evidence_has keeps the row for a generated file). A row that disagrees
+# package name; a single-line `import "path"` names no alias; BR_SITES holds
+# the sites); a `yes` row is also kept when the file of its evidence cell, a
+# `.go` file or a hand-written `.templ` source, still mentions the name, or is
+# missing and untracked (fresh_evidence_has keeps the row for a generated
+# file). A row that disagrees
 # gives `<Name>: yes, now no` or `<Name>: no, now yes`.
 # A dot import hides every qualifier, so a report with one gets no row
 # evidence. (2) exports_used against the recomputed ledger. (3) exports_total
@@ -153,6 +157,7 @@ fresh_usage_evidence() {
 			fi
 			if [[ "$q" == _ ]]; then continue; fi                          # a blank import references nothing
 			if [[ ! "$q" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then q="$pkg"; fi # no alias: the qualifier is the package name
+			if [[ "$q" == import ]]; then q="$pkg"; fi # the single-line `import "path"` of a generated templ file names no alias
 			k="$f|$q"                                                      # the key is built apart: shfmt would space the pipe inside the subscript
 			qmap["$k"]="$pkg"
 			if [[ -z "${seenf[$f]:-}" ]]; then seenf[$f]=1 files+=("$f"); fi
@@ -486,4 +491,20 @@ self_test_fresh_plan_usage() {
 	fresh_read_header "$copies/usage.gen.md" # the header of both variants: the counts of their two yes rows
 	assert_eq 'fresh_usage_evidence: a yes row whose evidence file is missing and untracked (generated) is skipped, not gone' '' "$(fresh_usage_evidence "$copies/usage.gen.md" "$dossier/fixture-lib/v0.2.0.md")"
 	assert_eq 'fresh_usage_evidence: a yes row whose evidence file is missing but tracked counts as gone' 'Mul: yes, now no' "$(fresh_usage_evidence "$copies/usage.tracked.md" "$dossier/fixture-lib/v0.2.0.md")"
+	# A templ consumer: the usage of a row sits in a hand-written .templ source, and the generated
+	# Go file imports the package with the single-line `import "path"`.
+	printf 'package page\n\n// fixturelib.Mul renders here.\n' >"$app/page.templ"
+	sed -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}page.templ:3${bt} |#" -e 's/^exports_used: 1$/exports_used: 2/' "$report" >"$copies/usage.templ.md"
+	fresh_read_header "$copies/usage.templ.md"
+	assert_eq 'fresh_usage_evidence: a yes row that cites a hand-written .templ line stands while that file names the symbol' '' "$(fresh_usage_evidence "$copies/usage.templ.md" "$dossier/fixture-lib/v0.2.0.md")"
+	printf 'package page\n\n// nothing of the library here.\n' >"$app/blank.templ"
+	sed 's#page\.templ:3#blank.templ:3#' "$copies/usage.templ.md" >"$copies/usage.templ.gone.md"
+	fresh_read_header "$copies/usage.templ.gone.md"
+	assert_eq 'fresh_usage_evidence: a yes row that cites a .templ line is gone once that file no longer names the symbol' 'Mul: yes, now no' "$(fresh_usage_evidence "$copies/usage.templ.gone.md" "$dossier/fixture-lib/v0.2.0.md")"
+	mkdir -p "$app/gen"
+	printf 'package main\n\nimport "github.com/larsartmann/fixture-lib"\n\nvar _ = fixturelib.Mul\n' >"$app/gen/single.go" # untracked, like the output of templ generate
+	brief_scan_sites
+	sed -e "s#^| ${bt}fixturelib.Mul${bt} | func | no | not used |\$#| ${bt}fixturelib.Mul${bt} | func | yes | ${bt}extra.go:9${bt} |#" -e 's/^exports_used: 1$/exports_used: 2/' "$report" >"$copies/usage.single.md"
+	fresh_read_header "$copies/usage.single.md"
+	assert_eq 'fresh_usage_evidence: a reference in a generated file behind a single-line import is found through the package name' '' "$(fresh_usage_evidence "$copies/usage.single.md" "$dossier/fixture-lib/v0.2.0.md")"
 }
