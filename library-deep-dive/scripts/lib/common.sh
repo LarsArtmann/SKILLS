@@ -31,6 +31,7 @@ readonly KEY_RULES
 readonly -A VERDICT_TIERS=([USED]=A [ADOPTED]=A [UNDERUSED]=A ["NOT-ADOPTED"]=AB ["NOT-APPLICABLE"]=B [CANDIDATE]=B)
 declare -g script_file # the entry point sets its own path after it sources this file
 # The options, filled by parse_args (issues belongs to stub, refresh to brief).
+# shellcheck disable=SC2034  # each option is read by the sourced lib/<command>.sh files, not in this one
 mode='' project_dir='.' json=0 write=0 all=0 plan=0 stamp=0 issues=0 refresh=0 root_dir="$HOME/projects" out_file=''
 reports=() libs=()
 PROBLEMS=() # the problem lines of validate_report
