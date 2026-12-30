@@ -294,6 +294,30 @@ check_value() {
 	fi
 }
 
+# report_dossier MODULE TAG: the dossier file of the train that owns MODULE, for
+# a tag two trains share (the copy <lib>/<tag>.md holds only one of them), else
+# the contract copy <lib>/<tag>.md. Falls back to the contract copy without a
+# checkout or a train dossier (the self-test fixtures).
+report_dossier() {
+	local module="$1" tag="$2" lib base train='' dossier='' checkout=''
+	lib="$(library_of "$module")"
+	base="$DOSSIER_ROOT/$lib"
+	if declare -F brief_checkout >/dev/null 2>&1 && declare -F brief_modules >/dev/null 2>&1 && declare -F brief_train_of >/dev/null 2>&1 && declare -F brief_train_name >/dev/null 2>&1; then
+		checkout="$(brief_checkout "$lib")"
+		if [[ -n "$checkout" ]]; then
+			brief_modules "$checkout"
+			train="$(brief_train_name "$(brief_train_of "$module")")"
+			train="${train:-root}"
+			dossier="$base/${train}--${tag}.md"
+			if [[ -f "$dossier" ]]; then
+				printf '%s\n' "$dossier"
+				return 0
+			fi
+		fi
+	fi
+	printf '%s\n' "$base/${tag}.md"
+}
+
 # validate_report FILE: prints every problem as `FILE:LINE: message` (the line of
 # the key, 1 for a structural error) through fail; exit 0 when the report follows
 # every rule of the contract, else 1.
@@ -384,7 +408,7 @@ validate_report() {
 			# Rule 7: every exported symbol of the dossier is in the ledger once and
 			# every ledger name is exported. `status: partial` with the text
 			# `coverage: partial` in the body waives this set, never the counts.
-			dossier="$DOSSIER_ROOT/$(library_of "$module")/${val[lib_tag]:-}.md"
+			dossier="$(report_dossier "$module" "${val[lib_tag]:-}")"
 			if [[ "$found_declared" == 1 && "${val[status]:-}" == partial ]]; then
 				: # a partial report may deviate from the symbol set
 			elif [[ -f "$dossier" ]]; then

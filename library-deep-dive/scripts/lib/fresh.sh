@@ -374,7 +374,7 @@ fresh_stamp() {
 	FRESH_VAL[reviewed_at]="$(date +%Y-%m-%dT%H:%M:%S%:z)"
 	if [[ "$tier" == A ]]; then
 		# Every helper leaves its value in FRESH_VALUE and the reason of a failure in FRESH_WHY (in this shell, never in a $(...)).
-		fresh_symbols "$file" "$DOSSIER_ROOT/$FRESH_LIB/$tag.md" "$tag" || return 1 # the ledger against the dossier of the newest tag
+		fresh_symbols "$file" "$BR_DOSSIER" "$tag" || return 1 # the ledger against the dossier of the train's newest tag
 		if ! fresh_api_hash "$BR_DOSSIER" "$FRESH_LIB"; then
 			fresh_refuse "$file" 1 "lib_api_hash cannot be stamped: $FRESH_WHY"
 			return 1
