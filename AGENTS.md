@@ -438,7 +438,15 @@ struck-with-verdict, won't-implement, NOT-DO, or routed (TODO_LIST T71–T121,
 ROADMAP themes 9/10). Pre-flight
 TODO/ROADMAP rows with `docs-gates freshness . --pre-flight` BEFORE
 writing them — candidate lines can genericize tokens other reports
-depend on (hit 7× on the first draft, 2026-11-10).
+depend on (hit 7× on the first draft, 2026-11-10). Verifying a branch in
+a worktree needs its own baseline: any fresh worktree lacks the untracked
+empty `docs/feedback/new/` (two archived `C/path` verdicts then flip, so
+the battery reads 373 findings = REGRESSION; `mkdir -p
+docs/feedback/new` restores 371) and `check-skills.sh`'s runtime-link
+check plus the pre-commit fan-out guard fail in every worktree by
+construction (they compare the fan-out symlinks against the CURRENT
+checkout path) — compare against a plain-master worktree run, never the
+main checkout (2026-12-31 PR #11 verification).
 
 ---
 
