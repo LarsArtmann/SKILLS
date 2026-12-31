@@ -72,15 +72,22 @@ routing 0 unrouted PASS; UNHARVESTED delta empty.
   and re-run on merged master.
 - docs-gates `run .`: master baseline exit 1 (freshness, audit-all, cadence);
   merged branch exit 1 with the identical red set after the dispositions;
-  annotate 371 findings vs pin 372 in every run.
+  annotate 371 findings vs pin 372 in every run. Session-end run (after the
+  TODO/report edits) — freshness **PASS** (the gate checks the NEWEST report
+  only; this report's f1 is routed to T245), audit-all **FAIL** carrying the
+  same debt INCLUDING the 5 libs-sweep items (they are unresolved — they left
+  the freshness list because a newer report exists, not because they were
+  harvested), annotate 371/372 PASS, routing 0/30 unrouted PASS, cadence FAIL.
 - `buildflow` → exit **69**, carrying exactly the pinned error findings
   (AGENTS §5.11): `file-size-check` (4, the single-file Go assets, T69) and
   `docs-gates` (3: freshness, audit-all, cadence). This repo's green.
 
-**Pre-existing red legs (named at session start, unchanged at session end):**
-`freshness` (5 unharvested §f items in the 2026-12-30 libs-sweep report),
-`audit-all` (139-report replay debt), `cadence` (29 unarchived reports,
-oldest 45 days). `annotate` passes at 371/372; `routing` passes.
+**Pre-existing red legs (named at session start; at session end: audit-all
+and cadence still red — unchanged debt; freshness passed only because a
+newer, fully-harvested report now sits at the top of the stack).** The 5
+libs-sweep §f items of the 2026-12-30 report remain UNRESOLVED — harvest
+them via docs-health, or they stay audit-all debt. `annotate` passes at
+371/372; `routing` passes (0 of 30 unrouted).
 
 ## Worktree gotchas hit today (cost real diagnosis time)
 
