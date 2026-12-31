@@ -8,7 +8,7 @@ this status-report order.
 **TL;DR**
 
 - **Two more rows are verified done (T117, T89), which makes 56 of the 65**
-  🔴 rows per the five earlier sweep reports. None of the 56 is struck yet.
+  🔴 rows per the five earlier sweep reports. None of the 56 is struck yet. <!-- routing:skip -->
 - **T111 is adjudicated in full but not landed.** All 22 routed items and the
   sweep candidates are mapped (Appendix A). Six catalog entries, a pointer
   table, two new gate checks and four doc rows are still to be written.
