@@ -1,0 +1,3 @@
+buildflow
+It is this repo's canonical quality gate (the repo carries a `.buildflow.yml` and runs lint/format/duplication as orchestrated steps), so linting the project goes through it rather than ad-hoc tool calls.
+code-quality-scan

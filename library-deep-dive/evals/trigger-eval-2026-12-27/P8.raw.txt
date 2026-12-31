@@ -1,0 +1,3 @@
+library-deep-dive
+Its `libs.sh stub` sub-command writes the stub report for a tier C library the project does not import, so it owns exactly this task (verified in scripts/lib/stub.sh).
+stack-selection

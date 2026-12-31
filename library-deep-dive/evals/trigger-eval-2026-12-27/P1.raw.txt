@@ -1,0 +1,3 @@
+library-deep-dive
+It owns the "do we use/leverage `<lib>` SUPERBLY" single-library deep dive, its `libs-report/v1` contract, and the `docs/review/libs` outputs (per-library report plus index/rollup via `scripts/libs.sh`).
+none

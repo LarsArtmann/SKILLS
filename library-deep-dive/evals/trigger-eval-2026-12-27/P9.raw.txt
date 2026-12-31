@@ -1,0 +1,3 @@
+library-deep-dive
+It owns the docs/review/libs sweep reports and its `scripts/libs.sh fresh --plan` computes per-report freshness states (staleness) against the current library API, imports and consumer commit, with `check` validating the report contract.
+docs-health

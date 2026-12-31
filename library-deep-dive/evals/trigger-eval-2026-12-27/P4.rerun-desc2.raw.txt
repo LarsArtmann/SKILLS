@@ -1,0 +1,3 @@
+library-deep-dive
+A deep dive into how a project uses a named library is explicitly that skill's job (its description names go-cqrs-lite as exactly this case, not the library's own skill).
+go-cqrs-lite

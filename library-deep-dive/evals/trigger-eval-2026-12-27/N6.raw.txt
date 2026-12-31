@@ -1,0 +1,3 @@
+go-release
+It owns the complete Go release lifecycle — version determination, changelog cutting, pre-release verification, annotated tagging, and module proxy/pkg.go.dev propagation for v0.8.0.
+go-ecosystem-upgrade

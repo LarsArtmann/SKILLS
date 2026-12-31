@@ -495,3 +495,68 @@ handoff there would be noise. They reach the census through its description
 integration surface for every skill without a seam. `docs-health`'s
 description sits at about 1,023 characters, so its side of the
 disambiguation lives in the body ("Which mode?" table), not the description.
+
+## library-deep-dive: the libs sweep v2 (2026-12-27)
+
+`library-deep-dive` sweeps a whole project by import fact (sweep v2, live since
+2026-12-27). Tiers: A, a library the project imports, gets a full report with a
+capability coverage ledger; B, not imported but a tested signal fires or the
+project's `STACK.md` declares it, gets the should-we-use adoption case; C gets
+a stub of at most 44 lines, script-written, so the inventory stays complete
+without prose debt. 35 entries are named (32 prompt libraries plus
+`httputil/server_timing`, `httputil/endpoints`, `go-appkit/appshell`); other
+`lib`-tagged libraries get one index line. Every report carries the
+`libs-report/v1` header contract (20 keys, six stamped by the script):
+[report-contract](../library-deep-dive/references/report-contract.md). One
+script owns the mechanics, [`../library-deep-dive/scripts/libs.sh`](../library-deep-dive/scripts/libs.sh)
+(`triage`, `stub`, `brief`, `fresh`, `check`, `index`, `rollup`; `--self-test`:
+607 ok lines); the signals it tests are tabulated in
+[adopt-when](../library-deep-dive/references/adopt-when.md), the multi-project
+run in [fleet-run](../library-deep-dive/references/fleet-run.md). Reports
+render through `html-report-kit` (the kit's variant table carries two rows for
+this skill: the editorial deep dive and the dark generated index), and the
+citation gate ships once in the kit itself
+(`html-report-kit/scripts/check-report-citations.sh`, run by check 21 of
+`scripts/check-skills.sh`), so consumer projects no longer keep private copies
+(their retirement is TODO_LIST T243). The `index` command builds the report
+index at `docs/review/libs/index.html` inside each swept project.
+
+Pilot, measured 2026-12-27 on business-networking: 35 contract reports (28
+stubs, 7 written reports), 0 invalid, 0 legacy, 470 of 470 unique citations
+resolve; `fresh --plan` reads 30 FRESH and 2 STALE-LIB after two days.
+
+Handoffs (per-skill installs make `../<skill>/...` paths dangle, so these go
+by skill name): `stack-selection` is the two-way SELECT stage of the
+dependency-lifecycle chain and this skill is its AUDIT stage; `how-to-golang`
+owns policy; `go-ecosystem-upgrade` owns the upgrade stage; a library request
+the sweep proposes is filed through `verify-before-filing` (the diagnosis
+gate) and `github-voice` (the prose); `library-policy` (its own repository) is
+the scanner that will carry the triage facts.
+
+The library-policy slice (plan P17 to P26), state 2026-12-27: P17 done (banner
+off stdout for machine formats), P18 done (first-party inventory from `meta`:
+80 lib-tagged repositories, 441 module roots), P19 done (import table per
+nested `go.mod`, `--show-first-party-imports`), P20 written (version lag and
+unused sibling sub-modules as findings), its spec suite being made green; P21
+to P26 open. TODO_LIST rows T240 and T241 carry the repo-side and the
+scanner-side status.
+
+## jj-fork-pr-workflow: the PR-body skeleton defers to github-voice (moved from AGENTS §5.5, 2026-12-27)
+
+Moved from AGENTS.md §5.5 on 2026-12-27 (the AGENTS.md size budget); AGENTS.md
+keeps the pair rule in one sentence and points here. The moved sentence:
+
+Its Phase 3 writes the PR body but hands the prose to `github-voice`: the
+PR-body skeleton has exactly one owner (`github-voice/references/voice-profile.md`
+§5), and the skill and its `references/charmbracelet.md` defer to it by skill
+name instead of restating it.
+
+## github-voice: the raw corpus lives outside the repo (moved from AGENTS §5.5, 2026-12-27)
+
+Moved from AGENTS.md §5.5 on 2026-12-27 (the AGENTS.md size budget). The moved
+sentence:
+
+Its raw corpus lives OUTSIDE the repo at `~/.cache/github-voice-corpus/`
+(refreshable via its `scripts/`, rate-limit aware) — the repo carries only the
+distilled profile, and the GitHub-API findings live only in its corpus
+collector.

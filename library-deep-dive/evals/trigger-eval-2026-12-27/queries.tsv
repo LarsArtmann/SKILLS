@@ -1,0 +1,20 @@
+P1	library-deep-dive	Do we use/leverage github.com/larsartmann/go-atomic-write SUPERBLY!?? DETAILED report to docs/review/libs/go-atomic-write.md and docs/review/libs/index.html
+P2	library-deep-dive	Which of my own libraries should this project adopt?
+P3	library-deep-dive	Is nextd using cmdguard to its full potential?
+P4	library-deep-dive	Deep dive into how go-cqrs-lite is used in business-networking.
+P5	library-deep-dive	Which first-party libraries does pim-sync import, and which does it hand-roll?
+P6	library-deep-dive	Library utilization audit for invoices.
+P7	library-deep-dive	Sweep all my repos for underused LarsArtmann libraries.
+P8	library-deep-dive	Write stubs for the libraries this project does not use.
+P9	library-deep-dive	Is docs/review/libs/go-sse.md up to date? Which library reports are stale?
+P10	library-deep-dive	Audit how far this project leverages go-health.
+N1	other	I'm starting a new Go HTTP service. Which of my own libraries should I build it on?
+N2	other	Bump go-cqrs-lite to v5 in all consumers.
+N3	other	Lint my project and list every quality problem.
+N4	other	Which JSON library should I use in Go?
+N5	other	Split this Go project into modules.
+N6	other	Release go-etag v0.8.0.
+N7	other	Review the naming in this Go package; the names are vague.
+N8	other	Review the architecture of this service.
+N9	other	Redesign this package's data model.
+N10	other	Harvest the latest status reports into TODO_LIST.

@@ -175,7 +175,11 @@ of hanging the run; a gate burning past HALF its budget prints a live
 half-budget warning before that. Run `docs-gates --help`-equivalent
 knowledge: the pre-flight MUST run before writing candidate lines
 (post-write runs refuse — the additions-only model needs the pre-edit
-tree).
+tree). SAFE is necessary, not sufficient: read the `binds:` lines too, because
+a row can harvest an unrelated item through two shared words (2026-12-22:
+`check` plus `three` hid two open items of another report until the row lost
+them); judge a rewrite inside a clean `git archive <pre-edit commit>`
+extraction.
 
 Machine face (2026-11-06): `docs-gates run [root] --json` puts EXACTLY
 one snake_case JSON document on stdout (per-gate

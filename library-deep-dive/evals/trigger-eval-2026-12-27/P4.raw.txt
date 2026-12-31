@@ -1,0 +1,3 @@
+go-cqrs-lite
+Its description owns wiring, reviewing, and auditing anything the SDK does in a consuming project, even unnamed.
+library-deep-dive

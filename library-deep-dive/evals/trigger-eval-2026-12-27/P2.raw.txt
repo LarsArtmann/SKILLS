@@ -1,0 +1,3 @@
+library-deep-dive
+Its trigger list explicitly covers "which of my libraries should this project adopt" — it sweeps a project's imports against your first-party inventory and reports missing or underused adoption.
+stack-selection

@@ -1,0 +1,3 @@
+library-deep-dive
+Its description triggers verbatim on "is X using <library> to its full potential" questions, auditing a named library's adoption, misuse, and missed features in a project.
+cmdguard

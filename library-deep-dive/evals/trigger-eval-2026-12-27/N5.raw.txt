@@ -1,0 +1,3 @@
+go-modularize
+Its description triggers exactly on "split modules", "multi-module", and "go.mod per package" — it owns module boundary splitting for Go projects.
+go-release

@@ -1,0 +1,3 @@
+library-deep-dive
+A "do we use X to its full potential" question about a named project (nextd) and named library (cmdguard) is exactly its trigger: it audits one project's utilization of one library, which the library's own skill explicitly does not do.
+cmdguard
