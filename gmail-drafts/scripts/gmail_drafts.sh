@@ -25,8 +25,10 @@ STATE_DIR=${GMAIL_STATE_DIR:-/var/lib/inboxclean}
 API_BASE=https://gmail.googleapis.com/gmail/v1
 
 usage() {
-	echo "usage: gmail_drafts.sh --account main|work (--spec <json-file> | --list | --delete <draft-id>...)" >&2
+	echo "usage: gmail_drafts.sh --account main|work (--spec <json-file> | --list | --delete <draft-id>... | --probe)" >&2
 	echo "       gmail_drafts.sh --self-test" >&2
+	echo "       --probe: one token refresh + one profile GET, one verdict line, nothing staged —" >&2
+	echo "                run it first, per account, before any export or staging (2026-12-31, #9)" >&2
 	exit 2
 }
 
@@ -142,22 +144,52 @@ extract_header() {
 	' "$1"
 }
 
+# retry_hint <code> <error-body>: a 429 body that names a retry timestamp
+# renders it in LOCAL time — the correct behavior is wait-then-rerun-once,
+# not a retry loop (2026-12-31, #6/#9: the raw UTC JSON left the operator
+# converting by hand under a deadline).
+retry_hint() {
+	local code=$1 resp=$2 ts local_ts
+	((code == 429)) || return 0
+	ts=$(printf '%s' "$resp" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z' | head -n1) || true
+	[[ -n $ts ]] || return 0
+	local_ts=$(date -d "$ts" '+%Y-%m-%d %H:%M:%S %Z' 2>/dev/null) || local_ts=""
+	if [[ -n $local_ts ]]; then
+		printf ' — rate limited: wait until %s (local; %s UTC) and re-run ONCE — do not retry-loop' "$local_ts" "$ts"
+	else
+		printf ' — rate limited: wait until %s UTC and re-run ONCE — do not retry-loop' "$ts"
+	fi
+}
+
 # http <method> <url> [json-body]: response body on stdout; exits 1 with the
 # API error detail on 4xx/5xx. One attempt, no retries (unlike the
 # github-voice collectors): a transient 5xx aborts the run, so re-run the
-# command; staging is idempotent by subject.
+# command; staging is idempotent by subject. Transport failures (DNS, route,
+# TLS) die with curl's own diagnostic line instead of a missing-field error
+# (2026-12-31, #6), and the service label names the host — the token endpoint
+# is not the Gmail API.
 http() {
-	local method=$1 url=$2 body=${3:-} resp code
+	local method=$1 url=$2 body=${3:-} resp code errf curlrc errline
+	local svc="Gmail API"
+	[[ $url == *oauth2.googleapis.com* ]] && svc="token endpoint"
 	local -a args=(curl -sS --max-time 60 -X "$method" -H "Authorization: Bearer $TOKEN")
 	if [[ -n $body ]]; then
 		args+=(-H "Content-Type: application/json" -d "$body")
 	fi
-	resp=$("${args[@]}" -w $'\n%{http_code}' "$url")
+	errf=$(mktemp)
+	curlrc=0
+	resp=$("${args[@]}" -w $'\n%{http_code}' "$url" 2>"$errf") || curlrc=$?
+	if ((curlrc != 0)); then
+		errline=$(head -n1 "$errf")
+		rm -f "$errf"
+		die "$svc transport failure (curl exit $curlrc): ${errline:-no diagnostic} — fix the network and re-run; nothing was staged"
+	fi
+	rm -f "$errf"
 	code=$(tail -n1 <<<"$resp")
-	[[ $code =~ ^[0-9]+$ ]] || die "Gmail API: no HTTP status in response: ${resp:0:300}"
+	[[ $code =~ ^[0-9]+$ ]] || die "$svc: no HTTP status in response: ${resp:0:300}"
 	resp=$(sed '$d' <<<"$resp")
 	if ((code >= 400)); then
-		die "Gmail API $code: ${resp:0:300}"
+		die "$svc $code: ${resp:0:300}$(retry_hint "$code" "$resp")"
 	fi
 	printf '%s' "$resp"
 }
@@ -189,7 +221,7 @@ get_access_token() {
 		"$(jq -n --arg id "$(jq -r .client_id <<<"$creds")" --arg secret "$(jq -r .client_secret <<<"$creds")" --arg rt "$token" \
 			'{client_id: $id, client_secret: $secret, refresh_token: $rt, grant_type: "refresh_token"}')")
 	TOKEN=$(jq -r '.access_token // empty' <<<"$resp")
-	[[ -n $TOKEN ]] || die "token refresh returned no access_token"
+	[[ -n $TOKEN ]] || die "token refresh failed: no access_token in response — endpoint body: ${resp:0:200}"
 }
 
 # build_raw <to> <cc> <bcc> <subject> <body-file> [from] [headers-file]:
@@ -297,6 +329,54 @@ self_test() {
 	check "raw has In-Reply-To" "$(extract_header "$decoded" In-Reply-To)" "<parent@x>"
 	rm -f "$hdrfile2"
 	rm -f "$msgfile" "$bodyfile" "$decoded"
+
+	# Offline run harness (2026-12-31, #6/#9): a stand-in curl answers from
+	# canned files keyed by the URL tail, so the probe verdict lines and the
+	# transport/429 diagnostics are pinned without a socket and without
+	# touching the real grants (the harness the 2026-12-10 filing used).
+	local rundir fakebin respdir state run_out rc
+	rundir=$(mktemp -d)
+	fakebin=$rundir/bin
+	respdir=$rundir/resp
+	state=$rundir/state
+	mkdir -p "$fakebin" "$respdir" "$state"
+	cat >"$fakebin/curl" <<'FAKE'
+#!/usr/bin/env bash
+case "${@: -1}" in
+	*/token) cat "$FAKE_RESP_DIR/token" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
+	*/profile) cat "$FAKE_RESP_DIR/profile" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
+	*) printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6 ;;
+esac
+FAKE
+	chmod +x "$fakebin/curl"
+	printf '{"installed":{"client_id":"cid","client_secret":"sec"}}\n' >"$state/credentials.json"
+	printf '{"refresh_token":"rt"}\n' >"$state/token.json"
+	printf '{"access_token":"fake-token","expires_in":3600}\n200\n' >"$respdir/token"
+	printf '{"emailAddress":"probe@x.z"}\n200\n' >"$respdir/profile"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe healthy exit" "$rc" "0"
+	check "probe healthy verdict" "$(grep -o '^mailbox: probe@x.z' <<<"$run_out")" "mailbox: probe@x.z"
+
+	printf '{"error":{"code":429,"message":"User-rate limit exceeded. Retry after 2026-12-10T11:04:50.638Z"}}\n429\n' >"$respdir/profile"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe 429 exit" "$rc" "1"
+	if [[ $run_out == *"rate limited: wait until "*"(local; 2026-12-10T11:04:50.638Z UTC)"* ]]; then rc=0; else rc=1; fi
+	check "probe 429 names the LOCAL retry time" "$rc" "0"
+
+	printf '{"error":"invalid_grant","error_description":"Bad Request"}\n401\n' >"$respdir/token"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe refresh-refusal exit" "$rc" "1"
+	if [[ $run_out == *"token endpoint 401"*"invalid_grant"* ]]; then rc=0; else rc=1; fi
+	check "probe refresh refusal names the endpoint body" "$rc" "0"
+
+	rm -f "$respdir/token"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe transport-failure exit" "$rc" "1"
+	if [[ $run_out == *"token endpoint transport failure (curl exit 6): curl: (6) Could not resolve host"* ]]; then rc=0; else rc=1; fi
+	check "probe transport failure carries curl's diagnostic" "$rc" "0"
+
+	# shellcheck disable=SC2115  # self-test scratch only, never repo state
+	rm -rf "$rundir"
 	if ((failures)); then exit 1; fi
 	echo "gmail_drafts self-test: all passed"
 }
@@ -304,7 +384,7 @@ self_test() {
 # ---------- main ----------
 
 TOKEN=""
-ACCOUNT="" SPEC="" LIST=0
+ACCOUNT="" SPEC="" LIST=0 PROBE=0
 DELETE=()
 while (($#)); do
 	case $1 in
@@ -322,6 +402,10 @@ while (($#)); do
 		LIST=1
 		shift
 		;;
+	--probe)
+		PROBE=1
+		shift
+		;;
 	--delete)
 		shift
 		while (($#)) && [[ $1 != --* ]]; do
@@ -337,12 +421,22 @@ while (($#)); do
 	esac
 done
 [[ -n $ACCOUNT ]] || usage
-if ((LIST == 0)) && ((${#DELETE[@]} == 0)) && [[ -z $SPEC ]]; then
+if ((LIST == 0)) && ((PROBE == 0)) && ((${#DELETE[@]} == 0)) && [[ -z $SPEC ]]; then
 	usage
 fi
 command -v jq >/dev/null || die "jq is required"
 account_files "$ACCOUNT"
 get_access_token
+
+if ((PROBE)); then
+	# Verdict lines (2026-12-31, #9): a healthy account prints the mailbox and
+	# exits 0; a 429 or a refresh failure dies above with the cause (the 429
+	# carries the LOCAL retry time via retry_hint) and exits 1 — before any
+	# export or staging call is made.
+	mailbox=$(http GET "$API_BASE/users/me/profile" | jq -r '.emailAddress // "?"')
+	echo "mailbox: $mailbox — probe OK (1 token refresh + 1 profile call; nothing staged or exported)"
+	exit 0
+fi
 
 mailbox=$(http GET "$API_BASE/users/me/profile" | jq -r '.emailAddress // "?"')
 echo "account mailbox: $mailbox"

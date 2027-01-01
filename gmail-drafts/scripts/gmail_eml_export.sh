@@ -29,8 +29,10 @@ DEFAULT_QUERIES=(
 )
 
 usage() {
-	echo "usage: gmail_eml_export.sh --account main|work [--outdir <dir>] [--query <q>]... [--limit <n>]" >&2
+	echo "usage: gmail_eml_export.sh --account main|work [--outdir <dir>] [--query <q>]... [--limit <n>] [--probe]" >&2
 	echo "       gmail_eml_export.sh --self-test" >&2
+	echo "       --probe: one token refresh + one profile GET, one verdict line, nothing exported —" >&2
+	echo "                run it first, per account, before any export or staging (2026-12-31, #9)" >&2
 	echo "       --limit caps messages fetched PER QUERY (Gmail maxResults" >&2
 	echo "       page; default 25, max 500). Pagination is deliberately NOT" >&2
 	echo "       followed — this is a bounded evidence export; narrow the" >&2
@@ -139,18 +141,44 @@ safe_name() {
 	printf '%s' "${text:-unnamed}"
 }
 
+# retry_hint <code> <error-body>: a 429 body that names a retry timestamp
+# renders it in LOCAL time — the correct behavior is wait-then-rerun-once,
+# not a retry loop (2026-12-31, #6/#9). Same contract as gmail_drafts.sh.
+retry_hint() {
+	local code=$1 resp=$2 ts local_ts
+	((code == 429)) || return 0
+	ts=$(printf '%s' "$resp" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z' | head -n1) || true
+	[[ -n $ts ]] || return 0
+	local_ts=$(date -d "$ts" '+%Y-%m-%d %H:%M:%S %Z' 2>/dev/null) || local_ts=""
+	if [[ -n $local_ts ]]; then
+		printf ' — rate limited: wait until %s (local; %s UTC) and re-run ONCE — do not retry-loop' "$local_ts" "$ts"
+	else
+		printf ' — rate limited: wait until %s UTC and re-run ONCE — do not retry-loop' "$ts"
+	fi
+}
+
 # http <method> <url>: response body on stdout; exits 1 with the API error
 # detail on 4xx/5xx. One attempt, no retries (same contract as
 # gmail_drafts.sh): a transient 5xx aborts the run, so re-run the command;
-# the export is read-only, so a re-run is always safe.
+# the export is read-only, so a re-run is always safe. Transport failures
+# (DNS, route, TLS) die with curl's own diagnostic line instead of a
+# missing-field error (2026-12-31, #6).
 http() {
-	local method=$1 url=$2 resp code
-	resp=$(curl -sS --max-time 60 -X "$method" -H "Authorization: Bearer $TOKEN" -w $'\n%{http_code}' "$url")
+	local method=$1 url=$2 resp code curlrc errline errfile
+	errfile=$(mktemp)
+	curlrc=0
+	resp=$(curl -sS --max-time 60 -X "$method" -H "Authorization: Bearer $TOKEN" -w $'\n%{http_code}' "$url" 2>"$errfile") || curlrc=$?
+	if ((curlrc != 0)); then
+		errline=$(head -n1 "$errfile")
+		rm -f "$errfile"
+		die "Gmail API transport failure (curl exit $curlrc): ${errline:-no diagnostic} — fix the network and re-run; the export is read-only"
+	fi
+	rm -f "$errfile"
 	code=$(tail -n1 <<<"$resp")
 	[[ $code =~ ^[0-9]+$ ]] || die "Gmail API: no HTTP status in response: ${resp:0:300}"
 	resp=$(sed '$d' <<<"$resp")
 	if ((code >= 400)); then
-		die "Gmail API $code: ${resp:0:300}"
+		die "Gmail API $code: ${resp:0:300}$(retry_hint "$code" "$resp")"
 	fi
 	printf '%s' "$resp"
 }
@@ -177,13 +205,21 @@ get_access_token() {
 	[[ -n $creds ]] || die "$CRED has neither installed nor web section"
 	token=$(jq -r '.refresh_token // empty' "$STATE_DIR/$TOK") || die "cannot parse $TOK"
 	[[ -n $token ]] || die "$TOK has no refresh_token (re-auth runbook)"
-	local resp
+	local resp curlrc errline errfile
+	errfile=$(mktemp)
+	curlrc=0
 	resp=$(curl -sS --max-time 60 -X POST -H "Content-Type: application/json" \
 		-d "$(jq -n --arg id "$(jq -r .client_id <<<"$creds")" --arg secret "$(jq -r .client_secret <<<"$creds")" --arg rt "$token" \
 			'{client_id: $id, client_secret: $secret, refresh_token: $rt, grant_type: "refresh_token"}')" \
-		https://oauth2.googleapis.com/token)
+		https://oauth2.googleapis.com/token 2>"$errfile") || curlrc=$?
+	if ((curlrc != 0)); then
+		errline=$(head -n1 "$errfile")
+		rm -f "$errfile"
+		die "token refresh transport failure (curl exit $curlrc): ${errline:-no diagnostic} — fix the network and re-run; nothing was exported"
+	fi
+	rm -f "$errfile"
 	TOKEN=$(jq -r '.access_token // empty' <<<"$resp")
-	[[ -n $TOKEN ]] || die "token refresh returned no access_token"
+	[[ -n $TOKEN ]] || die "token refresh failed: no access_token in response — endpoint body: ${resp:0:200}"
 }
 
 # ---------- self-test (no network) ----------
@@ -216,6 +252,56 @@ self_test() {
 	check "safe_name truncates" "$(safe_name "$(printf 'a%.0s' {1..100})" 10)" "aaaaaaaaaa"
 	check "date stamp parses" "$(date -u -d "Thu, 4 Oct 2026 12:34:56 +0200" +%Y-%m-%d_%H%M)" "2026-10-04_1034"
 	rm -f "$msgfile"
+
+	# Offline run harness (2026-12-31, #6/#9): a stand-in curl answers from
+	# canned files keyed by the URL tail, so the probe verdict lines and the
+	# transport/429 diagnostics are pinned without a socket and without
+	# touching the real grants. Same harness as gmail_drafts.sh.
+	local rundir fakebin respdir state run_out rc
+	rundir=$(mktemp -d)
+	fakebin=$rundir/bin
+	respdir=$rundir/resp
+	state=$rundir/state
+	mkdir -p "$fakebin" "$respdir" "$state"
+	cat >"$fakebin/curl" <<'FAKE'
+#!/usr/bin/env bash
+case "${@: -1}" in
+	*/token) cat "$FAKE_RESP_DIR/token" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
+	*/profile) cat "$FAKE_RESP_DIR/profile" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
+	*) printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6 ;;
+esac
+FAKE
+	chmod +x "$fakebin/curl"
+	printf '{"installed":{"client_id":"cid","client_secret":"sec"}}\n' >"$state/credentials.json"
+	printf '{"refresh_token":"rt"}\n' >"$state/token.json"
+	# The refresh curl carries no -w (raw JSON body), the profile call goes
+	# through http() and needs the %{http_code} tail — two canned shapes.
+	printf '{"access_token":"fake-token","expires_in":3600}\n' >"$respdir/token"
+	printf '{"emailAddress":"probe@x.z"}\n200\n' >"$respdir/profile"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe healthy exit" "$rc" "0"
+	check "probe healthy verdict" "$(grep -o '^mailbox: probe@x.z' <<<"$run_out")" "mailbox: probe@x.z"
+
+	printf '{"error":{"code":429,"message":"User-rate limit exceeded. Retry after 2026-12-10T11:04:50.638Z"}}\n429\n' >"$respdir/profile"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe 429 exit" "$rc" "1"
+	if [[ $run_out == *"rate limited: wait until "*"(local; 2026-12-10T11:04:50.638Z UTC)"* ]]; then rc=0; else rc=1; fi
+	check "probe 429 names the LOCAL retry time" "$rc" "0"
+
+	printf '{"error":"invalid_grant","error_description":"Bad Request"}\n' >"$respdir/token"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe refresh-refusal exit" "$rc" "1"
+	if [[ $run_out == *"token refresh failed"*"invalid_grant"* ]]; then rc=0; else rc=1; fi
+	check "probe refresh refusal names the endpoint body" "$rc" "0"
+
+	rm -f "$respdir/token"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --probe 2>&1) && rc=0 || rc=$?
+	check "probe transport-failure exit" "$rc" "1"
+	if [[ $run_out == *"token refresh transport failure (curl exit 6): curl: (6) Could not resolve host"* ]]; then rc=0; else rc=1; fi
+	check "probe transport failure carries curl's diagnostic" "$rc" "0"
+
+	# shellcheck disable=SC2115  # self-test scratch only, never repo state
+	rm -rf "$rundir"
 	if ((failures)); then exit 1; fi
 	echo "gmail_eml_export self-test: all passed"
 }
@@ -223,7 +309,7 @@ self_test() {
 # ---------- main ----------
 
 TOKEN=""
-ACCOUNT="" OUTDIR=/tmp/gmail-eml-export LIMIT=25
+ACCOUNT="" OUTDIR=/tmp/gmail-eml-export LIMIT=25 PROBE=0
 QUERIES=()
 while (($#)); do
 	case $1 in
@@ -231,6 +317,10 @@ while (($#)); do
 		[[ $# -ge 2 ]] || usage
 		ACCOUNT=$2
 		shift 2
+		;;
+	--probe)
+		PROBE=1
+		shift
 		;;
 	--outdir)
 		[[ $# -ge 2 ]] || usage
@@ -260,6 +350,15 @@ command -v jq >/dev/null || die "jq is required"
 account_files "$ACCOUNT"
 get_access_token
 
+if ((PROBE)); then
+	# Verdict lines (2026-12-31, #9): healthy → mailbox + exit 0; a 429 or a
+	# refresh failure dies above with the cause and exits 1 — before any
+	# export call is made.
+	mailbox=$(http GET "$API_BASE/users/me/profile" | jq -r '.emailAddress // "?"')
+	echo "mailbox: $mailbox — probe OK (1 token refresh + 1 profile call; nothing exported)"
+	exit 0
+fi
+
 mailbox=$(http GET "$API_BASE/users/me/profile" | jq -r '.emailAddress // "?"')
 echo "account mailbox: $mailbox"
 
@@ -270,14 +369,22 @@ emlfile=$(mktemp)
 msgfile=$(mktemp)
 
 for query in "${QUERIES[@]}"; do
+	listing_errfile=$(mktemp)
+	listing_curlrc=0
 	listing=$(curl -sS --max-time 60 -G "$API_BASE/users/me/messages" \
 		-H "Authorization: Bearer $TOKEN" --data-urlencode "q=$query" --data "maxResults=$LIMIT" \
-		-w $'\n%{http_code}')
+		-w $'\n%{http_code}' 2>"$listing_errfile") || listing_curlrc=$?
+	if ((listing_curlrc != 0)); then
+		listing_errline=$(head -n1 "$listing_errfile")
+		rm -f "$listing_errfile"
+		die "Gmail API transport failure (curl exit $listing_curlrc): ${listing_errline:-no diagnostic} — fix the network and re-run; the export is read-only"
+	fi
+	rm -f "$listing_errfile"
 	code=$(tail -n1 <<<"$listing")
 	[[ $code =~ ^[0-9]+$ ]] || die "Gmail API: no HTTP status in response: ${listing:0:300}"
 	listing=$(sed '$d' <<<"$listing")
 	if ((code >= 400)); then
-		die "Gmail API $code: ${listing:0:300}"
+		die "Gmail API $code: ${listing:0:300}$(retry_hint "$code" "$listing")"
 	fi
 	mapfile -t ids < <(jq -r '.messages // [] | .[].id' <<<"$listing")
 	echo
