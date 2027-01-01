@@ -34,7 +34,7 @@ actually send mail, stop: this skill never sends.
 | Fact                                   | Value                                                                                                                                                                                                                                                                                                                                             |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Work account                           | `lars@helpless.ai` (Google Workspace)                                                                                                                                                                                                                                                                                                             |
-| Personal account                       | `main`                                                                                                                                                                                                                                                                                                                                            |
+| Personal account                       | `main` — the address is deliberately not in this public repo (owner decision, #10); the probe's `mailbox:` line is the ground truth, and `reply.sh` compares the export against it automatically                                                                                                                                                  |
 | Grant state (2026-12-10, dated per #9) | `work` refreshes, but the shared per-user quota `429`s under sibling load; `main` failed at the token refresh with the cause suppressed — the scripts now surface the endpoint body and the transport diagnostic (2026-12-31, #6/#9). The `main` address is deliberately not in this public repo; the probe's `mailbox:` line is the ground truth |
 | OAuth grant files                      | `/var/lib/inboxclean/token[-work].json` + `credentials[-work].json`                                                                                                                                                                                                                                                                               |
 | File permissions                       | mode 600, owned by the `inboxclean` system user                                                                                                                                                                                                                                                                                                   |
@@ -141,8 +141,13 @@ the permission boundary — it is deliberate systemd hardening.
   draft is explicit (`--delete`).
 - **Verify the mailbox line first.** The script prints the account's address
   via `getProfile` before creating anything — confirm the drafts are landing
-  in the intended mailbox.
-- **Threaded replies**: `In-Reply-To` = the parent's `Message-ID`;
+  in the intended mailbox. The one-step wrapper makes this mechanical: a
+  thread that exists only in the OTHER mailbox stops the run with exit 3 and
+  "Nothing was staged" before `drafts.create` is ever called.
+- **Threaded replies**: run the one-step wrapper (section "Threaded reply in
+  one step") — it derives the headers instead of hand-copying them and
+  aborts on the wrong mailbox. Manual fallback (multi-entry waves, or when
+  the wrapper does not fit): `In-Reply-To` = the parent's `Message-ID`;
   `References` = the parent's `References` + its `Message-ID`. Export the
   parent via `gmail_eml_export.sh` first — Gmail web UI pastes never show
   `Message-ID`. Same subject + `In-Reply-To` lands the draft in the original
@@ -217,11 +222,67 @@ sudo -u inboxclean /tmp/gmail_eml_export.sh --account work --outdir /tmp/glovo-e
 ```
 
 The probe runs first — it is the export's first networked step, so a blocked
-account stops there (2026-12-31, #9). After the user runs it: review the
-printed listing (mailbox line first),
+account stops there (2026-12-31, #9). For a REPLY, do not run the export by
+hand: `scripts/reply.sh` chains probe → export → spec rewrite → stage as one
+owner-run command (section "Threaded reply in one step"). After the user runs
+it: review the printed listing (mailbox line first),
 `cp` chosen files into the case `evidence/` folder, append their sha256 to
 `evidence/SHA256SUMS.txt`, add evidence-log rows, and run the case gates.
 The `.eml` bytes are the exported evidence — never reformat them.
+
+## Threaded reply in one step (2026-12-31, #10)
+
+A reply into an existing conversation used to cost two owner-run `sudo` steps
+plus hand-copied `Re:`/`In-Reply-To`/`References` — and nothing checked that
+the thread lives in the mailbox being staged into. `scripts/reply.sh` chains
+the whole loop; the owner runs ONE command (never an agent shell):
+
+```bash
+/home/lars/projects/SKILLS/gmail-drafts/scripts/reply.sh \
+  --account work --spec /tmp/gmail-drafts-spec-<case-slug>-reply.json \
+  --from-domain <sender-domain> --subject <base subject> [--after 2026/12/01]
+```
+
+The spec is the usual single-entry JSON, but the body may carry BOTH register
+variants — `body_formal` and `body_informal` — and everything reply-specific is
+derived, not hand-copied:
+
+1. **probe** — the one-call pre-flight of procedure step 2; a blocked account
+   stops here.
+2. **export** — read-only `gmail_eml_export.sh` for `from:<sender-domain>`.
+3. **spec rewrite** — `scripts/reply_spec.go` (offline, tokenless,
+   stdlib-only single-file Go — this repo converted its Python script assets
+   to Go on 2026-10-11, so the helper is Go too; runs via `go run`) picks the
+   newest mail from the sender that carries the base subject and rewrites the
+   spec: `to` = the sender, `subject` = `Re: <base>` (reply prefixes
+   `Re:/AW:/WG:/TR:/FW:/FWD:` stripped, so an `AW:` thread continues as
+   `Re:`), `In-Reply-To`/`References` from the parent, `from` = the alias the
+   parent was addressed to when it differs from the mailbox, and `body` =
+   `body_formal` or `body_informal` by the sender's register. It prints every
+   derived fact: reply subject, in-reply-to, references count, the address
+   the sender wrote to against the mailbox, the alias chosen, the register
+   with both marker counts, which body survived.
+4. **stage** — the usual drafter run; idempotent by subject on a rerun.
+
+Aborts BEFORE anything is staged: no mail from the sender in the export (incl.
+an empty export) → exit 3, "The thread is not in this mailbox: rerun with the
+other account. Nothing was staged."; sender mail present but none carries the
+base subject → exit 4. The spec is left untouched in both cases — that abort
+IS the wrong-mailbox check: the "Verify the mailbox line first" rule below is
+enforced by the tooling now, not just by a human reading the mailbox line.
+
+Register rule: the sender's own words only — text above the first quoted-mail
+marker (`On ... wrote:` / `Am ... schrieb` / `-----Ursprüngliche
+Nachricht-----` / header-line blocks), `>` lines excluded, HTML stripped. The
+Sie-family markers (`sie`, `ihnen`, `ihr*`) count against the du-family
+(`du`, `dir`, `dich`, `dein*`); informal wins with 2 or more markers AND the
+lead, otherwise formal. The staged body is always the operator's
+`body_formal`/`body_informal` text — the incoming mail is only read, never
+staged. Fixture-tested offline by `reply_spec.go self-test` (the issue's ten
+scenarios: newest-thread-wins, `AW:` subject, informal lead above a formal
+quote, HTML-only formal, recipient==mailbox, single-id References, RFC 2047
+subject and display name, exit 3 empty export, exit 4 other subject, rerun
+leaves the spec unchanged).
 
 ## After staging
 
