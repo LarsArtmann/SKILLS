@@ -102,6 +102,7 @@ For each file, check ALL categories below. Read `references/common-problems.md` 
 - [ ] **No deep relative imports** — `import ./../../../lib/...` is fragile
 - [ ] **No double imports** — each module imported in exactly one place
 - [ ] **Assertions for constraints** — port ranges, required services, incompatible options
+- [ ] **Assertions live with the option owner** — a module asserts only options it defines: wrapper/stack modules assert wrapper options, upstream modules theirs; an upstream module must stay evaluable standalone (it can never reference consumer options). A wrapper option that is pure passthrough + invariant is the signal to grow a typed option upstream — freeform `settings.*` cannot carry assertions (detail: `references/best-practices.md` § NixOS Module Structure)
 - [ ] **`mkIf cfg.enable` pattern** — conditional activation, not always-on
 
 #### Security

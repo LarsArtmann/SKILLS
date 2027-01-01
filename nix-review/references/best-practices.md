@@ -370,6 +370,41 @@ in
 7. **Use `lib.mkMerge`** to compose `serviceConfig` from multiple sources (base + hardening + defaults)
 8. **Never hardcode usernames** — always make them configurable via options
 
+### Assertion ownership: wrapper vs upstream modules
+
+WHEN to assert is rule 6 above; WHERE an assertion belongs when a repo ships a
+NixOS module that a downstream stack wraps is its own decision, and the wrong
+home makes the guard either dead (never evaluated) or unevaluable (breaks
+standalone module evaluation). Six rules, settled on the webphone ↔
+telephony-stack review (2026-12-30):
+
+1. **Assertions live with the module that owns the options.** The stack's
+   `services.telephony.webphone.dashboard` assertion ("requires the webphone
+   service — the vhost location would proxy to nothing") cannot move
+   upstream: the invalid state is a stack artifact — two nginx locations the
+   wrapper option emits. Upstream, the same config (`services.webphone.settings.dashboard.enable`
+   with the service off) is merely inert: freeform settings under `mkIf enable`
+   carry no invalid state.
+2. **Upstream modules can never reference consumer options** — they must stay
+   evaluable standalone. Flake checks evaluate modules with stand-in options;
+   `config.services.consumer.*` is an undefined-option eval error there.
+3. **Even typed upstream options cannot host cross-module assertions.**
+   Webphone's `caddy.*` is typed, yet the "stack vhost collides with the
+   upstream Caddy generator" guard lives in the stack — only the consumer
+   sees both sides.
+4. **Wrapper option = passthrough + invariant → grow a typed option
+   upstream.** Freeform settings cannot carry assertions; typed options can
+   (`services.webphone.backup.*` proves it: option + assertion upstream, the
+   wrapper just sets it).
+5. **Rule of thumb:** upstream iff every input and consequence is
+   upstream-namespaced (unit, user, own vhost generator, settings); wrapper
+   iff it reads consumer data (extensions, domains, SSO) or writes consumer
+   surfaces (proxy locations, backup indexes, env-file renders).
+6. **Eval-time mirrors of boot-time validation are a legitimate wrapper
+   value-add** when defaults derive from consumer data (passkey `rpId`
+   defaults to the stack's domain; upstream `validatePasskey` catches it only
+   at boot).
+
 ---
 
 ## Systemd Service Hardening
