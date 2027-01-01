@@ -113,6 +113,8 @@ func usage() {
 usage: go run annotate.go <subcommand> ...
   rows [--dry-run] [--section <prefix>] <file> <row-id>:<kind>:<value>...
   prose [--dry-run] <file> <section-prefix> <row-id>:<kind>:<value>...
+                                      (numbered items AND dash/star bullets, quoted '>' included;
+                                       a wrapped item is struck as ONE span, verdict after its last line)
   status-items [--verify] <file> <specfile>
   emit-keys <file> <lineno> [<lineno>...]
   check-rows [--strict] [--normalize] <file>...  (<!-- check-rows:ledger --> above a table exempts it;
@@ -251,6 +253,18 @@ var (
 	reTableSepCell     = regexp.MustCompile(`^:?-+:?$`)
 	reDoubledSpanCheck = regexp.MustCompile("``[^`]+``")
 	reIndentRest       = regexp.MustCompile(`^(\s*)(.*)$`)
+
+	// Bullet support (2026-12-31, issue #12): a `-`/`*` mark line, with or
+	// without `>` quote prefixes. reBulletMark is the raw SHAPE — it ends
+	// spans and chains runs; isProseBullet excludes the shapes prose must
+	// never strike (task checkboxes, thematic breaks). reContLead keeps a
+	// continuation line's quote prefixes and indent outside the strike, and
+	// reQuoteEmpty recognizes an empty quote line (`>`) as a span boundary.
+	reBulletMark    = regexp.MustCompile(`^((?:[ \t]*>[ \t]?)*)([ \t]*)([-*])([ \t]+)(\S.*)`)
+	reContLead      = regexp.MustCompile(`^((?:[ \t]*>[ \t]?)*[ \t]*)(.*)$`)
+	reQuoteEmpty    = regexp.MustCompile(`^(?:[ \t]*>[ \t]?)*$`)
+	reThematicBreak = regexp.MustCompile(`^[-*_](?:[ \t]*[-*_])*$`)
+	reCheckboxRest  = regexp.MustCompile(`^\[[ xX]\](?:\s|$)`)
 )
 
 // outsideCodeSpansRows is the annotate-rows variant (“.+?“); check-rows
@@ -527,15 +541,18 @@ func proseRun(targetPath, prefix string, specs []string, dryRun bool, out io.Wri
 			}
 		}
 	}
+	bullets := scanBullets(lines, start, end)
 	var done []int
 	for _, spec := range specs {
 		parts := strings.SplitN(spec, ":", 3)
 		if len(parts) != 3 {
 			return fail("bad spec %q — expected <number>:<kind>:<value>; quote values containing spaces", spec)
 		}
-		num, err := strconv.Atoi(parts[0])
+		key := parts[0]
+		keyTok, sub, hasSub := strings.Cut(key, "@")
+		num, err := strconv.Atoi(keyTok)
 		if err != nil {
-			return fail("bad item number %q in spec %q", parts[0], spec)
+			return fail("bad item number %q in spec %q", keyTok, spec)
 		}
 		kind, value := parts[1], parts[2]
 		marker, err := markerFor(kind, value)
@@ -543,58 +560,45 @@ func proseRun(targetPath, prefix string, specs []string, dryRun bool, out io.Wri
 			return err
 		}
 		numPat := regexp.MustCompile(`^\s*(?:\*\*)?` + strconv.Itoa(num) + `\.(?:\*\*)?\s`)
-		var hits []int
+		var numHits []int
 		for i := start; i < end; i++ {
 			if reProseItemHead.MatchString(lines[i]) && numPat.MatchString(lines[i]) {
-				hits = append(hits, i)
+				if hasSub && !strings.Contains(lines[i], sub) {
+					continue
+				}
+				numHits = append(numHits, i)
 			}
 		}
-		if len(hits) != 1 {
-			return fail("item %d: expected 1 match in section, found %d", num, len(hits))
+		bulHits := bulletCandidates(bullets, lines, num, sub, hasSub)
+		var edits []rowEdit
+		var spanEnd int
+		switch {
+		case len(numHits) == 1 && len(bulHits) == 0:
+			spanEnd, edits, err = numberedEdits(lines, numHits[0], end, kind, marker)
+		case len(numHits) == 0 && len(bulHits) == 1:
+			spanEnd, edits, err = bulletEdits(lines, bullets[bulHits[0]], end, kind, marker)
+		case len(numHits) == 0 && len(bulHits) == 0:
+			return fail("item %s: expected 1 match in section, found 0 (numbered items and bullets both tried)", key)
+		case len(numHits) > 0 && len(bulHits) > 0:
+			return fail("item %s matches a numbered item (line %d) and %d bullet(s) (lines %s) — disambiguate with `@<text of the target>`",
+				key, numHits[0]+1, len(bulHits), bulletLineList(bullets, bulHits))
+		case len(numHits) > 1:
+			return fail("item %s: expected 1 match in section, found %d numbered", key, len(numHits))
+		default:
+			return fail("item %s: matches %d bullets (lines %s) — a list restarts in the section; pick with `@<text of the item>`",
+				key, len(bulHits), bulletLineList(bullets, bulHits))
 		}
-		i := hits[0]
-		outsideCode := reSingleSpan.ReplaceAllString(lines[i], "")
-		if strings.Contains(outsideCode, "~~") || strings.Contains(outsideCode, "**→") {
-			return fail("item %d: already annotated", num)
-		}
-		spanEnd := i + 1
-		for spanEnd < end {
-			line := lines[spanEnd]
-			if reProseItemHead.MatchString(line) || strings.TrimSpace(line) == "" {
-				break
-			}
-			spanEnd++
-		}
-		raw := strings.TrimRight(lines[i], "\n")
-		m := reProseItemBody.FindStringSubmatch(raw)
-		if m == nil {
-			return fail("item %d: line does not match numbered-item shape: %.80q", num, raw)
-		}
-		var new string
-		if kind == "r" {
-			new = m[1] + m[2] + m[3] + " " + marker
-		} else {
-			new = m[1] + m[2] + "~~" + m[3] + "~~ " + marker
+		if err != nil {
+			return err
 		}
 		if dryRun {
-			fmt.Fprintf(out, "DRY %s item %d (lines %d-%d):\n  - %s\n  + %s\n", targetName, num, i+1, spanEnd, raw, new)
+			fmt.Fprintf(out, "DRY %s item %s (lines %d-%d):\n", targetName, key, edits[0].lineNo+1, spanEnd)
+			for _, e := range edits {
+				fmt.Fprintf(out, "  - %s\n  + %s\n", strings.TrimRight(lines[e.lineNo], "\n"), e.new)
+			}
 		} else {
-			lines[i] = withNewline(new, lines[i])
-		}
-		for j := i + 1; j < spanEnd; j++ {
-			cont := strings.TrimRight(lines[j], "\n")
-			if strings.Contains(cont, "~~") {
-				return fail("item %d: continuation line %d already annotated", num, j+1)
-			}
-			if kind == "r" {
-				continue
-			}
-			cm := reIndentRest.FindStringSubmatch(cont)
-			struck := cm[1] + "~~" + cm[2] + "~~"
-			if dryRun {
-				fmt.Fprintf(out, "  - %s\n  + %s\n", cont, struck)
-			} else {
-				lines[j] = withNewline(struck, lines[j])
+			for _, e := range edits {
+				lines[e.lineNo] = withNewline(e.new, lines[e.lineNo])
 			}
 		}
 		done = append(done, num)
@@ -611,6 +615,243 @@ func proseRun(targetPath, prefix string, specs []string, dryRun bool, out io.Wri
 	sort.Ints(done)
 	fmt.Fprintf(out, "%s: %s %d items -> %v\n", targetName, verb, len(done), done)
 	return nil
+}
+
+// ---------- prose items: numbered and bullet (2026-12-31, issues #12/#13) ----------
+
+// bulletHead is a parsed `-`/`*` mark line: everything the rebuild needs is
+// kept verbatim so the untouched part of the line survives byte-identical.
+type bulletHead struct {
+	quote, indent, mk, gap, rest string
+}
+
+// bulletItem is a resolvable bullet: its head line plus where it sits. A
+// run is a chain of bullet marks connected directly (each next mark is the
+// previous item's span end), so a blank line, a numbered item or an empty
+// quote line (`>`) starts a new run and a bare key then matches every
+// run's Nth bullet — the restart ambiguity `@substring` exists for. A `- [
+// ]` checkbox mark chains through but never consumes an ordinal: it is a
+// mark, not a prose item (status-items owns checkboxes).
+type bulletItem struct {
+	line int // 0-based head line
+	run  int // 1-based run index in scan order
+	ord  int // 1-based ordinal within the run
+}
+
+// parseBulletMark parses a bullet MARK line (`-`/`*` after optional `>`
+// quote prefixes and indent).
+func parseBulletMark(line string) (bulletHead, bool) {
+	m := reBulletMark.FindStringSubmatch(line)
+	if m == nil {
+		return bulletHead{}, false
+	}
+	return bulletHead{quote: m[1], indent: m[2], mk: m[3], gap: m[4], rest: m[5]}, true
+}
+
+// isProseBullet excludes the mark shapes prose must never strike: a task
+// checkbox (`- [ ] ...` — checkboxes belong to status-items) and a
+// thematic break (`* * *`, `- - -`).
+func isProseBullet(h bulletHead) bool {
+	if reCheckboxRest.MatchString(h.rest) {
+		return false
+	}
+	return !reThematicBreak.MatchString(h.rest)
+}
+
+// bulletSpanEnd returns the line index one past a bullet item's span: the
+// head plus its wrapped continuation lines. The span stops at a blank
+// line, a numbered item, an empty quote line, or the next bullet mark —
+// a sub-bullet is an item of its own, never a continuation.
+func bulletSpanEnd(lines []string, i, end int) int {
+	j := i + 1
+	for j < end {
+		line := lines[j]
+		if strings.TrimSpace(line) == "" {
+			break
+		}
+		if reProseItemHead.MatchString(line) {
+			break
+		}
+		if _, isMark := parseBulletMark(line); isMark {
+			break
+		}
+		if reQuoteEmpty.MatchString(strings.TrimSpace(line)) {
+			break
+		}
+		j++
+	}
+	return j
+}
+
+// scanBullets collects the prose-resolvable bullets in [start, end) with
+// their run and ordinal. Struck bullets still scan (their head still
+// carries the mark), so ordinals stay stable while earlier specs of one
+// call are applied.
+func scanBullets(lines []string, start, end int) []bulletItem {
+	var items []bulletItem
+	run, ord := 0, 0
+	lastEnd := -1
+	for i := start; i < end; i++ {
+		h, ok := parseBulletMark(lines[i])
+		if !ok {
+			continue
+		}
+		if lastEnd != i {
+			run++
+			ord = 0
+		}
+		lastEnd = bulletSpanEnd(lines, i, end)
+		if !isProseBullet(h) {
+			continue
+		}
+		ord++
+		items = append(items, bulletItem{line: i, run: run, ord: ord})
+	}
+	return items
+}
+
+// bulletCandidates returns the indexes into bullets one spec key resolves
+// to. A bare key is the Nth bullet inside its run; `N@sub` is the Nth
+// bullet in file order whose line carries the substring, which is how a
+// restart is crossed.
+func bulletCandidates(bullets []bulletItem, lines []string, n int, sub string, hasSub bool) []int {
+	var cands []int
+	if !hasSub {
+		for idx, b := range bullets {
+			if b.ord == n {
+				cands = append(cands, idx)
+			}
+		}
+		return cands
+	}
+	var matches []int
+	for idx, b := range bullets {
+		if strings.Contains(lines[b.line], sub) {
+			matches = append(matches, idx)
+		}
+	}
+	if n >= 1 && n <= len(matches) {
+		cands = append(cands, matches[n-1])
+	}
+	return cands
+}
+
+// bulletLineList renders candidate indexes as the head lines they name.
+func bulletLineList(bullets []bulletItem, idxs []int) string {
+	lines := make([]int, 0, len(idxs))
+	for _, idx := range idxs {
+		lines = append(lines, bullets[idx].line)
+	}
+	return joinLineNumbers(lines)
+}
+
+// contentLine reports whether a span line carries strikeable content: an
+// empty line or an empty quote line must not carry the closing `~~`.
+func contentLine(line string) bool {
+	t := strings.TrimSpace(line)
+	return t != "" && !reQuoteEmpty.MatchString(t)
+}
+
+// numberedEdits builds the line edits that resolve one numbered prose item.
+// The strike opens on the item's head and closes on its last content line,
+// the marker printed once after the close (the 2026-12-31 shape; the old
+// per-line strike printed the verdict mid-sentence on wrapped items). A
+// routed item keeps its marker on the head line and touches nothing else,
+// and a single-line item keeps the one-line shape `1. ~~text~~ marker`.
+// A bullet mark (a sub-bullet, a checkbox) ends the span: it is an item of
+// its own in the gate's eyes, never part of the parent's strike.
+func numberedEdits(lines []string, i, end int, kind, marker string) (int, []rowEdit, error) {
+	spanEnd := i + 1
+	for spanEnd < end {
+		line := lines[spanEnd]
+		if reProseItemHead.MatchString(line) || strings.TrimSpace(line) == "" {
+			break
+		}
+		if _, isMark := parseBulletMark(line); isMark {
+			break
+		}
+		spanEnd++
+	}
+	outsideCode := reSingleSpan.ReplaceAllString(lines[i], "")
+	if strings.Contains(outsideCode, "~~") || strings.Contains(outsideCode, "**→") {
+		return 0, nil, fail("item already annotated: %.80q", lines[i])
+	}
+	raw := strings.TrimRight(lines[i], "\n")
+	m := reProseItemBody.FindStringSubmatch(raw)
+	if m == nil {
+		return 0, nil, fail("line does not match numbered-item shape: %.80q", raw)
+	}
+	switch {
+	case kind == "r":
+		return spanEnd, []rowEdit{{i, m[1] + m[2] + m[3] + " " + marker}}, nil
+	case spanEnd == i+1:
+		return spanEnd, []rowEdit{{i, m[1] + m[2] + "~~" + m[3] + "~~ " + marker}}, nil
+	}
+	for j := i + 1; j < spanEnd; j++ {
+		if strings.Contains(lines[j], "~~") {
+			return 0, nil, fail("continuation line %d already annotated: %.80q", j+1, lines[j])
+		}
+	}
+	closeJ := -1
+	for j := spanEnd - 1; j > i; j-- {
+		if contentLine(lines[j]) {
+			closeJ = j
+			break
+		}
+	}
+	if closeJ < 0 {
+		return 0, nil, fail("item has a span but no content line to close the strike")
+	}
+	cj := strings.TrimRight(lines[closeJ], "\n")
+	cm := reIndentRest.FindStringSubmatch(cj)
+	return spanEnd, []rowEdit{
+		{i, m[1] + m[2] + "~~" + m[3]},
+		{closeJ, cm[1] + cm[2] + "~~ " + marker},
+	}, nil
+}
+
+// bulletEdits builds the line edits that resolve one `-`/`*` bullet item,
+// optionally inside a `>` quote. Same strike grammar as numberedEdits: the
+// span opens on the head and closes once, on the span's last content line,
+// with the marker after the close.
+func bulletEdits(lines []string, b bulletItem, end int, kind, marker string) (int, []rowEdit, error) {
+	h, ok := parseBulletMark(lines[b.line])
+	if !ok {
+		return 0, nil, fail("bullet at line %d no longer parses", b.line+1)
+	}
+	spanEnd := bulletSpanEnd(lines, b.line, end)
+	outsideCode := reSingleSpan.ReplaceAllString(lines[b.line], "")
+	if strings.Contains(outsideCode, "~~") || strings.Contains(outsideCode, "**→") {
+		return 0, nil, fail("bullet at line %d already annotated: %.80q", b.line+1, lines[b.line])
+	}
+	prefix := h.quote + h.indent + h.mk + h.gap
+	switch {
+	case kind == "r":
+		return spanEnd, []rowEdit{{b.line, prefix + h.rest + " " + marker}}, nil
+	case spanEnd == b.line+1:
+		return spanEnd, []rowEdit{{b.line, prefix + "~~" + h.rest + "~~ " + marker}}, nil
+	}
+	for j := b.line + 1; j < spanEnd; j++ {
+		if strings.Contains(lines[j], "~~") {
+			return 0, nil, fail("continuation line %d already annotated: %.80q", j+1, lines[j])
+		}
+	}
+	closeJ := -1
+	for j := spanEnd - 1; j > b.line; j-- {
+		if contentLine(lines[j]) {
+			closeJ = j
+			break
+		}
+	}
+	if closeJ < 0 {
+		return 0, nil, fail("bullet at line %d has a span but no content line to close the strike", b.line+1)
+	}
+	cj := strings.TrimRight(lines[closeJ], "\n")
+	cm := reContLead.FindStringSubmatch(cj)
+	return spanEnd, []rowEdit{
+		{b.line, prefix + "~~" + h.rest},
+		{closeJ, cm[1] + cm[2] + "~~ " + marker},
+	}, nil
 }
 
 func baseName(path string) string {
@@ -2675,7 +2916,7 @@ func selfTest() error {
 	}
 	defer os.RemoveAll(dir)
 	target := dir + "/sample.md"
-	sample := "# Report\n\n## f) Next\n\n1. First item\n   continued line\n2. Second item\n\n3. After a blank line (own item)\n\n## g) Tail\n\n1. Different section, same number\n"
+	sample := "# Report\n\n## f) Next\n\n1. First item\n   continued line\n   more tail\n2. Second item\n\n3. After a blank line (own item)\n\n## g) Tail\n\n1. Different section, same number\n"
 	if err := os.WriteFile(target, []byte(sample), 0o644); err != nil {
 		return err
 	}
@@ -2687,9 +2928,11 @@ func selfTest() error {
 	check("prose run err", err, nil)
 	outBytes, _ := os.ReadFile(target)
 	out := string(outBytes)
-	check("item 1 struck", strings.Contains(out, "~~First item~~ done at `abc1234`"), true)
-	check("item 1 continuation struck", strings.Contains(out, "   ~~continued line~~"), true)
-	check("item 2 struck", strings.Contains(out, "~~Second item~~ **Won't implement — never wanted.**"), true)
+	check("item 1 span strike opens on the head, closes on the last line",
+		strings.Contains(out, "1. ~~First item\n   continued line\n   more tail~~ done at `abc1234`"), true)
+	check("item 1 middle line untouched",
+		strings.Contains(out, "\n   continued line\n   more tail~~"), true)
+	check("item 2 struck (single-line shape kept)", strings.Contains(out, "~~Second item~~ **Won't implement — never wanted.**"), true)
 	check("blank line not struck", strings.Contains(out, "\n\n3. After a blank line"), true)
 	check("routed item NOT struck",
 		strings.Contains(out, "3. After a blank line (own item) **→ open — owner lane (TODO_LIST row)**"), true)
@@ -2717,6 +2960,75 @@ func selfTest() error {
 	dryOut, _ := os.ReadFile(dry)
 	check("dry-run wrote nothing", string(dryOut), sample)
 	check("dry-run reported", strings.Contains(buf.String(), "would annotate 1 items"), true)
+
+	// bullets (2026-12-31, issues #12/#13): `-`/`*` items resolve by list
+	// order per run, `@substring` crosses a restart, and the strike opens
+	// on the head and closes on the last line of the item's span.
+	bdir, bdErr := os.MkdirTemp("", "annotate-selftest-bullets")
+	if bdErr != nil {
+		return bdErr
+	}
+	defer os.RemoveAll(bdir)
+	btarget := bdir + "/bullets.md"
+	bsample := "# Report\n\n## b) Findings\n\n- First bullet finding\n  wrapped tail one\n  wrapped tail two\n- Second bullet finding\n\n## c) After\n\n- [ ] Checkbox stays open\n* Star bullet single line\n\n## d) Mixed\n\n1. Numbered tail item\n\n- Run A bullet one\n- Run A bullet two\n\n* * *\n\n> - Quoted finding\n>   - Quoted sub-finding\n\n* Run B bullet after blank\n"
+	if err := os.WriteFile(btarget, []byte(bsample), 0o644); err != nil {
+		return err
+	}
+	if err := proseRun(btarget, "## b)", []string{"1:v:evidence A", "2:v:evidence B"}, false, io.Discard); err != nil {
+		failures = append(failures, "bullet run: unexpected error "+err.Error())
+	}
+	bOut, _ := os.ReadFile(btarget)
+	bout := string(bOut)
+	check("bullet 1 span strike", strings.Contains(bout,
+		"- ~~First bullet finding\n  wrapped tail one\n  wrapped tail two~~ done — evidence A"), true)
+	check("bullet 1 middle untouched", strings.Contains(bout,
+		"\n  wrapped tail one\n  wrapped tail two~~"), true)
+	check("bullet 2 single-line strike", strings.Contains(bout,
+		"- ~~Second bullet finding~~ done — evidence B"), true)
+	if err := proseRun(btarget, "## c)", []string{"1:v:starred"}, false, io.Discard); err != nil {
+		failures = append(failures, "checkbox run: unexpected error "+err.Error())
+	}
+	bOut, _ = os.ReadFile(btarget)
+	bout = string(bOut)
+	check("checkbox untouched by bullet keys", strings.Contains(bout, "- [ ] Checkbox stays open"), true)
+	check("star bullet struck after a checkbox", strings.Contains(bout,
+		"* ~~Star bullet single line~~ done — starred"), true)
+	err = proseRun(btarget, "## d)", []string{"1:v:x"}, false, io.Discard)
+	if err == nil {
+		failures = append(failures, "mixed-section bare key: no conflict error raised")
+	}
+	err = proseRun(btarget, "## d)", []string{"2:v:x"}, false, io.Discard)
+	if err == nil {
+		failures = append(failures, "restart bare key: no ambiguity error raised")
+	}
+	if err := proseRun(btarget, "## d)", []string{"1@Run B:v:x"}, false, io.Discard); err != nil {
+		failures = append(failures, "@ restart crossing: unexpected error "+err.Error())
+	}
+	if err := proseRun(btarget, "## d)", []string{"2@Quoted:v:x"}, false, io.Discard); err != nil {
+		failures = append(failures, "quoted sub: unexpected error "+err.Error())
+	}
+	if err := proseRun(btarget, "## d)", []string{"1@Quoted finding:v:x"}, false, io.Discard); err != nil {
+		failures = append(failures, "quoted head: unexpected error "+err.Error())
+	}
+	if err := proseRun(btarget, "## d)", []string{"1@Numbered:v:x"}, false, io.Discard); err != nil {
+		failures = append(failures, "numbered @: unexpected error "+err.Error())
+	}
+	bOut, _ = os.ReadFile(btarget)
+	bout = string(bOut)
+	check("@ crosses a list restart", strings.Contains(bout,
+		"* ~~Run B bullet after blank~~ done — x"), true)
+	check("quoted sub-bullet struck with quote prefix kept", strings.Contains(bout,
+		">   - ~~Quoted sub-finding~~ done — x"), true)
+	check("quoted bullet struck", strings.Contains(bout,
+		"> - ~~Quoted finding~~ done — x"), true)
+	check("@ keeps the numbered path", strings.Contains(bout,
+		"1. ~~Numbered tail item~~ done — x"), true)
+	check("thematic break never a bullet", strings.Contains(bout, "\n* * *\n"), true)
+	check("run A bullets stay bare", !strings.Contains(bout, "~~Run A"), true)
+	err = proseRun(btarget, "## b)", []string{"1:v:again"}, false, io.Discard)
+	if err == nil {
+		failures = append(failures, "bullet re-annotate guard: no error raised")
+	}
 
 	// check-rows conventions (2026-10-14 fixes, both found on the
 	// go-credentials-store archived set): escaped pipes stay INSIDE one
