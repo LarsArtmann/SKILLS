@@ -155,12 +155,19 @@ grep '## \[' CHANGELOG.md | head -10
 2. **Create the new version section** — move `[Unreleased]` entries into a new
    `[X.Y.Z] - YYYY-MM-DD` section using categories: Added, Changed, Removed, Fixed.
 
-3. **Leave `[Unreleased]` empty** with placeholder categories so future work has a home:
+3. **Leave `[Unreleased]` empty** with placeholder categories so future work has a home —
+   all three anchors `docs-gates purge` inserts under (`Added`, `Changed`, `Fixed`)
+   must exist; purge refuses to guess an insertion point in an unknown shape and
+   stops with `FATAL: CHANGELOG.md has no ### Changed section under [Unreleased]`:
 
 ```markdown
 ## [Unreleased]
 
 ### Added
+
+- Nothing yet.
+
+### Changed
 
 - Nothing yet.
 
