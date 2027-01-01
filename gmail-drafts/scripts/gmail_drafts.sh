@@ -7,9 +7,11 @@
 #   sudo -u inboxclean gmail_drafts.sh --account work --spec /tmp/spec.json
 #
 # Spec JSON: array of {"to", "cc"?, "bcc"?, "subject", "body",
-# "from"?, "headers"?} objects. "from" bakes a send-as alias into the
-# draft; "headers" (object, single-line names/values) appends extra headers
-# such as In-Reply-To/References for a threaded reply.
+# "from"?, "headers"?, "attachments"?} objects. "from" bakes a send-as alias
+# into the draft; "headers" (object, single-line names/values) appends extra
+# headers such as In-Reply-To/References for a threaded reply; "attachments"
+# (array of {"path", "filename"?}, paths readable by inboxclean — stage files
+# in /tmp) turns the draft into multipart/mixed (2026-12-31, #7).
 # Creation is idempotent per subject (an existing draft with the same
 # subject is skipped), headers are RFC 2047 B-encoded when non-ASCII (raw
 # UTF-8 header bytes are read as Latin-1 by Gmail -> mojibake), and the
@@ -23,6 +25,13 @@ set -euo pipefail
 
 STATE_DIR=${GMAIL_STATE_DIR:-/var/lib/inboxclean}
 API_BASE=https://gmail.googleapis.com/gmail/v1
+# Gmail refuses oversized messages. The REST reference for users.drafts.create
+# names no number; Google's product docs do — and the Workspace limit is
+# defined on the message BEFORE encoding, which is why the guard measures the
+# raw RFC 2822 message, not the base64url payload:
+#   https://support.google.com/mail/answer/6584     (personal: 25 MB)
+#   https://support.google.com/a/answer/166852     (Workspace: 25 MB standard)
+MAX_MESSAGE_BYTES=${GMAIL_MAX_MESSAGE_BYTES:-$((25 * 1024 * 1024))}
 
 usage() {
 	echo "usage: gmail_drafts.sh --account main|work (--spec <json-file> | --list | --delete <draft-id>... | --probe)" >&2
@@ -224,15 +233,40 @@ get_access_token() {
 	[[ -n $TOKEN ]] || die "token refresh failed: no access_token in response — endpoint body: ${resp:0:200}"
 }
 
-# build_raw <to> <cc> <bcc> <subject> <body-file> [from] [headers-file]:
-# RFC822 message, base64url (Gmail drafts.create raw format). `from` bakes
-# the send-as alias into the draft; `headers-file` carries extra headers,
-# one "Name: value" per line (LF-terminated) - names/values must be
-# single-line (validated by the caller before this runs).
-build_raw() {
-	local to=$1 cc=$2 bcc=$3 subject=$4 bodyfile=$5 from=${6:-} hdrfile=${7:-}
-	local msg
-	msg=$(mktemp)
+# att_content_type <filename>: pdf -> application/pdf, else the generic type.
+att_content_type() {
+	case $1 in
+	*.pdf) printf 'application/pdf' ;;
+	*) printf 'application/octet-stream' ;;
+	esac
+}
+
+# build_msg <to> <cc> <bcc> <subject> <bodyfile> [from] [hdrfile] [attfile]:
+# RFC 2822 message on stdout. Without an (or with an empty) attfile the
+# single-part text/plain form is byte-identical to the pre-attachment builder;
+# with attachments it is multipart/mixed: part 1 is today's text block, every
+# file one more part (2026-12-31, #7). The boundary carries '-' — standard
+# base64 output never does, so it cannot collide with any part's body.
+build_msg() {
+	local to=$1 cc=$2 bcc=$3 subject=$4 bodyfile=$5 from=${6:-} hdrfile=${7:-} attfile=${8:-}
+	if [[ -z $attfile || ! -s $attfile ]]; then
+		{
+			[[ -n $from ]] && printf 'From: %s\r\n' "$from"
+			printf 'To: %s\r\n' "$to"
+			[[ -n $cc ]] && printf 'Cc: %s\r\n' "$cc"
+			[[ -n $bcc ]] && printf 'Bcc: %s\r\n' "$bcc"
+			printf 'Subject: %s\r\n' "$(rfc2047_encode "$subject")"
+			[[ -n $hdrfile && -s $hdrfile ]] && awk '{printf "%s\r\n", $0}' "$hdrfile"
+			printf 'MIME-Version: 1.0\r\n'
+			printf 'Content-Type: text/plain; charset=utf-8\r\n'
+			printf 'Content-Transfer-Encoding: base64\r\n'
+			printf '\r\n'
+			base64 -w 76 "$bodyfile"
+		}
+		return
+	fi
+	local boundary apath afname
+	boundary="gf-$(head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 	{
 		[[ -n $from ]] && printf 'From: %s\r\n' "$from"
 		printf 'To: %s\r\n' "$to"
@@ -241,13 +275,50 @@ build_raw() {
 		printf 'Subject: %s\r\n' "$(rfc2047_encode "$subject")"
 		[[ -n $hdrfile && -s $hdrfile ]] && awk '{printf "%s\r\n", $0}' "$hdrfile"
 		printf 'MIME-Version: 1.0\r\n'
+		printf 'Content-Type: multipart/mixed; boundary="%s"\r\n' "$boundary"
+		printf '\r\n'
+		printf 'This is a multi-part message in MIME format.\r\n'
+		printf -- '--%s\r\n' "$boundary"
 		printf 'Content-Type: text/plain; charset=utf-8\r\n'
 		printf 'Content-Transfer-Encoding: base64\r\n'
 		printf '\r\n'
 		base64 -w 76 "$bodyfile"
-	} >"$msg"
-	base64 -w0 <"$msg" | sed 's#+#-#g; s#/#_#g; s#=##g' | tr -d '\n'
-	rm -f "$msg"
+		while IFS=$'\t' read -r apath afname; do
+			[[ -n $apath ]] || continue
+			printf -- '--%s\r\n' "$boundary"
+			printf 'Content-Type: %s\r\n' "$(att_content_type "$afname")"
+			printf 'Content-Transfer-Encoding: base64\r\n'
+			printf 'Content-Disposition: attachment; filename="%s"\r\n' "$afname"
+			printf '\r\n'
+			base64 -w 76 "$apath"
+		done <"$attfile"
+		printf -- '--%s--\r\n' "$boundary"
+	}
+}
+
+# build_raw <to> <cc> <bcc> <subject> <bodyfile> [from] [hdrfile] [attfile]:
+# build_msg + base64url (Gmail drafts.create raw format).
+build_raw() {
+	build_msg "$@" | base64 -w0 | sed 's#+#-#g; s#/#_#g; s#=##g' | tr -d '\n'
+}
+
+# attachment_facts <msgfile>: one "filename<TAB>bytes" line per
+# Content-Disposition: attachment part — the byte count is derived from the
+# base64 block length minus its padding, so the readback proves what Gmail
+# actually kept (2026-12-31, #7).
+attachment_facts() {
+	awk '
+		BEGIN { IGNORECASE = 1 }
+		{ sub(/\r$/, "") }
+		/^Content-Disposition:[ \t]*attachment/ {
+			if (match($0, /filename="[^"]*"/)) fname = substr($0, RSTART + 10, RLENGTH - 11); else fname = "?"
+			inhdr = 1; inbody = 0; body = ""; pad = 0; next
+		}
+		inhdr && $0 == "" { inhdr = 0; inbody = 1; next }
+		inhdr { next }
+		inbody && /^--/ { printf "%s\t%d\n", fname, int(length(body) * 3 / 4) - pad; inbody = 0; next }
+		inbody { pad += gsub(/=/, "&"); body = body $0 }
+	' "$1"
 }
 
 # draft_subjects: prints "draft_id<TAB>decoded-subject" for every draft.
@@ -328,7 +399,46 @@ self_test() {
 	check "raw has From" "$(extract_header "$decoded" From)" "from@x"
 	check "raw has In-Reply-To" "$(extract_header "$decoded" In-Reply-To)" "<parent@x>"
 	rm -f "$hdrfile2"
-	rm -f "$msgfile" "$bodyfile" "$decoded"
+
+	# attachments (2026-12-31, #7): with an attfile the message is
+	# multipart/mixed, the attachment part carries the filename, its bytes
+	# decode back byte-identical, and the text body stays intact. Without an
+	# attfile the single-part form stays byte-identical (pinned above).
+	local attfile attbody attgot
+	attbody=$(mktemp)
+	printf 'PDF-FAKE-\xC3\xA4-BYTES-\x01\x02\x03\n' >"$attbody"
+	attfile=$(mktemp)
+	printf '%s\t%s\n' "$attbody" "anhang.pdf" >"$attfile"
+	raw=$(build_raw "to@x" "" "" "Mit Anhang" "$bodyfile" "" "" "$attfile")
+	pad=$(((4 - ${#raw} % 4) % 4))
+	{
+		printf '%s' "$raw" | sed 's#-#+#g; s#_#/#g'
+		printf '%.*s' "$pad" ''
+	} | base64 -d >"$decoded"
+	if [[ $(extract_header "$decoded" Content-Type) == multipart/mixed* ]]; then rc=0; else rc=1; fi
+	check "multipart content-type present" "$rc" "0"
+	check "attachment content-type by extension" "$(grep -B2 '^Content-Disposition: attachment' "$decoded" | head -n1 | tr -d '\r')" "Content-Type: application/pdf"
+	if [[ $(<"$decoded") == *'Content-Disposition: attachment; filename="anhang.pdf"'* ]]; then rc=0; else rc=1; fi
+	check "attachment disposition names the file" "$rc" "0"
+	attgot=$(attachment_facts "$decoded")
+	check "attachment_facts names file+bytes" "$attgot" "$(printf 'anhang.pdf\t%s' "$(wc -c <"$attbody")")"
+	awk '{ sub(/\r$/, "") }
+		/^Content-Disposition: attachment/{f = 1; next}
+		f && h && /^--/{exit}
+		f && !h && $0 == ""{h = 1; next}
+		f && h && NF{print}' "$decoded" | base64 -d >"$attbody.got"
+	if cmp -s "$attbody.got" "$attbody"; then rc=0; else rc=1; fi
+	check "attachment bytes round-trip byte-identical" "$rc" "0"
+	raw=$(build_raw "to@x" "" "" "Ohne Anhang" "$bodyfile")
+	pad=$(((4 - ${#raw} % 4) % 4))
+	{
+		printf '%s' "$raw" | sed 's#-#+#g; s#_#/#g'
+		printf '%.*s' "$pad" ''
+	} | base64 -d >"$decoded"
+	if [[ $(<"$decoded") == *'text/plain; charset=utf-8'* && $(<"$decoded") != *multipart* ]]; then rc=0; else rc=1; fi
+	check "no-attachment form stays single-part" "$rc" "0"
+	rm -f "$attfile" "$attbody" "$attbody.got" "$decoded"
+	rm -f "$msgfile" "$bodyfile"
 
 	# Offline run harness (2026-12-31, #6/#9): a stand-in curl answers from
 	# canned files keyed by the URL tail, so the probe verdict lines and the
@@ -345,6 +455,9 @@ self_test() {
 case "${@: -1}" in
 	*/token) cat "$FAKE_RESP_DIR/token" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
 	*/profile) cat "$FAKE_RESP_DIR/profile" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
+	*/drafts?maxResults=*) cat "$FAKE_RESP_DIR/drafts-listing" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
+	*/drafts) cat "$FAKE_RESP_DIR/draft-create" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
+	*/messages/*) cat "$FAKE_RESP_DIR/stored-message" 2>/dev/null || { printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6; } ;;
 	*) printf 'curl: (6) Could not resolve host: %s\n' "${@: -1}" >&2; exit 6 ;;
 esac
 FAKE
@@ -374,6 +487,58 @@ FAKE
 	check "probe transport-failure exit" "$rc" "1"
 	if [[ $run_out == *"token endpoint transport failure (curl exit 6): curl: (6) Could not resolve host"* ]]; then rc=0; else rc=1; fi
 	check "probe transport failure carries curl's diagnostic" "$rc" "0"
+
+	# Attachment staging through the whole script (2026-12-31, #7): the fake
+	# curl answers the listing, the create and the stored-message readback;
+	# the stored message is built with this script's own build_msg from the
+	# same fixture, so the readback line is pinned end to end.
+	printf '{"drafts":[]}\n200\n' >"$respdir/drafts-listing"
+	printf '{"id":"d1","message":{"id":"m1"}}\n200\n' >"$respdir/draft-create"
+	printf '{"access_token":"fake-token","expires_in":3600}\n200\n' >"$respdir/token"
+	printf '{"emailAddress":"probe@x.z"}\n200\n' >"$respdir/profile"
+	local attstage attspec
+	attstage=$rundir/cv.pdf
+	printf 'PDF-FAKE-\xC3\xA4-BYTES-\x01\x02\x03\n' >"$attstage"
+	attspec=$rundir/spec.json
+	printf '[{"to":"to@x","subject":"Mit Anhang","body":"Zeile eins\\n","attachments":[{"path":"%s","filename":"cv.pdf"}]}]\n' "$attstage" >"$attspec"
+	local attfilefx attbodyfx
+	attfilefx=$rundir/attfile.tsv
+	attbodyfx=$rundir/body.txt
+	printf 'Zeile eins\n' >"$attbodyfx"
+	printf '%s\tcv.pdf\n' "$attstage" >"$attfilefx"
+	{
+		printf '{"id":"m1","raw":"'
+		build_msg "to@x" "" "" "Mit Anhang" "$attbodyfx" "" "" "$attfilefx" |
+			base64 -w0 | sed 's#+#-#g; s#/#_#g; s#=##g' | tr -d '\n'
+		printf '"}\n'
+	} >"$respdir/stored-message"
+	printf '200\n' >>"$respdir/stored-message"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --spec "$attspec" 2>&1) && rc=0 || rc=$?
+	check "attachment staging exit" "$rc" "0"
+	if [[ $run_out == *'[OK] d1 -> to@x :: Mit Anhang'* ]]; then rc=0; else rc=1; fi
+	check "attachment staging OK line" "$rc" "0"
+	if [[ $run_out == *"attachments: 1 (cv.pdf, $(wc -c <"$attstage") bytes)"* ]]; then rc=0; else rc=1; fi
+	check "attachment readback names file and byte count" "$rc" "0"
+
+	# Refusals, all before any drafts.create (pass A): an unreadable path,
+	# a non-ASCII filename, an over-limit message (env-pinned constant).
+	printf '[{"to":"to@x","subject":"x","body":"b","attachments":[{"path":"/nonexistent/cv.pdf"}]}]\n' >"$attspec"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --spec "$attspec" 2>&1) && rc=0 || rc=$?
+	check "unreadable attachment exit" "$rc" "1"
+	if [[ $run_out == *"attachment not readable"*"stage the file in /tmp"* ]]; then rc=0; else rc=1; fi
+	check "unreadable attachment carries the /tmp hint" "$rc" "0"
+
+	printf '[{"to":"to@x","subject":"x","body":"b","attachments":[{"path":"%s","filename":"lebenslauf\u0142.pdf"}]}]\n' "$attstage" >"$attspec"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" bash "$0" --account main --spec "$attspec" 2>&1) && rc=0 || rc=$?
+	check "non-ASCII filename exit" "$rc" "1"
+	if [[ $run_out == *"must be plain ASCII"* ]]; then rc=0; else rc=1; fi
+	check "non-ASCII filename refusal" "$rc" "0"
+
+	printf '[{"to":"to@x","subject":"x","body":"b","attachments":[{"path":"%s"}]}]\n' "$attstage" >"$attspec"
+	run_out=$(PATH="$fakebin:$PATH" GMAIL_STATE_DIR="$state" FAKE_RESP_DIR="$respdir" GMAIL_MAX_MESSAGE_BYTES=20 bash "$0" --account main --spec "$attspec" 2>&1) && rc=0 || rc=$?
+	check "oversize message exit" "$rc" "1"
+	if [[ $run_out == *"message too large"*"over the 20 limit"* ]]; then rc=0; else rc=1; fi
+	check "oversize refusal names entry and size" "$rc" "0"
 
 	# shellcheck disable=SC2115  # self-test scratch only, never repo state
 	rm -rf "$rundir"
@@ -458,6 +623,48 @@ done
 
 existing=$(draft_subjects | sort)
 n=$(jq 'length' "$SPEC")
+
+# ---------- pass A: whole-spec attachment validation and message sizes
+# BEFORE the first drafts.create (2026-12-31, #7): the create loop stages
+# entry by entry, so a refusal at entry i would leave 0..i-1 already staged.
+declare -a ATTFILES=()
+for ((i = 0; i < n; i++)); do
+	ftype=$(jq -r ".[$i].attachments? | type" "$SPEC")
+	if [[ $ftype != array && $ftype != null ]]; then
+		die "spec entry $i: 'attachments' must be an array (got $ftype), e.g. \"attachments\": [{\"path\": \"/tmp/cv.pdf\", \"filename\": \"cv.pdf\"}]"
+	fi
+	attfile=$(mktemp)
+	attcount=$(jq -r ".[$i].attachments // [] | length" "$SPEC")
+	for ((a = 0; a < attcount; a++)); do
+		apath=$(jq -r ".[$i].attachments[$a].path // \"\"" "$SPEC")
+		afname=$(jq -r ".[$i].attachments[$a].filename // \"\"" "$SPEC")
+		if [[ -z $apath ]]; then
+			die "spec entry $i: attachments[$a] missing \"path\""
+		fi
+		[[ -n $afname ]] || afname=$(basename "$apath")
+		if [[ $apath == /home/lars || $apath == /home/lars/* ]]; then
+			die "spec entry $i: attachment '$apath' — inboxclean cannot read under /home/lars; stage the file in /tmp next to the spec"
+		fi
+		[[ -r $apath ]] || die "spec entry $i: attachment not readable ($apath) — stage the file in /tmp next to the spec, mode 644"
+		if [[ -n $(printf '%s' "$afname" | tr -d 'A-Za-z0-9._()+,-') ]]; then
+			die "spec entry $i: attachment filename '$afname' must be plain ASCII (RFC 2231 filenames are not built) — rename the staged file"
+		fi
+		printf '%s\t%s\n' "$apath" "$afname" >>"$attfile"
+	done
+	ATTFILES+=("$attfile")
+	msgsize=$(build_msg \
+		"$(jq -r ".[$i].to // \"\"" "$SPEC")" \
+		"$(jq -r ".[$i].cc // [] | join(\", \")" "$SPEC")" \
+		"$(jq -r ".[$i].bcc // [] | join(\", \")" "$SPEC")" \
+		"$(jq -r ".[$i].subject // \"\"" "$SPEC")" \
+		<(jq -j ".[$i].body // \"\"" "$SPEC") \
+		"$(jq -r ".[$i].from // \"\"" "$SPEC")" \
+		<(jq -r ".[$i].headers // {} | to_entries[] | \"\\(.key): \\(.value | tostring)\"" "$SPEC") \
+		"$attfile" | wc -c)
+	if ((msgsize > MAX_MESSAGE_BYTES)); then
+		die "spec entry $i: message too large — $msgsize bytes over the $MAX_MESSAGE_BYTES limit; Gmail counts the message BEFORE base64 encoding, so shrink an attachment (this script does not produce Drive links)"
+	fi
+done
 for ((i = 0; i < n; i++)); do
 	to=$(jq -r ".[$i].to // \"\"" "$SPEC")
 	subject=$(jq -r ".[$i].subject // \"\"" "$SPEC")
@@ -486,7 +693,7 @@ for ((i = 0; i < n; i++)); do
 	jq -r ".[$i].headers // {} | to_entries[] | \"\(.key): \(.value | tostring)\"" "$SPEC" >"$hdrfile"
 	bodyfile=$(mktemp)
 	jq -j ".[$i].body // \"\"" "$SPEC" >"$bodyfile"
-	raw=$(build_raw "$to" "$cc" "$bcc" "$subject" "$bodyfile" "$from" "$hdrfile")
+	raw=$(build_raw "$to" "$cc" "$bcc" "$subject" "$bodyfile" "$from" "$hdrfile" "${ATTFILES[$i]}")
 	rm -f "$bodyfile" "$hdrfile"
 	resp=$(http POST "$API_BASE/users/me/drafts" "{\"message\": {\"raw\": \"$raw\"}}")
 	draft_id=$(jq -r '.id' <<<"$resp")
@@ -497,8 +704,9 @@ for ((i = 0; i < n; i++)); do
 	rendered=$(rfc2047_decode "$(extract_header "$msgfile" Subject)")
 	stored_from=$(extract_header "$msgfile" From)
 	stored_irt=$(extract_header "$msgfile" In-Reply-To)
+	atts=$(attachment_facts "$msgfile")
 	rm -f "$msgfile"
-	moji=OK
+	moji="[OK]"
 	[[ $rendered == *"Ã"* || $rendered == *"Ä"* ]] && moji="[MOJIBAKE!]"
 	echo "$moji $draft_id -> $to :: $rendered"
 	if [[ -n ${from:-} ]]; then
@@ -506,5 +714,8 @@ for ((i = 0; i < n; i++)); do
 	fi
 	if [[ -n $stored_irt ]]; then
 		echo "  in-reply-to: $stored_irt"
+	fi
+	if [[ -n $atts ]]; then
+		echo "  attachments: $(wc -l <<<"$atts") ($(awk -F'\t' '{ printf "%s%s, %d bytes", (NR > 1 ? ", " : ""), $1, $2 }' <<<"$atts"))"
 	fi
 done
