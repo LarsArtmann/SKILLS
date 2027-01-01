@@ -359,9 +359,11 @@ design. Per-file Go quality is verified per convention: `go vet` + `gofmt`
   was tailwind-build corruption for at least rounds 4-5; rounds 1-3
   followed `buildflow --fix` runs where BOTH dprint and tailwind ran.
 * The findings gate: a plain `buildflow` run here exits 69 from pinned
-  error findings only — 4 `file-size-check` (the single-file Go assets
-  `docs-health/assets/annotate.go`, `github-voice/scripts/*/**.go`; T69
-  owns the triage, splitting them would contradict §1) and, until archive
+  error findings only — 5 `file-size-check` (the single-file Go assets
+  `docs-health/assets/annotate.go`, `gmail-drafts/scripts/reply_spec.go`,
+  `github-voice/scripts/*/**.go`; T69 owns the triage, splitting them would
+  contradict §1 — the count grew 4→5 on 2027-01-01 when the #10 threaded-reply
+  helper joined the class by design) and, until archive
   campaign `T157` lands, 2 `docs-gates` legs (`audit-all`, `cadence`; first
   seen 2026-12-04; `routing` passes since 2026-12-06). The 4 `binary-check`
   hits on the vendored `.dprint-plugins/*.wasm` (T132) are suppressed with
