@@ -275,6 +275,13 @@ stay intact after their parent PR merges.
 - **charmbracelet squash-merges**, so never "merge main into the PR branch"
   to update it — that pollutes the squash with merge commits. Rebase
   instead (Phase 4).
+- **`snapshot.max-new-file-size` (default 1 MiB) refuses NEW big files.**
+  An assets branch carrying screenshots hits "Refused to snapshot" and the
+  change stays without them. One-off: `jj --config
+  snapshot.max-new-file-size=<bytes> status`; repo-wide: `jj config set
+  --repo snapshot.max-new-file-size <bytes>`. Already-tracked files are
+  exempt, so one override is enough. (Proven 2027-01-02 pushing 2.4 MB
+  screenshots to fang#123's assets branch.)
 
 ## Verification status
 

@@ -210,6 +210,16 @@ switch, and after every message send (`internal/ui/model/ui.go:521,795,1313`). `
 - Ends with `Fixes: #1588` and the Crush attribution when applicable.
 - Notes non-goals plainly: "No behavior changes. All existing tests pass."
 - Series PRs number themselves: "observability signals [1/3]".
+- **Revival PR** (taking over a closed PR someone abandoned): open by
+  crediting the original author and saying why it is back ("@x closed it
+  because he can't follow up; the fix is still wanted"), state exactly
+  what changed versus the original diff ("the diff is his, rebased onto
+  `<base>`; changes on top: …"), carry `Co-authored-by:` trailers for the
+  original author in BOTH the commit description and the PR body (the
+  squash picks up whichever the repo's squash-body setting uses), and
+  link the old PR. Disclose behavior deltas the original did not have
+  (exit codes, edge cases) — reviewers must not discover them in review.
+  Shape proven on fang#123 (revival of fang#99, 2027-01-02).
 
 ## 6. External comment / reply
 

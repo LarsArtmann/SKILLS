@@ -75,3 +75,33 @@ meta-repo; individual repos can override, so re-check the target repo's
   the PR body should include a reproducible manual check (which example
   program, what to observe) — automated tests rarely cover terminal
   rendering.
+- **First-PR CI sits behind an approval gate.** A contributor's first PR
+  to a repo shows "no checks reported" while the workflow run sits at
+  `conclusion: action_required` in the Actions API — a maintainer must
+  click "Approve and run workflows" before CI executes. Detect it before
+  wondering why `gh pr checks` is silent:
+  `gh api "repos/OWNER/REPO/actions/runs?head_sha=$SHA" --jq '.workflow_runs[] | {name,status,conclusion}'`.
+  Nothing is actionable from the fork side; say so in the PR so nobody
+  waits on green that cannot start. Verified live 2027-01-02 (fang#123,
+  LarsArtmann's first fang PR).
+
+## Capturing terminal evidence
+
+The before/after screenshots a styling PR needs — the recipe proven live
+2027-01-02 producing the fang#123 set:
+
+1. **Capture through a pty, not a pipe.** Fang-style error handlers check
+   `term.IsTerminal` and print plain text when stderr is a pipe:
+   `script -qec 'env CLICOLOR_FORCE=1 ./example help xxx' /dev/null > out.ans`.
+2. **Strip the noise the capture picks up** — terminal queries and
+   shell-init lines: `sed -e 's/\x1b\]11;?\x7//g' -e 's/\x1b\[c//g' -e '/NOISE/d'`.
+3. **Render with charm's freeze — NOT `nixpkgs#freeze`**, which is an
+   unrelated Windows shellcode-loader package that shares the name. Run
+   it from source: `GOFLAGS= go run github.com/charmbracelet/freeze@latest
+   --execute '<cmd>' -o shot.png --window --padding 12 --margin 20 --font.size 14`.
+4. **freeze kills children that exit nonzero** — wrap so the shell exits
+   0: `--execute 'bash -c "<cmd>; true"'`.
+5. **Host screenshots off the PR branch** — a sibling `*-assets` branch on
+   the fork keeps the PR diff code-only; reference the images via
+   `raw.githubusercontent.com/<owner>/<fork>/<assets-branch>/<path>`.
+   jj refuses to snapshot new files over 1 MiB (see SKILL.md pitfalls).
